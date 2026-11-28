@@ -420,6 +420,15 @@ each time, so a change to it takes effect once merged.
   typing (proved with a two-component page; the draft now saves from plain
   `addEventListener` listeners and a ref, with no re-render).
 
+## Photos
+
+- **A photo preview is capped by the screen, not by a fixed height.** Wax
+  photos are tall portrait shots of bottles, and a `max-h-48` (192 px) or
+  `max-h-72` cap shrank a bottle to a sliver in a wide iPad card. The
+  previews (Add a wax, a wax's Photo card, Picture for everyone) use
+  `max-h-[70vh] w-full object-contain`: the full width, the whole photo.
+  List thumbnails stay small squares on purpose.
+
 ## Tables
 
 - **A comparison table needs `table-fixed`.** Left to the browser, column
