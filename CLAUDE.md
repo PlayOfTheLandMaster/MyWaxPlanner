@@ -444,6 +444,13 @@ each time, so a change to it takes effect once merged.
   test in `engine.test.ts` fails naming the step. Open for guided waxers,
   folded for experts; on the step list it sits outside the tick's label, so
   opening it never ticks the step.
+- **Learn → Glossary grows as words come up** (the owner's request, "start
+  adding terms as they arise"). When a word confuses the owner, or a new
+  screen, step or catalogue entry brings one in, add it to `WORDS` in
+  `lib/learn/glossary.ts` in the same change. Every How? explanation is in
+  the glossary already, filed under its word (`FILED_AS`), so a How? is never
+  written twice. Plain words, no HTML; the test checks the order and that no
+  How? is missing.
 
 ## Photos
 

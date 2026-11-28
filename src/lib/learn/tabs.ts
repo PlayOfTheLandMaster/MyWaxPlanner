@@ -4,6 +4,7 @@
 export const LEARN_TABS = [
   { key: "notes", label: "Notes" },
   { key: "videos", label: "Videos" },
+  { key: "glossary", label: "Glossary" },
 ] as const;
 
 export type LearnTab = (typeof LEARN_TABS)[number]["key"];

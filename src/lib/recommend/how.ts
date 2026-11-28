@@ -11,7 +11,7 @@
 export type How = { term: string; text: string };
 
 // In working order; each explanation shows once per step.
-const HOWS: { match: RegExp; term: string; text: string }[] = [
+export const HOWS: { match: RegExp; term: string; text: string }[] = [
   {
     match: /clamp the skis/i,
     term: "Profile or vise",

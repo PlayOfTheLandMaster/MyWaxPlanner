@@ -8,6 +8,7 @@ import { LEVEL_LABELS, TOPICS, TOPIC_LABELS, thumbnailUrl, type Topic, type Vide
 import { NOTE_COLUMNS, SECTION_LABELS, groupNotes, preview, searchNotes, splitNotes, type Note } from "@/lib/learn/notes";
 import { currentUser } from "@/lib/auth/current-user";
 import { DEFAULT_TAB, LEARN_TABS, learnTab } from "@/lib/learn/tabs";
+import { glossary } from "@/lib/learn/glossary";
 
 export const metadata: Metadata = { title: "Learn · My Wax Planner" };
 
@@ -19,7 +20,7 @@ export default function LearnPage({ searchParams }: PageProps<"/learn">) {
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Learn</h1>
-      {/* Notes and Videos are tabs, each its own list; the tab is in the address, so a link back keeps it. */}
+      {/* Notes, Videos and Glossary are tabs, each its own list; the tab is in the address, so a link back keeps it. */}
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Tabbed searchParams={searchParams} />
       </Suspense>
@@ -53,7 +54,36 @@ async function Tabbed({ searchParams }: { searchParams: PageProps<"/learn">["sea
       <section aria-label={LEARN_TABS.find((t) => t.key === tab)?.label} className="flex flex-col gap-3">
         {tab === "notes" && <Notes searchParams={searchParams} />}
         {tab === "videos" && <Library searchParams={searchParams} />}
+        {tab === "glossary" && <Glossary />}
       </section>
+    </>
+  );
+}
+
+/** The words of waxing, A to Z, grouped by first letter (lib/learn/glossary.ts). The same for everyone. */
+function Glossary() {
+  const terms = glossary();
+  const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
+  return (
+    <>
+      <p className="text-sm text-muted">
+        The words used in the app and on wax packaging, in plain language. Steps that use them have a How? link with the same explanation.
+      </p>
+      {letters.map((letter) => (
+        <div key={letter} className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-muted">{letter}</h2>
+          <dl className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            {terms
+              .filter((t) => t.term[0].toUpperCase() === letter)
+              .map((t) => (
+                <div key={t.term} className="p-3">
+                  <dt className="font-semibold">{t.term}</dt>
+                  <dd className="text-sm text-muted">{t.text}</dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+      ))}
     </>
   );
 }
