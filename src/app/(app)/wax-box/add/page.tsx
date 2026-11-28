@@ -86,7 +86,7 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
   const matches = searchWaxes(products, q, inBox, Infinity, group?.categories);
   const results = matches.slice(0, SHOWN);
   // Shared waxes can carry a picture for everyone; it helps tell two "Polar"s apart.
-  const pictures = await cataloguePhotoUrls(supabase, results.map((p) => p.photo_path));
+  const pictures = await cataloguePhotoUrls(supabase, results.map((p) => p.photo_path), 112);
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3">
