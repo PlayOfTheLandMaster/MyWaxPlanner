@@ -183,7 +183,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   so a kept estimate could pass for a reading. Rules (layers and categories)
   and history matching still use the snow temperature, estimated or not.
   A snow range is optional everywhere; no screen may say a wax "won't be
-  suggested" without one.
+  suggested" without one. The header comments of the earlier catalogue
+  migrations (Swix, Toko and Rex, Vauhti, the Vauhti liquids) still say their
+  waxes are "not recommended until" a snow range is added: true when written,
+  history now. Leave applied migrations alone rather than editing them.
 - **A wax can have two ranges: new snow and old snow** (`old_*` columns,
   `rangeFor` in `lib/wax-box/old-snow.ts`). Old snow is every snow type but
   falling and fresh_set, wet, dirty and man-made included (the owner's call).
