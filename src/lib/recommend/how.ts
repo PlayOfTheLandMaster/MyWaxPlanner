@@ -39,7 +39,7 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
   },
   {
     match: /thin, even coat/i,
-    term: "Applying a liquid wax",
+    term: "Applying a liquid glide",
     text: "Shake the bottle, then run a thin line of wax down each side of the groove and spread it evenly with the applicator over the whole glide zone. Thin is better: more doesn't glide better.",
   },
   {

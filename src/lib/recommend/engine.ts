@@ -391,7 +391,7 @@ const CATEGORY_TEXT: Record<string, string> = {
   base_cleaner: "base cleaner",
   hydrocarbon: "hydrocarbon wax",
   synthetic: "fluoro-free performance wax",
-  liquid_glider: "liquid glider",
+  liquid_glider: "liquid glide",
   paste_glider: "paste glider",
   top_coat: "top coat",
   powder: "powder",

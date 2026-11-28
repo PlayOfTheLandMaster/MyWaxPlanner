@@ -466,6 +466,9 @@ each time, so a change to it takes effect once merged.
   (grip wax)" (a cork kept for grip wax) first, and `howTo` then skips the
   glide one. Before rewording an explanation, check every step its pattern
   matches (the engine's grip steps too), not only the one in front of you.
+- **"Liquid glide", never "liquid wax" or "liquid glider"** (the owner's
+  term) on every screen: the type's label, the How? heading, the glossary
+  and the engine's words. The category key stays `liquid_glider`.
 - **Learn → Glossary grows as words come up** (the owner's request, "start
   adding terms as they arise"). When a word confuses the owner, or a new
   screen, step or catalogue entry brings one in, add it to `WORDS` in

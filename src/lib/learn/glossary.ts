@@ -65,7 +65,7 @@ const WORDS: Term[] = [
     text: "A glide wax made from synthetic, fluorocarbon-free ingredients for better speed, mostly for racing.",
   },
   {
-    term: "Liquid glide wax",
+    term: "Liquid glide",
     text: "Glide wax in a bottle: wiped on, left to dry, then corked and brushed. Quick and needs no iron, though it wears off sooner than ironed wax.",
   },
   {
@@ -113,7 +113,7 @@ const FILED_AS: Record<string, string> = {
   "Marking the grip zone": "Grip zone: marking",
   "Cleaning the base": "Base cleaning",
   "Metal brush (opening the structure)": "Metal brush",
-  "Applying a liquid wax": "Liquid glide wax: how to apply",
+  "Applying a liquid glide": "Liquid glide: how to apply",
   "Crayoning or dripping": "Crayoning or dripping wax",
   "Ironing wax in": "Ironing wax",
   "Clearing the groove": "Groove scraper",
