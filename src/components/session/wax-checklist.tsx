@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setWaxStep } from "@/app/(app)/session/actions";
+import { StepHow } from "./step-how";
 
 /**
  * The plan's steps as a tick-off list. Ticks are saved on the session
@@ -57,6 +58,10 @@ export function WaxChecklist({
                     <input type="checkbox" checked={done.includes(i)} onChange={() => toggle(i)} className="mt-0.5 size-5 shrink-0" />
                     <span className={done.includes(i) ? "text-muted line-through" : ""}>{s.text}</span>
                   </label>
+                  {/* Outside the label, so opening it never ticks the step. Only guided waxers see this list: open. */}
+                  <div className="pl-8">
+                    <StepHow text={s.text} defaultOpen={!done.includes(i)} />
+                  </div>
                 </li>
               ),
             )}

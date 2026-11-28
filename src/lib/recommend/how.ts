@@ -1,0 +1,146 @@
+// "How?" under a waxing step: what each technique in it means and how to do
+// it, for a skier who has not done it before (the owner: "Cork it in, then
+// brush with horsehair" assumes the skier knows what corking in is).
+//
+// Worked out from the step's own words rather than stored with it, so plans
+// saved before this existed get the explanations too. The engine writes every
+// step from a fixed set of phrases (lib/recommend/engine.ts, procedure), so
+// matching on them is exact; a test checks every phrase the engine can write.
+// Pure, so it can be tested.
+
+export type How = { term: string; text: string };
+
+// In working order; each explanation shows once per step.
+const HOWS: { match: RegExp; term: string; text: string }[] = [
+  {
+    match: /clamp the skis/i,
+    term: "Profile or vise",
+    text: "Lay the ski base-up in the waxing profile and tighten the clamps at tip and tail, so it can't slide while you work.",
+  },
+  {
+    match: /mark the grip zone/i,
+    term: "Marking the grip zone",
+    text: "The grip (kick) zone is the middle of the ski, under and in front of the binding. Mark its ends on the sidewall with tape or a marker, so glide wax stays off it.",
+  },
+  {
+    match: /hot scrape/i,
+    term: "Hot scrape",
+    text: "Iron a soft wax on as for a normal waxing, then scrape it off at once, while it is still warm and soft. The warm wax lifts dirt and old wax out of the base.",
+  },
+  {
+    match: /clean the base with/i,
+    term: "Cleaning the base",
+    text: "Spray or wipe the cleaner onto the base, then wipe tip to tail with a clean paper towel or fiberlene until it comes away clean. Let it dry before waxing.",
+  },
+  {
+    match: /open the structure|brass brush|steel brush|combi \(metal side\)/i,
+    term: "Metal brush (opening the structure)",
+    text: "The base has fine grooves (the structure) that let water run off. Brush with the brass or steel brush, tip to tail, in firm strokes, to clear old wax out of them.",
+  },
+  {
+    match: /thin, even coat/i,
+    term: "Applying a liquid wax",
+    text: "Shake the bottle, then run a thin line of wax down each side of the groove and spread it evenly with the applicator over the whole glide zone. Thin is better: more doesn't glide better.",
+  },
+  {
+    match: /crayon or drip/i,
+    term: "Crayoning or dripping",
+    text: "Crayon: rub the block on the base like a crayon, in a thin layer. Drip: hold the block against the hot iron and let the melted wax drip along each side of the groove.",
+  },
+  {
+    match: /iron it in|iron in /i,
+    term: "Ironing wax in",
+    text: "Set the iron to the temperature given. Move it from tip to tail in one slow, steady pass, about 10 cm a second, leaving a molten strip behind. Never stop on one spot: that can burn the base. If it smokes, the iron is too hot.",
+  },
+  {
+    match: /cork/i,
+    term: "Corking in",
+    text: "Rub the cork firmly back and forth along the waxed area, tip to tail, in short strokes. The friction warms the wax and works it into the base. Keep going until the surface looks even and slightly glossy, about 30 seconds per section.",
+  },
+  {
+    match: /scrape with|plexi scraper/i,
+    term: "Scraping",
+    text: "Hold the plexi scraper at a slight angle, leaning away from you, and pull it from tip to tail in long, even strokes. Keep going until only a very thin film of wax is left and no more flakes come off.",
+  },
+  {
+    match: /groove scraper|clear the groove/i,
+    term: "Clearing the groove",
+    text: "Run the rounded edge of the groove scraper down the groove in the middle of the base, tip to tail, to lift the wax out of it.",
+  },
+  {
+    match: /roto brush/i,
+    term: "Roto brush",
+    text: "Fit the brush to a drill, hold it lightly against the base and move tip to tail at walking pace, with the brush turning toward the tail. Wear safety glasses: wax dust flies.",
+  },
+  {
+    match: /nylon/i,
+    term: "Nylon brush",
+    text: "Brush tip to tail in firm, overlapping strokes to clear wax left in the structure after scraping. Done when the base shows a satin sheen.",
+  },
+  {
+    match: /horsehair/i,
+    term: "Horsehair brush",
+    text: "The soft finishing brush. Brush tip to tail in long, light strokes, 10 to 15 of them, to take off the last fine wax and leave the base clean and satiny, not shiny or sticky.",
+  },
+  {
+    match: /fibertex/i,
+    term: "Polishing with fibertex",
+    text: "Fibertex is a fine, non-scratch pad. Rub it lightly tip to tail along the base until the surface is smooth and evenly glossy.",
+  },
+  {
+    match: /structure tool|rills/i,
+    term: "Adding rills",
+    text: "Press the structure tool on the base and pull it tip to tail in one straight, steady stroke. The fine lines it leaves break the suction of wet snow. They wear away after a few outings.",
+  },
+  {
+    match: /sand the grip zone/i,
+    term: "Sanding the grip zone",
+    text: "Wrap 100–120 grit sandpaper round a cork or block and sand the grip zone lightly, tip to tail, until it looks evenly matte. It helps the grip wax hold.",
+  },
+  {
+    match: /herringbone or ladder/i,
+    term: "Applying klister",
+    text: "Warm the tube in your hands or by a heater, then squeeze short dashes in a herringbone (V) or ladder pattern down each side of the groove. Thin dashes: it spreads.",
+  },
+  {
+    match: /thumb or the klister spatula/i,
+    term: "Smoothing klister",
+    text: "Spread the dashes into one thin, even layer with your thumb or the spatula, working along the ski. It doesn't need to be perfect. Leaving it outside lets it set at snow temperature.",
+  },
+  {
+    match: /heat gun/i,
+    term: "Heat gun",
+    text: "Hold it 10–15 cm above the base, moving all the time, until the wax or klister just turns glossy and flows smooth. Never hold it still: it can lift the base.",
+  },
+  {
+    match: /in thin layers/i,
+    term: "Grip wax in layers",
+    text: "Rub the wax on like a crayon in a thin, even layer over the grip zone, then smooth it. Several thin layers last longer and grip better than one thick one.",
+  },
+  {
+    match: /thin cover of/i,
+    term: "A cover layer",
+    text: "A thin layer of hard wax over cold klister. It keeps new snow from sticking to the klister. Rub it on lightly and cork it smooth without pressing hard.",
+  },
+  {
+    match: /skins/i,
+    term: "Skin care",
+    text: "Brush the skins clean with a soft brush in the direction of the hairs, then spray or wipe the product evenly along them and let it dry before skiing.",
+  },
+];
+
+/** What each technique in a step means and how to do it; none when the step needs no explaining. */
+export function howTo(step: string): How[] {
+  const seen = new Set<string>();
+  const out: How[] = [];
+  // "Finish with the roto brush (nylon then horsehair)": those are the roto's brushes, not hand brushes.
+  const roto = /roto brush/i.test(step);
+  for (const h of HOWS) {
+    if (roto && (h.term === "Nylon brush" || h.term === "Horsehair brush")) continue;
+    if (h.match.test(step) && !seen.has(h.term)) {
+      seen.add(h.term);
+      out.push({ term: h.term, text: h.text });
+    }
+  }
+  return out;
+}

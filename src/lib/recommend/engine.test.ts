@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { layersFor, recommend, temperatureBasis, temperatureFit, toolKey, type Candidate, type Request, type Rule } from "./engine";
+import { howTo } from "./how";
 
 // The rules exactly as the migration seeds them, so the tests check the real defaults.
 function seededRules(): Rule[] {
@@ -257,4 +258,43 @@ test("a recreational box of liquid glides gets a glide wax (rule 20261228000000)
   assert.equal(without.layers.find((l) => l.role === "temperature")?.pick ?? null, null, "the old rules never looked at liquids");
   const withLiquid = recommend(req, [rule("hydrocarbon", 2), rule("synthetic", 1), rule("liquid_glider", 1)], [hfMid, polar], [], [], new Set());
   assert.equal(withLiquid.layers.find((l) => l.role === "temperature")?.pick?.product.name, "HF Mid");
+});
+
+// ---------------------------------------------------------------- How?
+test("every step that uses a waxing technique has a How? explanation", () => {
+  const everyTool = new Set([
+    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "brush:steel",
+  ]);
+  const box = [
+    wax("Base prep", "base_prep", -10, 0), wax("Cleaner", "base_cleaner", null, null), wax("Hydro", "hydrocarbon", -10, 0),
+    wax("Synth", "synthetic", -10, 0), wax("Liquid", "liquid_glider", -10, 0, { form: "liquid" }), wax("Top", "top_coat", -10, 0),
+    wax("Powder", "powder", -10, 0, { form: "powder" }), wax("Binder", "binder", -15, 0), wax("Hard", "hardwax", -12, 0),
+    wax("Klister", "klister", -10, 2, { form: "tube" }), wax("Skin", "skin_care", null, null, { form: "liquid" }),
+  ];
+  const cases: Partial<Request & { snow: number; type: Request["conditions"]["snow_type"] }>[] = [
+    {}, { mode: "race" }, { mode: "race", type: "transformed" }, { snow: -1, type: "wet" },
+    { technique: "classic", gripType: "waxable", snow: -8, type: "fresh_set" },
+    { technique: "classic", gripType: "waxable", snow: -5, type: "icy" },
+    { technique: "classic", gripType: "skin" },
+  ];
+  const technique = /cork|horsehair|nylon|fibertex|scrape|iron|brush|klister|herringbone|heat gun|rills|structure|sand|clamp|skins|crayon|drip|layers/i;
+  let checked = 0;
+  for (const c of cases) {
+    for (const tools of [everyTool, new Set<string>()]) {
+      for (const section of recommend(req(c), rules, box, [], [], tools).procedure) {
+        for (const step of section.steps) {
+          if (!technique.test(step.text) || /^On snow|^Race: test|cool to room|let the skis cool/i.test(step.text)) continue;
+          checked++;
+          assert.ok(howTo(step.text).length > 0, `no How? for: ${step.text}`);
+        }
+      }
+    }
+  }
+  assert.ok(checked > 20, `checked ${checked} steps`);
+});
+
+test("How? explains the owner's example, and a roto brush is not a hand brush", () => {
+  assert.deepEqual(howTo("Cork it in, then brush with horsehair.").map((h) => h.term), ["Corking in", "Horsehair brush"]);
+  assert.deepEqual(howTo("Finish with the roto brush (nylon then horsehair), 5–6 passes each.").map((h) => h.term), ["Roto brush"]);
+  assert.deepEqual(howTo("Let the skis cool to room temperature (15–20 minutes)."), []);
 });

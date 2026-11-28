@@ -35,7 +35,7 @@ export const GUIDE: GuideSection[] = [
       "Check where and when you'll ski, the weather and the snow, then tap Apply the above to start a guided session.",
       "Choose the skis and the kind of session, then tap RECOMMEND.",
       "Read the plan: the waxes from your box and why. Tap Use this plan to save it.",
-      "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing.",
+      "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
       "After skiing, tap I'm Done Skiing. Rate it now or later.",
       "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today.",
     ],
