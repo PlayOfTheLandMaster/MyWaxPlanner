@@ -243,6 +243,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   live on the box row), then delete the old product only if no box row, wax
   job layer or `user_snow_ranges` row still names it. Done for the owner's GW
   Polar and LF Polar; ask first, it is their data.
+- **Skin care is filed under Cleaners and solvents, not Grip** (the owner's
+  call, `20261227000000`): beside the skin cleaners. Its category stays
+  `skin_care`, so the engine (by category and layer role) still uses it on a
+  skin ski's skin_care layer, and a wax job's layer offers Cleaners and
+  solvents on grip layers too. `products.category_group` is generated: change
+  it with `alter column … set expression` (PostgreSQL 17) and change
+  `CATEGORY_GROUPS` in `lib/catalogue/labels.ts` with it.
 - **Temperature ranges read warmer end first** ("−1 to −10 °C"), as wax
   packaging prints them: `formatRange`, the engine's reasons, the forecast
   card and History's filter chip. Entry boxes stay From (colder) / To, but a

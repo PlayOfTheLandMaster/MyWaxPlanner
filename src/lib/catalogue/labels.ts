@@ -16,11 +16,12 @@ export const CATEGORY_GROUPS: { key: string; label: string; categories: ProductC
     label: "Glide",
     categories: ["base_prep", "hydrocarbon", "synthetic", "liquid_glider", "paste_glider", "powder", "top_coat"],
   },
-  { key: "grip", label: "Grip", categories: ["hardwax", "klister", "binder", "grip_spray", "skin_care"] },
+  { key: "grip", label: "Grip", categories: ["hardwax", "klister", "binder", "grip_spray"] },
   {
     key: "solvent",
     label: "Cleaners and solvents",
-    categories: ["base_cleaner", "wax_remover", "fluoro_remover", "skin_cleaner", "citrus_solvent"],
+    // Skin care sits with the skin cleaners (the owner's call); matches products.category_group (20261227000000).
+    categories: ["base_cleaner", "wax_remover", "fluoro_remover", "skin_cleaner", "skin_care", "citrus_solvent"],
   },
   {
     key: "consumable",
