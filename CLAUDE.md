@@ -265,6 +265,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   (`name="then" value="box"`), because a plain link back would drop notes
   typed and not yet saved. React's form action does pass the pressed
   button's name and value (checked with a two-button page).
+- **No example numbers inside number boxes.** Grey placeholders such as
+  "−8" and "−2" in Your snow range read to the owner as real values; the
+  boxes are empty and the example is written underneath ("For example −2 to
+  −8"). Words on the screen say "the app suggests", never "plans", which is
+  the code's word.
 - **A refused save is brought into view.** Add a wax says why just above its
   button, at the foot of a long form; on the iPad that went unseen, the owner
   added a photo and left, and nothing was saved. `WaxForm` scrolls the reason
