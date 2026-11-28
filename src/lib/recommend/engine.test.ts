@@ -297,4 +297,8 @@ test("How? explains the owner's example, and a roto brush is not a hand brush", 
   assert.deepEqual(howTo("Cork it in, then brush with horsehair.").map((h) => h.term), ["Corking in", "Horsehair brush"]);
   assert.deepEqual(howTo("Finish with the roto brush (nylon then horsehair), 5–6 passes each.").map((h) => h.term), ["Roto brush"]);
   assert.deepEqual(howTo("Let the skis cool to room temperature (15–20 minutes)."), []);
+  // The glide cork is clean and never used on grip wax; a grip-wax step gets the grip cork instead.
+  assert.match(howTo("Cork it in, then brush with horsehair.")[0].text, /^Rub a clean cork \(not used on grip wax\)/);
+  assert.deepEqual(howTo("Crayon VR40 in thin layers over the grip zone, corking each smooth.").map((h) => h.term), ["Corking in (grip wax)", "Grip wax in layers"]);
+  assert.deepEqual(howTo("Once the klister is cold, add a thin cover of VR40 and cork it lightly — it stops new snow sticking.").map((h) => h.term), ["Corking in (grip wax)", "A cover layer"]);
 });
