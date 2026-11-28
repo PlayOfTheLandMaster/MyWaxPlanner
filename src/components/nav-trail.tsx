@@ -81,3 +81,15 @@ export function BackLink({
     </Link>
   );
 }
+
+/**
+ * The page a form's Save returns to, sent as a hidden "back" field: the same
+ * page the "← back" link would open, else `fallback`. The action checks it
+ * with safeBack before redirecting (the owner: after saving a profile edit,
+ * return to the previous page).
+ */
+export function BackField({ fallback }: { fallback: string }) {
+  const pathname = usePathname();
+  const visited = useSyncExternalStore(subscribe, current, () => EMPTY);
+  return <input type="hidden" name="back" value={previous(visited, pathname) ?? fallback} />;
+}

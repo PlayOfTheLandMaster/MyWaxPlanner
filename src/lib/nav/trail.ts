@@ -79,3 +79,14 @@ export function backLabel(url: string): string {
   if (p.startsWith("/venues")) return "Venues";
   return "Back";
 }
+
+/**
+ * Where a form's Save returns to: the page the form sent ("back", from the
+ * trail), when it is a page of this app, else the fallback. Never another
+ * site: it must start with one "/" and hold no backslash or scheme.
+ */
+export function safeBack(raw: unknown, fallback: string): string {
+  const v = typeof raw === "string" ? raw.trim() : "";
+  if (!v.startsWith("/") || v.startsWith("//") || v.includes("\\") || /^\/[^/?#]*:/.test(v) || v.length > 500) return fallback;
+  return isFormPage(v) ? fallback : v;
+}

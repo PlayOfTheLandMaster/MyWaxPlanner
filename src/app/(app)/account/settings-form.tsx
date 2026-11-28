@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
+import { BackField } from "@/components/nav-trail";
 import { saveSettings, type SettingsState } from "./actions";
 import { BodyFields } from "@/components/body-fields";
 import type { Body } from "@/lib/skiers/body";
@@ -44,6 +45,8 @@ export function SettingsForm({
       }}
       className="flex flex-col gap-4"
     >
+      {/* Save returns to the page Account was opened from (the owner's request), else Today. */}
+      <BackField fallback="/" />
       {/* Shown as "Finn P." wherever the app names you; the initial tells two people with one first name apart. */}
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
         <label className={label}>

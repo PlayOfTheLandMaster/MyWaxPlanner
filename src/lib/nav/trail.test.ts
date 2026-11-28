@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { backLabel, isFormPage, previous, record } from "./trail";
+import { backLabel, isFormPage, previous, record, safeBack } from "./trail";
 
 const walk = (...urls: string[]) => urls.reduce<string[]>((t, u) => record(t, u), []);
 
@@ -88,4 +88,12 @@ test("Learn's back links name the tab, the note or the video", () => {
 test("the planner and the Sessions tab are named apart", () => {
   assert.equal(backLabel("/plan"), "My Sessions");
   assert.equal(backLabel("/plan/start?venue=x"), "Plan");
+});
+
+test("Save returns only to a page of this app, never a form or another site", () => {
+  assert.equal(safeBack("/history?technique=skate", "/account"), "/history?technique=skate");
+  assert.equal(safeBack("/", "/account"), "/");
+  for (const bad of ["", null, "https://evil.example", "//evil.example", "/\\evil.example", "/javascript:alert(1)", "/history/new", "/wax-box/1/edit"]) {
+    assert.equal(safeBack(bad, "/account"), "/account", String(bad));
+  }
 });

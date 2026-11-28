@@ -7,6 +7,7 @@ import { readBody } from "@/lib/skiers/body";
 import { readName } from "@/lib/profile/name";
 import { readStyle, type WaxingStyle } from "@/lib/profile/style";
 import { seasonStart } from "@/lib/history/filters";
+import { safeBack } from "@/lib/nav/trail";
 
 export type SettingsState = { error?: string; saved?: boolean };
 
@@ -28,10 +29,9 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
     .update({ home_venue_id: UUID.test(home) ? home : null, default_mode: mode, season_start_month, ...name, ...body })
     .eq("id", data.user.id);
   if (error) return { error: `Could not save: ${error.message}` };
-  revalidatePath("/");
-  revalidatePath("/account");
-  revalidatePath("/history");
-  return { saved: true };
+  revalidatePath("/", "layout");
+  // Back to the page Account was opened from (the owner's request), else Today.
+  redirect(safeBack(form.get("back"), "/"));
 }
 
 /** "How you wax": guided or expert. One tap, saved at once. */
