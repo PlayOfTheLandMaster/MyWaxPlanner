@@ -600,11 +600,11 @@ function SessionFormInner({
         <div className="grid grid-cols-2 gap-3">
           <label className={label}>
             Snow temp, °C
-            <input name="snow_temp_c" inputMode="decimal" defaultValue={s(a.snow_temp_c)} placeholder="e.g. -6" className={field} />
+            <input name="snow_temp_c" type="number" step="any" defaultValue={s(a.snow_temp_c)} placeholder="e.g. -6" className={field} />
           </label>
           <label className={label}>
             Air temp, °C
-            <input name="air_temp_c" inputMode="decimal" defaultValue={s(a.air_temp_c)} placeholder="e.g. -4" className={field} />
+            <input name="air_temp_c" type="number" step="any" defaultValue={s(a.air_temp_c)} placeholder="e.g. -4" className={field} />
           </label>
           <label className={label}>
             Air humidity, %

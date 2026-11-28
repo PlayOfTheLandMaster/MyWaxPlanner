@@ -241,11 +241,11 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
             <Select name="venue" label="Venue" value={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
             <label className={label}>
               Snow from, °C
-              <input name="tmin" inputMode="numeric" defaultValue={f.tmin ?? ""} placeholder="e.g. -10" className={field} />
+              <input name="tmin" type="number" step="any" defaultValue={f.tmin ?? ""} placeholder="e.g. -10" className={field} />
             </label>
             <label className={label}>
               to, °C
-              <input name="tmax" inputMode="numeric" defaultValue={f.tmax ?? ""} placeholder="e.g. -5" className={field} />
+              <input name="tmax" type="number" step="any" defaultValue={f.tmax ?? ""} placeholder="e.g. -5" className={field} />
             </label>
             <Select name="snowhum" label="Snow humidity" value={f.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
             <Select name="airhum" label="Air humidity" value={f.airhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />

@@ -54,11 +54,11 @@ export function SnowRangeForm({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1 text-sm font-medium">
               <span className="font-normal text-muted">From, °C</span>
-              <input name="snow_temp_min_c" inputMode="decimal" defaultValue={num(yours?.temp_min_c ?? null)} className={field} />
+              <input name="snow_temp_min_c" type="number" step="any" defaultValue={num(yours?.temp_min_c ?? null)} className={field} />
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium">
               <span className="font-normal text-muted">To, °C</span>
-              <input name="snow_temp_max_c" inputMode="decimal" defaultValue={num(yours?.temp_max_c ?? null)} className={field} />
+              <input name="snow_temp_max_c" type="number" step="any" defaultValue={num(yours?.temp_max_c ?? null)} className={field} />
             </label>
           </div>
           <p className="text-xs text-muted">For example −2 to −8. Either way round is fine.</p>
@@ -75,11 +75,11 @@ export function SnowRangeForm({
           <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1 text-sm font-medium">
               <span className="font-normal text-muted">From, °C</span>
-              <input name="old_snow_temp_min_c" inputMode="decimal" defaultValue={num(yours?.old_temp_min_c ?? null)} className={field} />
+              <input name="old_snow_temp_min_c" type="number" step="any" defaultValue={num(yours?.old_temp_min_c ?? null)} className={field} />
             </label>
             <label className="flex flex-col gap-1 text-sm font-medium">
               <span className="font-normal text-muted">To, °C</span>
-              <input name="old_snow_temp_max_c" inputMode="decimal" defaultValue={num(yours?.old_temp_max_c ?? null)} className={field} />
+              <input name="old_snow_temp_max_c" type="number" step="any" defaultValue={num(yours?.old_temp_max_c ?? null)} className={field} />
             </label>
           </div>
         </fieldset>

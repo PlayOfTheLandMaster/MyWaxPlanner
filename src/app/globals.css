@@ -200,6 +200,20 @@ input.min-h-11:not([type="checkbox"]):not([type="radio"]) {
   height: 2.5rem;
 }
 
+/* Number boxes that can be negative (temperatures, latitude and longitude)
+   are type="number" without inputmode: on an iPhone that is the keyboard with
+   a minus key, where inputmode="decimal" is a keypad with none, and a
+   temperature below zero could not be typed. The desktop spin arrows are
+   hidden; nobody steps a temperature by a tenth. */
+input[type="number"] {
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 /* Date and time boxes: WebKit gives them a built-in minimum width, so on
    iPad a datetime-local box ran past the right edge of its card. Without the
    native look they take the card's width like the other fields, and the

@@ -122,7 +122,7 @@ export function SnowFields({
     <>
       <label className={label}>
         Snow temperature, °C
-        <input name="snow_temp_c" inputMode="decimal" defaultValue={initial.snow_temp_c} className={field} />
+        <input name="snow_temp_c" type="number" step="any" defaultValue={initial.snow_temp_c} className={field} />
         <span className="font-normal text-muted">{tempHint}</span>
       </label>
       <fieldset className="flex flex-col gap-2">
