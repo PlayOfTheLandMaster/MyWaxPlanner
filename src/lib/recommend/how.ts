@@ -53,9 +53,15 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     text: "Set the iron to the temperature given. Move it from tip to tail in one slow, steady pass, about 10 cm a second, leaving a molten strip behind. Never stop on one spot: that can burn the base. If it smokes, the iron is too hot.",
   },
   {
+    // Grip wax gets its own cork: glide wax on it would ruin the grip, and grip wax on a glide cork would slow the ski.
+    match: /corking each smooth|cork it lightly/i,
+    term: "Corking in (grip wax)",
+    text: "Rub a cork kept for grip wax (not the one you use on glide wax) firmly over each thin layer, in short strokes along the ski. It warms the wax and smooths it into an even, slightly glossy film.",
+  },
+  {
     match: /cork/i,
     term: "Corking in",
-    text: "Rub the cork firmly back and forth along the waxed area, tip to tail, in short strokes. The friction warms the wax and works it into the base. Keep going until the surface looks even and slightly glossy, about 30 seconds per section.",
+    text: "Rub a clean cork (not used on grip wax) firmly back and forth along the waxed area, tip to tail, in short strokes. The friction warms the wax and works it into the base. Keep going until the surface looks even and slightly glossy, about 30 seconds per section.",
   },
   {
     match: /scrape with|plexi scraper/i,
@@ -137,6 +143,8 @@ export function howTo(step: string): How[] {
   const roto = /roto brush/i.test(step);
   for (const h of HOWS) {
     if (roto && (h.term === "Nylon brush" || h.term === "Horsehair brush")) continue;
+    // A grip-wax step gets the grip cork only, never the glide one.
+    if (h.term === "Corking in" && seen.has("Corking in (grip wax)")) continue;
     if (h.match.test(step) && !seen.has(h.term)) {
       seen.add(h.term);
       out.push({ term: h.term, text: h.text });

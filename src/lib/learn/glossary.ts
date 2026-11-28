@@ -25,6 +25,10 @@ const WORDS: Term[] = [
     text: "The forecast's estimate of how cold the snow surface is. If you measure it with a snow thermometer and type your reading into Today's Skiing Conditions, it counts as measured, and waxes with a snow range are matched on snow.",
   },
   {
+    term: "Snow thermometer",
+    text: "A small probe thermometer for measuring the snow itself, which is often colder than the air. Push the tip a few centimetres into the snow in the track, shade it from the sun, and read it once the number stops moving, after about a minute. Snow is never warmer than 0 °C. Type the reading into Today's Skiing Conditions, and waxes with a snow range are matched on snow.",
+  },
+  {
     term: "Snowball test",
     text: "Squeeze a handful of snow. If it falls apart, the snow is dry; a loose ball is mid; if it packs into a wet ball, it is wet. Wet snow needs warmer wax and more structure.",
   },
