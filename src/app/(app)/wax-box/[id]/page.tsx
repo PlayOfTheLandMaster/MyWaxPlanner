@@ -16,8 +16,10 @@ import {
   formatRange,
 } from "@/lib/catalogue/labels";
 import type { HumidityBand, LayerRole, ProductForm, SnowType } from "@/lib/catalogue/vocab";
-import { loadBoxRow, waxPhotoUrls } from "@/lib/wax-box/load";
+import { cataloguePhotoUrls, loadBoxRow, waxPhotoUrls } from "@/lib/wax-box/load";
+import { isAdmin } from "@/lib/learn/load";
 import { WaxPhoto } from "./wax-photo";
+import { CataloguePhoto } from "./catalogue-photo";
 import { rangeText } from "@/lib/wax-box/describe";
 import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, setAmount } from "../actions";
 import { NotesForm } from "./notes-form";
@@ -48,7 +50,13 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
   const supabase = await createClient();
   const [row, user] = await Promise.all([loadBoxRow(supabase, id), currentUser()]);
   if (!row || !user) notFound();
-  const photoUrl = row.photo_path ? ((await waxPhotoUrls(supabase, [row.photo_path])).get(row.photo_path) ?? null) : null;
+  const [photoUrls, sharedUrls, admin] = await Promise.all([
+    waxPhotoUrls(supabase, [row.photo_path]),
+    cataloguePhotoUrls(supabase, [row.product.photo_path]),
+    isAdmin(supabase),
+  ]);
+  const photoUrl = row.photo_path ? (photoUrls.get(row.photo_path) ?? null) : null;
+  const sharedUrl = row.product.photo_path ? (sharedUrls.get(row.product.photo_path) ?? null) : null;
 
   const p = row.product;
   const own = p.created_by === user?.id;
@@ -76,7 +84,9 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
         {!own && <p className="mt-1 text-sm text-muted">From the shared catalogue</p>}
       </div>
 
-      <WaxPhoto boxId={row.id} userId={user.id} url={photoUrl} name={`${p.brand.name} ${p.name}`} />
+      <WaxPhoto boxId={row.id} userId={user.id} url={photoUrl} sharedUrl={sharedUrl} name={`${p.brand.name} ${p.name}`} />
+      {/* A shared wax's picture for everyone: the admin's own photo, never the maker's. */}
+      {admin && p.created_by === null && <CataloguePhoto productId={p.id} url={sharedUrl} name={`${p.brand.name} ${p.name}`} />}
 
       <form action={setAmount.bind(null, row.id)} className="flex flex-col gap-2">
         <p className="text-sm font-medium" id="amount-label">

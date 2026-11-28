@@ -163,6 +163,22 @@ export async function setWaxPhoto(boxId: string, path: string | null): Promise<s
 }
 
 /**
+ * Sets or clears a shared wax's picture for everyone (admins only). The
+ * database function set_catalogue_photo is the gate: it refuses anyone not in
+ * app_admins, a wax that is not shared and a picture outside the wax's folder.
+ * The picture it replaces is removed from the bucket.
+ */
+export async function setCataloguePhoto(productId: string, path: string | null): Promise<string | null> {
+  const { supabase } = await signedIn();
+  const { data: replaced, error } = await supabase.rpc("set_catalogue_photo", { p_product: productId, p_path: path });
+  if (error) return error.message;
+  if (typeof replaced === "string" && replaced && replaced !== path) await supabase.storage.from("catalogue-photos").remove([replaced]);
+  revalidatePath("/wax-box");
+  refresh();
+  return null;
+}
+
+/**
  * Saves the skier's own snow range for a wax (user_snow_ranges), so plans can
  * compare it with the snow. The shared catalogue row is never changed; Row
  * Level Security keeps the range to this skier and to waxes they can see.

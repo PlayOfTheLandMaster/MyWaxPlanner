@@ -1,7 +1,8 @@
-// A wax container's photo, from the browser to the private wax-photos bucket:
-// shrunk to about 1200 px (so the list's thumbnails stay light), then uploaded
-// under the owner's own folder, which the bucket's policies insist on. Used by
-// a wax's Photo card and by Add a wax.
+// A wax container's photo, from the browser to a private bucket, shrunk to
+// about 1200 px first (so the list's thumbnails stay light). A skier's own
+// photo goes to wax-photos under their own folder (a wax's Photo card, Add a
+// wax); a shared wax's picture for everyone goes to catalogue-photos under the
+// wax's id, which only an admin may write. The buckets' policies insist on both.
 
 import { createClient } from "@/lib/supabase/client";
 
@@ -9,17 +10,34 @@ export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic
 const LONGEST = 1200;
 
 /** Uploads to <userId>/<folder>/<random>.jpg and returns the key, or an error to show. */
-export async function uploadWaxPhoto(file: File, userId: string, folder: string): Promise<{ path: string } | { error: string }> {
+export function uploadWaxPhoto(file: File, userId: string, folder: string): Promise<{ path: string } | { error: string }> {
+  return put("wax-photos", `${userId}/${folder}`, file, "photo");
+}
+
+/**
+ * A shared wax's picture, which only an admin may upload (the bucket's policies
+ * say so): <productId>/<random>.jpg in catalogue-photos.
+ */
+export function uploadCataloguePhoto(file: File, productId: string): Promise<{ path: string } | { error: string }> {
+  return put("catalogue-photos", productId, file, "picture");
+}
+
+/** Removes an uploaded picture for everyone that ended up unused. */
+export async function discardCataloguePhoto(path: string) {
+  await createClient().storage.from("catalogue-photos").remove([path]);
+}
+
+async function put(bucket: string, folder: string, file: File, word: string): Promise<{ path: string } | { error: string }> {
   if (!PHOTO_TYPES.includes(file.type) && !/\.(heic|heif)$/i.test(file.name)) return { error: "Only JPEG, PNG, WebP or HEIC photos." };
   const small = await shrink(file);
   const blob = small ?? file;
-  if (blob.size > 10 * 1024 * 1024) return { error: "That photo is over 10 MB." };
+  if (blob.size > 10 * 1024 * 1024) return { error: `That ${word} is over 10 MB.` };
   const ext = small ? "jpg" : file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-  const path = `${userId}/${folder}/${crypto.randomUUID()}.${ext}`;
+  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const up = await createClient()
-    .storage.from("wax-photos")
+    .storage.from(bucket)
     .upload(path, blob, { contentType: small ? "image/jpeg" : file.type || "image/jpeg" });
-  if (up.error) return { error: `Could not upload the photo: ${up.error.message}` };
+  if (up.error) return { error: `Could not upload the ${word}: ${up.error.message}` };
   return { path };
 }
 

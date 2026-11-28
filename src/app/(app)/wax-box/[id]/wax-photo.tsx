@@ -10,7 +10,20 @@ import { setWaxPhoto } from "../actions";
  * says so. setWaxPhoto records it on the box row and removes the photo it
  * replaces.
  */
-export function WaxPhoto({ boxId, userId, url, name }: { boxId: string; userId: string; url: string | null; name: string }) {
+export function WaxPhoto({
+  boxId,
+  userId,
+  url,
+  sharedUrl = null,
+  name,
+}: {
+  boxId: string;
+  userId: string;
+  url: string | null;
+  /** The shared wax's picture for everyone, shown until the skier adds their own. */
+  sharedUrl?: string | null;
+  name: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,10 +54,11 @@ export function WaxPhoto({ boxId, userId, url, name }: { boxId: string; userId: 
       <h2 id="wax-photo" className="font-semibold">
         Photo
       </h2>
-      {url && (
+      {(url ?? sharedUrl) && (
         // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
-        <img src={url} alt={`The ${name} container`} className="max-h-72 w-full rounded-lg bg-tile object-contain" />
+        <img src={(url ?? sharedUrl)!} alt={`The ${name} container`} className="max-h-72 w-full rounded-lg bg-tile object-contain" />
       )}
+      {!url && sharedUrl && <p className="text-sm text-muted">The shared list&apos;s picture. Add your own to show yours instead.</p>}
       <div className="grid grid-cols-2 gap-2">
         <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm active:bg-tile">
           {busy ? "Uploading…" : url ? "Change photo" : "Add a photo"}
@@ -69,7 +83,7 @@ export function WaxPhoto({ boxId, userId, url, name }: { boxId: string; userId: 
           </button>
         )}
       </div>
-      {!url && !done && (
+      {!url && !sharedUrl && !done && (
         <p className="text-sm text-muted">Take one of the container, so you can spot it in the box. It shows beside the wax on the list.</p>
       )}
       {done && (

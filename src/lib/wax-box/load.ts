@@ -26,6 +26,8 @@ export type Product = {
   fluoro_status: FluoroStatus;
   iron_temp_c: number | null;
   brand: { name: string; temperature_basis: TemperatureBasis };
+  /** A shared wax's picture, set by an admin: <products.id>/<file> in the catalogue-photos bucket. */
+  photo_path?: string | null;
   /** The second range, for old or transformed snow (see lib/wax-box/old-snow.ts). */
   old_published_temp_min_c?: number | null;
   old_published_temp_max_c?: number | null;
@@ -49,7 +51,7 @@ export type BoxRow = {
 const PRODUCT_COLUMNS = `id, created_by, name, category, category_group, form, published_temp_min_c,
   published_temp_max_c, temp_min_c, temp_max_c, old_published_temp_min_c, old_published_temp_max_c,
   old_temp_min_c, old_temp_max_c, snow_types, humidity_bands, layer_roles,
-  fluoro_status, iron_temp_c, brand:brands!inner (name, temperature_basis)`;
+  fluoro_status, iron_temp_c, photo_path, brand:brands!inner (name, temperature_basis)`;
 
 /** The skier's own snow ranges, by wax id. Row Level Security returns only theirs. */
 export async function loadSnowRanges(supabase: SupabaseClient): Promise<Map<string, SnowRange>> {
@@ -129,6 +131,14 @@ export async function loadBrands(supabase: SupabaseClient): Promise<KnownBrand[]
     brands.push(b);
   }
   return brands;
+}
+
+/** Short-lived links to shared waxes' pictures (catalogue-photos), by storage key. */
+export async function cataloguePhotoUrls(supabase: SupabaseClient, paths: (string | null | undefined)[]): Promise<Map<string, string>> {
+  const keys = [...new Set(paths.filter((p): p is string => Boolean(p)))];
+  if (keys.length === 0) return new Map();
+  const { data } = await supabase.storage.from("catalogue-photos").createSignedUrls(keys, 3600);
+  return new Map((data ?? []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
 }
 
 /** Short-lived links to the box's wax photos, by storage key. Private bucket, so each is signed. */

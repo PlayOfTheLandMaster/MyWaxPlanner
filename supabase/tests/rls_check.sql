@@ -361,6 +361,36 @@ reset role;
 select pg_temp.expect((select count(*) from public.signup_invites) = 3,
   'someone who is not an admin cannot remove invitations');
 
+-- ------------------------------------------- pictures for everyone (catalogue)
+-- A shared wax's picture (migration 20261226000000): only an admin uploads it
+-- and points the wax at it, only on a shared wax, only in that wax's folder;
+-- everyone signed in can see it. A is the admin since the invitations section.
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name)
+  values ('catalogue-photos', '00000000-0000-0000-0000-0000000000c1/b.jpg')$$,
+  'someone who is not an admin cannot upload a picture for everyone');
+select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c1', null)$$,
+  'someone who is not an admin cannot set a picture for everyone');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into storage.objects (bucket_id, name)
+  values ('catalogue-photos', '00000000-0000-0000-0000-0000000000c1/a.jpg');
+select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c1/a.jpg');
+select pg_temp.expect((select photo_path from public.products where id = '00000000-0000-0000-0000-0000000000c1')
+                      = '00000000-0000-0000-0000-0000000000c1/a.jpg',
+  'an admin can give a shared wax a picture for everyone');
+select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c2', null)$$,
+  'an admin cannot give a typed-in wax a picture for everyone');
+select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c1',
+  '00000000-0000-0000-0000-0000000000c2/a.jpg')$$,
+  'a picture for everyone must be in its own wax''s folder');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from storage.objects
+                       where bucket_id = 'catalogue-photos' and name = '00000000-0000-0000-0000-0000000000c1/a.jpg') = 1,
+  'everyone signed in can see a picture for everyone');
+
 -- ---------------------------------------------------------------- anon
 reset role;
 select set_config('role', 'anon', true);

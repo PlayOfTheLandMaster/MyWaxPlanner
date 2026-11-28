@@ -97,6 +97,7 @@ export const GUIDE: GuideSection[] = [
       "To invite someone, open Account → Invitations, add their email address, then tap Copy link and send it to them.",
       "They open the link, tap New here? Create an account, and use the address you added. Any other address is refused.",
       "To share one of your waxing notes with every user, open it on Learn and tap Publish to all users. Unpublish takes it back.",
+      "To give a shared wax a picture for everyone, open it in your Wax box and use Picture for everyone. Use your own photo, not one from the maker's website. Everyone sees it when they search for the wax, and in their box until they add their own.",
     ],
   },
   {
