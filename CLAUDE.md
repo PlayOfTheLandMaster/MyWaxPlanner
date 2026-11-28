@@ -472,7 +472,10 @@ each time, so a change to it takes effect once merged.
 - **A skier is a round photo with the name under it, not a name bubble**
   (the owner's request), everywhere a skier is named or picked:
   `SkierAvatar`. With no photo, a person's outline; "Everyone" is a group
-  outline. A new place that names or picks a skier uses it too.
+  outline. Sizes are the owner's: 70 px (`md`: the picker, the Skis page, the
+  photo cards) and 50 px (`sm`: the banner, Today, the Account list), 25 %
+  bigger than first built; the name's width grows with them. On a 390 px
+  phone the picker fits two to a row, which is fine. A new place that names or picks a skier uses it too.
   `loadSkierContext` signs every skier's photo and the account holder's
   (`mePhoto`) once per request, so a screen never signs its own. The photos
   are private to the account (`skier-photos`, owner-folder policies like
