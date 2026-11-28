@@ -99,7 +99,7 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     // Swix's own instructions for its TST series, the waxes made for roto wool.
     match: /(short|long)-hair wool roto brush|wool roto brush/i,
     term: "Wool roto brush",
-    text: "A wool brush on a drill that puts a hard wax on without an iron; the short-hair kind (about 12 mm) is the one for this. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Keep it moving steadily: held in one spot it can overheat the base. Wear safety glasses.",
+    text: "A wool brush on a drill that puts a hard wax on without an iron; the short-hair kind (about 12 mm) is the one for this. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Do both twice. Keep it moving steadily: held in one spot it can overheat the base. Wear safety glasses.",
   },
   {
     match: /roto brush/i,

@@ -486,6 +486,12 @@ each time, so a change to it takes effect once merged.
 - **"Liquid glide", never "liquid wax" or "liquid glider"** (the owner's
   term) on every screen: the type's label, the How? heading, the glossary
   and the engine's words. The category key stays `liquid_glider`.
+- **No maker or model names in instructions** (the owner's rule): How?
+  explanations, glossary entries and the guide say what to do, not whose
+  product says so ("Do both twice", not "Swix says to do both twice"). The
+  maker's word belongs in the migration comment that records the source. A
+  plan's own steps still name the wax picked from the skier's box, since that
+  is which bottle or block to use.
 - **Learn → Glossary grows as words come up** (the owner's request, "start
   adding terms as they arise"). When a word confuses the owner, or a new
   screen, step or catalogue entry brings one in, add it to `WORDS` in

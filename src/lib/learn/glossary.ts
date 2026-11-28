@@ -14,7 +14,7 @@ export type Term = { term: string; text: string };
 const WORDS: Term[] = [
   {
     term: "Air temperature range",
-    text: "The range printed on most wax packaging (Swix, Vauhti, Toko and Rex print air temperatures). The app matches it with the forecast's air temperature, which is how most waxes are chosen.",
+    text: "The range printed on most wax packaging: most makers rate their waxes by air temperature. The app matches it with the forecast's air temperature, which is how most waxes are chosen.",
   },
   {
     term: "Snow temperature range",
@@ -102,7 +102,7 @@ const WORDS: Term[] = [
   },
   {
     term: "Fluoro (fluorocarbon)",
-    text: "Fluorinated wax (labelled LF for low or HF for high fluorocarbon) glides well on wet snow, but its chemicals persist in nature. It is banned in FIS and most national races, so the app never suggests it for a race.",
+    text: "Fluorinated wax (low- or high-fluoro) glides well on wet snow, but its chemicals persist in nature. It is banned in FIS and most national races, so the app never suggests it for a race.",
   },
   {
     term: "Iron temperature",
