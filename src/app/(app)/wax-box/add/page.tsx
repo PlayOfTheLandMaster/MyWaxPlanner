@@ -22,6 +22,8 @@ const KINDS = [
   { key: "solvent", label: "Cleaners" },
 ] as const;
 
+const SHOWN = 60;
+
 function addHref(q: string, kind: string) {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
@@ -80,7 +82,9 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
   // Nothing to find until there is something not already in the box.
   if (products.every((p) => inBox.has(p.id))) return null;
 
-  const results = searchWaxes(products, q, inBox, 20, group?.categories);
+  // Up to SHOWN results; "swix" + Grip alone is 29, and a cut-off list once hid every Swix hard wax behind its klisters.
+  const matches = searchWaxes(products, q, inBox, Infinity, group?.categories);
+  const results = matches.slice(0, SHOWN);
   // Shared waxes can carry a picture for everyone; it helps tell two "Polar"s apart.
   const pictures = await cataloguePhotoUrls(supabase, results.map((p) => p.photo_path));
 
@@ -126,6 +130,12 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
       {q && results.length === 0 && (
         <p className="text-sm text-muted">
           Nothing {group ? `in ${group.label.toLowerCase()} ` : ""}matches “{q}” — {group ? "try All, or " : ""}add it as a new wax below.
+        </p>
+      )}
+
+      {matches.length > results.length && (
+        <p className="text-sm text-muted">
+          Showing the first {results.length} of {matches.length}. Add a word to narrow it, such as a colour or a code.
         </p>
       )}
 
