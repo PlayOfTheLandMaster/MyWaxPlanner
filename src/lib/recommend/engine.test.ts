@@ -334,6 +334,33 @@ test("a wax made for roto wool goes on with the wool roto, in Swix's steps, when
   assert.ok(without.gaps.some((g) => g.text.startsWith("Roto brush, wool (short hair)")));
 });
 
+test("a nylon or horsehair roto brushes a liquid glide in place of the hand brush, never twice", () => {
+  const texts = (box: Candidate[], tools: Set<string>) =>
+    recommend(req({}), rules, box, [], [], tools).procedure.flatMap((s) => s.steps.map((x) => x.text));
+  const liquid = wax("Liquid", "hydrocarbon", -10, 0, { form: "liquid" });
+  const finish = (t: string[]) => t.filter((x) => x.startsWith("Finish with the roto brush")).length;
+
+  // Rotos only: cork it in, then the rotos; no hand horsehair, no second roto finish.
+  const rotos = texts([liquid], new Set([...allTools, "roto_brush:nylon", "roto_brush:horsehair"]));
+  const brush = rotos.find((x) => x.includes("the roto brush (nylon then horsehair), 5–6 passes each"));
+  assert.ok(brush, rotos.join("\n"));
+  assert.ok(!rotos.includes("Cork it in, then brush with horsehair."), "the roto replaces the hand brush");
+  assert.equal(finish(rotos), 0, "no roto finish on top");
+  assert.ok(howTo(brush!).some((h) => h.term === "Roto brush"));
+
+  // With a fleece: buff, then the roto and the wipe last; nothing after.
+  const fleece = texts([liquid], new Set([...allTools, "roto_brush:nylon", "roto_brush:fleece"]));
+  const wipe = fleece.find((x) => x.startsWith("Brush with the roto brush (nylon)") && x.endsWith("with fiberlene."));
+  assert.ok(wipe, fleece.join("\n"));
+  assert.ok(fleece.findIndex((x) => x.startsWith("Buff it in")) < fleece.indexOf(wipe!));
+  assert.ok(!fleece.some((x) => x.startsWith("Polish with the nylon brush")));
+  assert.equal(finish(fleece), 0);
+
+  // An ironed wax still ends with the roto finish.
+  const ironed = texts([wax("Hydro", "hydrocarbon", -10, 0)], new Set([...allTools, "roto_brush:nylon"]));
+  assert.equal(finish(ironed), 1, ironed.join("\n"));
+});
+
 test("a long-hair wool roto or a roto fleece buffs a liquid glide; the long wool polishes after a roto-wool wax", () => {
   const texts = (box: Candidate[], tools: Set<string>) =>
     recommend(req({}), rules, box, [], [], tools).procedure.flatMap((s) => s.steps.map((x) => x.text));

@@ -428,7 +428,14 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   const stiff = has("brush", "brass") ? "brass" : has("brush", "steel") ? "steel" : has("brush", "combi") ? "combi (metal side)" : null;
   const nylon = has("brush", "nylon") || has("brush", "combi");
   const horse = has("brush", "horsehair");
-  const roto = has("roto_brush", "nylon") || has("roto_brush", "horsehair");
+  const rotoNylon = has("roto_brush", "nylon");
+  const rotoHorse = has("roto_brush", "horsehair");
+  const roto = rotoNylon || rotoHorse;
+  const rotoPair = rotoNylon && rotoHorse ? "nylon then horsehair" : rotoNylon ? "nylon" : "horsehair";
+  // Wax layers a nylon or horsehair roto already brushed in their own steps (a liquid
+  // glide): the roto finish at the end is for the others, so it is not done twice.
+  let waxLayers = 0;
+  let rotoBrushed = 0;
   const cork = has("cork") || has("roto_brush", "cork");
   // Two wool roto brushes: short hair loads and applies a hard block (Swix's TS
   // Turbo steps); long hair polishes after a liquid glide or a block wax.
@@ -505,6 +512,7 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
       }
       case "base":
       case "temperature": {
+        waxLayers++;
         if (byWool(l)) {
           glide.push(...rotoWool(n));
           break;
@@ -520,7 +528,18 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
             text: `Buff it in with the ${buffer}: light to medium pressure, about 1,500–2,000 RPM, turning from tip to tail, along the whole base.`,
             tools: [woolLong ? "Roto brush, wool (long hair)" : fleece ? "Roto fleece" : "Roto brush, polishing"],
           });
-          glide.push({ text: `Polish with ${nylon ? "the nylon" : horse ? "the horsehair" : "a nylon"} brush, then wipe away the residue with fiberlene.`, tools: [] });
+          if (roto) {
+            // The roto brushes it out instead of a hand brush (the owner's call): never brushed twice.
+            glide.push({ text: `Brush with the roto brush (${rotoPair}), light pressure, moderate speed, tip to tail, then wipe away the residue with fiberlene.`, tools: ["Roto brush"] });
+            rotoBrushed++;
+          } else {
+            glide.push({ text: `Polish with ${nylon ? "the nylon" : horse ? "the horsehair" : "a nylon"} brush, then wipe away the residue with fiberlene.`, tools: [] });
+          }
+        } else if (liquid && roto && l.pick?.product.category !== "paste_glider") {
+          // A dried liquid glide brushed out with the nylon then horsehair roto, in place of the hand brush.
+          glide.push({ text: `Apply a thin, even coat of ${n}; let it dry completely, 10–15 minutes.`, tools: [] });
+          glide.push({ text: `${cork ? "Cork it in, then brush with" : "Brush with"} the roto brush (${rotoPair}), 5–6 passes each, light pressure, moderate speed, tip to tail.`, tools: ["Roto brush"] });
+          rotoBrushed++;
         } else if (liquid) {
           glide.push({ text: `Apply a thin, even coat of ${n}; let it dry 10–15 minutes.`, tools: [] });
           glide.push({ text: `${cork ? "Cork it in, then" : "Then"} ${horse || nylon ? `brush with ${horse ? "horsehair" : "nylon"}` : "polish with fibertex"}.`, tools: [] });
@@ -535,6 +554,7 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
       }
       case "top_coat":
       case "powder":
+        waxLayers++;
         if (byWool(l)) {
           glide.push(...rotoWool(n));
           break;
@@ -544,8 +564,8 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
     }
   }
 
-  if (roto && layers.some((l) => l.zone === "glide")) {
-    glide.push({ text: "Finish with the roto brush (nylon then horsehair), 5–6 passes each, at moderate speed, tip to tail.", tools: ["Roto brush"] });
+  if (roto && waxLayers > rotoBrushed) {
+    glide.push({ text: `Finish with the roto brush (${rotoPair}), 5–6 passes each, at moderate speed, tip to tail.`, tools: ["Roto brush"] });
   }
   if (warm && (req.conditions.snow_type === "wet" || req.conditions.snow_type === "transformed")) {
     glide.push(
