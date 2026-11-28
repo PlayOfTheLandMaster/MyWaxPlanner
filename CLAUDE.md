@@ -476,6 +476,12 @@ each time, so a change to it takes effect once merged.
   buff, nylon and fiberlene) in place of cork and horsehair; paste glide is
   left as it was. Say "felt applicator" in that step, not "cork": the word
   cork would pull in the Corking in How?.
+  A nylon or horsehair roto brushes a liquid glide **in place of** the hand
+  brush (the owner's call): cork, then the roto; or, after a buff, the roto
+  and the fiberlene wipe last. The roto finish at the end of the glide steps
+  is written only when some wax layer was not already brushed by the roto
+  (`waxLayers > rotoBrushed`), so no wax is brushed twice; it names only the
+  rotos owned.
 - **One technique, two zones: when the advice differs, write two entries.**
   The owner's wording for corking in glide wax is "Rub a clean cork (not used
   on grip wax)", but the same How? also showed under the kick-wax and
