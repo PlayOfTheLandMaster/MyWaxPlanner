@@ -201,7 +201,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   rather than adding a second way to ask the same question.
 - **Temperature ranges read warmer end first** ("−1 to −10 °C"), as wax
   packaging prints them: `formatRange`, the engine's reasons, the forecast
-  card and History's filter chip. Entry boxes stay From (colder) / To.
+  card and History's filter chip. Entry boxes stay From (colder) / To, but a
+  range typed the other way round, as the tin prints it, is turned round on
+  save (`colderFirst` in `lib/wax-box/ranges.ts`, in `formRecord`): refused as
+  "runs backwards", it cost the owner a wax and its photo. The catalogue CSV
+  still reports one, since there it is a mistake in a file.
 - **Venues the admin adds are shared; everyone else's are their own.** A
   trigger (`share_admin_venue`) clears `user_id` on an admin's insert, and a
   second insert policy allows exactly that. It follows the admin role, not an
@@ -230,6 +234,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `searchPlaces`; plain Node fetch ignores the proxy.
 
 ## Forms that take a moment
+
+- **A refused save is brought into view.** Add a wax says why just above its
+  button, at the foot of a long form; on the iPad that went unseen, the owner
+  added a photo and left, and nothing was saved. `WaxForm` scrolls the reason
+  into view each time and says "Not saved yet". A long form's error belongs
+  where the eye is, not only where the button is.
 
 - **A button that starts slow work says so and takes no more taps.**
   `ConfirmDelete` shows "Deleting…" and disables itself through

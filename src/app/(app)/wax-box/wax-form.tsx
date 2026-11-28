@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { WaxFormState } from "./actions";
 import { AddPhoto } from "./add-photo";
 import {
@@ -71,6 +71,13 @@ export function WaxForm({
   submitLabel: string;
 }) {
   const [state, action, pending] = useActionState<WaxFormState, FormData>(save, {});
+  // A refused save says why just above the button, at the foot of a long form, where
+  // on an iPad it went unseen: the owner added a photo and left, and nothing was saved.
+  // So the reason is brought into view each time a save is refused.
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (state.error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state]);
   const [brand, setBrand] = useState(initial?.brand ?? "");
   const [newBasis, setNewBasis] = useState<TemperatureBasis | "">("");
   // Editing opens the details, so nothing already saved is out of sight.
@@ -381,8 +388,8 @@ export function WaxForm({
       {photoUserId && <AddPhoto userId={photoUserId} />}
 
       {state.error && (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
+        <p ref={errorRef} role="alert" className="rounded-lg border border-danger px-3 py-2 text-sm text-danger">
+          Not saved yet: {state.error}
         </p>
       )}
 
