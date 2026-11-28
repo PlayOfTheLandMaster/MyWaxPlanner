@@ -67,11 +67,11 @@ export function VenueForm({ prefill, back }: { prefill: VenuePrefill; back: stri
       <div className="grid grid-cols-2 gap-3">
         <label className={label}>
           Latitude
-          <input name="latitude" inputMode="decimal" required value={lat} onChange={(e) => setLat(e.target.value)} placeholder="51.42540" className={field} />
+          <input name="latitude" type="number" step="any" required value={lat} onChange={(e) => setLat(e.target.value)} placeholder="51.42540" className={field} />
         </label>
         <label className={label}>
           Longitude
-          <input name="longitude" inputMode="decimal" required value={lon} onChange={(e) => setLon(e.target.value)} placeholder="-116.17730" className={field} />
+          <input name="longitude" type="number" step="any" required value={lon} onChange={(e) => setLon(e.target.value)} placeholder="-116.17730" className={field} />
         </label>
       </div>
       <label className={label}>

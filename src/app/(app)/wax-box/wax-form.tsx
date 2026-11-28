@@ -215,8 +215,8 @@ export function WaxForm({
             <span className="font-normal text-muted">From</span>
             <input
               name="published_temp_min_c"
-              inputMode="decimal"
-              placeholder="−12"
+              type="number"
+              step="any"
               defaultValue={num(initial?.published_temp_min_c)}
               className={field}
             />
@@ -225,13 +225,14 @@ export function WaxForm({
             <span className="font-normal text-muted">To</span>
             <input
               name="published_temp_max_c"
-              inputMode="decimal"
-              placeholder="−6"
+              type="number"
+              step="any"
               defaultValue={num(initial?.published_temp_max_c)}
               className={field}
             />
           </label>
         </div>
+        <p className="text-sm text-muted">For example −1 to −10, as on the packaging; either order is fine.</p>
       </fieldset>
 
       {basis === "air" && (
@@ -245,11 +246,11 @@ export function WaxForm({
           <div className="grid grid-cols-2 gap-3">
             <label className={label}>
               <span className="font-normal text-muted">From</span>
-              <input name="snow_temp_min_c" inputMode="decimal" defaultValue={num(initial?.temp_min_c)} className={field} />
+              <input name="snow_temp_min_c" type="number" step="any" defaultValue={num(initial?.temp_min_c)} className={field} />
             </label>
             <label className={label}>
               <span className="font-normal text-muted">To</span>
-              <input name="snow_temp_max_c" inputMode="decimal" defaultValue={num(initial?.temp_max_c)} className={field} />
+              <input name="snow_temp_max_c" type="number" step="any" defaultValue={num(initial?.temp_max_c)} className={field} />
             </label>
           </div>
         </fieldset>
@@ -270,11 +271,11 @@ export function WaxForm({
         <div className="grid grid-cols-2 gap-3">
           <label className={label}>
             <span className="font-normal text-muted">From{basis === "air" ? " (air)" : ""}</span>
-            <input name="old_published_temp_min_c" inputMode="decimal" placeholder="−10" defaultValue={num(initial?.old_published_temp_min_c ?? null)} className={field} />
+            <input name="old_published_temp_min_c" type="number" step="any" defaultValue={num(initial?.old_published_temp_min_c ?? null)} className={field} />
           </label>
           <label className={label}>
             <span className="font-normal text-muted">To{basis === "air" ? " (air)" : ""}</span>
-            <input name="old_published_temp_max_c" inputMode="decimal" placeholder="−3" defaultValue={num(initial?.old_published_temp_max_c ?? null)} className={field} />
+            <input name="old_published_temp_max_c" type="number" step="any" defaultValue={num(initial?.old_published_temp_max_c ?? null)} className={field} />
           </label>
         </div>
         {basis === "air" && (
@@ -283,11 +284,11 @@ export function WaxForm({
             <div className="grid grid-cols-2 gap-3">
               <label className={label}>
                 <span className="font-normal text-muted">From (snow)</span>
-                <input name="old_snow_temp_min_c" inputMode="decimal" defaultValue={num(initial?.old_temp_min_c ?? null)} className={field} />
+                <input name="old_snow_temp_min_c" type="number" step="any" defaultValue={num(initial?.old_temp_min_c ?? null)} className={field} />
               </label>
               <label className={label}>
                 <span className="font-normal text-muted">To (snow)</span>
-                <input name="old_snow_temp_max_c" inputMode="decimal" defaultValue={num(initial?.old_temp_max_c ?? null)} className={field} />
+                <input name="old_snow_temp_max_c" type="number" step="any" defaultValue={num(initial?.old_temp_max_c ?? null)} className={field} />
               </label>
             </div>
           </>

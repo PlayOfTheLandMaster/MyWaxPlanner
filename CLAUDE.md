@@ -426,6 +426,12 @@ each time, so a change to it takes effect once merged.
 - A `required` field the browser cannot show (the Classic/Skate radios are
   `sr-only`) blocks submit with no message at all: Save on Record a wax job
   "did nothing". Forms use `noValidate` and show the server's message instead.
+- **A box that can hold a minus is `type="number" step="any"` with no
+  `inputMode`.** On an iPhone `inputMode="decimal"` (or `numeric`) is a keypad
+  with no minus key, so a temperature below zero could not be typed in Add a
+  wax; the iPad shows the full keyboard for the same setting, which is why it
+  went unseen. Keep the keypad only for boxes that are never negative
+  (weights, lengths, iron temperatures).
 - `min-height` beats `height`, so `min-h-11` (44 px) on a select overruled the
   40 px pin and every pull-down stood 4 px taller than the text box beside it.
   The select rule in `globals.css` sets both. Measure a size in a browser
