@@ -446,6 +446,13 @@ each time, so a change to it takes effect once merged.
   test in `engine.test.ts` fails naming the step. Open for guided waxers,
   folded for experts; on the step list it sits outside the tick's label, so
   opening it never ticks the step.
+- **One technique, two zones: when the advice differs, write two entries.**
+  The owner's wording for corking in glide wax is "Rub a clean cork (not used
+  on grip wax)", but the same How? also showed under the kick-wax and
+  klister-cover steps, where it contradicted them. Those match "Corking in
+  (grip wax)" (a cork kept for grip wax) first, and `howTo` then skips the
+  glide one. Before rewording an explanation, check every step its pattern
+  matches (the engine's grip steps too), not only the one in front of you.
 - **Learn → Glossary grows as words come up** (the owner's request, "start
   adding terms as they arise"). When a word confuses the owner, or a new
   screen, step or catalogue entry brings one in, add it to `WORDS` in
@@ -455,6 +462,15 @@ each time, so a change to it takes effect once merged.
   How? is missing.
 
 ## Photos
+
+- **A skier is a round photo with the name under it, not a name bubble**
+  (the owner's request), everywhere a skier is named or picked:
+  `SkierAvatar`. With no photo, a person's outline; "Everyone" is a group
+  outline. A new place that names or picks a skier uses it too.
+  `loadSkierContext` signs every skier's photo and the account holder's
+  (`mePhoto`) once per request, so a screen never signs its own. The photos
+  are private to the account (`skier-photos`, owner-folder policies like
+  wax-photos): a coach's athletes are children as often as not.
 
 - **A photo preview is capped by the screen, not by a fixed height.** Wax
   photos are tall portrait shots of bottles, and a `max-h-48` (192 px) or

@@ -182,6 +182,21 @@ select pg_temp.expect_error(
   $$update public.user_products set photo_path = '00000000-0000-0000-0000-00000000000b/a1/wax.jpg'
     where id = '00000000-0000-0000-0000-0000000000a1'$$,
   'a wax photo must sit in its owner''s own folder');
+-- Skier photos (20261229000000): the account's own folder only, both ways.
+insert into storage.objects (bucket_id, name)
+  values ('skier-photos', '00000000-0000-0000-0000-00000000000a/me/a.jpg');
+update public.profiles set photo_path = '00000000-0000-0000-0000-00000000000a/me/a.jpg'
+  where id = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect((select photo_path from public.profiles where id = '00000000-0000-0000-0000-00000000000a') is not null,
+  'A can give themselves a photo');
+select pg_temp.expect_error(
+  $$insert into storage.objects (bucket_id, name)
+    values ('skier-photos', '00000000-0000-0000-0000-00000000000b/me/b.jpg')$$,
+  'A cannot upload into B''s skier photo folder');
+select pg_temp.expect_error(
+  $$update public.profiles set photo_path = '00000000-0000-0000-0000-00000000000b/me/b.jpg'
+    where id = '00000000-0000-0000-0000-00000000000a'$$,
+  'a skier photo must sit in its owner''s own folder');
 with t as (update public.venues set name = 'Mine now'
            where id = '00000000-0000-0000-0000-0000000000d0' returning 1)
 select pg_temp.expect((select count(*) from t) = 0, 'A cannot edit a shared venue');
@@ -250,6 +265,9 @@ select pg_temp.expect(
   and exists (select 1 from public.venues where id = '00000000-0000-0000-0000-0000000000d0'),
   'B sees the shared venue but not A''s private one');
 
+select pg_temp.expect((select count(*) from storage.objects where bucket_id = 'skier-photos'
+                       and name like '00000000-0000-0000-0000-00000000000a/%') = 0,
+  'B cannot see A''s skier photos');
 -- Writing into A's rows: RLS makes them invisible, so updates touch nothing.
 with t as (update public.skis set name = 'stolen' returning 1)
 select pg_temp.expect((select count(*) from t) = 0, 'B cannot rename A''s ski');

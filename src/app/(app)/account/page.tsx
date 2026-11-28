@@ -8,7 +8,9 @@ import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser } from "@/lib/auth/current-user";
 import { loadVenues } from "@/lib/venues/load";
-import { loadSkiers } from "@/lib/skiers/load";
+import { loadSkierContext } from "@/lib/skiers/current";
+import { SkierAvatar } from "@/components/skier-avatar";
+import { SkierPhoto } from "@/components/skier-photo";
 import { signOut } from "../../login/actions";
 import { SettingsForm } from "./settings-form";
 import { SkierForm } from "./skier-form";
@@ -45,13 +47,15 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
 async function Account({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
   const start = (await searchParams).start;
   const supabase = await createClient();
-  const [user, venues, skiers, profile, skis] = await Promise.all([
+  const [user, venues, who, profile, skis] = await Promise.all([
     currentUser(),
     loadVenues(supabase),
-    loadSkiers(supabase),
+    // The skiers with their photos signed, and the account holder's photo.
+    loadSkierContext(),
     supabase.from("profiles").select("home_venue_id, default_mode, waxing_style, season_start_month, first_name, last_initial, birth_year, birth_month, weight_kg").maybeSingle(),
     supabase.from("skis").select("skier_id"),
   ]);
+  const skiers = who.skiers;
   const pairs = (id: string | null) => (skis.data ?? []).filter((k) => k.skier_id === id).length;
   const plural = (n: number) => `${n} ${n === 1 ? "pair" : "pairs"}`;
   const me: Body = {
@@ -101,9 +105,12 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </p>
         <ul className="my-3 flex flex-col divide-y divide-line">
           <li className="flex min-h-11 items-center justify-between gap-3">
-            <span>
+            <span className="flex min-w-0 items-center gap-3">
+              <SkierAvatar name="" photo={who.mePhoto} size="sm" />
+              <span>
               {displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)}{" "}
               <span className="text-sm text-muted">· {[plural(pairs(null)), describeBody(me)].filter(Boolean).join(" · ")}</span>
+              </span>
             </span>
             <span className="flex shrink-0 gap-4 text-sm">
               <a href="#prefs" className="inline-flex min-h-11 items-center text-link underline">
@@ -116,9 +123,12 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           </li>
           {skiers.map((k) => (
             <li key={k.id} className="flex min-h-11 items-center justify-between gap-3">
-              <Link href={`/account/skiers/${k.id}`} className="min-w-0 py-2">
-                <span className="block truncate font-medium">{k.name}</span>
-                <span className="block truncate text-sm text-muted">{[plural(pairs(k.id)), describeBody(k), k.notes].filter(Boolean).join(" · ")}</span>
+              <Link href={`/account/skiers/${k.id}`} className="flex min-w-0 items-center gap-3 py-2">
+                <SkierAvatar name="" photo={k.photo_url} size="sm" />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{k.name}</span>
+                  <span className="block truncate text-sm text-muted">{[plural(pairs(k.id)), describeBody(k), k.notes].filter(Boolean).join(" · ")}</span>
+                </span>
               </Link>
               {/* The name opens the editor too; "Edit" says so out loud. */}
               <span className="flex shrink-0 gap-4 text-sm">
@@ -145,6 +155,12 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         <h2 id="prefs" className="mb-3 scroll-mt-4 font-semibold">
           Your Preferences
         </h2>
+        {/* Your own photo, shown with your name wherever you pick whose skis. */}
+        {user && (
+          <div className="mb-4">
+            <SkierPhoto who="me" userId={user.id} name={who.me} url={who.mePhoto} />
+          </div>
+        )}
         <SettingsForm
           venues={venues.map((v) => ({ id: v.id, name: v.name }))}
           home={(profile.data?.home_venue_id as string | null) ?? null}

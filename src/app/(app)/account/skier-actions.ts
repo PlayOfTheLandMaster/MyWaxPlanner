@@ -53,3 +53,27 @@ export async function deleteSkier(id: string) {
   revalidatePath("/account");
   redirect("/account");
 }
+
+/**
+ * Sets or clears a skier's photo, or the account holder's ("me"). The photo
+ * was uploaded by the browser to <user>/<skier id or "me">/<file> in the
+ * private skier-photos bucket; the one it replaces is removed. RLS keeps both
+ * the row and the folder to this account.
+ */
+export async function setSkierPhoto(who: string, path: string | null): Promise<string | null> {
+  const { supabase, userId } = await signedIn();
+  if (path !== null && !path.startsWith(`${userId}/${who}/`)) return "That photo is not in your folder.";
+  const read = who === "me" ? supabase.from("profiles").select("photo_path").eq("id", userId) : supabase.from("skiers").select("photo_path").eq("id", who);
+  const { data: row, error } = await read.maybeSingle();
+  if (error || !row) return "That skier is no longer on your account.";
+  const write =
+    who === "me"
+      ? supabase.from("profiles").update({ photo_path: path }).eq("id", userId).select("id")
+      : supabase.from("skiers").update({ photo_path: path }).eq("id", who).select("id");
+  const { data: saved, error: saveError } = await write;
+  if (saveError) return `Could not save the photo: ${saveError.message}`;
+  if (!saved?.length) return "Could not save the photo. Reload the page and try again.";
+  if (row.photo_path && row.photo_path !== path) await supabase.storage.from("skier-photos").remove([row.photo_path as string]);
+  revalidatePath("/", "layout");
+  return null;
+}

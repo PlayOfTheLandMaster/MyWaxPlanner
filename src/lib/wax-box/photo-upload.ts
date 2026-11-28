@@ -22,6 +22,16 @@ export function uploadCataloguePhoto(file: File, productId: string): Promise<{ p
   return put("catalogue-photos", productId, file, "picture");
 }
 
+/** A skier's photo, or the account holder's ("me"): <userId>/<who>/<random>.jpg in skier-photos. */
+export function uploadSkierPhoto(file: File, userId: string, who: string): Promise<{ path: string } | { error: string }> {
+  return put("skier-photos", `${userId}/${who}`, file, "photo");
+}
+
+/** Removes an uploaded skier photo that ended up unused. */
+export async function discardSkierPhoto(path: string) {
+  await createClient().storage.from("skier-photos").remove([path]);
+}
+
 /** Removes an uploaded picture for everyone that ended up unused. */
 export async function discardCataloguePhoto(path: string) {
   await createClient().storage.from("catalogue-photos").remove([path]);

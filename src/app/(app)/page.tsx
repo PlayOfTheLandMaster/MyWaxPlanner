@@ -1,4 +1,5 @@
 import { Suspense, cache } from "react";
+import { SkierAvatar } from "@/components/skier-avatar";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -111,13 +112,14 @@ async function Today() {
           Record a wax job) has the picker. The mode is the account holder's,
           set in Account, so the pill leads there. */}
       <p className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent bg-tile px-3 py-1 font-semibold">
-          <svg viewBox="0 0 24 24" aria-hidden className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-          </svg>
-          {who.current ? `Waxing for ${who.current.name}` : who.me === FALLBACK ? "My skis" : who.me}
-        </span>
+        {/* Who is being waxed for: their photo (or an outline) with the name under it. */}
+        <span className="text-muted">Waxing for</span>
+        <SkierAvatar
+          name={who.current ? who.current.name : who.me === FALLBACK ? "My skis" : who.me}
+          photo={who.current ? who.current.photo_url : who.mePhoto}
+          size="sm"
+          selected
+        />
         <Link
           href="/account"
           className="inline-flex min-h-11 items-center"
