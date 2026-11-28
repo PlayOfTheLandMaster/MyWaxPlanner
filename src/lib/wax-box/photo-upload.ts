@@ -5,6 +5,7 @@
 // wax's id, which only an admin may write. The buckets' policies insist on both.
 
 import { createClient } from "@/lib/supabase/client";
+import { exifOrientation, orientedDraw } from "./orientation";
 
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 const LONGEST = 1200;
@@ -56,15 +57,49 @@ export async function discardWaxPhoto(path: string) {
   await createClient().storage.from("wax-photos").remove([path]);
 }
 
-/** The photo as a JPEG no longer than LONGEST px, or null if the browser cannot read it (then the original goes up). */
+// A 2 × 1 JPEG tagged "turn 90°": if this browser hands it back 1 × 2, it turns
+// photos itself and the app must not turn them again.
+const PROBE =
+  "/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDFoooryz7w/9k=";
+
+let turnsItself: Promise<boolean> | null = null;
+function browserTurnsPhotos(): Promise<boolean> {
+  turnsItself ??= (async () => {
+    try {
+      const bytes = Uint8Array.from(atob(PROBE), (c) => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }), { imageOrientation: "from-image" });
+      const turned = bitmap.width === 1 && bitmap.height === 2;
+      bitmap.close();
+      return turned;
+    } catch {
+      return true; // cannot tell: leave the photo as the browser draws it
+    }
+  })();
+  return turnsItself;
+}
+
+/**
+ * The photo as an upright JPEG no longer than LONGEST px, or null if the
+ * browser cannot read it (then the original goes up, tag and all, and every
+ * browser shows that one the right way up).
+ */
 async function shrink(file: File): Promise<Blob | null> {
   try {
-    const bitmap = await createImageBitmap(file);
+    const [bitmap, tag, turns] = await Promise.all([
+      createImageBitmap(file, { imageOrientation: "from-image" }),
+      file.slice(0, 256 * 1024).arrayBuffer().then((b) => exifOrientation(new Uint8Array(b))),
+      browserTurnsPhotos(),
+    ]);
     const scale = Math.min(1, LONGEST / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+    const draw = orientedDraw(turns ? 1 : tag, w, h);
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    canvas.width = draw.width;
+    canvas.height = draw.height;
+    const ctx = canvas.getContext("2d");
+    ctx?.setTransform(...draw.transform);
+    ctx?.drawImage(bitmap, 0, 0, w, h);
     bitmap.close();
     return await new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/jpeg", 0.85));
   } catch {
