@@ -459,6 +459,12 @@ each time, so a change to it takes effect once merged.
   cleaning wax (`base_prep`, not liquid); a liquid cleaner is wiped on and
   left to dry. Check the picked product's category and form before writing a
   wax step, as the glide layer already does for liquids.
+- **How a wax goes on is the maker's, and lives on the wax** (`roto_wool`,
+  set by migration from the maker's word): Swix makes its TS Turbo blocks
+  for the wool roto brush, no iron, and the owner supplied Swix's steps
+  (load at about 1500 RPM, run tip to tail with light pressure, both twice).
+  Never infer it from a name. A skier without the brush gets the usual steps
+  and the brush as missing, never a plan that cannot be followed.
 - **One technique, two zones: when the advice differs, write two entries.**
   The owner's wording for corking in glide wax is "Rub a clean cork (not used
   on grip wax)", but the same How? also showed under the kick-wax and

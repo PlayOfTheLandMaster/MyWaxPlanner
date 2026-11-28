@@ -263,13 +263,14 @@ test("a recreational box of liquid glides gets a glide wax (rule 20261228000000)
 // ---------------------------------------------------------------- How?
 test("every step that uses a waxing technique has a How? explanation", () => {
   const everyTool = new Set([
-    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "brush:steel",
+    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "roto_brush:wool", "brush:steel",
   ]);
   const box = [
     wax("Base prep", "base_prep", -10, 0), wax("Cleaner", "base_cleaner", null, null), wax("Hydro", "hydrocarbon", -10, 0),
     wax("Synth", "synthetic", -10, 0), wax("Liquid", "liquid_glider", -10, 0, { form: "liquid" }), wax("Top", "top_coat", -10, 0),
     wax("Powder", "powder", -10, 0, { form: "powder" }), wax("Binder", "binder", -15, 0), wax("Hard", "hardwax", -12, 0),
     wax("Klister", "klister", -10, 2, { form: "tube" }), wax("Skin", "skin_care", null, null, { form: "liquid" }),
+    wax("Turbo", "synthetic", -12, -4, { roto_wool: true }),
   ];
   const cases: Partial<Request & { snow: number; type: Request["conditions"]["snow_type"] }>[] = [
     {}, { mode: "race" }, { mode: "race", type: "transformed" }, { snow: -1, type: "wet" },
@@ -313,4 +314,22 @@ test("a liquid base cleaner is wiped on, never hot scraped; a cleaning wax still
   assert.ok(!withCleaner.some((t) => /hot scrape/i.test(t) && /CLEAN & GLIDE/.test(t)), "never ironed or scraped");
   const withWax = steps([softWax, wax("Synth", "synthetic", -10, 0)]);
   assert.ok(withWax.some((t) => t.startsWith("Hot scrape: iron in Brand Base Prep")), withWax.join("\n"));
+});
+
+test("a wax made for roto wool goes on with the wool roto, in Swix's steps, when the skier has one", () => {
+  const turbo = wax("TS6 Turbo Blue", "synthetic", -12, -4, { roto_wool: true, brand: { name: "Swix", temperature_basis: "snow" } });
+  const plan = (tools: Set<string>) => recommend(req({ mode: "race" }), rules, [turbo], [], [], tools);
+  const texts = (r: ReturnType<typeof plan>) => r.procedure.flatMap((s) => s.steps.map((x) => x.text));
+
+  const withWool = plan(new Set([...allTools, "roto_brush:wool"]));
+  const t = texts(withWool);
+  assert.ok(t.some((x) => x.startsWith("Load the wool roto brush: touch the block of Swix TS6 Turbo Blue")), t.join("\n"));
+  assert.ok(t.includes("Repeat both steps twice."));
+  assert.ok(!t.some((x) => /iron it in/.test(x) && /Turbo/.test(x)), "no iron for a roto-wool wax");
+  assert.deepEqual(howTo(t.find((x) => x.startsWith("Load the wool"))!).map((h) => h.term), ["Wool roto brush"]);
+
+  // Without the brush: the usual way, and the brush named as missing.
+  const without = plan(allTools);
+  assert.ok(texts(without).some((x) => /iron it in/.test(x)));
+  assert.ok(without.gaps.some((g) => g.text.startsWith("Roto brush, wool")));
 });

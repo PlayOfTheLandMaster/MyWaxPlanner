@@ -74,6 +74,12 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     text: "Run the rounded edge of the groove scraper down the groove in the middle of the base, tip to tail, to lift the wax out of it.",
   },
   {
+    // Swix's own instructions for its TST series, the waxes made for roto wool.
+    match: /wool roto brush/i,
+    term: "Wool roto brush",
+    text: "A soft wool brush on a drill that puts a hard wax on without an iron. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Wear safety glasses.",
+  },
+  {
     match: /roto brush/i,
     term: "Roto brush",
     text: "Fit the brush to a drill, hold it lightly against the base and move tip to tail at walking pace, with the brush turning toward the tail. Wear safety glasses: wax dust flies.",
@@ -143,6 +149,8 @@ export function howTo(step: string): How[] {
   const roto = /roto brush/i.test(step);
   for (const h of HOWS) {
     if (roto && (h.term === "Nylon brush" || h.term === "Horsehair brush")) continue;
+    // A wool roto step gets the wool explanation, not the nylon/horsehair one.
+    if (h.term === "Roto brush" && seen.has("Wool roto brush")) continue;
     // A grip-wax step gets the grip cork only, never the glide one.
     if (h.term === "Corking in" && seen.has("Corking in (grip wax)")) continue;
     if (h.match.test(step) && !seen.has(h.term)) {

@@ -430,6 +430,15 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   const horse = has("brush", "horsehair");
   const roto = has("roto_brush", "nylon") || has("roto_brush", "horsehair");
   const cork = has("cork") || has("roto_brush", "cork");
+  const wool = has("roto_brush", "wool");
+  // A wax made for roto wool (Swix TS Turbo), in Swix's own steps: no iron, no scraping.
+  const rotoWool = (n: string): Step[] => [
+    { text: `Load the wool roto brush: touch the block of ${n} to the spinning brush (about 1500 RPM) for a few seconds.`, tools: ["Roto brush, wool"] },
+    { text: "Run the wool roto brush along the base with light pressure (about 1500 RPM), back and forth from tip to tail.", tools: ["Roto brush, wool"] },
+    { text: "Repeat both steps twice.", tools: [] },
+  ];
+  // Made for roto wool, and the skier owns the brush; otherwise the brush is named as missing and the wax goes on the usual way.
+  const byWool = (l: LayerPlan) => !!l.pick?.product.roto_wool && need("Roto brush, wool", wool);
   const fibertex = has("fibertex");
   const profile = has("profile") || has("vise");
   const heat = has("heat_gun");
@@ -484,6 +493,10 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
       }
       case "base":
       case "temperature": {
+        if (byWool(l)) {
+          glide.push(...rotoWool(n));
+          break;
+        }
         const liquid = l.pick?.product.form === "liquid" || l.pick?.product.category === "liquid_glider" || l.pick?.product.category === "paste_glider";
         if (liquid) {
           glide.push({ text: `Apply a thin, even coat of ${n}; let it dry 10–15 minutes.`, tools: [] });
@@ -499,6 +512,10 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
       }
       case "top_coat":
       case "powder":
+        if (byWool(l)) {
+          glide.push(...rotoWool(n));
+          break;
+        }
         glide.push({ text: `Top coat: apply ${n} thinly, let it dry, ${cork ? "cork it in, " : ""}then ${horse ? "horsehair" : "nylon"} brush and ${fibertex ? "polish with fibertex" : "finish with a light brush"}.`, tools: [] });
         break;
     }
