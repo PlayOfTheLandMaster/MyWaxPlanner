@@ -468,14 +468,20 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   for (const l of layers.filter((x) => x.zone === "glide")) {
     const n = name(l);
     switch (l.role) {
-      case "cleaning":
-        if (need("Wax iron", iron)) {
+      case "cleaning": {
+        // A hot scrape is for a soft cleaning WAX (base prep). A liquid cleaner such as
+        // Vauhti Clean & Glide is wiped on and left to dry: never ironed or scraped (the
+        // owner caught "Hot scrape: iron in CLEAN & GLIDE"). With nothing picked, the
+        // layer's first category decides.
+        const waxToScrape = l.pick ? l.pick.product.category === "base_prep" && l.pick.product.form !== "liquid" : l.categories[0] === "base_prep";
+        if (waxToScrape && need("Wax iron", iron)) {
           glide.push({ text: `Hot scrape: iron in ${n} at ${ironTemp(l, 120)} °C and scrape it off while still warm, to lift dirt and old wax.`, tools: ["Wax iron", "Plexi scraper"] });
         } else {
           glide.push({ text: `Clean the base with ${n}, then let it dry 10 minutes.`, tools: [] });
         }
         if (stiff) glide.push({ text: `Open the structure with the ${stiff} brush, tip to tail.`, tools: ["Metal brush"] });
         break;
+      }
       case "base":
       case "temperature": {
         const liquid = l.pick?.product.form === "liquid" || l.pick?.product.category === "liquid_glider" || l.pick?.product.category === "paste_glider";
