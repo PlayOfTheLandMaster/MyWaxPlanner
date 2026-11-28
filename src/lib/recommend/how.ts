@@ -80,6 +80,11 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     text: "Once the liquid glide is completely dry, run the spinning brush or fleece along the base with light to medium pressure, the drill turning from tip to tail. The gentle friction heat bonds a thin film of wax into the base for a more durable finish, buffs away the hazy residue left as the solvent dries, and leaves the structure open so water drains away. Too much pressure or speed can glaze the base. Keep one brush or fleece for each wax family, so waxes don't mix. Some waxers skip this and just brush; it is optional.",
   },
   {
+    match: /polishing roto brush/i,
+    term: "Polishing roto brush",
+    text: "A soft roto brush for a drill, used like the long-hair wool roto or a roto fleece to buff a dried liquid glide into the base and polish it. Light pressure, tip to tail; wear safety glasses.",
+  },
+  {
     match: /roto fleece/i,
     term: "Roto fleece",
     text: "A soft fleece roller for a drill, used like the long-hair wool roto to buff a dried liquid glide into the base. Light pressure, tip to tail; wear safety glasses.",
@@ -175,7 +180,7 @@ export function howTo(step: string): How[] {
     // step gets the long-hair one only, and a polish after corking keeps the cork too.
     if (h.term === "Roto brush" && (seen.has("Wool roto brush") || seen.has("Long-hair wool roto brush"))) continue;
     if (h.term === "Wool roto brush" && seen.has("Long-hair wool roto brush")) continue;
-    if (h.term === "Roto brush" && seen.has("Roto fleece")) continue;
+    if (h.term === "Roto brush" && (seen.has("Roto fleece") || seen.has("Polishing roto brush"))) continue;
     // A grip-wax step gets the grip cork only, never the glide one.
     if (h.term === "Corking in" && seen.has("Corking in (grip wax)")) continue;
     if (h.match.test(step) && !seen.has(h.term)) {

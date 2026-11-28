@@ -435,6 +435,8 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   const woolShort = has("roto_brush", "wool");
   const woolLong = has("roto_brush", "wool_long");
   const fleece = has("roto_brush", "fleece");
+  // A polishing roto buffs like the long-hair wool and the fleece (the owner's call).
+  const polishingRoto = has("roto_brush", "polishing");
   const wool = woolShort || woolLong;
   const woolBrush = woolShort ? "short-hair wool roto brush" : "long-hair wool roto brush";
   const woolPolish: Step = {
@@ -508,7 +510,7 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
           break;
         }
         const liquid = l.pick?.product.form === "liquid" || l.pick?.product.category === "liquid_glider" || l.pick?.product.category === "paste_glider";
-        const buffer = woolLong ? "long-hair wool roto brush" : fleece ? "roto fleece" : null;
+        const buffer = woolLong ? "long-hair wool roto brush" : fleece ? "roto fleece" : polishingRoto ? "polishing roto brush" : null;
         if (liquid && buffer && l.pick?.product.category !== "paste_glider") {
           // A liquid glide buffed in with a long-hair wool roto or a roto fleece (the owner's
           // research; Swix School's "Apply Swix HS liquid glider using roto fleece"): dry fully,
@@ -516,7 +518,7 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
           glide.push({ text: `Apply a thin, even coat of ${n} with a felt applicator; let it dry completely, 10–20 minutes.`, tools: [] });
           glide.push({
             text: `Buff it in with the ${buffer}: light to medium pressure, about 1,500–2,000 RPM, turning from tip to tail, along the whole base.`,
-            tools: [woolLong ? "Roto brush, wool (long hair)" : "Roto fleece"],
+            tools: [woolLong ? "Roto brush, wool (long hair)" : fleece ? "Roto fleece" : "Roto brush, polishing"],
           });
           glide.push({ text: `Polish with ${nylon ? "the nylon" : horse ? "the horsehair" : "a nylon"} brush, then wipe away the residue with fiberlene.`, tools: [] });
         } else if (liquid) {

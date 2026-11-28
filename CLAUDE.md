@@ -470,7 +470,9 @@ each time, so a change to it takes effect once merged.
   20 mm) polishes, after a liquid glide in place of horsehair and after a
   roto-wool wax when both are owned. The shop figures are worded as guidance;
   the 1500 RPM for applying is Swix's own. A roto fleece (`fleece`,
-  `20261232000000`) or the long-hair wool buffs a liquid glide (dry fully,
+  `20261232000000`), the long-hair wool or the polishing roto (`polishing`, in
+  the tools since the start, unused until the owner asked) buffs a liquid
+  glide (dry fully,
   buff, nylon and fiberlene) in place of cork and horsehair; paste glide is
   left as it was. Say "felt applicator" in that step, not "cork": the word
   cork would pull in the Corking in How?.
