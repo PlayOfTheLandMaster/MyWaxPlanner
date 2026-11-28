@@ -40,3 +40,9 @@ test("waxes already in the box are left out", () => {
 test("an empty search finds nothing rather than everything", () => {
   assert.deepEqual(searchWaxes(all, "   ", new Set()), []);
 });
+
+test("a group narrows the search to its types", () => {
+  assert.deepEqual(ids(searchWaxes(all, "swix", new Set(), 20, ["klister", "hardwax"])), ["3", "1"]);
+  assert.deepEqual(ids(searchWaxes(all, "swix", new Set(), 20, ["hydrocarbon"])), []);
+  assert.deepEqual(ids(searchWaxes(all, "ultra", new Set(), 20, ["hydrocarbon"])), ["4"]);
+});
