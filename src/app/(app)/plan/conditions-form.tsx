@@ -43,7 +43,6 @@ export function ConditionsForm({
     new_snow_cm: w.new_snow_cm,
     sky: w.sky,
     wind_kmh: w.wind_kmh,
-    snow_temp_estimate: w.snow_temp_c,
   };
 
   return (
@@ -61,6 +60,8 @@ export function ConditionsForm({
       {/* The snow is checked once a day on Today (Today's Skiing Conditions);
           every plan that day at this venue uses it, so it is not asked again. */}
       <input type="hidden" name="snow_temp_c" value={snow.snow_temp_c} />
+      {/* A reading typed on Today, not the forecast's estimate: only then are waxes matched on snow. */}
+      <input type="hidden" name="snow_temp_measured" value={check?.measured ? "1" : ""} />
       <input type="hidden" name="snow_humidity_band" value={snow.snow_humidity_band} />
       <input type="hidden" name="snow_type" value={snow.snow_type} />
       <input type="hidden" name="track" value={snow.track ?? ""} />

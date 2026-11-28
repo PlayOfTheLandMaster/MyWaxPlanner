@@ -23,11 +23,14 @@ export type SnowInitial = { snow_temp_c: number; snow_humidity_band: HumidityBan
 export function SnowCheckForm({
   venueId,
   day,
+  estimate,
   initial,
   saved,
 }: {
   venueId: string;
   day: string;
+  /** The forecast's snow estimate the card was filled from: a saved temperature that differs is a reading. */
+  estimate: number;
   initial: SnowInitial;
   /** True when today's conditions are saved; Clear then removes them. */
   saved: boolean;
@@ -58,7 +61,11 @@ export function SnowCheckForm({
     <form ref={formRef} action={action} className="flex flex-col gap-4">
       <input type="hidden" name="venue_id" value={venueId} />
       <input type="hidden" name="day" value={day} />
-      <SnowFields initial={initial} />
+      <input type="hidden" name="snow_temp_estimate" value={estimate} />
+      <SnowFields
+        initial={initial}
+        tempHint="Estimate. If you measured it, type your reading: waxes that have a snow range are then matched on snow, the rest on air."
+      />
       {state.error && (
         <p role="alert" className="text-sm text-danger">
           {state.error}
@@ -103,13 +110,20 @@ export function SnowCheckForm({
  * track. Today's Skiing Conditions and "How did it go?" (when the snow was
  * different from the forecast) ask the same questions in the same words.
  */
-export function SnowFields({ initial }: { initial: SnowInitial }) {
+export function SnowFields({
+  initial,
+  tempHint = "Estimate, change it if you measured it.",
+}: {
+  initial: SnowInitial;
+  /** Today's card says what a measured reading changes; the rating step needs only the plain hint. */
+  tempHint?: string;
+}) {
   return (
     <>
       <label className={label}>
         Snow temperature, °C
         <input name="snow_temp_c" inputMode="decimal" defaultValue={initial.snow_temp_c} className={field} />
-        <span className="font-normal text-muted">Estimate, change it if you measured it.</span>
+        <span className="font-normal text-muted">{tempHint}</span>
       </label>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">Snowball test — squeeze a handful</legend>

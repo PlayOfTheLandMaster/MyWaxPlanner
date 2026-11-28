@@ -46,3 +46,19 @@ test("Record a wax job waits for a location and today's conditions", () => {
   assert.equal(recordBlocker("v1", check, "2026-11-19"), "conditions"); // yesterday's check
   assert.equal(recordBlocker("v1", check, "2026-11-18"), null);
 });
+
+test("a snow temperature is a reading only when it differs from the estimate the card showed", () => {
+  const read = (temp: string, estimate?: string) => {
+    const r = readSnowForm(
+      form({ snow_temp_c: temp, snow_humidity_band: "mid", snow_type: "fine_grained", ...(estimate === undefined ? {} : { snow_temp_estimate: estimate }) }),
+      where,
+      now,
+    );
+    return "check" in r ? r.check.measured : "error";
+  };
+  assert.equal(read("-3", "-3"), false, "the estimate kept");
+  assert.equal(read("-5", "-3"), true, "a reading typed in");
+  assert.equal(read("−3,0", "-3"), false, "the same number written differently");
+  assert.equal(read("-5"), false, "no estimate sent: not counted as measured");
+  assert.equal(readSnowCheck({ day: "2026-11-17", venue_id: "v", snow_temp_c: -3, snow_humidity_band: "mid", snow_type: "icy" })?.measured, false, "an older saved check");
+});

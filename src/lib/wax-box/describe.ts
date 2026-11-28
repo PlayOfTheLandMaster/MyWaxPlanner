@@ -15,9 +15,10 @@ type Ranged = {
 };
 
 /**
- * The temperature line for a wax: its snow range, which is what recommendations
- * compare. An air-rated wax without a snow range says so, rather than showing
- * its air range as if it could be compared with the others.
+ * The temperature line for a wax. Suggestions match the printed air range with
+ * the forecast's air temperature, and a snow range with a measured snow
+ * temperature (temperatureBasis in lib/recommend/engine.ts), so each is shown
+ * and named: "−2 to −8 °C air", "−3 to −7 °C snow", or both.
  */
 export function rangeText(p: Ranged): string | null {
   const first = firstRangeText(p);
@@ -29,17 +30,24 @@ export function rangeText(p: Ranged): string | null {
 
 /** The old-snow range's text, or null when the wax has none. */
 export function oldRangeText(p: Ranged): string | null {
-  const snow = formatRange(p.old_temp_min_c ?? null, p.old_temp_max_c ?? null);
-  if (snow) return `${snow} snow`;
-  const printed = formatRange(p.old_published_temp_min_c ?? null, p.old_published_temp_max_c ?? null);
-  if (printed && p.brand.temperature_basis === "air") return `${printed} air · no snow range yet`;
-  return printed ? `${printed} snow` : null;
+  return both(
+    p.brand.temperature_basis === "air" ? formatRange(p.old_published_temp_min_c ?? null, p.old_published_temp_max_c ?? null) : null,
+    formatRange(p.old_temp_min_c ?? null, p.old_temp_max_c ?? null),
+    false,
+  );
 }
 
 function firstRangeText(p: Ranged): string | null {
-  const snow = formatRange(p.temp_min_c, p.temp_max_c);
-  if (snow) return p.snow_range_is_yours ? `${snow} snow (your range)` : `${snow} snow`;
-  const printed = formatRange(p.published_temp_min_c, p.published_temp_max_c);
-  if (printed && p.brand.temperature_basis === "air") return `${printed} air · no snow range yet`;
-  return null;
+  return both(
+    // A snow-rated brand's printed range is its snow range, so only an air-rated label adds an air range.
+    p.brand.temperature_basis === "air" ? formatRange(p.published_temp_min_c, p.published_temp_max_c) : null,
+    formatRange(p.temp_min_c, p.temp_max_c),
+    !!p.snow_range_is_yours,
+  );
+}
+
+function both(air: string | null, snow: string | null, yours: boolean): string | null {
+  const snowText = snow ? `${snow} snow${yours ? " (your range)" : ""}` : null;
+  if (air && snowText) return `${air} air · ${snowText}`;
+  return air ? `${air} air` : snowText;
 }

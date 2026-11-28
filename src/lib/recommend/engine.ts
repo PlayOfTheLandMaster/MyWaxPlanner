@@ -6,7 +6,10 @@
 // 1. Rules (the `rules` table) decide which layers the plan has and which
 //    wax categories suit each layer under today's conditions.
 // 2. Every wax of a suitable category is scored on temperature, snow type,
-//    humidity, category weight and the skier's own history.
+//    humidity, category weight and the skier's own history. Temperature is
+//    air by default (the printed range against the forecast's air), and snow
+//    only when the skier measured it and the wax has a snow range
+//    (temperatureBasis).
 // 3. The best wax in the box is the pick; better ones from the catalogue are
 //    offered to buy. Race plans only use fluoro-free waxes.
 // 4. The procedure is built from the layers, using only tools the skier owns.
@@ -20,6 +23,11 @@ export type GripType = "waxable" | "skin" | "zero" | "hairies" | null;
 
 export type Conditions = {
   snow_temp_c: number | null;
+  /**
+   * False only when the skier typed the snow temperature in (measured it);
+   * true or absent means it is the forecast's estimate. See temperatureBasis.
+   */
+  snow_temp_estimated?: boolean;
   air_temp_c: number | null;
   snow_type: SnowType | null;
   snow_humidity_band: HumidityBand | null;
@@ -164,6 +172,47 @@ export function temperatureFit(p: { temp_min_c: number | null; temp_max_c: numbe
   return 0.8 + 0.2 * Math.min(1, fromEdge / (width / 2));
 }
 
+/**
+ * Which temperature a wax is judged on today, and its range for it.
+ *
+ * Most skiers cannot measure the snow, and every maker in the shared
+ * catalogue prints an AIR range, so air is the default: the forecast's air
+ * temperature against the printed range. Snow is used only when both sides
+ * are real: the skier measured the snow (typed it in rather than keeping the
+ * forecast's estimate) and the wax has a snow range (a snow-rated brand's
+ * label, or the skier's own Your snow range). A wax with a snow range but no
+ * air range falls back to the estimated snow temperature, marked as such,
+ * rather than being judged on nothing. On old or transformed snow a wax with
+ * a second range is judged by that one, on either basis.
+ */
+export function temperatureBasis(
+  p: Candidate,
+  c: Conditions,
+): { basis: "snow" | "air"; estimated: boolean; t: number; range: { temp_min_c: number | null; temp_max_c: number | null; old: boolean } } | null {
+  const snow = rangeFor(p, c.snow_type);
+  const hasSnow = snow.temp_min_c !== null || snow.temp_max_c !== null;
+  // A snow-rated brand's printed range is a snow range (already in temp_*), so only an air-rated label gives an air range.
+  const air =
+    p.brand.temperature_basis === "air"
+      ? rangeFor(
+          {
+            temp_min_c: p.published_temp_min_c,
+            temp_max_c: p.published_temp_max_c,
+            old_temp_min_c: p.old_published_temp_min_c ?? null,
+            old_temp_max_c: p.old_published_temp_max_c ?? null,
+          },
+          c.snow_type,
+        )
+      : null;
+  const hasAir = air !== null && (air.temp_min_c !== null || air.temp_max_c !== null);
+  const measured = c.snow_temp_c !== null && c.snow_temp_estimated === false;
+
+  if (hasSnow && measured) return { basis: "snow", estimated: false, t: c.snow_temp_c!, range: snow };
+  if (hasAir && c.air_temp_c !== null) return { basis: "air", estimated: false, t: c.air_temp_c, range: air! };
+  if (hasSnow && c.snow_temp_c !== null) return { basis: "snow", estimated: true, t: c.snow_temp_c, range: snow };
+  return null;
+}
+
 function historyBoost(p: Candidate, zone: "glide" | "grip", t: number | null, history: HistoryRow[]): { boost: number; reason: string | null } {
   if (t === null) return { boost: 0, reason: null };
   const ratings = history
@@ -199,19 +248,19 @@ export function scoreProduct(
   // Temperature matters most for the temperature wax and the kick wax; base,
   // cleaning and top coats are often all-round.
   const tempCritical = role === "temperature" || role === "kick" || role === "cover";
-  // On old or transformed snow, a wax with a second range is judged by that one.
-  const r = rangeFor(p, c.snow_type);
-  const tf = temperatureFit(r, c.snow_temp_c);
+  // Air by default, snow when the skier measured it and the wax has a snow range (temperatureBasis).
+  const tb = temperatureBasis(p, c);
+  const tf = tb ? temperatureFit(tb.range, tb.t) : null;
   let score: number;
-  if (tf === null) {
+  if (tb === null || tf === null) {
     score = tempCritical ? 0.35 : 0.65;
     if (tempCritical) reasons.push("no temperature range on record");
   } else {
     score = tf;
-    const range = `${r.old ? "old-snow range " : ""}${r.temp_max_c === null ? "…" : deg(Number(r.temp_max_c))} to ${r.temp_min_c === null ? "…" : deg(Number(r.temp_min_c))} °C`;
-    reasons.push(
-      tf >= 0.8 ? `${range} covers ${deg(c.snow_temp_c!)} °C snow` : `${range}, a little off ${deg(c.snow_temp_c!)} °C`,
-    );
+    const r = tb.range;
+    const which = tb.basis === "air" ? "air" : tb.estimated ? "snow (estimated)" : "snow, as you measured it";
+    const range = `${r.old ? "old-snow " : ""}${tb.basis} range ${r.temp_max_c === null ? "…" : deg(Number(r.temp_max_c))} to ${r.temp_min_c === null ? "…" : deg(Number(r.temp_min_c))} °C`;
+    reasons.push(tf >= 0.8 ? `${range} covers ${deg(tb.t)} °C ${which}` : `${range}, a little off ${deg(tb.t)} °C ${which}`);
     if (!tempCritical) score = 0.5 + score / 2;
   }
 
@@ -261,7 +310,7 @@ export function recommend(
   const warnings: string[] = [];
   const gaps: Gap[] = [];
   const c = req.conditions;
-  if (c.snow_temp_c === null) warnings.push("No snow temperature: waxes are chosen without a temperature match.");
+  if (c.snow_temp_c === null && c.air_temp_c === null) warnings.push("No temperature: waxes are chosen without a temperature match.");
 
   const layers: LayerPlan[] = layersFor(rules, req).map(({ role, weights, notes }) => {
     const rank = (list: Candidate[]) =>
@@ -290,10 +339,11 @@ export function recommend(
   // Grip: the next warmer and colder kick wax, to carry in a pocket.
   const carry: Pick[] = [];
   const kick = layers.find((l) => l.role === "kick");
-  if (kick?.pick && c.snow_temp_c !== null) {
+  if (kick?.pick && (c.snow_temp_c !== null || c.air_temp_c !== null)) {
     const others = box.filter((p) => (p.category === "hardwax" || p.category === "klister") && p.id !== kick.pick!.product.id && p.amount_left !== "empty");
+    // Warmer or colder by the same range each wax is judged on today (air, usually).
     const mid = (p: Candidate) => {
-      const r = rangeFor(p, c.snow_type);
+      const r = temperatureBasis(p, c)?.range ?? rangeFor(p, c.snow_type);
       return ((r.temp_min_c ?? -20) + (r.temp_max_c ?? 0)) / 2;
     };
     const current = mid(kick.pick.product);

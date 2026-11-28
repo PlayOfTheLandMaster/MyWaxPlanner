@@ -297,34 +297,21 @@ export function readProduct(
     errors.push(`price ${price} is negative`);
   }
 
-  // Normalizing to snow temperature. A snow-rated brand's published range
-  // already is one. An air-rated brand's is not, and converting air to snow
-  // depends on sun, humidity and the night before — so the snow range is
-  // supplied or the product is left without one and named in a warning.
-  // Recommendations will skip it until it has one, rather than compare an
-  // air figure as if it were a snow figure.
-  if (snowMin === null && snowMax === null && (pubMin !== null || pubMax !== null)) {
-    if (basis === "snow") {
-      snowMin = pubMin;
-      snowMax = pubMax;
-    } else if (basis === "air") {
-      warnings.push(
-        `"${brand} ${name}" is rated by air temperature and has no snow_temp range yet; it will not be recommended until it has one`,
-      );
-    }
+  // A snow-rated brand's published range is a snow range, so it fills the
+  // snow columns. An air-rated brand's stays an air range and the snow columns
+  // stay empty unless the CSV supplies them: converting air to snow depends on
+  // sun, humidity and the night before. That is not a problem to warn about:
+  // the engine compares an air range with the forecast's air temperature
+  // (temperatureBasis in lib/recommend/engine.ts).
+  if (snowMin === null && snowMax === null && (pubMin !== null || pubMax !== null) && basis === "snow") {
+    snowMin = pubMin;
+    snowMax = pubMax;
   }
 
-  // The old-snow range follows the same rule. An air-rated brand without its
-  // snow version simply falls back to the first range on old snow.
-  if (oldSnowMin === null && oldSnowMax === null && (oldPubMin !== null || oldPubMax !== null)) {
-    if (basis === "snow") {
-      oldSnowMin = oldPubMin;
-      oldSnowMax = oldPubMax;
-    } else if (basis === "air") {
-      warnings.push(
-        `"${brand} ${name}" has an old-snow range by air temperature but no old_snow_temp range; on old snow its first range is used`,
-      );
-    }
+  // The old-snow range follows the same rule; an air-rated one is compared with the air.
+  if (oldSnowMin === null && oldSnowMax === null && (oldPubMin !== null || oldPubMax !== null) && basis === "snow") {
+    oldSnowMin = oldPubMin;
+    oldSnowMax = oldPubMax;
   }
 
   const snowTypes = readList(get("snow_types"), SNOW_TYPES, "snow_types", errors);

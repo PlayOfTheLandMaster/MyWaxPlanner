@@ -168,10 +168,27 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   waits again until they are saved; wax jobs already saved keep their own
   copy. Today keys the form on `checked_at`, so Save and Clear remount it with
   what is now true, and Save folds the card from its action, not an effect.
+- **Waxes are matched on AIR temperature unless both snow sides are real**
+  (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
+  app began by matching snow temperature only, but most skiers cannot measure
+  the snow and every shared brand prints an air range: of 242 shared waxes
+  one had a snow range, so suggestions were in effect temperature-blind. Now
+  a wax is judged on snow only when the skier measured the snow
+  (`SnowCheck.measured`: the temperature saved on Today differs from the
+  estimate the card showed; the plan's `snow_temp_estimated` is false) and the
+  wax has a snow range; otherwise on its printed air range against the
+  forecast's air; a wax with only a snow range falls back to the estimated
+  snow. The planner reads the mark, never compares with its own estimate:
+  Today's estimate is for the next two hours and the plan's for its window,
+  so a kept estimate could pass for a reading. Rules (layers and categories)
+  and history matching still use the snow temperature, estimated or not.
+  A snow range is optional everywhere; no screen may say a wax "won't be
+  suggested" without one.
 - **A wax can have two ranges: new snow and old snow** (`old_*` columns,
   `rangeFor` in `lib/wax-box/old-snow.ts`). Old snow is every snow type but
   falling and fresh_set, wet, dirty and man-made included (the owner's call).
-  Anything that compares a wax with the snow goes through `rangeFor`, never
+  Anything that compares a wax's temperature goes through `temperatureBasis`
+  (which uses `rangeFor` on both the snow and the air ranges), never
   `temp_min_c` directly. A shared catalogue wax cannot be edited, so its
   second range lives with the skier's own snow range (`user_snow_ranges`,
   old_* columns, the "Your snow range" card).
@@ -205,7 +222,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `where not exists`, not `on conflict`: shared rows have `created_by` null,
   and a unique index treats nulls as different, so `on conflict` never fires.
   Copy the brand's `temperature_basis` (Vauhti, Swix, Toko and Rex are air),
-  leaving the snow range empty for an air brand.
+  leaving the snow range empty for an air brand; its printed range is what
+  suggestions use.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo

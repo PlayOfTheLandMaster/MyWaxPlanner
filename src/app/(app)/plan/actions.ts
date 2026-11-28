@@ -41,7 +41,6 @@ export async function saveConditions(_prev: ConditionsFormState, form: FormData)
   let row: DraftConditions;
   try {
     const snowTemp = num(form, "snow_temp_c", -40, 0);
-    const estimate = num(form, "snow_temp_estimate", -40, 0);
     row = {
       venue_id: venueId,
       observed_at: startIso,
@@ -50,9 +49,11 @@ export async function saveConditions(_prev: ConditionsFormState, form: FormData)
       air_temp_max_c: num(form, "air_temp_max_c", -60, 40),
       overnight_low_c: num(form, "overnight_low_c", -60, 40),
       snow_temp_c: snowTemp,
-      // Only an untouched estimate counts as estimated; a number the skier typed
-      // (from a snow thermometer, say) is kept as theirs.
-      snow_temp_estimated: snowTemp === estimate,
+      // Measured only when Today's Skiing Conditions hold a reading the skier
+      // typed (SnowCheck.measured). Comparing with this window's estimate was
+      // wrong: Today's estimate is for the next two hours, the plan's for its
+      // own window, so an untouched estimate could pass for a reading.
+      snow_temp_estimated: form.get("snow_temp_measured") !== "1",
       air_rh_pct: num(form, "air_rh_pct", 0, 100),
       snow_humidity_band: oneOf(HUMIDITY_BANDS, form.get("snow_humidity_band")),
       snow_type: oneOf(SNOW_TYPES, form.get("snow_type")),

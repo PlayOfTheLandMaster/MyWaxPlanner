@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layersFor, recommend, temperatureFit, toolKey, type Candidate, type Request, type Rule } from "./engine";
+import { layersFor, recommend, temperatureBasis, temperatureFit, toolKey, type Candidate, type Request, type Rule } from "./engine";
 
 // The rules exactly as the migration seeds them, so the tests check the real defaults.
 function seededRules(): Rule[] {
@@ -182,4 +182,63 @@ test("price and brand never decide between equally good waxes", () => {
   const r = recommend(req({}), rules, [], [cheap, unpriced, pricey], [], allTools);
   const temp = r.layers.find((l) => l.role === "temperature")!;
   assert.deepEqual(temp.market.map((m) => m.product.name), ["Pricey", "No price", "Cheap"]);
+});
+
+// ---------------------------------------------------------------- air or snow
+// Air by default; snow only when the skier measured it and the wax has a snow range.
+
+const airWax = (more: Partial<Candidate> = {}) =>
+  wax("Air-rated", "hydrocarbon", -10, -2, { brand: { name: "Vauhti", temperature_basis: "air" }, temp_min_c: null, temp_max_c: null, ...more });
+const conds = (more: Partial<Request["conditions"]> = {}): Request["conditions"] => ({
+  snow_temp_c: -6,
+  snow_temp_estimated: true,
+  air_temp_c: -4,
+  snow_type: "fine_grained",
+  snow_humidity_band: "mid",
+  air_humidity_band: "mid",
+  new_snow_cm: 0,
+  ...more,
+});
+
+test("an air-rated wax is judged on the forecast's air temperature", () => {
+  const tb = temperatureBasis(airWax(), conds());
+  assert.equal(tb?.basis, "air");
+  assert.equal(tb?.t, -4);
+  assert.deepEqual([tb?.range.temp_min_c, tb?.range.temp_max_c], [-10, -2]);
+});
+
+test("a measured snow temperature is used only for a wax with a snow range", () => {
+  const withSnow = airWax({ temp_min_c: -8, temp_max_c: -4 });
+  assert.equal(temperatureBasis(withSnow, conds({ snow_temp_estimated: false }))?.basis, "snow");
+  assert.equal(temperatureBasis(withSnow, conds({ snow_temp_estimated: true }))?.basis, "air", "an estimate is not enough");
+  assert.equal(temperatureBasis(airWax(), conds({ snow_temp_estimated: false }))?.basis, "air", "no snow range: air");
+});
+
+test("a wax with only a snow range falls back to the estimated snow temperature", () => {
+  const snowOnly = wax("Snow-rated", "hydrocarbon", -8, -2); // a snow-rated brand: its label is a snow range
+  const tb = temperatureBasis(snowOnly, conds());
+  assert.equal(tb?.basis, "snow");
+  assert.equal(tb?.estimated, true);
+  assert.equal(tb?.t, -6);
+});
+
+test("on old snow the air-rated second range is used", () => {
+  const twoRanges = airWax({ old_published_temp_min_c: -15, old_published_temp_max_c: -5 });
+  const tb = temperatureBasis(twoRanges, conds({ snow_type: "transformed" }));
+  assert.equal(tb?.range.old, true);
+  assert.deepEqual([tb?.range.temp_min_c, tb?.range.temp_max_c], [-15, -5]);
+  assert.equal(temperatureBasis(twoRanges, conds({ snow_type: "falling" }))?.range.old, false);
+});
+
+test("an air-rated wax now counts in a plan: picked over one with no range", () => {
+  const rules: Rule[] = [
+    { technique: null, mode: null, layer_role: "temperature", snow_temp_min_c: null, snow_temp_max_c: null, snow_types: [], snow_humidity_bands: [], product_category: "hydrocarbon", weight: 1, notes: null },
+  ];
+  const fits = airWax({ name: "Fits the air" });
+  const blank = airWax({ name: "No range", published_temp_min_c: null, published_temp_max_c: null });
+  const req: Request = { technique: "skate", gripType: null, mode: "recreational", family: "any", conditions: conds(), ski: null };
+  const plan = recommend(req, rules, [blank, fits], [], [], new Set());
+  const pick = plan.layers.find((l) => l.role === "temperature")?.pick;
+  assert.equal(pick?.product.name, "Fits the air");
+  assert.match(pick!.reasons.join(" "), /air range −2 to −10 °C covers −4 °C air/);
 });

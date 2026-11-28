@@ -7,9 +7,10 @@ const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 tex
 const num = (n: number | null) => (n === null ? "" : String(n));
 
 /**
- * The skier's own snow range for a shared wax. Shared waxes carry only the
- * range printed on them, which is an air temperature, and the app suggests
- * waxes by snow temperature, so without this a shared wax is never suggested.
+ * The skier's own snow range for a shared wax, optional. Shared waxes carry
+ * the range printed on them, an air temperature, which the engine matches with
+ * the forecast's air temperature; this snow range is used instead only on a day
+ * the skier measured the snow (temperatureBasis in lib/recommend/engine.ts).
  */
 export function SnowRangeForm({
   printed,
@@ -34,8 +35,8 @@ export function SnowRangeForm({
             named as such. */}
         <p className="mt-1 text-sm text-muted">
           {printed
-            ? `The label says ${printed}. That is an air temperature, but the app suggests waxes by snow temperature, so it won't suggest this wax until you enter the snow temperatures it works in, from your own testing or the brand's snow chart. Only you see this.`
-            : "The app suggests waxes by snow temperature, so it won't suggest this wax until you enter the snow temperatures it works in, from your own testing or the brand's snow chart. Only you see this."}
+            ? `Optional. The label says ${printed}, an air temperature, and the app matches it with the forecast's air temperature. If you know the snow temperatures this wax works in (your own testing or the brand's snow chart), add them here: on days you measure the snow and type it into Today's Skiing Conditions, the app uses them instead. Only you see this.`
+            : "Optional. This wax prints no temperature range, so the app has nothing to match it with. If you know the snow temperatures it works in (your own testing or the brand's snow chart), add them here and the app will use them. Only you see this."}
         </p>
       </div>
       <form

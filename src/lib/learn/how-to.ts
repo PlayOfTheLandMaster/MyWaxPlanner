@@ -23,7 +23,7 @@ export const GUIDE: GuideSection[] = [
     title: "Today",
     steps: [
       "Check the Location card. Change it if you're skiing somewhere else today; tomorrow starts at home again.",
-      "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Recording a wax job needs this first. Clear today's conditions goes back to the forecast's estimate.",
+      "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Recording a wax job needs this first. Keep the estimated temperature if you can't measure it; type your reading if you can, and waxes with a snow range are matched on snow. Clear today's conditions goes back to the forecast's estimate.",
       "Sessions under way, and skied ones waiting for a rating, are on the Sessions tab. Tap one to open it.",
     ],
   },
@@ -72,7 +72,7 @@ export const GUIDE: GuideSection[] = [
       "Tap a wax to set how much is left; anything low or empty gathers under Running low.",
       "Add a photo of the container so you can spot it on the list. It saves as soon as you pick it; Save and return to my wax box, at the bottom of the wax's page, saves your notes and takes you back.",
       "Grip waxes (and some glide waxes) have a second range for old or transformed snow. Suggestions use it on old snow.",
-      "Waxes from the shared catalogue can't be edited; enter your own snow range in Your snow range instead.",
+      "Suggestions match the temperature range printed on the wax with the forecast's air temperature. If you know a wax's snow range, add it in Your snow range (optional): it's used on days you measure the snow.",
       "The iron temperature comes from the maker where they publish one. Where they don't, enter your own under Your iron temperature on the wax's page.",
       "Ranges read warmer end first, as on the packaging: −1 to −10 °C.",
     ],

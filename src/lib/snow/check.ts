@@ -15,6 +15,12 @@ export type SnowCheck = {
   snow_humidity_band: HumidityBand;
   snow_type: SnowType;
   track: Track | null;
+  /**
+   * True when the skier typed a snow temperature other than the forecast's
+   * estimate shown on the card: a reading. Only a reading makes the engine
+   * match waxes on snow (temperatureBasis); an estimate leaves them on air.
+   */
+  measured: boolean;
   /** When it was saved (ISO). */
   checked_at: string;
 };
@@ -38,6 +44,7 @@ export function readSnowCheck(v: unknown): SnowCheck | null {
     snow_humidity_band: band,
     snow_type: type,
     track: oneOf(TRACKS, o.track),
+    measured: o.measured === true,
     checked_at: typeof o.checked_at === "string" ? o.checked_at : "",
   };
 }
@@ -45,6 +52,17 @@ export function readSnowCheck(v: unknown): SnowCheck | null {
 /** The check, if it was made for this venue on this (venue-local) day. */
 export function checkFor(check: SnowCheck | null, venueId: string, day: string): SnowCheck | null {
   return check && check.venue_id === venueId && check.day === day ? check : null;
+}
+
+/**
+ * Whether a saved snow temperature is the skier's reading rather than the
+ * forecast's estimate the card showed (sent along as snow_temp_estimate). A
+ * page without the estimate counts as not measured.
+ */
+function isReading(temp: number, estimateRaw: FormDataEntryValue | null): boolean {
+  const estimate = Number(String(estimateRaw ?? "").replace("−", "-"));
+  if (estimateRaw === null || String(estimateRaw).trim() === "" || !Number.isFinite(estimate)) return false;
+  return Math.abs(temp - estimate) >= 0.05;
 }
 
 /** The form's fields as a record to store, or an error to show. */
@@ -71,6 +89,7 @@ export function readSnowForm(
       snow_humidity_band: band,
       snow_type: type,
       track: oneOf(TRACKS, form.get("track")),
+      measured: isReading(Math.round(temp * 10) / 10, form.get("snow_temp_estimate")),
       checked_at: now.toISOString(),
     },
   };
