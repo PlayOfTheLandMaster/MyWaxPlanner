@@ -55,13 +55,31 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const byName = (a: BoxRow, b: BoxRow) =>
     `${a.product.brand.name} ${a.product.name}`.localeCompare(`${b.product.brand.name} ${b.product.name}`);
 
-  // The spec's reorder list: anything low or empty, gathered at the top so it
-  // can be read out in a shop. Brand-neutral equivalents need a catalogue to
+  // The reorder list: anything low or empty, gathered in one card so it can be
+  // read out in a shop. At the foot of the box, the owner's call: the waxes
+  // come first. Brand-neutral equivalents need a catalogue to
   // suggest from, so for now this names the wax and nothing else.
   const runningLow = rows.filter((r) => r.amount_left === "low" || r.amount_left === "empty").sort(byName);
 
   return (
     <div className="flex flex-col gap-6">
+      {CATEGORY_GROUPS.map((group) => {
+        const inGroup = rows.filter((r) => r.product.category_group === group.key).sort(byName);
+        if (inGroup.length === 0) return null;
+        return (
+          <section key={group.key}>
+            <h2 className="mb-2 font-semibold">
+              {group.label} <span className="font-normal text-muted">({inGroup.length})</span>
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {inGroup.map((r) => (
+                <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+
       {runningLow.length > 0 && (
         <section aria-labelledby="running-low" className="rounded-xl border border-line bg-surface p-3">
           <h2 id="running-low" className="font-semibold">
@@ -84,23 +102,6 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
           </ul>
         </section>
       )}
-
-      {CATEGORY_GROUPS.map((group) => {
-        const inGroup = rows.filter((r) => r.product.category_group === group.key).sort(byName);
-        if (inGroup.length === 0) return null;
-        return (
-          <section key={group.key}>
-            <h2 className="mb-2 font-semibold">
-              {group.label} <span className="font-normal text-muted">({inGroup.length})</span>
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {inGroup.map((r) => (
-                <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </div>
   );
 }

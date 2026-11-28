@@ -56,6 +56,7 @@ type CheckedWax =
 export async function checkWax(supabase: SupabaseClient, record: Record<string, string>): Promise<CheckedWax> {
   if (!record.brand) return { error: "Enter the brand." };
   if (!record.name) return { error: "Enter the wax's name." };
+  if (!record.category) return { error: "Choose the type." };
 
   const { data: brands, error } = await supabase.from("brands").select("id, name, temperature_basis, created_by");
   if (error) return { error: `Could not read your brands: ${error.message}` };

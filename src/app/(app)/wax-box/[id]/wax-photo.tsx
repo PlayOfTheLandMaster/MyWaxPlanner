@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { PhotoPick } from "@/components/photo-pick";
 import { discardWaxPhoto, uploadWaxPhoto } from "@/lib/wax-box/photo-upload";
 import { setWaxPhoto } from "../actions";
 
@@ -24,7 +25,8 @@ export function WaxPhoto({
   sharedUrl?: string | null;
   name: string;
 }) {
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function WaxPhoto({
       } else setDone("Photo saved. Tap Save and return to my wax box at the bottom when you're done.");
     }
     setBusy(false);
-    if (input.current) input.current.value = "";
+    for (const i of [camera, library]) if (i.current) i.current.value = "";
   }
 
   return (
@@ -60,11 +62,7 @@ export function WaxPhoto({
       )}
       {!url && sharedUrl && <p className="text-sm text-muted">The shared list&apos;s picture. Add your own to show yours instead.</p>}
       <div className="grid grid-cols-2 gap-2">
-        <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm active:bg-tile">
-          {busy ? "Uploading…" : url ? "Change photo" : "Add a photo"}
-          {/* No `capture`: on an iPad that would force the camera, and a photo already in the library is just as good. */}
-          <input ref={input} type="file" accept="image/*" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} className="sr-only" />
-        </label>
+        <PhotoPick busy={busy} onPick={upload} inputs={[camera, library]} />
         {url && (
           <button
             type="button"
@@ -77,7 +75,7 @@ export function WaxPhoto({
                 else setDone("Photo removed.");
               })
             }
-            className="min-h-11 rounded-lg border border-line px-4 text-sm text-danger active:bg-tile"
+            className="col-span-2 min-h-11 rounded-lg border border-line px-4 text-sm text-danger active:bg-tile"
           >
             Remove photo
           </button>
