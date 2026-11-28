@@ -3,7 +3,7 @@ import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_LABELS } from "@/lib/catalogue/labels";
-import { loadBox, loadBrands, loadProducts } from "@/lib/wax-box/load";
+import { cataloguePhotoUrls, loadBox, loadBrands, loadProducts } from "@/lib/wax-box/load";
 import { searchWaxes } from "@/lib/wax-box/search";
 import { rangeText } from "@/lib/wax-box/describe";
 import { WaxForm } from "../wax-form";
@@ -60,6 +60,8 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
   if (products.every((p) => inBox.has(p.id))) return null;
 
   const results = searchWaxes(products, q, inBox);
+  // Shared waxes can carry a picture for everyone; it helps tell two "Polar"s apart.
+  const pictures = await cataloguePhotoUrls(supabase, results.map((p) => p.photo_path));
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3">
@@ -91,7 +93,11 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
             const range = rangeText(p);
             return (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
+                {p.photo_path && pictures.get(p.photo_path) && (
+                  // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
+                  <img src={pictures.get(p.photo_path)} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />
+                )}
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
                     {p.brand.name} {p.name}
                   </p>

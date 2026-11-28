@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { AMOUNT_LABELS, CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS } from "@/lib/catalogue/labels";
-import { loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
+import { cataloguePhotoUrls, loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
 import { rangeText } from "@/lib/wax-box/describe";
 import { WaxBoxNav } from "@/components/wax-box-nav";
 
@@ -36,7 +36,13 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const added = (await searchParams).added;
   const supabase = await createClient();
   const rows = await loadBox(supabase);
-  const photos = await waxPhotoUrls(supabase, rows.map((r) => r.photo_path));
+  // The skier's own photo of each wax, else the shared list's picture for everyone.
+  const [photos, shared] = await Promise.all([
+    waxPhotoUrls(supabase, rows.map((r) => r.photo_path)),
+    cataloguePhotoUrls(supabase, rows.map((r) => r.product.photo_path)),
+  ]);
+  const photoOf = (r: BoxRow) =>
+    (r.photo_path ? photos.get(r.photo_path) : undefined) ?? (r.product.photo_path ? shared.get(r.product.photo_path) : undefined) ?? null;
 
   if (rows.length === 0) {
     return (
@@ -89,7 +95,7 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
             </h2>
             <ul className="flex flex-col gap-2">
               {inGroup.map((r) => (
-                <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={r.photo_path ? (photos.get(r.photo_path) ?? null) : null} />
+                <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
               ))}
             </ul>
           </section>

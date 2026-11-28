@@ -206,6 +206,17 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and a unique index treats nulls as different, so `on conflict` never fires.
   Copy the brand's `temperature_basis` (Vauhti, Swix, Toko and Rex are air),
   leaving the snow range empty for an air brand.
+- **A shared wax's picture is the admin's own photo, never the maker's**
+  (the owner's decision: the makers' product photos are theirs). It lives in
+  `catalogue-photos` as `<products.id>/<file>`; a skier's own photo
+  (`user_products.photo_path`) always shows first. There is deliberately no
+  admin update policy on `products`: `set_catalogue_photo()` (security
+  definer) is the one way to set it, checking the admin, the wax being shared
+  and the folder, so no other shared column can change by the same door. The
+  advisor flags it as callable by signed-in users; that is intended, and the
+  refusal for a non-admin is proved in `rls_check.sql`. Its migration was
+  applied in two calls (column and bucket, then the function), the known
+  timeout for both in one.
 - **Moving someone's typed-in wax onto a shared one** keeps their box row:
   point `user_products.product_id` at the shared wax (amount, notes and photo
   live on the box row), then delete the old product only if no box row, wax
