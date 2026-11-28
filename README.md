@@ -231,6 +231,8 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=
 | `src/app/(app)/wax-box/` | Waxes (list, add, a wax's page, edit), `tools/` and `skis/`, each with its own `actions.ts` |
 | `src/lib/wax-box/` | Reading the wax box, the wax search, and the temperature line on each wax |
 | `src/lib/skis/` | What a ski save may contain |
+| `src/lib/recommend/` | The engine (`engine.ts`), its loader (`load.ts`) and the How? explanations under waxing steps (`how.ts`) |
+| `src/lib/learn/` | Learn: the tabs, notes, videos, the in-app guide (`how-to.ts`) and the Glossary (`glossary.ts`) |
 | `src/lib/catalogue/` | The rules a wax must pass (shared by *Add a wax* and the CSV loader), the allowed values, and the words shown for them |
 | `scripts/seed-catalogue.mts` | The `npm run seed` command |
 | `src/app/icon.svg`, `scripts/make-icons.mjs` | The app icon, a white folder on the app's blue, drawn once. `node scripts/make-icons.mjs` makes every size from it: `src/app/apple-icon.png` (iPad and iPhone home screen), `public/icons/` (the install icons) and `src/app/favicon.ico` (the browser tab) |

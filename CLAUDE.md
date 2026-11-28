@@ -334,7 +334,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   only an admin may set it, by policy), and everyone reads it, read only.
   The writer alone still edits or deletes it.
   A note's text is shown as plain text (`whitespace-pre-wrap`), never as HTML
-  or markdown.
+  or markdown. The third tab, Glossary, is neither: it is written in the code
+  (`lib/learn/glossary.ts`), the same for everyone, with no table and nothing
+  to edit on screen; terms are added there by a change, as they come up.
 - **The how-to guide is `src/lib/learn/how-to.ts`**, and the shareable Claude
   Docs copy (artifact L54pdhQXd8XPcuqfVHq2Kh) is edited by hand to match.
   Update both when a screen changes.
