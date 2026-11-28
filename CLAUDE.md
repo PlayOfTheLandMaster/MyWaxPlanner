@@ -300,6 +300,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   (`name="then" value="box"`), because a plain link back would drop notes
   typed and not yet saved. React's form action does pass the pressed
   button's name and value (checked with a two-button page).
+- **Saving a profile returns to the page it was opened from** (the owner's
+  request): a skier's page and Your Preferences send a hidden `back` field
+  (`BackField`, the same page the "← back" link would open, from the trail)
+  and the action redirects there through `safeBack`, which allows only a page
+  of this app and never a form. With no trail: a skier to Account, Your
+  Preferences to Today. Adding a skier still stays put, for adding a team.
 - **No example numbers inside number boxes.** Grey placeholders such as
   "−8" and "−2" in Your snow range read to the owner as real values; the
   boxes are empty and the example is written underneath ("For example −2 to

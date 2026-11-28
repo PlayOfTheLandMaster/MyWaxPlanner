@@ -49,7 +49,7 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
         <SkierPhoto who={id} userId={user.id} name={skier.name} url={photo} />
       </section>
       <section className="rounded-xl border border-line bg-surface p-4">
-        <SkierForm save={updateSkier.bind(null, id)} initial={skier} submitLabel="Save" years={birthYears()} />
+        <SkierForm save={updateSkier.bind(null, id)} initial={skier} submitLabel="Save" years={birthYears()} backTo="/account" />
       </section>
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
         <h2 className="font-semibold">Skis</h2>

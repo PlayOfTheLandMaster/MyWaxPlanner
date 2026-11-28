@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { readBody, type Body } from "@/lib/skiers/body";
 import { displayName, readName } from "@/lib/profile/name";
+import { safeBack } from "@/lib/nav/trail";
 
 export type SkierFormState = { error?: string; added?: string };
 
@@ -42,8 +43,9 @@ export async function updateSkier(id: string, _prev: SkierFormState, form: FormD
   if ("error" in r) return { error: r.error };
   const { error } = await supabase.from("skiers").update(r).eq("id", id);
   if (error) return { error: error.code === "23505" ? `You already have a skier called ${r.name}.` : `Could not save: ${error.message}` };
-  revalidatePath("/account");
-  redirect("/account");
+  revalidatePath("/", "layout");
+  // Back to the page the skier was opened from (the owner's request), else Account.
+  redirect(safeBack(form.get("back"), "/account"));
 }
 
 /** Their skis and sessions stay, as yours. */

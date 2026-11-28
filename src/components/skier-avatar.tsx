@@ -19,8 +19,9 @@ export function SkierAvatar({
   selected?: boolean;
   group?: boolean;
 }) {
-  const box = size === "sm" ? "size-10" : "size-14";
-  const width = size === "sm" ? "w-16" : "w-20";
+  // 25 % bigger than first built, at the owner's request: 50 and 70 px.
+  const box = size === "sm" ? "size-12.5" : "size-17.5";
+  const width = size === "sm" ? "w-20" : "w-24";
   return (
     <span className={`flex ${width} flex-col items-center gap-1`}>
       <span

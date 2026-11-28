@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef } from "react";
+import { BackField } from "@/components/nav-trail";
 import type { SkierFormState } from "./skier-actions";
 import { BodyFields } from "@/components/body-fields";
 import type { Body } from "@/lib/skiers/body";
@@ -14,11 +15,14 @@ export function SkierForm({
   initial,
   submitLabel,
   years,
+  backTo,
 }: {
   save: (prev: SkierFormState, data: FormData) => Promise<SkierFormState>;
   initial?: { name: string; notes: string | null } & Body;
   submitLabel: string;
   years: number[];
+  /** Editing: Save returns to the previous page, else here. Adding stays put, for adding a team quickly. */
+  backTo?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   // Stored as "Anna S."; edited as its two parts.
@@ -42,6 +46,7 @@ export function SkierForm({
       }}
       className="flex flex-col gap-2"
     >
+      {backTo && <BackField fallback={backTo} />}
       {/* The initial tells two skiers with one first name apart: Anna S. and Anna K. */}
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
         <input
