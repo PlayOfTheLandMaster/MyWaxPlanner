@@ -465,6 +465,11 @@ each time, so a change to it takes effect once merged.
   (load at about 1500 RPM, run tip to tail with light pressure, both twice).
   Never infer it from a name. A skier without the brush gets the usual steps
   and the brush as missing, never a plan that cannot be followed.
+  Two wool rotos (the owner's research from shop listings, `20261231000000`):
+  short hair (`wool`, about 12 mm) applies; long hair (`wool_long`, about
+  20 mm) polishes, after a liquid glide in place of horsehair and after a
+  roto-wool wax when both are owned. The shop figures are worded as guidance;
+  the 1500 RPM for applying is Swix's own.
 - **One technique, two zones: when the advice differs, write two entries.**
   The owner's wording for corking in glide wax is "Rub a clean cork (not used
   on grip wax)", but the same How? also showed under the kick-wax and

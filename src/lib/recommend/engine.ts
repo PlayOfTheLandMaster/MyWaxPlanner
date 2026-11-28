@@ -430,15 +430,24 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   const horse = has("brush", "horsehair");
   const roto = has("roto_brush", "nylon") || has("roto_brush", "horsehair");
   const cork = has("cork") || has("roto_brush", "cork");
-  const wool = has("roto_brush", "wool");
+  // Two wool roto brushes: short hair loads and applies a hard block (Swix's TS
+  // Turbo steps); long hair polishes after a liquid glide or a block wax.
+  const woolShort = has("roto_brush", "wool");
+  const woolLong = has("roto_brush", "wool_long");
+  const wool = woolShort || woolLong;
+  const woolBrush = woolShort ? "short-hair wool roto brush" : "long-hair wool roto brush";
+  const woolPolish: Step = {
+    text: "Polish with the long-hair wool roto brush, light pressure, about 1,500–2,000 RPM, tip to tail, until the base has an even sheen.",
+    tools: ["Roto brush, wool (long hair)"],
+  };
   // A wax made for roto wool (Swix TS Turbo), in Swix's own steps: no iron, no scraping.
   const rotoWool = (n: string): Step[] => [
-    { text: `Load the wool roto brush: touch the block of ${n} to the spinning brush (about 1500 RPM) for a few seconds.`, tools: ["Roto brush, wool"] },
-    { text: "Run the wool roto brush along the base with light pressure (about 1500 RPM), back and forth from tip to tail.", tools: ["Roto brush, wool"] },
+    { text: `Load the ${woolBrush}: touch the block of ${n} to the spinning brush (about 1500 RPM) for a few seconds.`, tools: ["Roto brush, wool"] },
+    { text: `Run the ${woolBrush} along the base with light pressure (about 1500 RPM), back and forth from tip to tail.`, tools: ["Roto brush, wool"] },
     { text: "Repeat both steps twice.", tools: [] },
+    ...(woolLong && woolShort ? [woolPolish] : []),
   ];
-  // Made for roto wool, and the skier owns the brush; otherwise the brush is named as missing and the wax goes on the usual way.
-  const byWool = (l: LayerPlan) => !!l.pick?.product.roto_wool && need("Roto brush, wool", wool);
+  const byWool = (l: LayerPlan) => !!l.pick?.product.roto_wool && need("Roto brush, wool (short hair)", wool);
   const fibertex = has("fibertex");
   const profile = has("profile") || has("vise");
   const heat = has("heat_gun");
@@ -500,7 +509,8 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
         const liquid = l.pick?.product.form === "liquid" || l.pick?.product.category === "liquid_glider" || l.pick?.product.category === "paste_glider";
         if (liquid) {
           glide.push({ text: `Apply a thin, even coat of ${n}; let it dry 10–15 minutes.`, tools: [] });
-          glide.push({ text: `${cork ? "Cork it in, then" : "Then"} ${horse || nylon ? `brush with ${horse ? "horsehair" : "nylon"}` : "polish with fibertex"}.`, tools: [] });
+          if (woolLong) glide.push({ ...woolPolish, text: `${cork ? "Cork it in, then p" : "P"}${woolPolish.text.slice(1)}` });
+          else glide.push({ text: `${cork ? "Cork it in, then" : "Then"} ${horse || nylon ? `brush with ${horse ? "horsehair" : "nylon"}` : "polish with fibertex"}.`, tools: [] });
         } else if (need("Wax iron", iron)) {
           glide.push({ text: `Crayon or drip ${n} along the base and iron it in at ${ironTemp(l, l.role === "base" ? 130 : 120)} °C: one slow, steady pass, never stopping.`, tools: ["Wax iron"] });
           glide.push({ text: `Let the skis cool to room temperature (${req.mode === "race" ? "30 minutes or more" : "15–20 minutes"}).`, tools: [] });

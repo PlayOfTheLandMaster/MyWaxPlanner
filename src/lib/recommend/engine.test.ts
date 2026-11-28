@@ -263,7 +263,7 @@ test("a recreational box of liquid glides gets a glide wax (rule 20261228000000)
 // ---------------------------------------------------------------- How?
 test("every step that uses a waxing technique has a How? explanation", () => {
   const everyTool = new Set([
-    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "roto_brush:wool", "brush:steel",
+    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "roto_brush:wool", "roto_brush:wool_long", "brush:steel",
   ]);
   const box = [
     wax("Base prep", "base_prep", -10, 0), wax("Cleaner", "base_cleaner", null, null), wax("Hydro", "hydrocarbon", -10, 0),
@@ -323,13 +323,34 @@ test("a wax made for roto wool goes on with the wool roto, in Swix's steps, when
 
   const withWool = plan(new Set([...allTools, "roto_brush:wool"]));
   const t = texts(withWool);
-  assert.ok(t.some((x) => x.startsWith("Load the wool roto brush: touch the block of Swix TS6 Turbo Blue")), t.join("\n"));
+  assert.ok(t.some((x) => x.startsWith("Load the short-hair wool roto brush: touch the block of Swix TS6 Turbo Blue")), t.join("\n"));
   assert.ok(t.includes("Repeat both steps twice."));
   assert.ok(!t.some((x) => /iron it in/.test(x) && /Turbo/.test(x)), "no iron for a roto-wool wax");
-  assert.deepEqual(howTo(t.find((x) => x.startsWith("Load the wool"))!).map((h) => h.term), ["Wool roto brush"]);
+  assert.deepEqual(howTo(t.find((x) => x.startsWith("Load the short-hair wool"))!).map((h) => h.term), ["Wool roto brush"]);
 
   // Without the brush: the usual way, and the brush named as missing.
   const without = plan(allTools);
   assert.ok(texts(without).some((x) => /iron it in/.test(x)));
-  assert.ok(without.gaps.some((g) => g.text.startsWith("Roto brush, wool")));
+  assert.ok(without.gaps.some((g) => g.text.startsWith("Roto brush, wool (short hair)")));
+});
+
+test("a long-hair wool roto polishes: after a liquid glide instead of horsehair, and after a roto-wool wax", () => {
+  const texts = (box: Candidate[], tools: Set<string>) =>
+    recommend(req({}), rules, box, [], [], tools).procedure.flatMap((s) => s.steps.map((x) => x.text));
+  const liquid = wax("Liquid", "hydrocarbon", -10, 0, { form: "liquid" });
+
+  const withLong = texts([liquid], new Set([...allTools, "roto_brush:wool_long"]));
+  const polish = withLong.find((x) => x.startsWith("Cork it in, then polish with the long-hair wool roto brush"));
+  assert.ok(polish, withLong.join("\n"));
+  assert.ok(!withLong.some((x) => x === "Cork it in, then brush with horsehair."), "the wool replaces the horsehair");
+  assert.deepEqual(howTo(polish!).map((h) => h.term), ["Corking in", "Long-hair wool roto brush"]); // working order
+  assert.ok(texts([liquid], allTools).includes("Cork it in, then brush with horsehair."), "without it, as before");
+
+  const turbo = wax("TS6 Turbo Blue", "hydrocarbon", -12, -4, { roto_wool: true });
+  const both = texts([turbo], new Set([...allTools, "roto_brush:wool", "roto_brush:wool_long"]));
+  assert.ok(both.indexOf("Repeat both steps twice.") < both.findIndex((x) => x.startsWith("Polish with the long-hair wool roto brush")));
+  // Only the long-hair brush: it applies the wax too, and needs no second polish.
+  const longOnly = texts([turbo], new Set([...allTools, "roto_brush:wool_long"]));
+  assert.ok(longOnly.some((x) => x.startsWith("Load the long-hair wool roto brush")));
+  assert.ok(!longOnly.some((x) => x.startsWith("Polish with the long-hair")));
 });

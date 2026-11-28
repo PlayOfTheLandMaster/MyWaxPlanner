@@ -74,10 +74,16 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     text: "Run the rounded edge of the groove scraper down the groove in the middle of the base, tip to tail, to lift the wax out of it.",
   },
   {
+    // Shops describe long hair (about 20 mm) for the final polish.
+    match: /polish with the long-hair wool roto/i,
+    term: "Long-hair wool roto brush",
+    text: "A wool roto brush with long fibres (about 20 mm), for the final polish after a liquid glide or a block wax. Hold it lightly against the base, drill at about 1,500–2,000 RPM, and move from tip to tail until the base has an even sheen. Wear safety glasses.",
+  },
+  {
     // Swix's own instructions for its TST series, the waxes made for roto wool.
-    match: /wool roto brush/i,
+    match: /(short|long)-hair wool roto brush|wool roto brush/i,
     term: "Wool roto brush",
-    text: "A soft wool brush on a drill that puts a hard wax on without an iron. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Wear safety glasses.",
+    text: "A wool brush on a drill that puts a hard wax on without an iron; the short-hair kind (about 12 mm) is the one for this. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Wear safety glasses.",
   },
   {
     match: /roto brush/i,
@@ -149,8 +155,10 @@ export function howTo(step: string): How[] {
   const roto = /roto brush/i.test(step);
   for (const h of HOWS) {
     if (roto && (h.term === "Nylon brush" || h.term === "Horsehair brush")) continue;
-    // A wool roto step gets the wool explanation, not the nylon/horsehair one.
-    if (h.term === "Roto brush" && seen.has("Wool roto brush")) continue;
+    // A wool roto step gets the wool explanation, not the nylon/horsehair one; a polish
+    // step gets the long-hair one only, and a polish after corking keeps the cork too.
+    if (h.term === "Roto brush" && (seen.has("Wool roto brush") || seen.has("Long-hair wool roto brush"))) continue;
+    if (h.term === "Wool roto brush" && seen.has("Long-hair wool roto brush")) continue;
     // A grip-wax step gets the grip cork only, never the glide one.
     if (h.term === "Corking in" && seen.has("Corking in (grip wax)")) continue;
     if (h.match.test(step) && !seen.has(h.term)) {
