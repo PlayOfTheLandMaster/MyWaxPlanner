@@ -35,7 +35,7 @@ export function SnowRangeForm({
             named as such. */}
         <p className="mt-1 text-sm text-muted">
           {printed
-            ? `Optional. The label says ${printed}, an air temperature, and the app matches it with the forecast's air temperature. If you know the snow temperatures this wax works in (your own testing or the brand's snow chart), add them here: on days you measure the snow and type it into Today's Skiing Conditions, the app uses them instead. Only you see this.`
+            ? `Optional. The label says ${printed}, an AIR TEMPERATURE, and the app matches to the forecast's air temperature. If you know the snow temperatures this wax works in (your own testing or the brand's snow chart), add them here. On days where you have measured the snow temperature, type it into Today's Skiing Conditions, the app will use measured snow temperatures instead. Only you see this.`
             : "Optional. This wax prints no temperature range, so the app has nothing to match it with. If you know the snow temperatures it works in (your own testing or the brand's snow chart), add them here and the app will use them. Only you see this."}
         </p>
       </div>
