@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { setCurrentSkier } from "@/lib/skiers/actions";
 import { SHOW_ALL_UP_TO, quickPicks, remember, search } from "@/lib/skiers/quick";
+import { SkierAvatar } from "./skier-avatar";
 
 const RECENT_KEY = "wax.recentSkiers";
 
@@ -52,12 +53,15 @@ export function SkierPicker({
   skiers,
   current,
   me,
+  mePhoto = null,
   returnTo,
 }: {
-  skiers: { id: string; name: string }[];
+  skiers: { id: string; name: string; photo_url?: string | null }[];
   current: string;
   /** The account holder's name, for their own button. */
   me: string;
+  /** The account holder's photo, or null for a person's outline. */
+  mePhoto?: string | null;
   returnTo?: string;
 }) {
   const recent = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
@@ -66,7 +70,8 @@ export function SkierPicker({
   const quick = quickPicks(skiers, current, recent);
   const found = big && query.trim() ? search(skiers, query) : [];
 
-  const button = (k: { id: string; name: string }) => {
+  // Each skier is their photo (or a person's outline) with the name under it.
+  const button = (k: { id: string; name: string; photo_url?: string | null }) => {
     const on = current === k.id;
     return (
       <button
@@ -75,9 +80,10 @@ export function SkierPicker({
         name="skier"
         value={k.id}
         aria-pressed={on}
-        className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${on ? "border-accent bg-accent font-semibold text-on-accent" : "border-line bg-surface active:bg-tile"}`}
+        aria-label={k.name}
+        className={`rounded-xl p-1 active:bg-tile ${on ? "bg-tile" : ""}`}
       >
-        {k.name}
+        <SkierAvatar name={k.name} photo={k.photo_url} selected={on} />
       </button>
     );
   };
@@ -99,7 +105,7 @@ export function SkierPicker({
     >
       {returnTo && <input type="hidden" name="return" value={returnTo} />}
       <div className="flex flex-wrap gap-2">
-        {button({ id: "me", name: me })}
+        {button({ id: "me", name: me, photo_url: mePhoto })}
         {quick.map(button)}
       </div>
       {big && (

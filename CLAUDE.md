@@ -463,6 +463,15 @@ each time, so a change to it takes effect once merged.
 
 ## Photos
 
+- **A skier is a round photo with the name under it, not a name bubble**
+  (the owner's request), everywhere a skier is named or picked:
+  `SkierAvatar`. With no photo, a person's outline; "Everyone" is a group
+  outline. A new place that names or picks a skier uses it too.
+  `loadSkierContext` signs every skier's photo and the account holder's
+  (`mePhoto`) once per request, so a screen never signs its own. The photos
+  are private to the account (`skier-photos`, owner-folder policies like
+  wax-photos): a coach's athletes are children as often as not.
+
 - **A photo preview is capped by the screen, not by a fixed height.** Wax
   photos are tall portrait shots of bottles, and a `max-h-48` (192 px) or
   `max-h-72` cap shrank a bottle to a sliver in a wide iPad card. The

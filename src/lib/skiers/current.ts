@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { loadSkiers, type Skier } from "./load";
+import { loadSkiers, skierPhotoUrls, type Skier } from "./load";
 import { displayName } from "@/lib/profile/name";
 import { readStyle, type WaxingStyle } from "@/lib/profile/style";
 import { seasonStart } from "@/lib/history/filters";
@@ -19,6 +19,8 @@ export type SkierContext = {
   key: string;
   /** The account holder's own name ("Finn P."), shown where the app once said "Me". */
   me: string;
+  /** A short-lived link to the account holder's photo, or null (a person's outline is drawn). */
+  mePhoto: string | null;
   /** How the account holder waxes; null when not chosen yet (treated as guided). */
   style: WaxingStyle | null;
   /** The month (1–12) the account's ski season starts in; a season runs 12 months from it. */
@@ -28,14 +30,19 @@ export type SkierContext = {
 /** Read once per request, however many parts of the page ask. */
 export const loadSkierContext = cache(async (): Promise<SkierContext> => {
   const supabase = await createClient();
-  const [skiers, profile] = await Promise.all([
+  const [loaded, profile] = await Promise.all([
     loadSkiers(supabase),
-    supabase.from("profiles").select("current_skier_id, first_name, last_initial, waxing_style, season_start_month").maybeSingle(),
+    supabase.from("profiles").select("current_skier_id, first_name, last_initial, waxing_style, season_start_month, photo_path").maybeSingle(),
   ]);
+  // Every photo signed in one call, for the round pictures wherever a skier is named.
+  const mePath = (profile.data?.photo_path as string | null) ?? null;
+  const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)]);
+  const skiers = loaded.map((k) => ({ ...k, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));
+  const mePhoto = mePath ? (urls.get(mePath) ?? null) : null;
   const id = (profile.data?.current_skier_id as string | null) ?? null;
   const current = skiers.find((k) => k.id === id) ?? null;
   const me = displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null);
-  return { skiers, current, key: current?.id ?? "me", me, style: readStyle(profile.data?.waxing_style), seasonStart: seasonStart(profile.data?.season_start_month) };
+  return { skiers, current, key: current?.id ?? "me", me, mePhoto, style: readStyle(profile.data?.waxing_style), seasonStart: seasonStart(profile.data?.season_start_month) };
 });
 
 /**

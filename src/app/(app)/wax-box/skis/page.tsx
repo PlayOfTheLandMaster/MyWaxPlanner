@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SkierAvatar } from "@/components/skier-avatar";
 import { BackLink } from "@/components/nav-trail";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -75,7 +76,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
 
   // Grouped by owner: me first, then each skier A–Z. A chip shows one owner.
   // Everyone who has skis, plus the picked skier even before their first pair.
-  const owners = [{ id: "me", name: who.me }, ...skiers].filter(
+  const owners = [{ id: "me", name: who.me, photo_url: who.mePhoto }, ...skiers].filter(
     (o) => o.id === who.key || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
   );
   // No choice in the address: the skier picked on Today ("all" shows everyone).
@@ -88,14 +89,15 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
       <SkierBanner returnTo={wanted ? "/wax-box/skis" : undefined} everyone={!pick} override={asked ? owners.find((o) => o.id === asked)?.name : null} />
       {owners.length > 1 && (
         <nav aria-label="Owner" className="flex flex-wrap gap-2">
-          {[{ id: undefined as string | undefined, name: "Everyone" }, ...owners].map((o) => (
+          {[{ id: undefined as string | undefined, name: "Everyone", photo_url: null as string | null | undefined }, ...owners].map((o) => (
             <Link
               key={o.id ?? "all"}
               href={`/wax-box/skis?skier=${o.id ?? "all"}`}
               aria-current={pick === o.id ? "true" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm ${pick === o.id ? "border-accent bg-tile font-semibold" : "border-line bg-surface"}`}
+              aria-label={o.name}
+              className={`rounded-xl p-1 active:bg-tile ${pick === o.id ? "bg-tile" : ""}`}
             >
-              {o.name}
+              <SkierAvatar name={o.name} photo={o.photo_url} selected={pick === o.id} group={o.id === undefined} />
             </Link>
           ))}
         </nav>
