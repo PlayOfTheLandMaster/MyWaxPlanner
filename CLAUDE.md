@@ -206,7 +206,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   per snow condition (Vauhti's 2024–25 guide: UP Polar 150 or 180 °C) is not
   a per-wax figure; the catalogue keeps the cold end. The makers' sites
   (swixsport.com and www.swixsport.com, vauhti.fi and www.vauhti.fi, www.toko.ch,
-  rexwax-usa.com, www.rexwax.cz, and Skigo's www.skigo.se and shopen.skigo.se) are
+  rexwax-usa.com, www.rexwax.cz, Skigo's www.skigo.se and shopen.skigo.se, and
+  Holmenkol's www.holmenkol.com) are
   on this coding environment's allowed hosts for checking a figure. A
   `user_snow_ranges` row may hold only an iron temperature (or only an
   old-snow range): the first table rule demanded a new-snow end and refused
@@ -494,6 +495,14 @@ each time, so a change to it takes effect once merged.
   is written only when some wax layer was not already brushed by the roto
   (`waxLayers > rotoBrushed`), so no wax is brushed twice; it names only the
   rotos owned.
+- **Tools are kinds, never makers** (`tools`: type, sub_type, size). A
+  maker's line is ticked as the kind it is: Holmenkol's Speed Brushes, from
+  its own pages, are roto brushes (Bronze → `brass_steel`, Fibre and Nylon →
+  `nylon`, Rosshaar → `horsehair`, Speed Fleece → `fleece`, merino Wool →
+  `wool_long`, Speed Stick Combi → `handle`). Asked to "add a brush maker",
+  map its brushes like this rather than adding a brand to tools; the owner
+  was offered a per-tool note (`user_tools.notes` exists, unused on screen)
+  and has not asked for it.
 - **One technique, two zones: when the advice differs, write two entries.**
   The owner's wording for corking in glide wax is "Rub a clean cork (not used
   on grip wax)", but the same How? also showed under the kick-wax and
