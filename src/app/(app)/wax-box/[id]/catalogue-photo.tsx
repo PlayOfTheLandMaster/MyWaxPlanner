@@ -48,7 +48,7 @@ export function CataloguePhoto({ productId, url, name }: { productId: string; ur
       </p>
       {url && (
         // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
-        <img src={url} alt={`The ${name} container`} className="max-h-72 w-full rounded-lg bg-tile object-contain" />
+        <img src={url} alt={`The ${name} container`} className="max-h-[70vh] w-full rounded-lg bg-tile object-contain" />
       )}
       <div className="grid grid-cols-2 gap-2">
         <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm active:bg-tile">

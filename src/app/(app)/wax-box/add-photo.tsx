@@ -37,7 +37,7 @@ export function AddPhoto({ userId }: { userId: string }) {
       <input type="hidden" name="photo_path" value={path} />
       {preview && (
         // eslint-disable-next-line @next/next/no-img-element -- the photo just picked, from this device
-        <img src={preview} alt="The photo you picked" className="max-h-48 w-full rounded-lg bg-tile object-contain" />
+        <img src={preview} alt="The photo you picked" className="max-h-[70vh] w-full rounded-lg bg-tile object-contain" />
       )}
       <div className="grid grid-cols-2 gap-2">
         <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm active:bg-tile">

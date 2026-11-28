@@ -56,7 +56,7 @@ export function WaxPhoto({
       </h2>
       {(url ?? sharedUrl) && (
         // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
-        <img src={(url ?? sharedUrl)!} alt={`The ${name} container`} className="max-h-72 w-full rounded-lg bg-tile object-contain" />
+        <img src={(url ?? sharedUrl)!} alt={`The ${name} container`} className="max-h-[70vh] w-full rounded-lg bg-tile object-contain" />
       )}
       {!url && sharedUrl && <p className="text-sm text-muted">The shared list&apos;s picture. Add your own to show yours instead.</p>}
       <div className="grid grid-cols-2 gap-2">

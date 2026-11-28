@@ -243,6 +243,20 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   live on the box row), then delete the old product only if no box row, wax
   job layer or `user_snow_ranges` row still names it. Done for the owner's GW
   Polar and LF Polar; ask first, it is their data.
+- **The rules decide which wax types a layer may use, before any wax is
+  scored**, so a type missing from the rules is invisible however well a wax
+  fits. Liquid glide was a race top coat only; a recreational box of liquids
+  (the owner's, at +3.5 °C) got no glide suggestion at all until
+  `20261228000000` added it to the recreational glide layer (weight 1, like
+  synthetic). When a wax "is not suggested", check the `rules` rows for its
+  category first; rules are data, live as soon as they are written.
+- **Skin care is filed under Cleaners and solvents, not Grip** (the owner's
+  call, `20261227000000`): beside the skin cleaners. Its category stays
+  `skin_care`, so the engine (by category and layer role) still uses it on a
+  skin ski's skin_care layer, and a wax job's layer offers Cleaners and
+  solvents on grip layers too. `products.category_group` is generated: change
+  it with `alter column … set expression` (PostgreSQL 17) and change
+  `CATEGORY_GROUPS` in `lib/catalogue/labels.ts` with it.
 - **Temperature ranges read warmer end first** ("−1 to −10 °C"), as wax
   packaging prints them: `formatRange`, the engine's reasons, the forecast
   card and History's filter chip. Entry boxes stay From (colder) / To, but a
@@ -290,7 +304,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "−8" and "−2" in Your snow range read to the owner as real values; the
   boxes are empty and the example is written underneath ("For example −2 to
   −8"). Words on the screen say "the app suggests", never "plans", which is
-  the code's word.
+  the code's word. Say who sees a thing, not "only you": "Only you see this"
+  on Your snow range read as possibly admin-only, so it now says the range is
+  private to each skier and changes only their own suggestions. The card's
+  intro is the owner's own wording; change it only when they ask.
 - **A refused save is brought into view.** Add a wax says why just above its
   button, at the foot of a long form; on the iPad that went unseen, the owner
   added a photo and left, and nothing was saved. `WaxForm` scrolls the reason
@@ -416,6 +433,15 @@ each time, so a change to it takes effect once merged.
   did this, and the Add a pair of skis and Add a wax boxes would not take
   typing (proved with a two-component page; the draft now saves from plain
   `addEventListener` listeners and a ref, with no re-render).
+
+## Photos
+
+- **A photo preview is capped by the screen, not by a fixed height.** Wax
+  photos are tall portrait shots of bottles, and a `max-h-48` (192 px) or
+  `max-h-72` cap shrank a bottle to a sliver in a wide iPad card. The
+  previews (Add a wax, a wax's Photo card, Picture for everyone) use
+  `max-h-[70vh] w-full object-contain`: the full width, the whole photo.
+  List thumbnails stay small squares on purpose.
 
 ## Tables
 
