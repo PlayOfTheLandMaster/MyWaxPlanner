@@ -426,6 +426,11 @@ each time, so a change to it takes effect once merged.
 - A `required` field the browser cannot show (the Classic/Skate radios are
   `sr-only`) blocks submit with no message at all: Save on Record a wax job
   "did nothing". Forms use `noValidate` and show the server's message instead.
+  Add a wax was the one that still relied on the browser, and on an iPhone in
+  production its button did nothing (the photo uploaded, no save arrived). It
+  is `noValidate` now; a number box the browser cannot read
+  (`validity.badInput`, which reaches FormData as blank) is named before
+  submitting rather than dropped.
 - **A box that can hold a minus is `type="number" step="any"` with no
   `inputMode`.** On an iPhone `inputMode="decimal"` (or `numeric`) is a keypad
   with no minus key, so a temperature below zero could not be typed in Add a

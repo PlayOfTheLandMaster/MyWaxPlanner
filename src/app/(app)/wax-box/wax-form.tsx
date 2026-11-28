@@ -75,9 +75,13 @@ export function WaxForm({
   // on an iPad it went unseen: the owner added a photo and left, and nothing was saved.
   // So the reason is brought into view each time a save is refused.
   const errorRef = useRef<HTMLParagraphElement>(null);
+  // A number box the browser could not read (a stray minus, a comma): its value
+  // reaches the form as blank, so it is caught here and named, not dropped.
+  const [unread, setUnread] = useState<string | null>(null);
+  const shown = unread ?? state.error;
   useEffect(() => {
-    if (state.error) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [state]);
+    if (shown) errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state, unread, shown]);
   const [brand, setBrand] = useState(initial?.brand ?? "");
   const [newBasis, setNewBasis] = useState<TemperatureBasis | "">("");
   // Editing opens the details, so nothing already saved is out of sight.
@@ -97,10 +101,22 @@ export function WaxForm({
     <form
       // Submitted by hand rather than with action={…}: React empties a form
       // after its action runs, and a refused save should not cost the skier
-      // every field they typed. The browser's own checks (required) still run
-      // before this handler is called.
+      // every field they typed. noValidate: a browser check that fails on a box
+      // Chrome on an iPhone cannot point to (one folded away) stops the tap with
+      // no message at all, so Add to wax box "did nothing". The save checks the
+      // brand, name and type itself and says what is missing.
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        const bad = Array.from(e.currentTarget.querySelectorAll<HTMLInputElement>('input[type="number"]')).find(
+          (i) => i.validity.badInput,
+        );
+        if (bad) {
+          const what = bad.closest("fieldset")?.querySelector("legend")?.textContent ?? "A temperature";
+          setUnread(`${what}: one of the numbers can't be read. Type it with a minus sign and a point, like −4.5.`);
+          return;
+        }
+        setUnread(null);
         const data = new FormData(e.currentTarget);
         startTransition(() => action(data));
       }}
@@ -388,9 +404,9 @@ export function WaxForm({
 
       {photoUserId && <AddPhoto userId={photoUserId} />}
 
-      {state.error && (
+      {shown && (
         <p ref={errorRef} role="alert" className="rounded-lg border border-danger px-3 py-2 text-sm text-danger">
-          Not saved yet: {state.error}
+          Not saved yet: {shown}
         </p>
       )}
 
