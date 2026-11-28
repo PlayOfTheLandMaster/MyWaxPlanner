@@ -140,7 +140,7 @@ Each wax you add is saved for you alone. The next time you add a wax, brands you
 
 **Air versus snow temperature.** Recommendations compare snow temperatures. If a brand rates its waxes by snow temperature, the range you type is used as it is. If it rates by air temperature, the form also offers a snow-temperature range. The app won't convert air to snow on its own, because the conversion depends on sun, humidity and the night before. Leave the snow range blank if you don't know it: the wax is still saved, the wax box says "no snow range yet", and it won't be recommended until it has one.
 
-Temperatures are entered in °C for now.
+Temperatures are entered in °C for now. A range can be typed either way round: copied off the tin warmer end first (−1 to −10), it is saved colder end first (`src/lib/wax-box/ranges.ts`, tested). If a save is refused, the form scrolls to the reason ("Not saved yet: …") rather than leaving it under the button.
 
 ## The optional catalogue CSVs
 

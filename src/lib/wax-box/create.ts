@@ -7,6 +7,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readProduct, type ProductRow } from "@/lib/catalogue/csv";
 import { TEMPERATURE_BASES, type TemperatureBasis } from "@/lib/catalogue/vocab";
+import { colderFirst } from "./ranges";
 
 // Field names that appear in readProduct's messages, in the form's words.
 const FIELD_WORDS: [RegExp, string][] = [
@@ -38,7 +39,8 @@ export function formRecord(formData: FormData): Record<string, string> {
   }
   record.brand = (record.brand ?? "").trim().replace(/\s+/g, " ");
   record.name = (record.name ?? "").trim().replace(/\s+/g, " ");
-  return record;
+  // A range typed warmer end first, as the packaging prints it, is turned round.
+  return colderFirst(record);
 }
 
 type CheckedWax =
