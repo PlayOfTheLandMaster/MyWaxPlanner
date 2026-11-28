@@ -225,7 +225,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261224000000`, where the site had no page). Skip rows that exist with
   `where not exists`, not `on conflict`: shared rows have `created_by` null,
   and a unique index treats nulls as different, so `on conflict` never fires.
-  Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex and Skigo are air),
+  Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex, Skigo and HWK are air),
   leaving the snow range empty for an air brand; its printed range is what
   suggestions use.
 - **A shared wax's picture is the admin's own photo, never the maker's**
