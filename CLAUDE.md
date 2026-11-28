@@ -258,6 +258,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 
 ## Forms that take a moment
 
+- **A page whose parts save as they go still needs a way out that saves.**
+  A wax's page saves the photo on pick and the amount on a tap, so it had no
+  Save button and the owner did not know how to finish. Its last button is
+  Save and return to my wax box: a second submit in the notes form
+  (`name="then" value="box"`), because a plain link back would drop notes
+  typed and not yet saved. React's form action does pass the pressed
+  button's name and value (checked with a two-button page).
 - **A refused save is brought into view.** Add a wax says why just above its
   button, at the foot of a long form; on the iPad that went unseen, the owner
   added a photo and left, and nothing was saved. `WaxForm` scrolls the reason
