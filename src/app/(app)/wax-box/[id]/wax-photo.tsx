@@ -43,7 +43,7 @@ export function WaxPhoto({
       if (message) {
         await discardWaxPhoto(up.path);
         setError(message);
-      } else setDone("Photo saved.");
+      } else setDone("Photo saved. Tap Save and return to my wax box at the bottom when you're done.");
     }
     setBusy(false);
     if (input.current) input.current.value = "";

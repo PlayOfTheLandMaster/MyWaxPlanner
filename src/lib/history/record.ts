@@ -34,7 +34,7 @@ export function draftFromWindow(w: ForecastWindow, check: SnowCheck | null = nul
   return {
     ...base,
     snow_temp_c: check.snow_temp_c,
-    snow_temp_estimated: false,
+    snow_temp_estimated: !check.measured,
     snow_humidity_band: check.snow_humidity_band,
     snow_type: check.snow_type,
     track: check.track,

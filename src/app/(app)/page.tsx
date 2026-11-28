@@ -301,6 +301,7 @@ async function Conditions({ venue }: { venue: VenueRow }) {
             key={check?.checked_at ?? "forecast"}
             saved={!!check}
             venueId={venue.id}
+            estimate={Math.min(0, w.snow_temp_c)}
             day={day}
             initial={
               check ?? {

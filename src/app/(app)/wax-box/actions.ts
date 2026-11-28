@@ -125,6 +125,12 @@ export async function saveNotes(boxId: string, _prev: WaxFormState, formData: Fo
   const notes = String(formData.get("notes") ?? "").trim() || null;
   const { error } = await supabase.from("user_products").update({ notes }).eq("id", boxId);
   if (error) return { error: `Could not save the notes: ${error.message}` };
+  // "Save and return to my wax box": the photo saves when it is picked, so
+  // saving the notes is all that is left before going back to the box.
+  if (formData.get("then") === "box") {
+    revalidatePath("/wax-box");
+    redirect("/wax-box");
+  }
   refresh();
   return {};
 }

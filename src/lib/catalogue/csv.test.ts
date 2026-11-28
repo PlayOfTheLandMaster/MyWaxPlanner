@@ -80,7 +80,7 @@ test("products: a full row from a snow-rated brand copies its range to snow temp
   });
 });
 
-test("products: an air-rated brand's range is never treated as a snow range", () => {
+test("products: an air-rated brand's range is never treated as a snow range, and is no problem", () => {
   const { rows, warnings } = parseProductsCsv(
     "brand,name,category,published_temp_min_c,published_temp_max_c\nAirCo,Red,hardwax,-3,1\n",
     basis,
@@ -88,8 +88,8 @@ test("products: an air-rated brand's range is never treated as a snow range", ()
   assert.equal(rows[0].published_temp_min_c, -3);
   assert.equal(rows[0].temp_min_c, null);
   assert.equal(rows[0].temp_max_c, null);
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0].message, /air temperature/);
+  // Suggestions compare it with the air temperature, so it needs no warning.
+  assert.deepEqual(warnings, []);
 });
 
 test("products: an air-rated brand keeps the snow range the CSV supplies", () => {
@@ -170,7 +170,7 @@ test("products: a second range for old snow, copied for a snow-rated brand and k
   );
   assert.equal(air.row?.old_temp_min_c, null);
   assert.equal(air.row?.old_published_temp_min_c, -10);
-  assert.ok(air.warnings.some((w) => w.includes("old-snow range")));
+  assert.deepEqual(air.warnings, []);
   const backwards = readProduct({ brand: "SnowCo", name: "Kick", category: "hardwax", old_published_temp_min_c: "-3", old_published_temp_max_c: "-10" }, "snow");
   assert.ok(backwards.errors.some((e) => e.includes("runs backwards")));
 });

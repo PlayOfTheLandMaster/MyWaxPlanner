@@ -35,6 +35,17 @@ export function NotesForm({
       >
         {pending ? "Saving…" : "Save notes"}
       </button>
+      {/* The page's way out. A plain link back would drop notes typed and not
+          yet saved; this saves them first. The photo is already saved. */}
+      <button
+        type="submit"
+        name="then"
+        value="box"
+        disabled={pending}
+        className="mt-3 min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+      >
+        {pending ? "Saving…" : "Save and return to my wax box"}
+      </button>
     </form>
   );
 }

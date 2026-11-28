@@ -238,9 +238,9 @@ export function WaxForm({
         <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-3">
           <legend className="px-1 text-sm font-medium">Snow temperature range, °C (optional)</legend>
           <p className="text-sm text-muted">
-            Recommendations compare snow temperatures. The app will not guess this from the air range,
-            because it depends on sun, humidity and the night before. Leave it blank if you don&apos;t know;
-            the wax is still saved, it just won&apos;t be recommended until it has one.
+            The app matches the range above with the forecast&apos;s air temperature, so this can stay blank. If you
+            know the snow temperatures the wax works in (your own testing or the brand&apos;s snow chart), add them: on
+            days you measure the snow, the app uses them instead.
           </p>
           <div className="grid grid-cols-2 gap-3">
             <label className={label}>
