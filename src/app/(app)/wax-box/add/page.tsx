@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { CATEGORY_LABELS } from "@/lib/catalogue/labels";
+import { CATEGORY_GROUPS, CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import { cataloguePhotoUrls, loadBox, loadBrands, loadProducts } from "@/lib/wax-box/load";
 import { searchWaxes } from "@/lib/wax-box/search";
 import { rangeText } from "@/lib/wax-box/describe";
@@ -11,6 +12,23 @@ import { addKnownWax, addWax } from "../actions";
 import { currentUser } from "@/lib/auth/current-user";
 
 export const metadata: Metadata = { title: "Add a wax · My Wax Planner" };
+
+// The toggle above the search: everything, or one group. Consumables (one
+// fiberlene today) are found under All.
+const KINDS = [
+  { key: "", label: "All" },
+  { key: "glide", label: "Glide" },
+  { key: "grip", label: "Grip" },
+  { key: "solvent", label: "Cleaners" },
+] as const;
+
+function addHref(q: string, kind: string) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (kind) params.set("kind", kind);
+  const qs = params.toString();
+  return qs ? `/wax-box/add?${qs}` : "/wax-box/add";
+}
 
 export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) {
   return (
@@ -49,8 +67,11 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
  * A plain GET form, so it works before the page's JavaScript has loaded.
  */
 async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">["searchParams"] }) {
-  const raw = (await searchParams).q;
-  const q = (Array.isArray(raw) ? raw[0] : raw ?? "").trim();
+  const params = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v ?? "");
+  const q = first(params.q).trim();
+  const kind = KINDS.find((k) => k.key && k.key === first(params.kind))?.key ?? "";
+  const group = CATEGORY_GROUPS.find((g) => g.key === kind);
 
   const supabase = await createClient();
   const [products, box] = await Promise.all([loadProducts(supabase), loadBox(supabase)]);
@@ -59,14 +80,33 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
   // Nothing to find until there is something not already in the box.
   if (products.every((p) => inBox.has(p.id))) return null;
 
-  const results = searchWaxes(products, q, inBox);
+  const results = searchWaxes(products, q, inBox, 20, group?.categories);
   // Shared waxes can carry a picture for everyone; it helps tell two "Polar"s apart.
   const pictures = await cataloguePhotoUrls(supabase, results.map((p) => p.photo_path));
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3">
       <h2 className="font-semibold">Find a wax you&apos;ve added before</h2>
+      {/* Links, not buttons: each keeps what was typed and works before the page's JavaScript has loaded. */}
+      <nav aria-label="Type of wax" className="flex flex-wrap gap-2">
+        {KINDS.map((k) => {
+          const on = k.key === kind;
+          return (
+            <Link
+              key={k.key || "all"}
+              href={addHref(q, k.key)}
+              replace
+              scroll={false}
+              aria-current={on ? "true" : undefined}
+              className={`flex min-h-11 items-center rounded-full border px-4 text-sm ${on ? "border-accent bg-accent font-semibold text-on-accent" : "border-line active:bg-tile"}`}
+            >
+              {k.label}
+            </Link>
+          );
+        })}
+      </nav>
       <form role="search" action="/wax-box/add" className="flex gap-2">
+        {kind && <input type="hidden" name="kind" value={kind} />}
         <label className="sr-only" htmlFor="wax-search">
           Brand, name or type
         </label>
@@ -84,7 +124,9 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
       </form>
 
       {q && results.length === 0 && (
-        <p className="text-sm text-muted">Nothing matches “{q}” — add it as a new wax below.</p>
+        <p className="text-sm text-muted">
+          Nothing {group ? `in ${group.label.toLowerCase()} ` : ""}matches “{q}” — {group ? "try All, or " : ""}add it as a new wax below.
+        </p>
       )}
 
       {results.length > 0 && (
