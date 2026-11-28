@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { StepHow } from "./step-how";
 import Link from "next/link";
 import { setWaxSteps } from "@/app/(app)/session/actions";
 import { timerMinutes } from "@/lib/history/timer";
@@ -88,6 +89,8 @@ export function WaxAlong({
       <p className="text-2xl leading-snug font-semibold" aria-live="polite">
         {step.text}
       </p>
+      {/* key: each step opens its own How?; wax-along is for guided waxers, so it starts open. */}
+      <StepHow key={at} text={step.text} defaultOpen large />
 
       {/* key: a new step starts its own timer from scratch. */}
       {minutes !== null && <Timer key={at} minutes={minutes} />}

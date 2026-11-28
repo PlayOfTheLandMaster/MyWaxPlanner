@@ -29,6 +29,7 @@ const SCREENS = [
   ["wax-add", "/wax-box/add"],
   ["learn-notes", "/learn"],
   ["learn-videos", "/learn?tab=videos"],
+  ["learn-glossary", "/learn?tab=glossary"],
   ["note-new", "/learn/notes/new"],
   ["how-to", "/learn/how-to"],
   ["account", "/account"],

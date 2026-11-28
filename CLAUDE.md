@@ -434,6 +434,24 @@ each time, so a change to it takes effect once merged.
   typing (proved with a two-component page; the draft now saves from plain
   `addEventListener` listeners and a ref, with no re-render).
 
+## Waxing steps
+
+- **A step that uses a technique gets a How?** (`lib/recommend/how.ts`),
+  because "Cork it in, then brush with horsehair" assumes a skier who knows
+  what corking in is (the owner's point). The explanations are matched on
+  the step's words, not stored, so saved plans have them too. **A new step
+  wording in the engine's procedure needs a matching entry**, or the coverage
+  test in `engine.test.ts` fails naming the step. Open for guided waxers,
+  folded for experts; on the step list it sits outside the tick's label, so
+  opening it never ticks the step.
+- **Learn → Glossary grows as words come up** (the owner's request, "start
+  adding terms as they arise"). When a word confuses the owner, or a new
+  screen, step or catalogue entry brings one in, add it to `WORDS` in
+  `lib/learn/glossary.ts` in the same change. Every How? explanation is in
+  the glossary already, filed under its word (`FILED_AS`), so a How? is never
+  written twice. Plain words, no HTML; the test checks the order and that no
+  How? is missing.
+
 ## Photos
 
 - **A photo preview is capped by the screen, not by a fixed height.** Wax

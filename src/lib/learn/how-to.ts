@@ -35,7 +35,7 @@ export const GUIDE: GuideSection[] = [
       "Check where and when you'll ski, the weather and the snow, then tap Apply the above to start a guided session.",
       "Choose the skis and the kind of session, then tap RECOMMEND.",
       "Read the plan: the waxes from your box and why. Tap Use this plan to save it.",
-      "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing.",
+      "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
       "After skiing, tap I'm Done Skiing. Rate it now or later.",
       "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today.",
     ],
@@ -105,7 +105,7 @@ export const GUIDE: GuideSection[] = [
     title: "My waxing notes",
     intro: "Your own short articles on the Learn tab. Only you see them.",
     steps: [
-      "On Learn, the Notes tab is your own notes and the Videos tab the video library. On Notes, tap Write a note. Pick a section (Waxing instructions, Notes on products, How-to, Accommodation, Restaurants, Shops or Other), give it a title and write it.",
+      "On Learn, the Notes tab is your own notes, the Videos tab the video library, and the Glossary tab the words of waxing explained, A to Z. On Notes, tap Write a note. Pick a section (Waxing instructions, Notes on products, How-to, Accommodation, Restaurants, Shops or Other), give it a title and write it.",
       "Tap Save. Your notes are listed under their sections, newest first; tap one to read it.",
       "On a note, tap Edit to change it, or Delete, then Delete again, to remove it.",
       "Notes the admin publishes for everyone appear under Shared by the admin, to read.",

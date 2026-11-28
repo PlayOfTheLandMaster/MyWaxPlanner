@@ -15,6 +15,8 @@ import { SavePlanButton } from "./save-plan";
 import { SkiFields } from "./ski-fields";
 import { SkierBanner } from "@/components/skier-banner";
 import { loadSkierContext } from "@/lib/skiers/current";
+import { isExpert } from "@/lib/profile/style";
+import { StepHow } from "@/components/session/step-how";
 
 export const metadata: Metadata = { title: "Plan · My Wax Planner" };
 
@@ -154,7 +156,7 @@ async function Step({
 
       {built && (
         <>
-          <RecommendationView r={built.result} catalogueSize={built.catalogueSize} mode={mode} />
+          <RecommendationView r={built.result} catalogueSize={built.catalogueSize} mode={mode} expert={isExpert(who.style)} />
           <SavePlanButton
             save={savePlan.bind(null, draft ? { draft: one(p.c) ?? "" } : { id: c.id }, {
               technique: built.req.technique,
@@ -195,7 +197,7 @@ function PickLine({ pick, owned }: { pick: Pick; owned: boolean }) {
   );
 }
 
-function RecommendationView({ r, catalogueSize, mode }: { r: Recommendation; catalogueSize: number; mode: string }) {
+function RecommendationView({ r, catalogueSize, mode, expert }: { r: Recommendation; catalogueSize: number; mode: string; expert: boolean }) {
   return (
     <section aria-labelledby="rec" className="flex flex-col gap-4">
       <h2 id="rec" className="text-xl font-bold">
@@ -273,7 +275,11 @@ function RecommendationView({ r, catalogueSize, mode }: { r: Recommendation; cat
           </summary>
           <ol className="flex list-decimal flex-col gap-2 px-4 pb-4 pl-9 text-sm">
             {section.steps.map((s, i) => (
-              <li key={i}>{s.text}</li>
+              <li key={i}>
+                {s.text}
+                {/* Explained for a guided waxer from the start; folded for an expert. */}
+                <StepHow text={s.text} defaultOpen={!expert} />
+              </li>
             ))}
           </ol>
         </details>

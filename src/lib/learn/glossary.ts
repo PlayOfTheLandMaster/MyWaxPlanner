@@ -1,0 +1,136 @@
+// Learn → Glossary: the words of waxing, in plain language, A to Z.
+//
+// Two sources, so they cannot drift apart:
+//   * every How? explanation under a waxing step (lib/recommend/how.ts), as is;
+//   * the words below, which the app's screens use and a newcomer may not
+//     know. The owner asked for terms to be added "as they arise": when a word
+//     confuses someone, or a new screen or step brings one in, add it here.
+// Plain text only, never HTML. Pure, so it can be tested.
+
+import { HOWS } from "@/lib/recommend/how";
+
+export type Term = { term: string; text: string };
+
+const WORDS: Term[] = [
+  {
+    term: "Air temperature range",
+    text: "The range printed on most wax packaging (Swix, Vauhti, Toko and Rex print air temperatures). The app matches it with the forecast's air temperature, which is how most waxes are chosen.",
+  },
+  {
+    term: "Snow temperature range",
+    text: "The snow temperatures a wax works in, from a brand that rates by snow temperature or from your own Your snow range. Used only on days you measure the snow.",
+  },
+  {
+    term: "Snow temperature (estimated or measured)",
+    text: "The forecast's estimate of how cold the snow surface is. If you measure it with a snow thermometer and type your reading into Today's Skiing Conditions, it counts as measured, and waxes with a snow range are matched on snow.",
+  },
+  {
+    term: "Snowball test",
+    text: "Squeeze a handful of snow. If it falls apart, the snow is dry; a loose ball is mid; if it packs into a wet ball, it is wet. Wet snow needs warmer wax and more structure.",
+  },
+  {
+    term: "New snow",
+    text: "Snow that is falling, or fresh and settled. Its sharp crystals need a harder, colder wax than the temperature alone suggests.",
+  },
+  {
+    term: "Old or transformed snow",
+    text: "Snow that has thawed and refrozen, been groomed many times, or turned icy, wet, dirty or man-made. Its rounded grains wear wax faster. Some waxes print a second range for it.",
+  },
+  {
+    term: "Glide zone",
+    text: "The parts of the ski in front of and behind the grip zone (on a skate ski, the whole base). It gets glide wax only.",
+  },
+  {
+    term: "Grip zone (kick zone)",
+    text: "The middle of a classic ski, under and in front of the binding, that presses into the snow when you kick. It gets grip wax, klister or skin care, never glide wax.",
+  },
+  {
+    term: "Structure",
+    text: "The fine pattern of grooves ground or pressed into the base. It lets water run off so the ski doesn't stick, which matters most on wet snow. Wax must be brushed out of it.",
+  },
+  {
+    term: "Glide wax",
+    text: "Wax for the glide zone that makes the ski run faster. It comes as a block (ironed in), a liquid or paste (wiped on), a powder or a top coat.",
+  },
+  {
+    term: "Hydrocarbon (paraffin) wax",
+    text: "The basic glide wax, made from paraffin. Durable and inexpensive; the app's first choice for everyday skiing.",
+  },
+  {
+    term: "Synthetic wax",
+    text: "A glide wax made from synthetic, fluorocarbon-free ingredients for better speed, mostly for racing.",
+  },
+  {
+    term: "Liquid glide wax",
+    text: "Glide wax in a bottle: wiped on, left to dry, then corked and brushed. Quick and needs no iron, though it wears off sooner than ironed wax.",
+  },
+  {
+    term: "Paste glide wax",
+    text: "Glide wax in a tube or tin, rubbed on and polished. A quick option without an iron.",
+  },
+  {
+    term: "Top coat",
+    text: "A thin, fast layer (liquid, block or powder) put over the temperature wax, usually for a race.",
+  },
+  {
+    term: "Grip wax (kick wax, hardwax)",
+    text: "A firm wax for the grip zone of classic skis. It lets the ski grip the snow when you push down and glide when you don't. Colder snow needs a harder wax.",
+  },
+  {
+    term: "Klister",
+    text: "A sticky grip wax in a tube, for icy, old or wet snow where hardwax won't hold. Applied thinly and warmed smooth.",
+  },
+  {
+    term: "Binder",
+    text: "A thin, tough first layer in the grip zone that makes the grip wax over it last longer, especially on abrasive snow.",
+  },
+  {
+    term: "Skin skis",
+    text: "Classic skis with a strip of mohair or synthetic skin in the grip zone instead of grip wax. They need cleaning and skin care rather than kick wax.",
+  },
+  {
+    term: "Fluoro (fluorocarbon)",
+    text: "Fluorinated wax (labelled LF for low or HF for high fluorocarbon) glides well on wet snow, but its chemicals persist in nature. It is banned in FIS and most national races, so the app never suggests it for a race.",
+  },
+  {
+    term: "Iron temperature",
+    text: "The heat to iron a block wax in at. Too hot can burn the base; too cool and the wax doesn't soak in. The app uses the maker's figure, or your own where the maker gives none.",
+  },
+  {
+    term: "Wax-along",
+    text: "The app's step-by-step waxing mode: one step per screen, with timers for the waits.",
+  },
+];
+
+// How? names are phrased for a step ("Applying klister"); in an A-to-Z list
+// they are filed under the word itself, so "Klister: how to apply" sits next
+// to "Klister". A How? not named here keeps its own name.
+const FILED_AS: Record<string, string> = {
+  "Marking the grip zone": "Grip zone: marking",
+  "Cleaning the base": "Base cleaning",
+  "Metal brush (opening the structure)": "Metal brush",
+  "Applying a liquid wax": "Liquid glide wax: how to apply",
+  "Crayoning or dripping": "Crayoning or dripping wax",
+  "Ironing wax in": "Ironing wax",
+  "Clearing the groove": "Groove scraper",
+  "Polishing with fibertex": "Fibertex",
+  "Adding rills": "Rills",
+  "Sanding the grip zone": "Grip zone: sanding",
+  "Applying klister": "Klister: how to apply",
+  "Smoothing klister": "Klister: smoothing",
+  "Grip wax in layers": "Grip wax: building layers",
+  "A cover layer": "Cover layer",
+};
+
+/** Every term, A to Z (ignoring case). Each How? explanation is in it; a term written here first wins. */
+export function glossary(): Term[] {
+  const seen = new Set<string>();
+  const all: Term[] = [];
+  for (const t of [...WORDS, ...HOWS.map((h) => ({ term: FILED_AS[h.term] ?? h.term, text: h.text }))]) {
+    const key = t.term.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    all.push(t);
+  }
+  return all.sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+}
