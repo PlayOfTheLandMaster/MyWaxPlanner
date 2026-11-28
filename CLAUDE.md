@@ -290,7 +290,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "−8" and "−2" in Your snow range read to the owner as real values; the
   boxes are empty and the example is written underneath ("For example −2 to
   −8"). Words on the screen say "the app suggests", never "plans", which is
-  the code's word.
+  the code's word. Say who sees a thing, not "only you": "Only you see this"
+  on Your snow range read as possibly admin-only, so it now says the range is
+  private to each skier and changes only their own suggestions. The card's
+  intro is the owner's own wording; change it only when they ask.
 - **A refused save is brought into view.** Add a wax says why just above its
   button, at the foot of a long form; on the iPad that went unseen, the owner
   added a photo and left, and nothing was saved. `WaxForm` scrolls the reason
