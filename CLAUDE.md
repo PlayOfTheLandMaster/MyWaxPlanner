@@ -243,6 +243,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   live on the box row), then delete the old product only if no box row, wax
   job layer or `user_snow_ranges` row still names it. Done for the owner's GW
   Polar and LF Polar; ask first, it is their data.
+- **The rules decide which wax types a layer may use, before any wax is
+  scored**, so a type missing from the rules is invisible however well a wax
+  fits. Liquid glide was a race top coat only; a recreational box of liquids
+  (the owner's, at +3.5 °C) got no glide suggestion at all until
+  `20261228000000` added it to the recreational glide layer (weight 1, like
+  synthetic). When a wax "is not suggested", check the `rules` rows for its
+  category first; rules are data, live as soon as they are written.
 - **Skin care is filed under Cleaners and solvents, not Grip** (the owner's
   call, `20261227000000`): beside the skin cleaners. Its category stays
   `skin_care`, so the engine (by category and layer role) still uses it on a

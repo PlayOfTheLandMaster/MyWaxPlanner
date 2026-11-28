@@ -242,3 +242,19 @@ test("an air-rated wax now counts in a plan: picked over one with no range", () 
   assert.equal(pick?.product.name, "Fits the air");
   assert.match(pick!.reasons.join(" "), /air range −2 to −10 °C covers −4 °C air/);
 });
+
+test("a recreational box of liquid glides gets a glide wax (rule 20261228000000)", () => {
+  // The owner's case: only Vauhti liquids in the box, +3.5 °C air in Canmore. The default
+  // rules left liquid glide out of the recreational glide layer, so nothing was suggested.
+  const rule = (category: string, weight: number): Rule => ({
+    technique: null, mode: "recreational", layer_role: "temperature", snow_temp_min_c: null, snow_temp_max_c: null,
+    snow_types: [], snow_humidity_bands: [], product_category: category, weight, notes: null,
+  });
+  const hfMid = airWax({ name: "HF Mid", category: "liquid_glider", form: "liquid", published_temp_min_c: -8, published_temp_max_c: 5, fluoro_status: "high" });
+  const polar = airWax({ name: "Polar", category: "liquid_glider", form: "liquid", published_temp_min_c: -20, published_temp_max_c: -2 });
+  const req: Request = { technique: "skate", gripType: null, mode: "recreational", family: "any", ski: null, conditions: conds({ air_temp_c: 3.5, snow_temp_c: 0, snow_type: "transformed", snow_humidity_band: "wet" }) };
+  const without = recommend(req, [rule("hydrocarbon", 2), rule("synthetic", 1)], [hfMid, polar], [], [], new Set());
+  assert.equal(without.layers.find((l) => l.role === "temperature")?.pick ?? null, null, "the old rules never looked at liquids");
+  const withLiquid = recommend(req, [rule("hydrocarbon", 2), rule("synthetic", 1), rule("liquid_glider", 1)], [hfMid, polar], [], [], new Set());
+  assert.equal(withLiquid.layers.find((l) => l.role === "temperature")?.pick?.product.name, "HF Mid");
+});
