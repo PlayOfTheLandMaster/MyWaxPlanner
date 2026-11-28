@@ -79,6 +79,7 @@ The full product spec is in [docs/xc-wax-app-spec.md](docs/xc-wax-app-spec.md). 
 - **A private photo bucket** (`session-photos`) for session photos, where each user can only reach their own folder.
 - **The tools catalogue**, filled in from the spec's Tools checklist (28 tools).
 - **An optional catalogue loader**, `npm run seed`, for loading a shared list of brands and products from CSV. You don't need it: the wax box works without it.
+- **The live shared catalogue is filled by migrations**, one per source, each saying where its figures came from: Vauhti (`20261124000000`, its ranges made air temperatures in `20261128000000`, and five liquids read off the owner's bottles in `20261224000000`), Swix (`20261125000000`), Toko and Rex (`20261126000000`, `20261127000000`). Each is safe to run twice.
 - A placeholder **Today** screen that shows who is signed in and links to the wax box.
 
 **Learn tabs.** Learn has tabs at the top, each its own list: **Notes** (the default) and **Videos** (`?tab=videos`). They are listed in `src/lib/learn/tabs.ts`; a new tab is an entry there and a component on the page. The How to use guide sits at the foot of the page.
