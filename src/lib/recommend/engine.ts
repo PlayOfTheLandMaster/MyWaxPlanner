@@ -391,7 +391,7 @@ const CATEGORY_TEXT: Record<string, string> = {
   base_cleaner: "base cleaner",
   hydrocarbon: "hydrocarbon wax",
   synthetic: "fluoro-free performance wax",
-  liquid_glider: "liquid glider",
+  liquid_glider: "liquid glide",
   paste_glider: "paste glider",
   top_coat: "top coat",
   powder: "powder",
@@ -430,6 +430,27 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   const horse = has("brush", "horsehair");
   const roto = has("roto_brush", "nylon") || has("roto_brush", "horsehair");
   const cork = has("cork") || has("roto_brush", "cork");
+  // Two wool roto brushes: short hair loads and applies a hard block (Swix's TS
+  // Turbo steps); long hair polishes after a liquid glide or a block wax.
+  const woolShort = has("roto_brush", "wool");
+  const woolLong = has("roto_brush", "wool_long");
+  const fleece = has("roto_brush", "fleece");
+  // A polishing roto buffs like the long-hair wool and the fleece (the owner's call).
+  const polishingRoto = has("roto_brush", "polishing");
+  const wool = woolShort || woolLong;
+  const woolBrush = woolShort ? "short-hair wool roto brush" : "long-hair wool roto brush";
+  const woolPolish: Step = {
+    text: "Polish with the long-hair wool roto brush, light pressure, about 1,500–2,000 RPM, tip to tail, until the base has an even sheen.",
+    tools: ["Roto brush, wool (long hair)"],
+  };
+  // A wax made for roto wool (Swix TS Turbo), in Swix's own steps: no iron, no scraping.
+  const rotoWool = (n: string): Step[] => [
+    { text: `Load the ${woolBrush}: touch the block of ${n} to the spinning brush (about 1500 RPM) for a few seconds.`, tools: ["Roto brush, wool"] },
+    { text: `Run the ${woolBrush} along the base with light pressure (about 1500 RPM), back and forth from tip to tail.`, tools: ["Roto brush, wool"] },
+    { text: "Repeat both steps twice.", tools: [] },
+    ...(woolLong && woolShort ? [woolPolish] : []),
+  ];
+  const byWool = (l: LayerPlan) => !!l.pick?.product.roto_wool && need("Roto brush, wool (short hair)", wool);
   const fibertex = has("fibertex");
   const profile = has("profile") || has("vise");
   const heat = has("heat_gun");
@@ -484,8 +505,23 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
       }
       case "base":
       case "temperature": {
+        if (byWool(l)) {
+          glide.push(...rotoWool(n));
+          break;
+        }
         const liquid = l.pick?.product.form === "liquid" || l.pick?.product.category === "liquid_glider" || l.pick?.product.category === "paste_glider";
-        if (liquid) {
+        const buffer = woolLong ? "long-hair wool roto brush" : fleece ? "roto fleece" : polishingRoto ? "polishing roto brush" : null;
+        if (liquid && buffer && l.pick?.product.category !== "paste_glider") {
+          // A liquid glide buffed in with a long-hair wool roto or a roto fleece (the owner's
+          // research; Swix School's "Apply Swix HS liquid glider using roto fleece"): dry fully,
+          // buff, then a nylon (or horsehair) brush and a wipe.
+          glide.push({ text: `Apply a thin, even coat of ${n} with a felt applicator; let it dry completely, 10–20 minutes.`, tools: [] });
+          glide.push({
+            text: `Buff it in with the ${buffer}: light to medium pressure, about 1,500–2,000 RPM, turning from tip to tail, along the whole base.`,
+            tools: [woolLong ? "Roto brush, wool (long hair)" : fleece ? "Roto fleece" : "Roto brush, polishing"],
+          });
+          glide.push({ text: `Polish with ${nylon ? "the nylon" : horse ? "the horsehair" : "a nylon"} brush, then wipe away the residue with fiberlene.`, tools: [] });
+        } else if (liquid) {
           glide.push({ text: `Apply a thin, even coat of ${n}; let it dry 10–15 minutes.`, tools: [] });
           glide.push({ text: `${cork ? "Cork it in, then" : "Then"} ${horse || nylon ? `brush with ${horse ? "horsehair" : "nylon"}` : "polish with fibertex"}.`, tools: [] });
         } else if (need("Wax iron", iron)) {
@@ -499,6 +535,10 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
       }
       case "top_coat":
       case "powder":
+        if (byWool(l)) {
+          glide.push(...rotoWool(n));
+          break;
+        }
         glide.push({ text: `Top coat: apply ${n} thinly, let it dry, ${cork ? "cork it in, " : ""}then ${horse ? "horsehair" : "nylon"} brush and ${fibertex ? "polish with fibertex" : "finish with a light brush"}.`, tools: [] });
         break;
     }

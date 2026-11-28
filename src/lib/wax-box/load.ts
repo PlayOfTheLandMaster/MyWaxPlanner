@@ -28,6 +28,8 @@ export type Product = {
   brand: { name: string; temperature_basis: TemperatureBasis };
   /** A shared wax's picture, set by an admin: <products.id>/<file> in the catalogue-photos bucket. */
   photo_path?: string | null;
+  /** Made by its maker to go on with a wool roto brush, no iron (Swix TS Turbo). */
+  roto_wool?: boolean;
   /** The second range, for old or transformed snow (see lib/wax-box/old-snow.ts). */
   old_published_temp_min_c?: number | null;
   old_published_temp_max_c?: number | null;

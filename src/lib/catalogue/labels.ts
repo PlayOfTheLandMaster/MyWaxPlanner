@@ -34,7 +34,7 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   base_prep: "Base / prep wax",
   hydrocarbon: "Hydrocarbon (conventional) paraffin",
   synthetic: "Synthetic / fluoro-free performance wax",
-  liquid_glider: "Liquid glider",
+  liquid_glider: "Liquid glide",
   paste_glider: "Paste glider",
   powder: "Powder",
   top_coat: "Top coat / spray",

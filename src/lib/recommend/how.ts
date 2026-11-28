@@ -39,7 +39,7 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
   },
   {
     match: /thin, even coat/i,
-    term: "Applying a liquid wax",
+    term: "Applying a liquid glide",
     text: "Shake the bottle, then run a thin line of wax down each side of the groove and spread it evenly with the applicator over the whole glide zone. Thin is better: more doesn't glide better.",
   },
   {
@@ -74,9 +74,37 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     text: "Run the rounded edge of the groove scraper down the groove in the middle of the base, tip to tail, to lift the wax out of it.",
   },
   {
+    // The owner's research: Swix School and club guides on buffing a liquid glide.
+    match: /buff it in with the/i,
+    term: "Buffing a liquid glide",
+    text: "Once the liquid glide is completely dry, run the spinning brush or fleece along the base with light to medium pressure, the drill turning from tip to tail. The gentle friction heat bonds a thin film of wax into the base for a more durable finish, buffs away the hazy residue left as the solvent dries, and leaves the structure open so water drains away. Too much pressure or speed can glaze the base. Keep one brush or fleece for each wax family, so waxes don't mix. Some waxers skip this and just brush; it is optional.",
+  },
+  {
+    match: /polishing roto brush/i,
+    term: "Polishing roto brush",
+    text: "A soft roto brush for a drill, used like the long-hair wool roto or a roto fleece to buff a dried liquid glide into the base and polish it. Light pressure, tip to tail, always moving so heat never builds in one spot; wear safety glasses.",
+  },
+  {
+    match: /roto fleece/i,
+    term: "Roto fleece",
+    text: "A soft fleece roller for a drill, used like the long-hair wool roto to buff a dried liquid glide into the base. Light pressure, tip to tail, always moving so heat never builds in one spot; wear safety glasses.",
+  },
+  {
+    // Shops describe long hair (about 20 mm) for the final polish.
+    match: /(polish|buff it in) with the long-hair wool roto/i,
+    term: "Long-hair wool roto brush",
+    text: "A wool roto brush with long fibres (about 20 mm), for the final polish after a liquid glide or a block wax. Hold it lightly against the base, drill at about 1,500–2,000 RPM, and move from tip to tail until the base has an even sheen, keeping it moving: held still, it can overheat or glaze the base. Wear safety glasses.",
+  },
+  {
+    // Swix's own instructions for its TST series, the waxes made for roto wool.
+    match: /(short|long)-hair wool roto brush|wool roto brush/i,
+    term: "Wool roto brush",
+    text: "A wool brush on a drill that puts a hard wax on without an iron; the short-hair kind (about 12 mm) is the one for this. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Keep it moving steadily: held in one spot it can overheat the base. Wear safety glasses.",
+  },
+  {
     match: /roto brush/i,
     term: "Roto brush",
-    text: "Fit the brush to a drill, hold it lightly against the base and move tip to tail at walking pace, with the brush turning toward the tail. Wear safety glasses: wax dust flies.",
+    text: "Fit the brush to a drill, hold it lightly against the base and move tip to tail at walking pace, with the brush turning toward the tail. Keep it moving: held in one spot it can overheat or glaze the base. Wear safety glasses: wax dust flies.",
   },
   {
     match: /nylon/i,
@@ -92,6 +120,11 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     match: /fibertex/i,
     term: "Polishing with fibertex",
     text: "Fibertex is a fine, non-scratch pad. Rub it lightly tip to tail along the base until the surface is smooth and evenly glossy.",
+  },
+  {
+    match: /fiberlene/i,
+    term: "Fiberlene",
+    text: "Lint-free waxing paper. Wipe the base tip to tail with a fresh piece to lift loose wax and dust after brushing, or to wipe off a cleaner.",
   },
   {
     match: /structure tool|rills/i,
@@ -143,6 +176,11 @@ export function howTo(step: string): How[] {
   const roto = /roto brush/i.test(step);
   for (const h of HOWS) {
     if (roto && (h.term === "Nylon brush" || h.term === "Horsehair brush")) continue;
+    // A wool roto step gets the wool explanation, not the nylon/horsehair one; a polish
+    // step gets the long-hair one only, and a polish after corking keeps the cork too.
+    if (h.term === "Roto brush" && (seen.has("Wool roto brush") || seen.has("Long-hair wool roto brush"))) continue;
+    if (h.term === "Wool roto brush" && seen.has("Long-hair wool roto brush")) continue;
+    if (h.term === "Roto brush" && (seen.has("Roto fleece") || seen.has("Polishing roto brush"))) continue;
     // A grip-wax step gets the grip cork only, never the glide one.
     if (h.term === "Corking in" && seen.has("Corking in (grip wax)")) continue;
     if (h.match.test(step) && !seen.has(h.term)) {

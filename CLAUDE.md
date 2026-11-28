@@ -459,6 +459,23 @@ each time, so a change to it takes effect once merged.
   cleaning wax (`base_prep`, not liquid); a liquid cleaner is wiped on and
   left to dry. Check the picked product's category and form before writing a
   wax step, as the glide layer already does for liquids.
+- **How a wax goes on is the maker's, and lives on the wax** (`roto_wool`,
+  set by migration from the maker's word): Swix makes its TS Turbo blocks
+  for the wool roto brush, no iron, and the owner supplied Swix's steps
+  (load at about 1500 RPM, run tip to tail with light pressure, both twice).
+  Never infer it from a name. A skier without the brush gets the usual steps
+  and the brush as missing, never a plan that cannot be followed.
+  Two wool rotos (the owner's research from shop listings, `20261231000000`):
+  short hair (`wool`, about 12 mm) applies; long hair (`wool_long`, about
+  20 mm) polishes, after a liquid glide in place of horsehair and after a
+  roto-wool wax when both are owned. The shop figures are worded as guidance;
+  the 1500 RPM for applying is Swix's own. A roto fleece (`fleece`,
+  `20261232000000`), the long-hair wool or the polishing roto (`polishing`, in
+  the tools since the start, unused until the owner asked) buffs a liquid
+  glide (dry fully,
+  buff, nylon and fiberlene) in place of cork and horsehair; paste glide is
+  left as it was. Say "felt applicator" in that step, not "cork": the word
+  cork would pull in the Corking in How?.
 - **One technique, two zones: when the advice differs, write two entries.**
   The owner's wording for corking in glide wax is "Rub a clean cork (not used
   on grip wax)", but the same How? also showed under the kick-wax and
@@ -466,6 +483,9 @@ each time, so a change to it takes effect once merged.
   (grip wax)" (a cork kept for grip wax) first, and `howTo` then skips the
   glide one. Before rewording an explanation, check every step its pattern
   matches (the engine's grip steps too), not only the one in front of you.
+- **"Liquid glide", never "liquid wax" or "liquid glider"** (the owner's
+  term) on every screen: the type's label, the How? heading, the glossary
+  and the engine's words. The category key stays `liquid_glider`.
 - **Learn → Glossary grows as words come up** (the owner's request, "start
   adding terms as they arise"). When a word confuses the owner, or a new
   screen, step or catalogue entry brings one in, add it to `WORDS` in

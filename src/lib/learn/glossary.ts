@@ -65,7 +65,7 @@ const WORDS: Term[] = [
     text: "A glide wax made from synthetic, fluorocarbon-free ingredients for better speed, mostly for racing.",
   },
   {
-    term: "Liquid glide wax",
+    term: "Liquid glide",
     text: "Glide wax in a bottle: wiped on, left to dry, then corked and brushed. Quick and needs no iron, though it wears off sooner than ironed wax.",
   },
   {
@@ -87,6 +87,14 @@ const WORDS: Term[] = [
   {
     term: "Binder",
     text: "A thin, tough first layer in the grip zone that makes the grip wax over it last longer, especially on abrasive snow.",
+  },
+  {
+    term: "Hand polishing or roto polishing",
+    text: "Polishing by hand (cork, felt and a nylon brush) is slower and makes little heat, but cannot harm the base and fits in a pocket: plenty for one pair once a week. A roto polisher on a drill (wool, fleece or nylon) does a pair in seconds and its friction heat bonds liquid glide deeper for a longer-lasting, glossier finish, but it costs more, needs a drill, and can overheat or glaze the base if held still or pressed too hard. Worth it for several pairs or regular racing.",
+  },
+  {
+    term: "Polisher (wax polisher)",
+    text: "A soft finishing tool, such as a long-hair merino wool roto brush, a roto fleece or a fine nylon brush, used at the end of waxing. Spun on a drill, the wool or fleece makes just enough friction heat to bond a thin film of dried liquid glide into the base; it buffs away the hazy, chalky residue left as the solvent dries, for a glossy finish; and by leaving only a thin layer it keeps the base's structure open, so water drains away under the ski.",
   },
   {
     term: "Skin skis",
@@ -113,7 +121,7 @@ const FILED_AS: Record<string, string> = {
   "Marking the grip zone": "Grip zone: marking",
   "Cleaning the base": "Base cleaning",
   "Metal brush (opening the structure)": "Metal brush",
-  "Applying a liquid wax": "Liquid glide wax: how to apply",
+  "Applying a liquid glide": "Liquid glide: how to apply",
   "Crayoning or dripping": "Crayoning or dripping wax",
   "Ironing wax in": "Ironing wax",
   "Clearing the groove": "Groove scraper",
