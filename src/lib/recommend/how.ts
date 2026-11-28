@@ -74,8 +74,19 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     text: "Run the rounded edge of the groove scraper down the groove in the middle of the base, tip to tail, to lift the wax out of it.",
   },
   {
+    // The owner's research: Swix School and club guides on buffing a liquid glide.
+    match: /buff it in with the/i,
+    term: "Buffing a liquid glide",
+    text: "Once the liquid glide is completely dry, run the spinning brush or fleece along the base with light to medium pressure, the drill turning from tip to tail. Friction smooths the wax into the base for a more durable finish; too much pressure or speed can glaze the base. Keep one brush or fleece for each wax family, so waxes don't mix. Some waxers skip this and just brush; it is optional.",
+  },
+  {
+    match: /roto fleece/i,
+    term: "Roto fleece",
+    text: "A soft fleece roller for a drill, used like the long-hair wool roto to buff a dried liquid glide into the base. Light pressure, tip to tail; wear safety glasses.",
+  },
+  {
     // Shops describe long hair (about 20 mm) for the final polish.
-    match: /polish with the long-hair wool roto/i,
+    match: /(polish|buff it in) with the long-hair wool roto/i,
     term: "Long-hair wool roto brush",
     text: "A wool roto brush with long fibres (about 20 mm), for the final polish after a liquid glide or a block wax. Hold it lightly against the base, drill at about 1,500–2,000 RPM, and move from tip to tail until the base has an even sheen. Wear safety glasses.",
   },
@@ -104,6 +115,11 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     match: /fibertex/i,
     term: "Polishing with fibertex",
     text: "Fibertex is a fine, non-scratch pad. Rub it lightly tip to tail along the base until the surface is smooth and evenly glossy.",
+  },
+  {
+    match: /fiberlene/i,
+    term: "Fiberlene",
+    text: "Lint-free waxing paper. Wipe the base tip to tail with a fresh piece to lift loose wax and dust after brushing, or to wipe off a cleaner.",
   },
   {
     match: /structure tool|rills/i,
@@ -159,6 +175,7 @@ export function howTo(step: string): How[] {
     // step gets the long-hair one only, and a polish after corking keeps the cork too.
     if (h.term === "Roto brush" && (seen.has("Wool roto brush") || seen.has("Long-hair wool roto brush"))) continue;
     if (h.term === "Wool roto brush" && seen.has("Long-hair wool roto brush")) continue;
+    if (h.term === "Roto brush" && seen.has("Roto fleece")) continue;
     // A grip-wax step gets the grip cork only, never the glide one.
     if (h.term === "Corking in" && seen.has("Corking in (grip wax)")) continue;
     if (h.match.test(step) && !seen.has(h.term)) {

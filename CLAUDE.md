@@ -469,7 +469,11 @@ each time, so a change to it takes effect once merged.
   short hair (`wool`, about 12 mm) applies; long hair (`wool_long`, about
   20 mm) polishes, after a liquid glide in place of horsehair and after a
   roto-wool wax when both are owned. The shop figures are worded as guidance;
-  the 1500 RPM for applying is Swix's own.
+  the 1500 RPM for applying is Swix's own. A roto fleece (`fleece`,
+  `20261232000000`) or the long-hair wool buffs a liquid glide (dry fully,
+  buff, nylon and fiberlene) in place of cork and horsehair; paste glide is
+  left as it was. Say "felt applicator" in that step, not "cork": the word
+  cork would pull in the Corking in How?.
 - **One technique, two zones: when the advice differs, write two entries.**
   The owner's wording for corking in glide wax is "Rub a clean cork (not used
   on grip wax)", but the same How? also showed under the kick-wax and

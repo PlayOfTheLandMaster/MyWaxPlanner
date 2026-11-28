@@ -263,7 +263,7 @@ test("a recreational box of liquid glides gets a glide wax (rule 20261228000000)
 // ---------------------------------------------------------------- How?
 test("every step that uses a waxing technique has a How? explanation", () => {
   const everyTool = new Set([
-    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "roto_brush:wool", "roto_brush:wool_long", "brush:steel",
+    ...allTools, "profile:", "fibertex:", "heat_gun:", "structure_tool:", "roto_brush:nylon", "roto_brush:wool", "roto_brush:wool_long", "roto_brush:fleece", "brush:steel",
   ]);
   const box = [
     wax("Base prep", "base_prep", -10, 0), wax("Cleaner", "base_cleaner", null, null), wax("Hydro", "hydrocarbon", -10, 0),
@@ -334,17 +334,22 @@ test("a wax made for roto wool goes on with the wool roto, in Swix's steps, when
   assert.ok(without.gaps.some((g) => g.text.startsWith("Roto brush, wool (short hair)")));
 });
 
-test("a long-hair wool roto polishes: after a liquid glide instead of horsehair, and after a roto-wool wax", () => {
+test("a long-hair wool roto or a roto fleece buffs a liquid glide; the long wool polishes after a roto-wool wax", () => {
   const texts = (box: Candidate[], tools: Set<string>) =>
     recommend(req({}), rules, box, [], [], tools).procedure.flatMap((s) => s.steps.map((x) => x.text));
   const liquid = wax("Liquid", "hydrocarbon", -10, 0, { form: "liquid" });
 
+  // A liquid glide with a long-hair wool roto or a roto fleece: dry fully, buff, nylon brush and wipe.
   const withLong = texts([liquid], new Set([...allTools, "roto_brush:wool_long"]));
-  const polish = withLong.find((x) => x.startsWith("Cork it in, then polish with the long-hair wool roto brush"));
-  assert.ok(polish, withLong.join("\n"));
-  assert.ok(!withLong.some((x) => x === "Cork it in, then brush with horsehair."), "the wool replaces the horsehair");
-  assert.deepEqual(howTo(polish!).map((h) => h.term), ["Corking in", "Long-hair wool roto brush"]); // working order
-  assert.ok(texts([liquid], allTools).includes("Cork it in, then brush with horsehair."), "without it, as before");
+  const buff = withLong.find((x) => x.startsWith("Buff it in with the long-hair wool roto brush"));
+  assert.ok(buff, withLong.join("\n"));
+  assert.ok(withLong.some((x) => x.includes("with a felt applicator; let it dry completely, 10–20 minutes")));
+  assert.ok(withLong.includes("Polish with the nylon brush, then wipe away the residue with fiberlene."));
+  assert.ok(!withLong.some((x) => x === "Cork it in, then brush with horsehair."), "the buffing replaces cork and horsehair");
+  assert.deepEqual(howTo(buff!).map((h) => h.term), ["Buffing a liquid glide", "Long-hair wool roto brush"]);
+  const withFleece = texts([liquid], new Set([...allTools, "roto_brush:fleece"]));
+  assert.ok(withFleece.some((x) => x.startsWith("Buff it in with the roto fleece")), withFleece.join("\n"));
+  assert.ok(texts([liquid], allTools).includes("Cork it in, then brush with horsehair."), "without either, as before");
 
   const turbo = wax("TS6 Turbo Blue", "hydrocarbon", -12, -4, { roto_wool: true });
   const both = texts([turbo], new Set([...allTools, "roto_brush:wool", "roto_brush:wool_long"]));

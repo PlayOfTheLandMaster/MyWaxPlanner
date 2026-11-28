@@ -434,6 +434,7 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
   // Turbo steps); long hair polishes after a liquid glide or a block wax.
   const woolShort = has("roto_brush", "wool");
   const woolLong = has("roto_brush", "wool_long");
+  const fleece = has("roto_brush", "fleece");
   const wool = woolShort || woolLong;
   const woolBrush = woolShort ? "short-hair wool roto brush" : "long-hair wool roto brush";
   const woolPolish: Step = {
@@ -507,10 +508,20 @@ function buildProcedure(req: Request, layers: LayerPlan[], tools: Set<string>, g
           break;
         }
         const liquid = l.pick?.product.form === "liquid" || l.pick?.product.category === "liquid_glider" || l.pick?.product.category === "paste_glider";
-        if (liquid) {
+        const buffer = woolLong ? "long-hair wool roto brush" : fleece ? "roto fleece" : null;
+        if (liquid && buffer && l.pick?.product.category !== "paste_glider") {
+          // A liquid glide buffed in with a long-hair wool roto or a roto fleece (the owner's
+          // research; Swix School's "Apply Swix HS liquid glider using roto fleece"): dry fully,
+          // buff, then a nylon (or horsehair) brush and a wipe.
+          glide.push({ text: `Apply a thin, even coat of ${n} with a felt applicator; let it dry completely, 10–20 minutes.`, tools: [] });
+          glide.push({
+            text: `Buff it in with the ${buffer}: light to medium pressure, about 1,500–2,000 RPM, turning from tip to tail, along the whole base.`,
+            tools: [woolLong ? "Roto brush, wool (long hair)" : "Roto fleece"],
+          });
+          glide.push({ text: `Polish with ${nylon ? "the nylon" : horse ? "the horsehair" : "a nylon"} brush, then wipe away the residue with fiberlene.`, tools: [] });
+        } else if (liquid) {
           glide.push({ text: `Apply a thin, even coat of ${n}; let it dry 10–15 minutes.`, tools: [] });
-          if (woolLong) glide.push({ ...woolPolish, text: `${cork ? "Cork it in, then p" : "P"}${woolPolish.text.slice(1)}` });
-          else glide.push({ text: `${cork ? "Cork it in, then" : "Then"} ${horse || nylon ? `brush with ${horse ? "horsehair" : "nylon"}` : "polish with fibertex"}.`, tools: [] });
+          glide.push({ text: `${cork ? "Cork it in, then" : "Then"} ${horse || nylon ? `brush with ${horse ? "horsehair" : "nylon"}` : "polish with fibertex"}.`, tools: [] });
         } else if (need("Wax iron", iron)) {
           glide.push({ text: `Crayon or drip ${n} along the base and iron it in at ${ironTemp(l, l.role === "base" ? 130 : 120)} °C: one slow, steady pass, never stopping.`, tools: ["Wax iron"] });
           glide.push({ text: `Let the skis cool to room temperature (${req.mode === "race" ? "30 minutes or more" : "15–20 minutes"}).`, tools: [] });
