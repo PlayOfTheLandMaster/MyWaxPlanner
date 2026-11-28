@@ -82,29 +82,29 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
   {
     match: /polishing roto brush/i,
     term: "Polishing roto brush",
-    text: "A soft roto brush for a drill, used like the long-hair wool roto or a roto fleece to buff a dried liquid glide into the base and polish it. Light pressure, tip to tail; wear safety glasses.",
+    text: "A soft roto brush for a drill, used like the long-hair wool roto or a roto fleece to buff a dried liquid glide into the base and polish it. Light pressure, tip to tail, always moving so heat never builds in one spot; wear safety glasses.",
   },
   {
     match: /roto fleece/i,
     term: "Roto fleece",
-    text: "A soft fleece roller for a drill, used like the long-hair wool roto to buff a dried liquid glide into the base. Light pressure, tip to tail; wear safety glasses.",
+    text: "A soft fleece roller for a drill, used like the long-hair wool roto to buff a dried liquid glide into the base. Light pressure, tip to tail, always moving so heat never builds in one spot; wear safety glasses.",
   },
   {
     // Shops describe long hair (about 20 mm) for the final polish.
     match: /(polish|buff it in) with the long-hair wool roto/i,
     term: "Long-hair wool roto brush",
-    text: "A wool roto brush with long fibres (about 20 mm), for the final polish after a liquid glide or a block wax. Hold it lightly against the base, drill at about 1,500–2,000 RPM, and move from tip to tail until the base has an even sheen. Wear safety glasses.",
+    text: "A wool roto brush with long fibres (about 20 mm), for the final polish after a liquid glide or a block wax. Hold it lightly against the base, drill at about 1,500–2,000 RPM, and move from tip to tail until the base has an even sheen, keeping it moving: held still, it can overheat or glaze the base. Wear safety glasses.",
   },
   {
     // Swix's own instructions for its TST series, the waxes made for roto wool.
     match: /(short|long)-hair wool roto brush|wool roto brush/i,
     term: "Wool roto brush",
-    text: "A wool brush on a drill that puts a hard wax on without an iron; the short-hair kind (about 12 mm) is the one for this. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Wear safety glasses.",
+    text: "A wool brush on a drill that puts a hard wax on without an iron; the short-hair kind (about 12 mm) is the one for this. Load it by touching the block to the spinning wool for a few seconds, then run it along the base with light pressure, back and forth from tip to tail, with the drill at about 1500 RPM. Swix says to do both twice. Keep it moving steadily: held in one spot it can overheat the base. Wear safety glasses.",
   },
   {
     match: /roto brush/i,
     term: "Roto brush",
-    text: "Fit the brush to a drill, hold it lightly against the base and move tip to tail at walking pace, with the brush turning toward the tail. Wear safety glasses: wax dust flies.",
+    text: "Fit the brush to a drill, hold it lightly against the base and move tip to tail at walking pace, with the brush turning toward the tail. Keep it moving: held in one spot it can overheat or glaze the base. Wear safety glasses: wax dust flies.",
   },
   {
     match: /nylon/i,
