@@ -302,3 +302,15 @@ test("How? explains the owner's example, and a roto brush is not a hand brush", 
   assert.deepEqual(howTo("Crayon VR40 in thin layers over the grip zone, corking each smooth.").map((h) => h.term), ["Corking in (grip wax)", "Grip wax in layers"]);
   assert.deepEqual(howTo("Once the klister is cold, add a thin cover of VR40 and cork it lightly — it stops new snow sticking.").map((h) => h.term), ["Corking in (grip wax)", "A cover layer"]);
 });
+
+test("a liquid base cleaner is wiped on, never hot scraped; a cleaning wax still is", () => {
+  const cleaner = wax("CLEAN & GLIDE", "base_cleaner", null, null, { form: "liquid", brand: { name: "Vauhti", temperature_basis: "air" } });
+  const softWax = wax("Base Prep", "base_prep", -10, 0);
+  const steps = (box: Candidate[]) =>
+    recommend(req({ mode: "race" }), rules, box, [], [], allTools).procedure.flatMap((s) => s.steps.map((x) => x.text));
+  const withCleaner = steps([cleaner, wax("Synth", "synthetic", -10, 0)]);
+  assert.ok(withCleaner.some((t) => t.startsWith("Clean the base with Vauhti CLEAN & GLIDE")), withCleaner.join("\n"));
+  assert.ok(!withCleaner.some((t) => /hot scrape/i.test(t) && /CLEAN & GLIDE/.test(t)), "never ironed or scraped");
+  const withWax = steps([softWax, wax("Synth", "synthetic", -10, 0)]);
+  assert.ok(withWax.some((t) => t.startsWith("Hot scrape: iron in Brand Base Prep")), withWax.join("\n"));
+});
