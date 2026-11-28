@@ -77,7 +77,7 @@ export const HOWS: { match: RegExp; term: string; text: string }[] = [
     // The owner's research: Swix School and club guides on buffing a liquid glide.
     match: /buff it in with the/i,
     term: "Buffing a liquid glide",
-    text: "Once the liquid glide is completely dry, run the spinning brush or fleece along the base with light to medium pressure, the drill turning from tip to tail. Friction smooths the wax into the base for a more durable finish; too much pressure or speed can glaze the base. Keep one brush or fleece for each wax family, so waxes don't mix. Some waxers skip this and just brush; it is optional.",
+    text: "Once the liquid glide is completely dry, run the spinning brush or fleece along the base with light to medium pressure, the drill turning from tip to tail. The gentle friction heat bonds a thin film of wax into the base for a more durable finish, buffs away the hazy residue left as the solvent dries, and leaves the structure open so water drains away. Too much pressure or speed can glaze the base. Keep one brush or fleece for each wax family, so waxes don't mix. Some waxers skip this and just brush; it is optional.",
   },
   {
     match: /roto fleece/i,

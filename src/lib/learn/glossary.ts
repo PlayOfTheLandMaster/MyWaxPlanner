@@ -89,6 +89,10 @@ const WORDS: Term[] = [
     text: "A thin, tough first layer in the grip zone that makes the grip wax over it last longer, especially on abrasive snow.",
   },
   {
+    term: "Polisher (wax polisher)",
+    text: "A soft finishing tool, such as a long-hair merino wool roto brush, a roto fleece or a fine nylon brush, used at the end of waxing. Spun on a drill, the wool or fleece makes just enough friction heat to bond a thin film of dried liquid glide into the base; it buffs away the hazy, chalky residue left as the solvent dries, for a glossy finish; and by leaving only a thin layer it keeps the base's structure open, so water drains away under the ski.",
+  },
+  {
     term: "Skin skis",
     text: "Classic skis with a strip of mohair or synthetic skin in the grip zone instead of grip wax. They need cleaning and skin care rather than kick wax.",
   },
