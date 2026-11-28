@@ -12,6 +12,9 @@ import { BoxFold } from "./box-fold";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
+// The list shows each photo 56 px across: twice that, for sharp screens.
+const THUMB = 112;
+
 export default function WaxBoxPage({ searchParams }: PageProps<"/wax-box">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
@@ -39,8 +42,8 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const rows = await loadBox(supabase);
   // The skier's own photo of each wax, else the shared list's picture for everyone.
   const [photos, shared] = await Promise.all([
-    waxPhotoUrls(supabase, rows.map((r) => r.photo_path)),
-    cataloguePhotoUrls(supabase, rows.map((r) => r.product.photo_path)),
+    waxPhotoUrls(supabase, rows.map((r) => r.photo_path), THUMB),
+    cataloguePhotoUrls(supabase, rows.map((r) => r.product.photo_path), THUMB),
   ]);
   const photoOf = (r: BoxRow) =>
     (r.photo_path ? photos.get(r.photo_path) : undefined) ?? (r.product.photo_path ? shared.get(r.product.photo_path) : undefined) ?? null;

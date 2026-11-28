@@ -34,9 +34,9 @@ export const loadSkierContext = cache(async (): Promise<SkierContext> => {
     loadSkiers(supabase),
     supabase.from("profiles").select("current_skier_id, first_name, last_initial, waxing_style, season_start_month, photo_path").maybeSingle(),
   ]);
-  // Every photo signed in one call, for the round pictures wherever a skier is named.
-  const mePath = (profile.data?.photo_path as string | null) ?? null;
-  const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)]);
+    const mePath = (profile.data?.photo_path as string | null) ?? null;
+  // Small copies: these pictures are at most 70 px across (SkierAvatar), twice that for sharp screens.
+  const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)], 160);
   const skiers = loaded.map((k) => ({ ...k, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));
   const mePhoto = mePath ? (urls.get(mePath) ?? null) : null;
   const id = (profile.data?.current_skier_id as string | null) ?? null;
