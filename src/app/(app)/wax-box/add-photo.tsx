@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PhotoPick } from "@/components/photo-pick";
 import { uploadWaxPhoto } from "@/lib/wax-box/photo-upload";
 
 /**
@@ -9,7 +10,8 @@ import { uploadWaxPhoto } from "@/lib/wax-box/photo-upload";
  * own button saves it: the key rides along as a hidden field.
  */
 export function AddPhoto({ userId }: { userId: string }) {
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,7 +30,7 @@ export function AddPhoto({ userId }: { userId: string }) {
       setPreview(URL.createObjectURL(file));
     }
     setBusy(false);
-    if (input.current) input.current.value = "";
+    for (const i of [camera, library]) if (i.current) i.current.value = "";
   }
 
   return (
@@ -40,10 +42,7 @@ export function AddPhoto({ userId }: { userId: string }) {
         <img src={preview} alt="The photo you picked" className="max-h-[70vh] w-full rounded-lg bg-tile object-contain" />
       )}
       <div className="grid grid-cols-2 gap-2">
-        <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-4 text-sm active:bg-tile">
-          {busy ? "Uploading…" : preview ? "Change photo" : "Add a photo"}
-          <input ref={input} type="file" accept="image/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} className="sr-only" />
-        </label>
+        <PhotoPick busy={busy} onPick={pick} inputs={[camera, library]} />
         {preview && (
           <button
             type="button"
@@ -52,7 +51,7 @@ export function AddPhoto({ userId }: { userId: string }) {
               URL.revokeObjectURL(preview);
               setPreview(null);
             }}
-            className="min-h-11 rounded-lg border border-line px-4 text-sm text-danger active:bg-tile"
+            className="col-span-2 min-h-11 rounded-lg border border-line px-4 text-sm text-danger active:bg-tile"
           >
             Remove photo
           </button>

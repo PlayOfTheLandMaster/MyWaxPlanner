@@ -70,7 +70,7 @@ export const GUIDE: GuideSection[] = [
     title: "Wax box",
     steps: [
       "Tap a wax to set how much is left; anything low or empty gathers under Running low.",
-      "Add a photo of the container so you can spot it on the list. It saves as soon as you pick it; Save and return to my wax box, at the bottom of the wax's page, saves your notes and takes you back.",
+      "Add a photo of the container so you can spot it on the list: Take a photo opens the camera, Choose a photo your library. You can add one while adding the wax, too. On the wax's page it saves as soon as you pick it; Save and return to my wax box, at the bottom of the wax's page, saves your notes and takes you back.",
       "Grip waxes (and some glide waxes) have a second range for old or transformed snow. Suggestions use it on old snow.",
       "Suggestions match the temperature range printed on the wax with the forecast's air temperature. If you know a wax's snow range, add it in Your snow range (optional): it's used on days you measure the snow.",
       "The iron temperature comes from the maker where they publish one. Where they don't, enter your own under Your iron temperature on the wax's page.",
