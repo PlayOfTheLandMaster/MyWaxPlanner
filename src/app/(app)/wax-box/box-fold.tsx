@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+// A wax box group (Glide, Grip, …) that folds from its heading. Open unless
+// the skier folded it before on this device; a group holding a wax just added
+// always opens, so the "added" mark is never hidden. Per device and best
+// effort: a private window simply starts open each time.
+const KEY = "wax-box:folded";
+
+function readFolded(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function BoxFold({
+  group,
+  forceOpen,
+  heading,
+  children,
+}: {
+  group: string;
+  forceOpen: boolean;
+  heading: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  // Rendered open on the server; folded ones close once the page is live.
+  useEffect(() => {
+    if (!forceOpen && ref.current && readFolded().includes(group)) ref.current.open = false;
+  }, [group, forceOpen]);
+
+  return (
+    <details
+      ref={ref}
+      open
+      onToggle={(e) => {
+        const open = (e.currentTarget as HTMLDetailsElement).open;
+        try {
+          const rest = readFolded().filter((g) => g !== group);
+          localStorage.setItem(KEY, JSON.stringify(open ? rest : [...rest, group]));
+        } catch {
+          // Storage unavailable: the fold still works, it just isn't remembered.
+        }
+      }}
+    >
+      <summary className="mb-2 flex min-h-11 cursor-pointer items-center gap-2 font-semibold">{heading}</summary>
+      {children}
+    </details>
+  );
+}
