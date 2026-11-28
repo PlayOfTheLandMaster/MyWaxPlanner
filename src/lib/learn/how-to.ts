@@ -75,6 +75,7 @@ export const GUIDE: GuideSection[] = [
       "Suggestions match the temperature range printed on the wax with the forecast's air temperature. If you know a wax's snow range, add it in Your snow range (optional): it's used on days you measure the snow.",
       "The iron temperature comes from the maker where they publish one. Where they don't, enter your own under Your iron temperature on the wax's page.",
       "Ranges read warmer end first, as on the packaging: −1 to −10 °C.",
+      "The waxing steps are written for the tools you tick in Tools. With a nylon or horsehair roto brush, the roto does the brushing in place of a hand brush, and a wax is never brushed twice. A long-hair wool roto, a roto fleece or a polishing roto buffs a liquid glide in after it dries.",
     ],
   },
   {
