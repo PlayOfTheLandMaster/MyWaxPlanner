@@ -8,6 +8,7 @@ import { AMOUNT_LABELS, CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS } from "
 import { cataloguePhotoUrls, loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
 import { rangeText } from "@/lib/wax-box/describe";
 import { WaxBoxNav } from "@/components/wax-box-nav";
+import { BoxFold } from "./box-fold";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
@@ -68,14 +69,21 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
         if (inGroup.length === 0) return null;
         return (
           <section key={group.key}>
-            <h2 className="mb-2 font-semibold">
-              {group.label} <span className="font-normal text-muted">({inGroup.length})</span>
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {inGroup.map((r) => (
-                <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
-              ))}
-            </ul>
+            <BoxFold
+              group={group.key}
+              forceOpen={inGroup.some((r) => r.id === added)}
+              heading={
+                <h2>
+                  {group.label} <span className="font-normal text-muted">({inGroup.length})</span>
+                </h2>
+              }
+            >
+              <ul className="flex flex-col gap-2">
+                {inGroup.map((r) => (
+                  <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
+                ))}
+              </ul>
+            </BoxFold>
           </section>
         );
       })}
