@@ -41,7 +41,7 @@ const wax = (name: string, category: string, min: number | null, max: number | n
   created_by: null,
   name,
   category: category as Candidate["category"],
-  category_group: ["hardwax", "klister", "binder", "grip_spray"].includes(category) ? "grip" : "glide",
+  category_group: ["hardwax", "klister", "binder", "grip_spray", "grip_tape"].includes(category) ? "grip" : "glide",
   form: "block",
   published_temp_min_c: min,
   published_temp_max_c: max,
