@@ -229,7 +229,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261224000000`, where the site had no page). Skip rows that exist with
   `where not exists`, not `on conflict`: shared rows have `created_by` null,
   and a unique index treats nulls as different, so `on conflict` never fires.
-  Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex, Skigo and HWK are air),
+  Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex, Skigo, HWK and Masterwax are air),
   leaving the snow range empty for an air brand; its printed range is what
   suggestions use.
 - **A shared wax's picture is the admin's own photo, never the maker's**
@@ -477,7 +477,8 @@ each time, so a change to it takes effect once merged.
   wax step, as the glide layer already does for liquids.
 - **How a wax goes on is the maker's, and lives on the wax** (`roto_wool`,
   set by migration from the maker's word): Swix makes its TS Turbo blocks
-  for the wool roto brush, no iron, and the owner supplied Swix's steps
+  for the wool roto brush, no iron (so are Masterwax's Master Power waxes,
+  "applied in a cold way just with a rotor wool applicator", `20261240000000`), and the owner supplied Swix's steps
   (load at about 1500 RPM, run tip to tail with light pressure, both twice).
   Never infer it from a name. A skier without the brush gets the usual steps
   and the brush as missing, never a plan that cannot be followed.
