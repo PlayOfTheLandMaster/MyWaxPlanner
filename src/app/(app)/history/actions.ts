@@ -1,6 +1,7 @@
 "use server";
 
 import type { ForecastWindow } from "@/lib/weather/forecast";
+import { readWeatherFix } from "@/lib/history/weather-fix";
 import { forecastFor } from "@/lib/weather/window";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { draftFromWindow } from "@/lib/history/record";
@@ -107,10 +108,13 @@ export async function rateSession(
 
   let actualId = s.actual_conditions_id as string | null;
   // Different: the snow as the skier found it, from the card's own questions,
-  // with the forecast's air, sky and wind kept beside it.
+  // and the air temperature and wind as they were (each starts at the
+  // forecast's figure); the forecast's humidity, new snow and sky kept beside it.
   if (rating.snow === "different" && !actualId) {
     const read = readSnowForm(formData, { day: "", venue_id: "" }, new Date());
     if ("error" in read) return { error: read.error };
+    const weather = readWeatherFix(formData);
+    if ("error" in weather) return { error: weather.error };
     const { data: f } = s.forecast_conditions_id
       ? await supabase
           .from("conditions")
@@ -122,6 +126,7 @@ export async function rateSession(
       .from("conditions")
       .insert({
         ...(f ?? {}),
+        ...weather.fix,
         venue_id: f?.venue_id ?? s.venue_id,
         snow_temp_c: read.check.snow_temp_c,
         snow_temp_estimated: false,
