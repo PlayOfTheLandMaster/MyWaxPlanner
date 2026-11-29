@@ -210,7 +210,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   a per-wax figure; the catalogue keeps the cold end. The makers' sites
   (swixsport.com and www.swixsport.com, vauhti.fi and www.vauhti.fi, www.toko.ch,
   rexwax-usa.com, www.rexwax.cz, Skigo's www.skigo.se and shopen.skigo.se, and
-  Holmenkol's www.holmenkol.com) are
+  Holmenkol's www.holmenkol.com, Star's www.starskiwax.com) are
   on this coding environment's allowed hosts for checking a figure. A
   `user_snow_ranges` row may hold only an iron temperature (or only an
   old-snow range): the first table rule demanded a new-snow end and refused
@@ -229,7 +229,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261224000000`, where the site had no page). Skip rows that exist with
   `where not exists`, not `on conflict`: shared rows have `created_by` null,
   and a unique index treats nulls as different, so `on conflict` never fires.
-  Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex, Skigo, HWK and Masterwax are air),
+  Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex, Skigo, HWK, Masterwax and Star are air),
   leaving the snow range empty for an air brand; its printed range is what
   suggestions use.
 - **A shared wax's picture is the admin's own photo, never the maker's**
@@ -478,7 +478,8 @@ each time, so a change to it takes effect once merged.
 - **How a wax goes on is the maker's, and lives on the wax** (`roto_wool`,
   set by migration from the maker's word): Swix makes its TS Turbo blocks
   for the wool roto brush, no iron (so are Masterwax's Master Power waxes,
-  "applied in a cold way just with a rotor wool applicator", `20261240000000`), and the owner supplied Swix's steps
+  "applied in a cold way just with a rotor wool applicator", `20261240000000`,
+  and Star's NEXT Block waxes, `20261241000000`), and the owner supplied Swix's steps
   (load at about 1500 RPM, run tip to tail with light pressure, both twice).
   Never infer it from a name. A skier without the brush gets the usual steps
   and the brush as missing, never a plan that cannot be followed.
