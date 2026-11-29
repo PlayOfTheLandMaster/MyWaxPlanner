@@ -106,6 +106,7 @@ export async function SessionView({
       askSnow={s.forecast !== null && s.actual === null}
       initialNotes={s.notes}
       snowInitial={snowStart(s.forecast)}
+      weatherInitial={{ air_temp_c: s.forecast?.air_temp_c ?? null, wind_kmh: s.forecast?.wind_kmh ?? null }}
       layers={s.layers.map((l) => ({
         id: l.id,
         zone: l.zone,

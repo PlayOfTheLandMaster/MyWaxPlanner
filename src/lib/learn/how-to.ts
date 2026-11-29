@@ -61,7 +61,7 @@ export const GUIDE: GuideSection[] = [
       "Open the session from Today. What you did (waxes, finish, forecast, photos) is at the top.",
       "Under How did it go?, rate the glide (and grip and kick for classic).",
       "If you changed a wax, tap I changed something and pick what went on instead.",
-      "If the snow wasn't as forecast, tap Different and answer the snow questions.",
+      "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History.",
     ],
   },

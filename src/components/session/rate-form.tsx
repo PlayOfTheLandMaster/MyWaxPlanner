@@ -27,6 +27,7 @@ export function RateForm({
   askSnow,
   initialNotes,
   snowInitial,
+  weatherInitial,
   layers = [],
   box = [],
   save,
@@ -42,6 +43,8 @@ export function RateForm({
   initialNotes: string | null;
   /** Where the snow questions start when the snow was different: the forecast's guesses. */
   snowInitial: SnowInitial;
+  /** The forecast's air temperature and wind, where Different's weather boxes start. */
+  weatherInitial?: { air_temp_c: number | null; wind_kmh: number | null };
   save: (prev: SessionFormState, data: FormData) => Promise<SessionFormState>;
 }) {
   const [state, action, pending] = useActionState<SessionFormState, FormData>(save, {});
@@ -148,6 +151,30 @@ export function RateForm({
             <div hidden={snow !== "different"} className="flex flex-col gap-4 border-t border-line pt-4">
               <p className="text-sm font-medium">What was the snow like?</p>
               <SnowFields initial={snowInitial} />
+              {/* The weather too (the owner's request): each box starts at the forecast's figure. */}
+              <p className="text-sm font-medium">And the weather?</p>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1 text-sm font-medium">
+                  Air temperature, °C
+                  <input
+                    name="air_temp_c"
+                    type="number"
+                    step="any"
+                    defaultValue={weatherInitial?.air_temp_c ?? ""}
+                    className={field}
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm font-medium">
+                  Wind, km/h
+                  <input
+                    name="wind_kmh"
+                    inputMode="decimal"
+                    defaultValue={weatherInitial?.wind_kmh ?? ""}
+                    className={field}
+                  />
+                </label>
+              </div>
+              <p className="text-xs text-muted">Filled in from the forecast. Change what was different; leave the rest.</p>
             </div>
           )}
         </section>
