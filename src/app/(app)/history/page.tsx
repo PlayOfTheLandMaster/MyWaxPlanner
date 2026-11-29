@@ -21,7 +21,7 @@ import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS, STATUSES, STATUS_LABE
 import { LocalTime } from "@/components/local-time";
 import { historyQuery } from "@/lib/history/query";
 import { ExportLink } from "@/components/history/export-link";
-import { deleteFilter, saveFilter } from "./actions";
+import { deleteFilter, deleteSession, saveFilter } from "./actions";
 import { SaveFilterForm } from "./save-filter-form";
 import { SimilarOption } from "./similar-option";
 import { ConfirmDelete } from "@/components/confirm-delete";
@@ -427,8 +427,8 @@ function SessionRow({ row: r }: { row: Row }) {
   ].filter(Boolean);
 
   return (
-    <li>
-      <Link href={`/history/${r.id}`} className="block rounded-xl border border-line bg-surface p-3 active:bg-tile">
+    <li className="flex items-center gap-1 rounded-xl border border-line bg-surface pr-1">
+      <Link href={`/history/${r.id}`} className="block min-w-0 flex-1 rounded-l-xl p-3 active:bg-tile">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm text-muted">
@@ -456,6 +456,8 @@ function SessionRow({ row: r }: { row: Row }) {
           </div>
         </div>
       </Link>
+      {/* Delete from the list (an X, then Delete or Keep), without opening the session. */}
+      <ConfirmDelete action={deleteSession.bind(null, r.id, "stay")} label={r.event_name ?? r.venue_name ?? "this session"} icon />
     </li>
   );
 }

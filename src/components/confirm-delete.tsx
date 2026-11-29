@@ -8,8 +8,35 @@ import { useFormStatus } from "react-dom";
  * tap asks, a second deletes: a row added by mistake goes without opening
  * it, and a slip of the finger beside its other buttons cannot lose one.
  */
-export function ConfirmDelete({ action, label }: { action: () => Promise<void>; label: string }) {
+export function ConfirmDelete({
+  action,
+  label,
+  icon = false,
+}: {
+  action: () => Promise<void>;
+  label: string;
+  /**
+   * An X instead of the word, for a list of cards (Sessions, History): the
+   * owner asked for an easier delete and was offered a swipe or an X. An X is
+   * always in sight and needs no gesture that a scrolling finger can set off.
+   */
+  icon?: boolean;
+}) {
   const [asking, setAsking] = useState(false);
+  if (!asking && icon) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        aria-label={`Delete ${label}`}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted active:bg-tile"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    );
+  }
   if (!asking) {
     return (
       <button

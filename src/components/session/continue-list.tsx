@@ -104,6 +104,7 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
               <ConfirmDelete
                 action={deleteSession.bind(null, r.id, "/plan")}
                 label={r.event_name ?? r.venue_name ?? "this planned session"}
+                icon
               />
             </li>
           );
