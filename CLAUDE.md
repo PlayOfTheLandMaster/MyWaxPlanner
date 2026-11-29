@@ -209,8 +209,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   per snow condition (Vauhti's 2024–25 guide: UP Polar 150 or 180 °C) is not
   a per-wax figure; the catalogue keeps the cold end. The makers' sites
   (swixsport.com and www.swixsport.com, vauhti.fi and www.vauhti.fi, www.toko.ch,
-  rexwax-usa.com, www.rexwax.cz, Skigo's www.skigo.se and shopen.skigo.se, and
-  Holmenkol's www.holmenkol.com, Star's www.starskiwax.com) are
+  rexwax-usa.com, www.rexwax.cz, Skigo's www.skigo.se and shopen.skigo.se,
+  Holmenkol's www.holmenkol.com and Star's www.starskiwax.com) are
   on this coding environment's allowed hosts for checking a figure. A
   `user_snow_ranges` row may hold only an iron temperature (or only an
   old-snow range): the first table rule demanded a new-snow end and refused
@@ -329,6 +329,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `ConfirmDelete` shows "Deleting…" and disables itself through
   `useFormStatus` (it must be a child of the `<form>`). A Delete that looked
   unchanged for two seconds was tapped again and again.
+- **A list of sessions deletes with an X, not a swipe** (the owner asked for
+  an easier delete and chose between the two). History's cards and the
+  Sessions tab's rows take `ConfirmDelete` with `icon`: an X, then Delete or
+  Keep in its place. A swipe is invisible until known and fights scrolling on
+  the iPad; the X is always in sight. Other lists keep the word Delete.
 - **A deploy while a page is open can freeze it** until it is reloaded; the
   owner hit this on the preview while changes were being pushed. Reloading is
   the fix, so `UpdateBar` offers it: every five minutes, and whenever the app
