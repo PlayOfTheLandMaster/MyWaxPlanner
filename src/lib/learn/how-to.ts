@@ -37,7 +37,7 @@ export const GUIDE: GuideSection[] = [
       "Read the plan: the waxes from your box and why. Tap Use this plan to save it.",
       "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
       "After skiing, tap I'm Done Skiing. Rate it now or later.",
-      "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today.",
+      "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today. To delete one, tap the X on its card, then Delete.",
     ],
   },
   {
@@ -121,6 +121,7 @@ export const GUIDE: GuideSection[] = [
       "Use this session for today's wax job starts a new wax job from it; Edit this record corrects it.",
       "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures.",
       "Download as spreadsheet gives you every session as a CSV file.",
+      "To delete a session, tap the X on its card, then Delete. Keep changes your mind.",
     ],
   },
 ];
