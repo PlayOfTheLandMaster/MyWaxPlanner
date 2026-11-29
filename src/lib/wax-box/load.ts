@@ -4,6 +4,7 @@ import type { KnownBrand } from "@/app/(app)/wax-box/wax-form";
 import type { FluoroStatus, ProductCategory, TemperatureBasis } from "@/lib/catalogue/vocab";
 import type { AMOUNT_LABELS } from "@/lib/catalogue/labels";
 import { applySnowRanges, type SnowRange } from "./snow-range";
+import { signedPhotoUrls } from "@/lib/storage/sign";
 
 // The wax box's reads. Every one runs through the signed-in user's client, so
 // Row Level Security decides what comes back: the shared catalogue plus the
@@ -135,18 +136,12 @@ export async function loadBrands(supabase: SupabaseClient): Promise<KnownBrand[]
   return brands;
 }
 
-/** Short-lived links to shared waxes' pictures (catalogue-photos), by storage key. */
-export async function cataloguePhotoUrls(supabase: SupabaseClient, paths: (string | null | undefined)[]): Promise<Map<string, string>> {
-  const keys = [...new Set(paths.filter((p): p is string => Boolean(p)))];
-  if (keys.length === 0) return new Map();
-  const { data } = await supabase.storage.from("catalogue-photos").createSignedUrls(keys, 3600);
-  return new Map((data ?? []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
+/** Short-lived links to shared waxes' pictures (catalogue-photos), by storage key; `thumb` for a small square copy. */
+export function cataloguePhotoUrls(supabase: SupabaseClient, paths: (string | null | undefined)[], thumb?: number): Promise<Map<string, string>> {
+  return signedPhotoUrls(supabase, "catalogue-photos", paths, thumb);
 }
 
-/** Short-lived links to the box's wax photos, by storage key. Private bucket, so each is signed. */
-export async function waxPhotoUrls(supabase: SupabaseClient, paths: (string | null)[]): Promise<Map<string, string>> {
-  const keys = paths.filter((p): p is string => Boolean(p));
-  if (keys.length === 0) return new Map();
-  const { data } = await supabase.storage.from("wax-photos").createSignedUrls(keys, 3600);
-  return new Map((data ?? []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
+/** Short-lived links to the box's wax photos, by storage key; `thumb` for a small square copy. */
+export function waxPhotoUrls(supabase: SupabaseClient, paths: (string | null)[], thumb?: number): Promise<Map<string, string>> {
+  return signedPhotoUrls(supabase, "wax-photos", paths, thumb);
 }

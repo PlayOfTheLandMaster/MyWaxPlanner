@@ -16,7 +16,8 @@ export const CATEGORY_GROUPS: { key: string; label: string; categories: ProductC
     label: "Glide",
     categories: ["base_prep", "hydrocarbon", "synthetic", "liquid_glider", "paste_glider", "powder", "top_coat"],
   },
-  { key: "grip", label: "Grip", categories: ["hardwax", "klister", "binder", "grip_spray"] },
+  // Grip tape is in no rule, so suggestions never pick it: it stays on the ski for many outings (20261239000000).
+  { key: "grip", label: "Grip", categories: ["hardwax", "klister", "binder", "grip_spray", "grip_tape"] },
   {
     key: "solvent",
     label: "Cleaners and solvents",
@@ -42,6 +43,7 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   klister: "Klister",
   binder: "Binder (hardwax binder or base klister)",
   grip_spray: "Grip spray / liquid",
+  grip_tape: "Grip tape",
   skin_care: "Skin care (skin wax or spray)",
   base_cleaner: "Base cleaner",
   wax_remover: "Wax remover",

@@ -1,6 +1,7 @@
 // Finding a wax by what somebody remembers of it: "swix blue", "klister",
 // "rode multigrade". Every word typed must appear somewhere in the brand,
-// the name or the type, in any order, ignoring case and accents.
+// the name or the type, in any order, ignoring case and accents. An optional
+// list of types narrows it to one group (the Glide / Grip toggle on Add a wax).
 
 import { CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import type { ProductCategory } from "@/lib/catalogue/vocab";
@@ -23,11 +24,13 @@ export function searchWaxes<T extends Searchable>(
   query: string,
   exclude: Set<string>,
   limit = 20,
+  categories?: readonly ProductCategory[],
 ): T[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   return products
     .filter((p) => !exclude.has(p.id))
+    .filter((p) => !categories || categories.includes(p.category))
     .filter((p) => {
       const haystack = fold(`${p.brand.name} ${p.name} ${CATEGORY_LABELS[p.category]} ${p.category}`);
       return words.every((w) => haystack.includes(w));
