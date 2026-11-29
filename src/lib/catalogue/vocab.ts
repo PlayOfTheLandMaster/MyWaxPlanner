@@ -17,6 +17,7 @@ export const PRODUCT_CATEGORIES = [
   "klister",
   "binder",
   "grip_spray",
+  "grip_tape",
   "skin_care",
   // solvents and cleaners
   "base_cleaner",

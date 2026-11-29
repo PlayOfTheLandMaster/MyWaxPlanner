@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   FLUORO_STATUSES,
@@ -32,8 +32,24 @@ function quotedAfter(marker: string, end: string): string[] {
 
 const sorted = (xs: readonly string[]) => [...xs].sort();
 
+// The category list has since been replaced by a later migration (grip_tape, 20261239000000): read the newest one.
+const LATER_CATEGORIES = "add constraint products_category_check check (category in (";
+const newestCategories = readdirSync(join(process.cwd(), "supabase/migrations"))
+  .filter((f) => f.endsWith(".sql"))
+  .sort()
+  .map((f) => readFileSync(join(process.cwd(), "supabase/migrations", f), "utf8"))
+  .filter((text) => text.includes(LATER_CATEGORIES))
+  .pop();
+
 test("product categories match the database", () => {
-  assert.deepEqual(sorted(quotedAfter("category text not null check (category in (", "))")), sorted(PRODUCT_CATEGORIES));
+  const words = newestCategories
+    ? (() => {
+        const start = newestCategories.indexOf(LATER_CATEGORIES) + LATER_CATEGORIES.length;
+        const block = newestCategories.slice(start, newestCategories.indexOf("))", start));
+        return [...block.replace(/--[^\n]*/g, "").matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+      })()
+    : quotedAfter("category text not null check (category in (", "))");
+  assert.deepEqual(sorted(words), sorted(PRODUCT_CATEGORIES));
 });
 
 test("product forms match the database", () => {
