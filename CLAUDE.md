@@ -125,6 +125,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   which the owner found a disconnect. Venues has no Forecast button. Today
   lists no sessions either (the owner's call): they are all on Sessions, and
   Record a wax job's Save goes there.
+  **With Today's Skiing Conditions saved, the planner skips its first screen**
+  (the owner's call: it only repeated Today's location, weather and snow).
+  `/plan/start` redirects to the skis screen with `draftFromWindow` (Today's
+  check over the next two hours' forecast) unless the address carries a
+  date, time, length or `edit=1`; "← Change conditions" sends `edit=1`, or it
+  would bounce straight back.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`

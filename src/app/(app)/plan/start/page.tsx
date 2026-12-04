@@ -14,6 +14,9 @@ import { WhereWhenForm } from "../where-when-form";
 import { fold, foldHead } from "@/components/fold";
 import { WeatherFold } from "@/components/weather-fold";
 import { loadSkierContext } from "@/lib/skiers/current";
+import { redirect } from "next/navigation";
+import { draftFromWindow } from "@/lib/history/record";
+import { encodeDraft } from "@/lib/plan/draft";
 
 export const metadata: Metadata = { title: "Plan a wax session · My Wax Planner" };
 
@@ -77,6 +80,16 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan/start">["
   const venue = usable.find((v) => v.id === venueId);
   const hours = Number(one(p.hours) ?? 2) || 2;
   const result = venue ? await forecastFor(venue, { date: one(p.date), time: one(p.time), hours }) : null;
+
+  // Today's Skiing Conditions already say where and what the snow is like, so
+  // repeating them here was one screen too many (the owner's call): straight
+  // to the skis, with Today's check over the forecast for the next two hours.
+  // Only when opened from Today as it is (no date or time chosen); "← Change
+  // conditions" on the next screen adds edit=1 to come back to this one.
+  const check = result?.window ? checkFor(snowCheck, result.window.venue.id, result.window.start.slice(0, 10)) : null;
+  if (result?.window && check && one(p.edit) !== "1" && !one(p.date) && !one(p.time) && !one(p.hours)) {
+    redirect(`/plan/draft?c=${encodeDraft(draftFromWindow(result.window, check))}`);
+  }
 
   return (
     <>
@@ -155,7 +168,7 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan/start">["
           <ConditionsForm
             key={`${result.window.venue.id}${result.window.start}${result.hours}`}
             w={result.window}
-            check={checkFor(snowCheck, result.window.venue.id, result.window.start.slice(0, 10))}
+            check={check}
             isToday={result.window.start.slice(0, 10) === new Date().toLocaleDateString("en-CA", { timeZone: result.window.timezone })}
           />
         </>
