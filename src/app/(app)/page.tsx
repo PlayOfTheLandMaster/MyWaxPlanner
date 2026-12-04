@@ -242,21 +242,26 @@ async function Today() {
           <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
             {who.current ? `Start a wax session for ${who.current.name}` : "Start a wax session"}
           </PlanLink>
-          {blocked ? (
-            <p className="-mt-2 text-center text-sm text-muted">To record a missing wax job, {RECORD_BLOCKED[blocked].charAt(0).toLowerCase() + RECORD_BLOCKED[blocked].slice(1).replace(" on Today first.", " above first.")}</p>
-          ) : (
-          <Link
-              href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
-              className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
-            >
-              Record a missing wax job
-            </Link>
-          )}
         </>
       )}
       <Suspense fallback={null}>
         <CarryLink day={today.day} />
       </Suspense>
+      {/* A guided waxer's way to record a wax job, below the two buttons (the owner's call). */}
+      {!expert &&
+        (blocked ? (
+          <p className="-mt-2 text-center text-sm text-muted">
+            To record a missing wax job,{" "}
+            {RECORD_BLOCKED[blocked].charAt(0).toLowerCase() + RECORD_BLOCKED[blocked].slice(1).replace(" on Today first.", " above first.")}
+          </p>
+        ) : (
+          <Link
+            href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
+            className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
+          >
+            Record a missing wax job
+          </Link>
+        ))}
     </>
   );
 }
