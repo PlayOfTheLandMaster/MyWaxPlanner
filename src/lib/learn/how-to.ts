@@ -45,7 +45,7 @@ export const GUIDE: GuideSection[] = [
     title: "Record a wax job (you choose the waxes)",
     steps: [
       "Set Today's location and Today's Skiing Conditions first; the button stays greyed until you do.",
-      "On Today, tap Record a wax job (or Already waxed? Record a wax job).",
+      "On Today, tap Record a wax job (or Record a missing wax job, in Guided mode).",
       "Check the date, time and venue; the forecast card follows them.",
       "Choose the skis, then add each layer: its role, the wax (only waxes for that layer are offered), method and temperature.",
       "Skis not listed? Tap + Add a pair of skis to the list, under the Skis list. And if you leave the page before saving, your wax job is kept: it is restored when you come back the same day.",
