@@ -305,6 +305,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   places by kind. These are English words: a German "Loipe" is not found.
   OpenStreetMap's Overpass API (trails by tag, any language) would be the
   worldwide fix; it was unreachable from the coding session, so it is untried.
+- **Open-Meteo refuses a burst of requests (429).** Every page view once
+  fetched the forecast afresh, and from Vercel's shared servers Today showed
+  "The weather service refused the request (429)". `fetchHours` now caches
+  the answer for 15 minutes (`cache: "force-cache"`, `next.revalidate` 900;
+  Next keeps only a 200), shared by every screen and skier for that venue,
+  and tries a busy refusal once more after a short pause.
 - To test the search from a session: `NODE_USE_ENV_PROXY=1
   NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npx tsx` a script calling
   `searchPlaces`; plain Node fetch ignores the proxy.

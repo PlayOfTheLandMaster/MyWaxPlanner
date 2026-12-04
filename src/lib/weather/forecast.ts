@@ -91,12 +91,26 @@ export async function fetchHours(venue: Venue, pastDays = 2): Promise<{ hours: H
   url.searchParams.set("forecast_days", "7");
   url.searchParams.set("wind_speed_unit", "kmh");
 
+  // Every page view used to ask afresh, so a few screens opened together
+  // (Today, the planner, a session) from Vercel's shared servers were refused
+  // as too many requests (429), on Today in front of the owner. The answer is
+  // now kept for 15 minutes and shared by every screen and skier asking for
+  // the same venue: the forecast is hourly, so nothing is lost. Next caches
+  // only a 200, so a refusal is never kept. A refusal for being busy is tried
+  // once more after a short pause before it is shown.
+  const ask = () => fetch(url, { signal: AbortSignal.timeout(8000), cache: "force-cache", next: { revalidate: 900 } });
   let res: Response;
   try {
-    res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    res = await ask();
+    if (res.status === 429 || res.status >= 500) {
+      const wait = Math.min(3, Math.max(1, Number(res.headers.get("retry-after")) || 1.5));
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      res = await ask();
+    }
   } catch {
     throw new ForecastError("The weather service did not answer. Try again in a minute.");
   }
+  if (res.status === 429) throw new ForecastError("The weather service is busy right now. Try again in a minute.");
   if (!res.ok) throw new ForecastError(`The weather service refused the request (${res.status}).`);
   const data = (await res.json()) as OpenMeteo;
   const h = data.hourly;
