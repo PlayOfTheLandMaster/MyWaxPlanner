@@ -63,7 +63,7 @@ export const GUIDE: GuideSection[] = [
       "If you changed a wax, tap I changed something and pick what went on instead.",
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History.",
-      "Skiing on the same wax another day, without re-waxing? On Today, tap Skiing on your last wax job? Rate today on it (Today's Skiing Conditions first), or tap Skied on this wax again today on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
+      "Skiing on the same wax another day, without re-waxing? On Today, tap Skiing on your last wax job? Rate today on it (Today's Skiing Conditions first), or tap Skied on this wax again, not re-waxed on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
     ],
   },
   {
@@ -119,7 +119,7 @@ export const GUIDE: GuideSection[] = [
     steps: [
       "Filter by season, skis, venue, snow and more. Days similar to today, inside Filter, fills in today's snow.",
       "Open a past session to Share a summary (a picture or PDF, never with names or skis) or Copy to other skis.",
-      "Use this session for today's wax job starts a new wax job from it; Edit this record corrects it.",
+      "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",
       "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures, and how each wax held up over days skied without re-waxing.",
       "Download as spreadsheet gives you every session as a CSV file.",
       "To delete a session, tap the X on its card, then Delete. Keep changes your mind.",

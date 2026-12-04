@@ -165,6 +165,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   skips them too: a tired third day must not count against a wax. They read
   `carry_day` through `wax_session_list`, which gained the two columns at its
   end (`20261242000000`; a view can only gain columns there).
+  On a finished session the two ways on are worded by the one difference the
+  owner found unclear, re-waxing or not: **Wax the same way again** (opens
+  Record a wax job filled in; once, at the top) and **Skied on this wax
+  again, not re-waxed** (hidden on a session from today), each with a line
+  saying what happens.
 - **Once waxed, the waxes are fixed** on the session page (no Change, past
   tense). Corrections after skiing go through I changed something.
 - **Record a wax job's forecast is worked out on the server at Save**, for the
