@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { currentUser } from "@/lib/auth/current-user";
 import { loadSkiers, skierPhotoUrls, type Skier } from "./load";
 import { displayName } from "@/lib/profile/name";
 import { readStyle, type WaxingStyle } from "@/lib/profile/style";
@@ -27,14 +29,20 @@ export type SkierContext = {
   seasonStart: number;
 };
 
-/** Read once per request, however many parts of the page ask. */
+/**
+ * Read once per request, however many parts of the page ask. A signed-out
+ * visitor is sent to /login before the skier list or profile is asked for:
+ * pages render beside the (app) layout, not after its check, so this cannot
+ * rely on it. (The proxy normally redirects first; this is the second line.)
+ */
 export const loadSkierContext = cache(async (): Promise<SkierContext> => {
+  if (!(await currentUser())) redirect("/login");
   const supabase = await createClient();
   const [loaded, profile] = await Promise.all([
     loadSkiers(supabase),
     supabase.from("profiles").select("current_skier_id, first_name, last_initial, waxing_style, season_start_month, photo_path").maybeSingle(),
   ]);
-    const mePath = (profile.data?.photo_path as string | null) ?? null;
+  const mePath = (profile.data?.photo_path as string | null) ?? null;
   // Small copies: these pictures are at most 70 px across (SkierAvatar), twice that for sharp screens.
   const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)], 160);
   const skiers = loaded.map((k) => ({ ...k, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));

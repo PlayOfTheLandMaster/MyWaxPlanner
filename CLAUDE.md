@@ -67,6 +67,13 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   browser bundle and anyone can call Supabase's sign-up directly. A fresh
   project therefore refuses its own first sign-up until an address is inserted
   by hand (README, Set up).
+- **A signed-out visitor is sent to /login by `proxy.ts`, before anything
+  renders** (the owner's request). The `(app)` layout's own check is not
+  enough on its own: Next renders a layout and its page side by side, so the
+  pages had already started loading the skier list and profile.
+  `loadSkierContext` checks for a user too, before asking for either. Only
+  `/login` and `/auth/…` are open (`isPublicPath`); a new public page must be
+  added there, or signed-out visitors are sent away from it.
 - **Admins are rows in `app_admins`**, which only the service role can change.
   They manage the Learn library and the invitation list.
 - **Every new table needs explicit `grant`s** as well as policies; without them
