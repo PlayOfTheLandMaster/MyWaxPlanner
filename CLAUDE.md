@@ -125,6 +125,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   which the owner found a disconnect. Venues has no Forecast button. Today
   lists no sessions either (the owner's call): they are all on Sessions, and
   Record a wax job's Save goes there.
+  **With Today's Skiing Conditions saved, the planner skips its first screen**
+  (the owner's call: it only repeated Today's location, weather and snow).
+  Today's buttons (`PlanLink`) link straight to the skis screen with
+  `draftFromWindow` (Today's check over the next two hours' forecast). A
+  redirect on `/plan/start` was tried first and, on the owner's iPad, the
+  screen still drew (the redirect came from inside a streamed Suspense
+  boundary): build the link where the button is. "← Change conditions" on the
+  skis screen opens `/plan/start` to adjust them.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
@@ -299,6 +307,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   places by kind. These are English words: a German "Loipe" is not found.
   OpenStreetMap's Overpass API (trails by tag, any language) would be the
   worldwide fix; it was unreachable from the coding session, so it is untried.
+- **Open-Meteo refuses a burst of requests (429).** Every page view once
+  fetched the forecast afresh, and from Vercel's shared servers Today showed
+  "The weather service refused the request (429)". `fetchHours` now caches
+  the answer for 15 minutes (`cache: "force-cache"`, `next.revalidate` 900;
+  Next keeps only a 200), shared by every screen and skier for that venue,
+  and tries a busy refusal once more after a short pause.
 - To test the search from a session: `NODE_USE_ENV_PROXY=1
   NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npx tsx` a script calling
   `searchPlaces`; plain Node fetch ignores the proxy.

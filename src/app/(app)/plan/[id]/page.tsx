@@ -91,7 +91,7 @@ async function Step({
   return (
     <>
       <div>
-        <Link href={c.venue_id ? `/plan/start?venue=${c.venue_id}` : "/plan/start"} className="inline-flex min-h-11 items-center text-sm text-link underline">
+        <Link href={c.venue_id ? `/plan/start?venue=${c.venue_id}&edit=1` : "/plan/start?edit=1"} className="inline-flex min-h-11 items-center text-sm text-link underline">
           ← Change conditions
         </Link>
         <h1 className="text-2xl font-bold">Plan a wax session</h1>

@@ -77,6 +77,10 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan/start">["
   const venue = usable.find((v) => v.id === venueId);
   const hours = Number(one(p.hours) ?? 2) || 2;
   const result = venue ? await forecastFor(venue, { date: one(p.date), time: one(p.time), hours }) : null;
+  // With Today's Skiing Conditions saved, Today's button skips this screen
+  // and opens the skis directly (PlanLink on Today); this screen is then
+  // reached by "← Change conditions" to adjust them.
+  const check = result?.window ? checkFor(snowCheck, result.window.venue.id, result.window.start.slice(0, 10)) : null;
 
   return (
     <>
@@ -155,7 +159,7 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan/start">["
           <ConditionsForm
             key={`${result.window.venue.id}${result.window.start}${result.hours}`}
             w={result.window}
-            check={checkFor(snowCheck, result.window.venue.id, result.window.start.slice(0, 10))}
+            check={check}
             isToday={result.window.start.slice(0, 10) === new Date().toLocaleDateString("en-CA", { timeZone: result.window.timezone })}
           />
         </>

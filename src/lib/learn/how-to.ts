@@ -32,7 +32,7 @@ export const GUIDE: GuideSection[] = [
     title: "Start a wax session (the app suggests)",
     steps: [
       "On Today, tap Start a wax session.",
-      "Check where and when you'll ski, the weather and the snow, then tap Apply the above to start a guided session.",
+      "If Today's Skiing Conditions are saved, you go straight to choosing your skis, with Today's location and snow. If not, check where and when you'll ski, the weather and the snow, then tap Apply the above to start a guided session. ← Change conditions, on the skis screen, opens that screen.",
       "Choose the skis and the kind of session, then tap RECOMMEND.",
       "Read the plan: the waxes from your box and why. Tap Use this plan to save it.",
       "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
