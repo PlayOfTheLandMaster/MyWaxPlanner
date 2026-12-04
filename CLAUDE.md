@@ -117,7 +117,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and the setup note say **Start a wax session**, and the planner's heading
   **Plan a guided wax session**. Expert-facing words keep "Plan a wax
   session". Record a wax job offers no way to suggestions: it is for waxing
-  already done.
+  already done. A guided waxer reaches it by **Record a missing wax job**, the
+  last link on Today, below Start a wax session and Ski on skis already
+  waxed (the owner's wording and place; it was "Already waxed? Record a wax
+  job", under the main button).
 - **Every wax session starts on Today.** The planner is `/plan/start`, opened
   only from Today (Start a wax session; What would the app suggest? for an
   expert). The **Sessions** tab (`/plan`, titled My Sessions) lists sessions
@@ -200,8 +203,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Record a wax job starts only once Today has a location and Today's Skiing
   Conditions for it, today** (`recordBlocker` in `lib/snow/check.ts`). Today
   shows its Record buttons greyed with the reason; the Record page itself
-  refuses too, because a bookmark or the back button skips Today. "Use this
-  session for today's wax job" opens the same page, so it waits as well.
+  refuses too, because a bookmark or the back button skips Today. "Wax the
+  same way again" on a finished session opens the same page, so it waits as well.
   **Clear today's conditions** sets `profiles.snow_check` to null, so Record
   waits again until they are saved; wax jobs already saved keep their own
   copy. Today keys the form on `checked_at`, so Save and Clear remount it with
