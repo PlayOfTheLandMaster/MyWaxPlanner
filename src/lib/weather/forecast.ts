@@ -55,7 +55,7 @@ const HOURLY = [
   "is_day",
 ].join(",");
 
-type OpenMeteo = {
+export type OpenMeteo = {
   elevation: number;
   utc_offset_seconds: number;
   timezone: string;
@@ -72,13 +72,26 @@ type OpenMeteo = {
   };
 };
 
-export class ForecastError extends Error {}
+/** `refused`: Open-Meteo turned the server away (busy or down), so the skier's device can ask instead. */
+export class ForecastError extends Error {
+  constructor(
+    message: string,
+    readonly refused = false,
+  ) {
+    super(message);
+  }
+}
 
-/**
- * All forecast hours for a venue: two days back (or `pastDays`, up to the
- * weather service's 92, for a wax job recorded later) through six days ahead.
- */
-export async function fetchHours(venue: Venue, pastDays = 2): Promise<{ hours: Hour[]; data: OpenMeteo }> {
+/** How far back a forecast fetched by the skier's device reaches: enough for a wax job recorded days later. */
+export const DEVICE_PAST_DAYS = 14;
+
+/** A venue's place as a forecast request names it: "lat,lon,elevation". */
+export function placeKey(venue: Pick<Venue, "latitude" | "longitude" | "elevation_m">): string {
+  return [venue.latitude, venue.longitude, venue.elevation_m ?? ""].join(",");
+}
+
+/** The Open-Meteo request for a venue, two days back (or `pastDays`, up to 92) through six days ahead. */
+export function forecastUrl(venue: Pick<Venue, "latitude" | "longitude" | "elevation_m">, pastDays = 2): string {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.searchParams.set("latitude", String(venue.latitude));
   url.searchParams.set("longitude", String(venue.longitude));
@@ -90,29 +103,23 @@ export async function fetchHours(venue: Venue, pastDays = 2): Promise<{ hours: H
   url.searchParams.set("past_days", String(Math.min(92, Math.max(2, Math.ceil(pastDays)))));
   url.searchParams.set("forecast_days", "7");
   url.searchParams.set("wind_speed_unit", "kmh");
+  return url.toString();
+}
 
-  // Every page view used to ask afresh, so a few screens opened together
-  // (Today, the planner, a session) from Vercel's shared servers were refused
-  // as too many requests (429), on Today in front of the owner. The answer is
-  // now kept for 15 minutes and shared by every screen and skier asking for
-  // the same venue: the forecast is hourly, so nothing is lost. Next caches
-  // only a 200, so a refusal is never kept. A refusal for being busy is tried
-  // once more after a short pause before it is shown.
-  const ask = () => fetch(url, { signal: AbortSignal.timeout(8000), cache: "force-cache", next: { revalidate: 900 } });
-  let res: Response;
-  try {
-    res = await ask();
-    if (res.status === 429 || res.status >= 500) {
-      const wait = Math.min(3, Math.max(1, Number(res.headers.get("retry-after")) || 1.5));
-      await new Promise((r) => setTimeout(r, wait * 1000));
-      res = await ask();
-    }
-  } catch {
-    throw new ForecastError("The weather service did not answer. Try again in a minute.");
-  }
-  if (res.status === 429) throw new ForecastError("The weather service is busy right now. Try again in a minute.");
-  if (!res.ok) throw new ForecastError(`The weather service refused the request (${res.status}).`);
-  const data = (await res.json()) as OpenMeteo;
+/** Whether a reply has the shape the app reads (a device's reply is checked before it is kept). */
+export function isOpenMeteo(v: unknown): v is OpenMeteo {
+  if (!v || typeof v !== "object") return false;
+  const d = v as Record<string, unknown>;
+  const h = d.hourly as Record<string, unknown> | undefined;
+  if (typeof d.utc_offset_seconds !== "number" || typeof d.timezone !== "string" || typeof d.elevation !== "number" || !h) return false;
+  const time = h.time;
+  if (!Array.isArray(time) || time.length === 0 || time.length > 3000 || !time.every((t) => typeof t === "string")) return false;
+  const numbers = (a: unknown) => Array.isArray(a) && a.length === time.length && a.every((x) => x === null || typeof x === "number");
+  return HOURLY.split(",").every((k) => numbers(h[k]));
+}
+
+/** The hours the app works with, from a reply. */
+export function hoursOf(data: OpenMeteo): Hour[] {
   const h = data.hourly;
   const hours: Hour[] = [];
   h.time.forEach((time, i) => {
@@ -129,7 +136,37 @@ export async function fetchHours(venue: Venue, pastDays = 2): Promise<{ hours: H
       is_day: h.is_day[i] === 1,
     });
   });
-  return { hours, data };
+  return hours;
+}
+
+/**
+ * All forecast hours for a venue: two days back (or `pastDays`, up to the
+ * weather service's 92, for a wax job recorded later) through six days ahead.
+ */
+export async function fetchHours(venue: Venue, pastDays = 2): Promise<{ hours: Hour[]; data: OpenMeteo }> {
+  const url = forecastUrl(venue, pastDays);
+  // Every page view used to ask afresh, so a few screens opened together
+  // from Vercel's shared servers were refused as too many requests (429).
+  // The answer is kept for 15 minutes and shared by every screen and skier
+  // asking for the same venue; Next caches only a 200, so a refusal is never
+  // kept. A busy refusal is tried once more after a short pause; if it is
+  // refused again, the skier's device is asked instead (ForecastError.refused).
+  const ask = () => fetch(url, { signal: AbortSignal.timeout(8000), cache: "force-cache", next: { revalidate: 900 } });
+  let res: Response;
+  try {
+    res = await ask();
+    if (res.status === 429 || res.status >= 500) {
+      const wait = Math.min(3, Math.max(1, Number(res.headers.get("retry-after")) || 1.5));
+      await new Promise((r) => setTimeout(r, wait * 1000));
+      res = await ask();
+    }
+  } catch {
+    throw new ForecastError("The weather service did not answer. Try again in a minute.", true);
+  }
+  if (res.status === 429 || res.status >= 500) throw new ForecastError("The weather service is busy right now. Try again in a minute.", true);
+  if (!res.ok) throw new ForecastError(`The weather service refused the request (${res.status}).`);
+  const data = (await res.json()) as OpenMeteo;
+  return { hours: hoursOf(data), data };
 }
 
 /** WMO weather codes to the sky words the app stores. */
