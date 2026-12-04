@@ -24,6 +24,7 @@ const SCREENS = [
   ["sessions", "/plan"],
   ["plan-start", "/plan/start"],
   ["record", "/history/new?record=1"],
+  ["carry", "/carry"],
   ["history", "/history"],
   ["wax-box", "/wax-box"],
   ["wax-add", "/wax-box/add"],

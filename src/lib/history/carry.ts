@@ -9,8 +9,8 @@ import { copyPayload, type CopySource } from "./copy";
 export const REWAX_AFTER_DAYS = 5;
 /** A glide (or grip) rating at or under this suggests re-waxing too. */
 export const REWAX_AT_RATING = 2;
-/** How far back Today looks for a wax job to carry on from. */
-export const CARRY_WINDOW_DAYS = 7;
+/** How far back Ski on skis already waxed looks for a wax job (the owner's call: up to 10 days). */
+export const CARRY_WINDOW_DAYS = 10;
 
 /** The original wax job a day carries on from: itself, unless it is already a later day. */
 export function rootOf(s: { id: string; carried_from: string | null }): string {
@@ -46,4 +46,56 @@ export function carryPayload(src: CopySource & { ski_id: string | null }, venueI
     },
     layers: p.layers,
   };
+}
+
+/** A finished session, as Ski on skis already waxed reads it (wax_session_list). */
+export type CarryRow = {
+  id: string;
+  occurred_at: string;
+  ski_id: string | null;
+  ski_name: string | null;
+  skier_id: string | null;
+  skier_name: string | null;
+  waxes: string;
+  glide_rating: number | null;
+  grip_rating: number | null;
+  carried_from: string | null;
+  carry_day: number | null;
+};
+
+export type CarryPair = { row: CarryRow; nextDay: number; rewax: boolean };
+export type CarryGroup = { skierId: string | null; name: string; pairs: CarryPair[] };
+
+/**
+ * Each pair's latest finished wax job from the window, grouped by skier: the
+ * account holder first, then skiers A–Z, pairs A–Z ("Skis not chosen" last).
+ * A pair last skied today is left out: today's session is still today's. The
+ * newest row of a pair may itself be a later day; it carries on from the same
+ * original wax job. `daysOf` gives the days already skied on each original.
+ */
+export function carryGroups(
+  rows: CarryRow[],
+  isToday: (iso: string) => boolean,
+  daysOf: Map<string, (number | null)[]>,
+  me: string,
+): CarryGroup[] {
+  const latest = new Map<string, CarryRow>();
+  for (const r of [...rows].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))) {
+    const key = `${r.skier_id ?? "me"}|${r.ski_id ?? "none"}`;
+    if (!latest.has(key)) latest.set(key, r);
+  }
+  const groups = new Map<string, CarryGroup>();
+  for (const r of latest.values()) {
+    if (isToday(r.occurred_at) || !r.waxes) continue;
+    const next = nextDay(daysOf.get(rootOf(r)) ?? []);
+    const key = r.skier_id ?? "me";
+    const g = groups.get(key) ?? { skierId: r.skier_id, name: r.skier_id ? (r.skier_name ?? "A skier") : me, pairs: [] };
+    g.pairs.push({ row: r, nextDay: next, rewax: rewaxAdvised(next, [r.glide_rating, r.grip_rating]) });
+    groups.set(key, g);
+  }
+  const byName = (a: CarryPair, b: CarryPair) =>
+    a.row.ski_name === null ? 1 : b.row.ski_name === null ? -1 : a.row.ski_name.localeCompare(b.row.ski_name);
+  return [...groups.values()]
+    .map((g) => ({ ...g, pairs: g.pairs.sort(byName) }))
+    .sort((a, b) => (a.skierId === null ? -1 : b.skierId === null ? 1 : a.name.localeCompare(b.name)));
 }

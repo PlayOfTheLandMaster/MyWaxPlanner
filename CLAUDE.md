@@ -158,8 +158,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
-  change. The owner chose: the link on Today (and a button on a finished
-  session); later days shown apart in Insights (`rated` and `usage` skip
+  change. The owner chose: on Today a **Ski on skis already waxed** button
+  to `/carry`, which lists every skier's pairs waxed in the last 10 days,
+  grouped by skier, to pick the pair (`carryGroups`; it replaced a link that
+  guessed the latest wax job of the skier picked on Today, wrong with two
+  pairs); and a button on a finished session; later days shown apart in Insights (`rated` and `usage` skip
   them, `holdUp` shows them); no limit, but re-waxing suggested past day 5 or
   at a rating of 2 or less. The suggestions' history (`recommend/load.ts`)
   skips them too: a tired third day must not count against a wax. They read
