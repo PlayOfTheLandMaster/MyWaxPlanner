@@ -45,7 +45,7 @@ export const GUIDE: GuideSection[] = [
     title: "Record a wax job (you choose the waxes)",
     steps: [
       "Set Today's location and Today's Skiing Conditions first; the button stays greyed until you do.",
-      "On Today, tap Record a wax job (or Already waxed? Record a wax job).",
+      "On Today, tap Record a wax job (or Record a missing wax job, in Guided mode).",
       "Check the date, time and venue; the forecast card follows them.",
       "Choose the skis, then add each layer: its role, the wax (only waxes for that layer are offered), method and temperature.",
       "Skis not listed? Tap + Add a pair of skis to the list, under the Skis list. And if you leave the page before saving, your wax job is kept: it is restored when you come back the same day.",
@@ -63,7 +63,7 @@ export const GUIDE: GuideSection[] = [
       "If you changed a wax, tap I changed something and pick what went on instead.",
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History.",
-      "Skiing on the same wax another day, without re-waxing? On Today, tap Skiing on your last wax job? Rate today on it (Today's Skiing Conditions first), or tap Skied on this wax again, not re-waxed on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
+      "Skiing on the same wax another day, without re-waxing? On Today, tap Ski on skis already waxed and pick the pair: every skier's pairs waxed in the last 10 days are listed (save Today's Skiing Conditions first). Or tap Skied on this wax again, not re-waxed on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
     ],
   },
   {

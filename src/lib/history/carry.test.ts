@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryPayload, nextDay, rewaxAdvised, rootOf } from "./carry";
+import { carryGroups, carryPayload, nextDay, rewaxAdvised, rootOf, type CarryRow } from "./carry";
 
 test("a later day always points at the original wax job", () => {
   assert.equal(rootOf({ id: "a", carried_from: null }), "a");
@@ -51,4 +51,24 @@ test("the new day keeps the waxes and skis but takes today's date and venue, and
   assert.equal(p.session.forecast_conditions_id, null);
   assert.equal(p.layers.length, 1);
   assert.equal(p.layers[0].user_product_id, "u1");
+});
+
+const row = (o: Partial<CarryRow>): CarryRow => ({
+  id: "x", occurred_at: "2026-12-03T16:00:00Z", ski_id: "k1", ski_name: "Speedmax", skier_id: null, skier_name: null,
+  waxes: "Swix LF8", glide_rating: 5, grip_rating: null, carried_from: null, carry_day: null, ...o,
+});
+
+test("each pair's latest wax job, grouped by skier with the account holder first, today's left out", () => {
+  const rows = [
+    row({ id: "a1", occurred_at: "2026-12-01T16:00:00Z" }),
+    row({ id: "a2", occurred_at: "2026-12-03T16:00:00Z", carried_from: "a1", carry_day: 2 }),
+    row({ id: "b", ski_id: "k2", ski_name: "Carbonlite", occurred_at: "2026-12-04T16:00:00Z" }),
+    row({ id: "c", ski_id: "k3", ski_name: "Redster", skier_id: "s1", skier_name: "Anna E.", glide_rating: 2 }),
+    row({ id: "d", ski_id: "k4", ski_name: "Atomic", skier_id: "s0", skier_name: "Ben K." }),
+  ];
+  const isToday = (iso: string) => iso.startsWith("2026-12-04");
+  const groups = carryGroups(rows, isToday, new Map([["a1", [2]]]), "Finn P.");
+  assert.deepEqual(groups.map((g) => g.name), ["Finn P.", "Anna E.", "Ben K."]);
+  assert.deepEqual(groups[0].pairs.map((p) => [p.row.id, p.nextDay]), [["a2", 3]], "the newest day of the pair, and Carbonlite (today) left out");
+  assert.equal(groups[1].pairs[0].rewax, true, "a rating of 2 suggests re-waxing");
 });
