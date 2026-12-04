@@ -221,7 +221,7 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=
 | Path | What it is |
 | --- | --- |
 | `supabase/migrations/` | The database: tables, privacy rules, photo bucket, tools list |
-| `src/proxy.ts` | Keeps the sign-in cookie fresh (Next.js 16 renamed `middleware.ts` to `proxy.ts`) |
+| `src/proxy.ts` | Keeps the sign-in cookie fresh, and sends a visitor with no session to `/login` (Next.js 16 renamed `middleware.ts` to `proxy.ts`) |
 | `src/app/(app)/` | Screens that need an account. `src/proxy.ts` sends a signed-out visitor to `/login` before any of them renders (only `/login` and `/auth/…` are open, `isPublicPath`); `layout.tsx` and `loadSkierContext` check again |
 | `src/app/login/`, `src/app/auth/confirm/` | Sign in, create account, and the email confirmation link |
 | `src/lib/setup/` | The getting-started checklist and what each step's page offers next |
