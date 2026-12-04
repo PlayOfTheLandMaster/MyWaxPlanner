@@ -13,6 +13,8 @@ import { forecastFor } from "@/lib/weather/window";
 import { SnowCheckForm } from "@/components/snow-check-form";
 import { checkFor, recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { loadSnowCheck } from "@/lib/snow/load";
+import { draftFromWindow } from "@/lib/history/record";
+import { encodeDraft } from "@/lib/plan/draft";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { FALLBACK } from "@/lib/profile/name";
@@ -228,21 +230,15 @@ async function Today() {
               {who.current ? `Record a wax job for ${who.current.name}` : "Record a wax job"}
             </Link>
           )}
-          <Link
-            href={venue ? `/plan/start?venue=${venue.id}` : "/plan/start"}
-            className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
-          >
+          <PlanLink venue={venue} className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
             What would the app suggest?
-          </Link>
+          </PlanLink>
         </>
       ) : (
         <>
-          <Link
-            href={venue ? `/plan/start?venue=${venue.id}` : "/plan/start"}
-            className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
-          >
+          <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
             {who.current ? `Start a wax session for ${who.current.name}` : "Start a wax session"}
-          </Link>
+          </PlanLink>
           {blocked ? (
             <p className="-mt-2 text-center text-sm text-muted">Already waxed? To record it, {RECORD_BLOCKED[blocked].charAt(0).toLowerCase() + RECORD_BLOCKED[blocked].slice(1).replace(" on Today first.", " above first.")}</p>
           ) : (
@@ -261,6 +257,36 @@ async function Today() {
 
 // One forecast request per venue per page.
 const nextTwoHours = cache((venue: VenueRow) => forecastFor(venue, { hours: 2 }));
+
+/**
+ * Start a wax session (or What would the app suggest?). With Today's Skiing
+ * Conditions saved for this venue and day, it opens the planner straight on
+ * the skis with those conditions (the owner's call: the planner's first screen
+ * only repeated this page). Otherwise, the planner's first screen. Built here,
+ * not by a redirect on that screen, which on the iPad still drew the screen.
+ */
+function PlanLink({ venue, className, children }: { venue: VenueRow | null; className: string; children: React.ReactNode }) {
+  const plain = venue ? `/plan/start?venue=${venue.id}` : "/plan/start";
+  const link = (href: string) => (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+  if (!venue) return link(plain);
+  return (
+    <Suspense fallback={link(plain)}>
+      <PlanHref venue={venue} plain={plain} link={link} />
+    </Suspense>
+  );
+}
+
+async function PlanHref({ venue, plain, link }: { venue: VenueRow; plain: string; link: (href: string) => React.ReactNode }) {
+  const supabase = await createClient();
+  const [result, saved] = await Promise.all([nextTwoHours(venue), loadSnowCheck(supabase)]);
+  const w = result.window;
+  const check = w ? checkFor(saved, venue.id, w.start.slice(0, 10)) : null;
+  return <>{link(w && check ? `/plan/draft?c=${encodeDraft(draftFromWindow(w, check))}` : plain)}</>;
+}
 
 async function Conditions({ venue }: { venue: VenueRow }) {
   const supabase = await createClient();
