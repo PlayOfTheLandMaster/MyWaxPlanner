@@ -1,11 +1,15 @@
-// Next 16 calls this file `proxy.ts` (it was `middleware.ts`). It only keeps
-// the Supabase session cookie fresh. It does NOT protect pages: that happens
-// in src/app/(app)/layout.tsx, and the data itself is protected by Row Level
-// Security, which is the real enforcement.
+// Next 16 calls this file `proxy.ts` (it was `middleware.ts`). It keeps the
+// Supabase session cookie fresh, and sends a visitor with no session straight
+// to /login before any page renders (the owner's request): the (app) layout's
+// own check runs beside its pages, not before them, so on its own it let the
+// pages start loading the skier list and profile first. The layout and
+// `loadSkierContext` still check too, and Row Level Security is what actually
+// keeps one skier's data from another.
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
+import { isPublicPath } from "@/lib/auth/public-paths";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -26,7 +30,17 @@ export async function proxy(request: NextRequest) {
   });
 
   // Refreshes an expired access token. Must run before anything renders.
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
+
+  if (!data.user && !isPublicPath(request.nextUrl.pathname)) {
+    const login = request.nextUrl.clone();
+    login.pathname = "/login";
+    login.search = "";
+    const redirect = NextResponse.redirect(login);
+    // Keep any cookie the refresh just cleared or rewrote.
+    for (const c of response.cookies.getAll()) redirect.cookies.set(c);
+    return redirect;
+  }
 
   return response;
 }
