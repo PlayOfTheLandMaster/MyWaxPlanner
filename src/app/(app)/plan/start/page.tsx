@@ -1,4 +1,3 @@
-import { BackLink } from "@/components/nav-trail";
 import { Suspense } from "react";
 import { SkierBanner } from "@/components/skier-banner";
 import Link from "next/link";
@@ -30,7 +29,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default function PlanStartPage({ searchParams }: PageProps<"/plan/start">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
-      <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      {/* Always back to Today, never the trail: from the skis screen's "← Change
+          conditions" the trail's previous page is the skis screen, and the two
+          links sent the owner round in a loop. Every wax session starts on Today. */}
+      <Link href="/" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline">
+        ← Today
+      </Link>
       <Suspense fallback={<h1 className="text-2xl font-bold">Plan a wax session</h1>}>
         <Heading />
       </Suspense>

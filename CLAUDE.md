@@ -132,7 +132,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   redirect on `/plan/start` was tried first and, on the owner's iPad, the
   screen still drew (the redirect came from inside a streamed Suspense
   boundary): build the link where the button is. "← Change conditions" on the
-  skis screen opens `/plan/start` to adjust them.
+  skis screen opens `/plan/start` to adjust them. That screen's back link is a
+  fixed "← Today", not the trail's `BackLink`: the trail made the two links
+  point at each other, a loop the owner found.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
