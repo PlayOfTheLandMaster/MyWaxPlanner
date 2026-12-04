@@ -314,7 +314,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "The weather service refused the request (429)". `fetchHours` now caches
   the answer for 15 minutes (`cache: "force-cache"`, `next.revalidate` 900;
   Next keeps only a 200), shared by every screen and skier for that venue,
-  and tries a busy refusal once more after a short pause.
+  and tries a busy refusal once more after a short pause. It still came back
+  on a freshly deployed preview (the cache starts empty with each deploy),
+  so refusals are rarer, not gone. The owner was offered three lasting
+  fixes: a paid Open-Meteo key (set by the owner in Vercel, never in chat),
+  fetching from the skier's device (free; the suggested one), or MET Norway
+  (free, but no past days for a wax job recorded later). Not chosen yet.
 - To test the search from a session: `NODE_USE_ENV_PROXY=1
   NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npx tsx` a script calling
   `searchPlaces`; plain Node fetch ignores the proxy.
