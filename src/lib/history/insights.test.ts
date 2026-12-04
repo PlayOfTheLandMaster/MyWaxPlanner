@@ -70,3 +70,18 @@ test("the temperature axis is padded and spans at least ten degrees", () => {
   assert.ok(hi - lo >= 10);
   assert.deepEqual(tempDomain([]), [-20, 5]);
 });
+
+test("later days on a wax job stay out of the fresh charts and show in how a wax held up", async () => {
+  const { holdUp: hold, rated: fresh, usage: used } = await import("./insights");
+  const wax = [{ zone: "glide" as const, name: "LF8" }];
+  const list = [
+    { id: "a", technique: "skate" as const, snow_temp_c: -5, glide_rating: 5, grip_rating: null, waxes: wax },
+    { id: "b", technique: "skate" as const, snow_temp_c: -8, glide_rating: 4, grip_rating: null, waxes: wax, carried_from: "a", carry_day: 2 },
+    { id: "c", technique: "skate" as const, snow_temp_c: -2, glide_rating: 2, grip_rating: null, waxes: wax, carried_from: "a", carry_day: 3 },
+  ];
+  assert.deepEqual(fresh(list, "glide").map((s) => s.id), ["a"]);
+  assert.deepEqual(used(list, "glide"), [{ name: "LF8", sessions: 1 }]);
+  assert.deepEqual(hold(list, "glide"), [
+    { name: "LF8", days: [{ day: 1, average: 5, sessions: 1 }, { day: 2, average: 4, sessions: 1 }, { day: 3, average: 2, sessions: 1 }] },
+  ]);
+});

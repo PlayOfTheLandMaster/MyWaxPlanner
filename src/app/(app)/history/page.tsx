@@ -51,6 +51,8 @@ type Row = {
   snow_humidity_band: keyof typeof HUMIDITY_LABELS | null;
   waxes: string;
   fluoro_free: boolean;
+  /** A later day on an earlier wax job, not re-waxed. */
+  carry_day: number | null;
 };
 
 const SORT_LABELS: Record<Sort, string> = {
@@ -88,7 +90,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
 
   const query = historyQuery(
     supabase,
-    "id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, waxes, fluoro_free",
+    "id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, waxes, fluoro_free, carry_day",
     f,
     skier,
     now,
@@ -434,6 +436,7 @@ function SessionRow({ row: r }: { row: Row }) {
             <p className="text-sm text-muted">
               <LocalTime iso={r.occurred_at} format="date" />
               {r.status === "planned" && <span className="ml-2 rounded-full bg-tile px-2 text-xs">In Progress</span>}
+              {r.carry_day && <span className="ml-2 rounded-full bg-tile px-2 text-xs">Day {r.carry_day}, not re-waxed</span>}
             </p>
             <p className="truncate font-medium">
               {r.event_name ?? r.venue_name ?? "Session"}

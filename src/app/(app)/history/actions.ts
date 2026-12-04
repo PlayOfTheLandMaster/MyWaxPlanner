@@ -12,6 +12,10 @@ import { refresh, revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { claimForCurrentSkier } from "@/lib/skiers/current";
 import { readSession } from "@/lib/history/input";
+import { carryPayload, nextDay, rootOf } from "@/lib/history/carry";
+import { loadCopy } from "@/app/(app)/session/[id]/copy/load";
+import { loadTodayVenue } from "@/lib/venues/today-load";
+import { recordBlocker } from "@/lib/snow/check";
 import { afterRating, readRating } from "@/lib/history/rate";
 
 export type SessionFormState = { error?: string };
@@ -264,6 +268,51 @@ export async function deleteFilter(id: string) {
 }
 
 type Forecast = { window: ForecastWindow; error?: undefined } | { window?: undefined; error: string };
+
+/**
+ * "Skied on this wax again today": a new session for today on the same waxes
+ * and skis, without re-waxing, linked to the original wax job (the owner's
+ * idea). It needs Today's location and Skiing Conditions, like Record a wax
+ * job, because the day's conditions are the point; without them Today says
+ * what to set first. Today's forecast is saved with it, the session counts as
+ * waxed, and it opens on its own page to be skied and rated.
+ */
+export async function carryOver(sourceId: string) {
+  const { supabase } = await signedIn();
+  const [{ source }, today, snowCheck] = await Promise.all([loadCopy(supabase, sourceId), loadTodayVenue(supabase), loadSnowCheck(supabase)]);
+  if (!source) redirect("/history");
+  if (recordBlocker(today.id, snowCheck, today.day)) redirect("/?carry=conditions");
+
+  const src = source as typeof source & { carried_from: string | null };
+  const root = rootOf(src);
+  const { data: days } = await supabase.from("wax_sessions").select("carry_day").eq("carried_from", root);
+  const day = nextDay((days ?? []).map((d) => d.carry_day as number | null));
+
+  const now = new Date();
+  const p = carryPayload(src, today.id, now);
+  const { window: w } = await forecastAt(supabase, today.id as string, now.toISOString());
+  if (w) {
+    const { data: auth } = await supabase.auth.getUser();
+    const { data: row } = await supabase
+      .from("conditions")
+      .insert({ ...draftFromWindow(w, snowCheck), observed_at: now.toISOString(), user_id: auth.user?.id, source: "forecast" })
+      .select("id")
+      .single();
+    if (row) p.session.forecast_conditions_id = row.id as string;
+  }
+
+  const { data: id, error } = await supabase.rpc("save_wax_session", { p_id: null, p_session: p.session, p_actual: null, p_layers: p.layers });
+  if (error || !id) redirect(`/session/${sourceId}?carry=failed`);
+  // Already on the skis: waxed now. The skier is the original's (the pair's
+  // owner fills it anyway when there are skis).
+  await supabase
+    .from("wax_sessions")
+    .update({ waxed_at: now.toISOString(), carried_from: root, carry_day: day, ...(src.ski_id ? {} : { skier_id: src.skier_id }) })
+    .eq("id", id as string);
+  revalidatePath("/plan");
+  revalidatePath("/history");
+  redirect(`/session/${id as string}`);
+}
 
 /** The two-hour forecast at a venue from an exact moment, or why there is none. */
 async function forecastAt(supabase: Awaited<ReturnType<typeof createClient>>, venueId: string, at: string): Promise<Forecast> {

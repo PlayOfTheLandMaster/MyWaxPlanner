@@ -155,6 +155,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   full set.
   A finished rating always goes to Today (`afterRating`): the session is
   done, and reviewing it again is History's job.
+- **A later day on the same wax job is its own session** (the owner's idea,
+  `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
+  and rating, so History, Similar to today, Compare and the export need no
+  change. The owner chose: the link on Today (and a button on a finished
+  session); later days shown apart in Insights (`rated` and `usage` skip
+  them, `holdUp` shows them); no limit, but re-waxing suggested past day 5 or
+  at a rating of 2 or less. The suggestions' history (`recommend/load.ts`)
+  skips them too: a tired third day must not count against a wax. They read
+  `carry_day` through `wax_session_list`, which gained the two columns at its
+  end (`20261242000000`; a view can only gain columns there).
 - **Once waxed, the waxes are fixed** on the session page (no Change, past
   tense). Corrections after skiing go through I changed something.
 - **Record a wax job's forecast is worked out on the server at Save**, for the
