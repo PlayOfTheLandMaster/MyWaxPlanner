@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
 import { currentUser } from "@/lib/auth/current-user";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { dayIn } from "@/lib/venues/today";
 import { loadSession, type Conditions, type SessionLayer, type SessionPlan } from "@/lib/history/load";
 import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
@@ -76,6 +78,8 @@ export async function SessionView({
   const urlFor = new Map(photoUrls.map((u) => [u.path, u.signedUrl]));
 
   const stage = stageOf(s, new Date());
+  // A session from the reader's today has no later day to carry on to yet.
+  const fromToday = dayIn(new Date(s.occurred_at), await readerTimeZone()) === dayIn(new Date(), await readerTimeZone());
   const planned = stage !== "done";
   const classic = s.technique === "classic";
   const steps = s.plan?.steps ?? [];
@@ -201,26 +205,32 @@ export async function SessionView({
         </div>
       )}
 
-      {/* A past session can be today's answer: the same skis, waxes and
-          finish as a new session for now, with today's forecast saved. */}
+      {/* The two ways on from a finished session, worded by the one difference
+          the owner found unclear: re-waxing or not. A line under each says what
+          happens. */}
       {stage === "done" && s.layers.length > 0 && (
-        <Link
-          href={`/history/new?record=1&from=${s.id}`}
-          className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
-        >
-          Use this session for today&apos;s wax job
-        </Link>
+        <div className="flex flex-col gap-1">
+          <Link
+            href={`/history/new?record=1&from=${s.id}`}
+            className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+          >
+            Wax the same way again
+          </Link>
+          <p className="text-center text-sm text-muted">Starts a new wax job with these waxes, to adjust and save.</p>
+        </div>
       )}
       {/* Skied on it again on a later day without re-waxing: a new session for
-          today, with today's conditions and its own rating (the owner's idea). */}
-      {stage === "done" && s.layers.length > 0 && (
-        <form action={carryOver.bind(null, s.id)}>
+          today, with today's conditions and its own rating (the owner's idea).
+          Not on a session from today: there is no later day yet. */}
+      {stage === "done" && s.layers.length > 0 && !fromToday && (
+        <form action={carryOver.bind(null, s.id)} className="flex flex-col gap-1">
           <button
             type="submit"
             className="flex min-h-11 w-full items-center justify-center rounded-lg border border-accent px-4 font-semibold text-link active:bg-tile"
           >
-            Skied on this wax again today
+            Skied on this wax again, not re-waxed
           </button>
+          <p className="text-center text-sm text-muted">Rate today on the same wax, with today&apos;s conditions.</p>
         </form>
       )}
 
@@ -447,20 +457,24 @@ export async function SessionView({
 
       {/* The two ways on from a past session, filled in the accent so they
           stand out from the cards above (the owner's choice). */}
+      {/* Edit this record at the foot. Wax the same way again is offered once:
+          at the top for a finished session (it used to be in both places). */}
       {stage !== "rate" && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className={`grid gap-2 ${stage === "done" ? "grid-cols-1" : "grid-cols-2"}`}>
           <Link
             href={`/history/${id}/edit`}
             className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"
           >
             Edit this record
           </Link>
-          <Link
-            href={`/history/new?record=1&from=${id}`}
-            className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"
-          >
-            Use this session for today&apos;s wax job
-          </Link>
+          {stage !== "done" && (
+            <Link
+              href={`/history/new?record=1&from=${id}`}
+              className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"
+            >
+              Wax the same way again
+            </Link>
+          )}
         </div>
       )}
 
