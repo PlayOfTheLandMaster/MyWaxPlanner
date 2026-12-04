@@ -25,6 +25,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { CARRY_WINDOW_DAYS, nextDay, rewaxAdvised, rootOf } from "@/lib/history/carry";
 import { carryOver } from "./history/actions";
 import { dayIn } from "@/lib/venues/today";
+import { DeviceForecast } from "@/components/device-forecast";
 import { todayDate } from "@/lib/today-title";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
@@ -347,6 +348,7 @@ async function Conditions({ venue }: { venue: VenueRow }) {
   const supabase = await createClient();
   const [result, saved] = await Promise.all([nextTwoHours(venue), loadSnowCheck(supabase)]);
   if (!result.window) {
+    if (result.deviceUrl) return <DeviceForecast url={result.deviceUrl} message={result.error} className={card} />;
     return (
       <p role="alert" className={`${card} text-sm text-danger`}>
         {result.error}

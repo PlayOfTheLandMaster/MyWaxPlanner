@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { forecastFor } from "@/lib/weather/window";
 import { ConditionsForm } from "../conditions-form";
+import { DeviceForecast } from "@/components/device-forecast";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { checkFor } from "@/lib/snow/check";
 import { loadSnowCheck } from "@/lib/snow/load";
@@ -152,11 +153,14 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan/start">["
       {!venue && usable.length === 0 && (
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">Add a venue to get its forecast.</p>
       )}
-      {result?.error && (
-        <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-sm text-danger">
-          {result.error}
-        </p>
-      )}
+      {result?.error &&
+        (result.deviceUrl ? (
+          <DeviceForecast url={result.deviceUrl} message={result.error} className="rounded-xl border border-line bg-surface p-4" />
+        ) : (
+          <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-sm text-danger">
+            {result.error}
+          </p>
+        ))}
       {result?.window && (
         <>
           <WeatherFold w={result.window} />

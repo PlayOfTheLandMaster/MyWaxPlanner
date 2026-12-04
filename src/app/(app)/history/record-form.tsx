@@ -1,5 +1,6 @@
 "use client";
 
+import { DeviceForecast } from "@/components/device-forecast";
 import { useRef, useState } from "react";
 import type { ForecastWindow } from "@/lib/weather/forecast";
 import type { FormOptions } from "@/lib/history/load";
@@ -9,7 +10,7 @@ import { SKY_ICONS, SKY_LABELS } from "@/lib/history/vocab";
 import { SessionForm, type SessionInitial } from "./session-form";
 import { recordForecast, type SessionFormState } from "./actions";
 
-type Card = { window: ForecastWindow | null; error: string | null; loading: boolean };
+type Card = { window: ForecastWindow | null; error: string | null; loading: boolean; deviceUrl?: string };
 
 /**
  * Record a wax job: the "Forecast at time of session" card above the form,
@@ -22,6 +23,7 @@ export function RecordForm({
   initial,
   window: first,
   error: firstError,
+  deviceUrl: firstDeviceUrl,
   skiOwner,
   skiOwnerName,
   draftName,
@@ -31,6 +33,8 @@ export function RecordForm({
   initial?: SessionInitial;
   window: ForecastWindow | null;
   error: string | null;
+  /** Open-Meteo refused the server: the address this device should ask instead. */
+  deviceUrl?: string;
   /** Whose skis the form lists, for Add a pair of skis…. */
   skiOwner: string | null;
   /** Their name, for the Skis label. */
@@ -38,13 +42,16 @@ export function RecordForm({
   /** Where the unsaved draft is kept (lib/history/draft.ts). */
   draftName: string;
 }) {
-  const [card, setCard] = useState<Card>({ window: first, error: firstError, loading: false });
+  const [card, setCard] = useState<Card>({ window: first, error: firstError, loading: false, deviceUrl: firstDeviceUrl });
+  // The last date, time and venue asked about, to ask again once this device has fetched the forecast.
+  const last = useRef<{ venueId: string; at: string } | null>(null);
   const asked = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const follow = (venueId: string, at: string | null) => {
     if (timer.current) clearTimeout(timer.current);
     const n = ++asked.current;
+    if (venueId && venueId !== "new" && at) last.current = { venueId, at };
     if (!venueId || venueId === "new" || !at) {
       setCard({ window: null, error: null, loading: false });
       return;
@@ -59,7 +66,7 @@ export function RecordForm({
         r = { error: "The forecast could not be loaded." };
       }
       // Only the latest question's answer is shown.
-      if (n === asked.current) setCard({ window: r.window ?? null, error: r.window ? null : r.error, loading: false });
+      if (n === asked.current) setCard({ window: r.window ?? null, error: r.window ? null : r.error, loading: false, deviceUrl: r.window ? undefined : r.deviceUrl });
     }, 500);
   };
 
@@ -87,6 +94,14 @@ export function RecordForm({
         </details>
       ) : card.loading ? (
         <p className={`${fold} flex min-h-16 items-center px-4 text-sm text-muted`}>Loading the forecast…</p>
+      ) : card.error && card.deviceUrl ? (
+        <DeviceForecast
+          url={card.deviceUrl}
+          message={`No forecast to save: ${card.error}`}
+          className={`${fold} flex min-h-16 flex-col justify-center px-4 py-3`}
+          // Ask the server again with what this device fetched; with no question yet, reload the page.
+          onReady={() => (last.current ? follow(last.current.venueId, last.current.at) : window.location.reload())}
+        />
       ) : card.error ? (
         <p className={`${fold} flex min-h-16 flex-col justify-center px-4 text-sm`}>
           {/* summarise()'s words when the moment is outside the hours fetched. */}

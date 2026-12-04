@@ -1,12 +1,21 @@
 import "server-only";
-import { ForecastError, fetchHours, summarise, venueNow, type ForecastWindow } from "./forecast";
+import { DEVICE_PAST_DAYS, ForecastError, fetchHours, forecastUrl, hoursOf, placeKey, summarise, venueNow, type ForecastWindow } from "./forecast";
+import { readDeviceForecast } from "./device-forecast";
 import type { VenueRow } from "@/lib/venues/load";
 
 /** `at` (an exact moment, ISO) wins over `date` and `time` (venue-local). */
 export type WindowRequest = { date?: string; time?: string; hours?: number; at?: string };
 export type WindowResult =
-  | { window: ForecastWindow; date: string; time: string; hours: number; error?: undefined }
-  | { window?: undefined; date?: string; time?: string; hours: number; error: string };
+  | { window: ForecastWindow; date: string; time: string; hours: number; error?: undefined; deviceUrl?: undefined }
+  | {
+      window?: undefined;
+      date?: string;
+      time?: string;
+      hours: number;
+      error: string;
+      /** Open-Meteo refused the server: the address the skier's device should ask instead (DeviceForecast). */
+      deviceUrl?: string;
+    };
 
 /**
  * The forecast for a session at a venue. A missing date or time means "the
@@ -17,11 +26,14 @@ export async function forecastFor(venue: VenueRow, req: WindowRequest): Promise<
   if (venue.latitude === null || venue.longitude === null) {
     return { hours, error: `${venue.name} has no position yet, so there is no forecast for it.` };
   }
+  const at = req.at ? Date.parse(req.at) : NaN;
+  // A moment days back (a wax job recorded afterwards) needs more of the past.
+  const daysBack = Number.isNaN(at) ? 2 : (Date.now() - at) / 86_400_000 + 2;
   try {
-    const at = req.at ? Date.parse(req.at) : NaN;
-    // A moment days back (a wax job recorded afterwards) needs more of the past.
-    const daysBack = Number.isNaN(at) ? 2 : (Date.now() - at) / 86_400_000 + 2;
-    const { hours: all, data } = await fetchHours({ ...venue, latitude: venue.latitude, longitude: venue.longitude }, daysBack);
+    const place = { ...venue, latitude: venue.latitude, longitude: venue.longitude };
+    // A copy this account's device fetched (after the server was refused) comes first.
+    const kept = await readDeviceForecast(placeKey(place), daysBack);
+    const { hours: all, data } = kept ? { hours: hoursOf(kept), data: kept } : await fetchHours(place, daysBack);
     const now = venueNow(data.utc_offset_seconds);
     // The moment in the venue's own clock, which is how the forecast's hours are labelled.
     const local = Number.isNaN(at) ? null : new Date(at + data.utc_offset_seconds * 1000).toISOString();
@@ -36,7 +48,15 @@ export async function forecastFor(venue: VenueRow, req: WindowRequest): Promise<
     );
     return { window, date, time, hours };
   } catch (e) {
-    if (e instanceof ForecastError) return { hours, error: e.message };
+    if (e instanceof ForecastError) {
+      return {
+        hours,
+        error: e.message,
+        deviceUrl: e.refused
+          ? forecastUrl({ latitude: venue.latitude, longitude: venue.longitude, elevation_m: venue.elevation_m }, Math.max(DEVICE_PAST_DAYS, daysBack))
+          : undefined,
+      };
+    }
     throw e;
   }
 }

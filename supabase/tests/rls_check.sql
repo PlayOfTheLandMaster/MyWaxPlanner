@@ -216,6 +216,9 @@ select pg_temp.expect_error(
 select pg_temp.expect_error(
   $$update public.learn_notes set published = true where id = '00000000-0000-0000-0000-0000000000e1'$$,
   'someone who is not an admin cannot publish a note');
+insert into public.device_forecasts (place, past_days, data) values ('50.36,-119.06,1600', 14, '{"hourly": {}}');
+select pg_temp.expect((select user_id from public.device_forecasts where place = '50.36,-119.06,1600')
+  = '00000000-0000-0000-0000-00000000000a', 'A can keep a forecast their device fetched, and it is theirs');
 
 -- ---------------------------------------------------------------- user B
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
@@ -246,6 +249,13 @@ select pg_temp.expect_error(
   $$insert into public.learn_notes (user_id, section, title)
     values ('00000000-0000-0000-0000-00000000000a', 'other', 'In A''s name')$$,
   'B cannot write a note in A''s name');
+select pg_temp.expect((select count(*) from public.device_forecasts) = 0, 'B cannot read A''s device forecasts');
+with t as (update public.device_forecasts set data = '{}' returning 1)
+select pg_temp.expect((select count(*) from t) = 0, 'B cannot change A''s device forecasts');
+select pg_temp.expect_error(
+  $$insert into public.device_forecasts (user_id, place, past_days, data)
+    values ('00000000-0000-0000-0000-00000000000a', 'x', 2, '{}')$$,
+  'B cannot keep a forecast in A''s name');
 select pg_temp.expect((select count(*) from public.profiles) = 1, 'B sees only their own profile');
 -- Only shared rows (created_by null) may be visible to B so far: B has typed
 -- nothing in yet, and none of A's may show. The test's shared rows must be there.
@@ -424,5 +434,7 @@ select pg_temp.expect_error($$select 1 from public.signup_invites limit 1$$,
   'a signed-out visitor cannot read invitations');
 select pg_temp.expect_error($$select 1 from public.learn_notes limit 1$$,
   'a signed-out visitor cannot read waxing notes');
+select pg_temp.expect_error($$select 1 from public.device_forecasts limit 1$$,
+  'a signed-out visitor cannot read device forecasts');
 
 rollback;

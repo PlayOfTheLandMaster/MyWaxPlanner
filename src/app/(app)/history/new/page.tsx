@@ -230,6 +230,7 @@ async function Record({
         initial={start}
         window={forecast?.window ?? null}
         error={forecast?.error ?? null}
+        deviceUrl={forecast?.deviceUrl}
         skiOwner={owner}
         skiOwnerName={ownerName}
         draftName={`record:${owner ?? "me"}:${source?.id ?? "blank"}`}

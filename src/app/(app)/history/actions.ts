@@ -267,7 +267,7 @@ export async function deleteFilter(id: string) {
   revalidatePath("/history");
 }
 
-type Forecast = { window: ForecastWindow; error?: undefined } | { window?: undefined; error: string };
+type Forecast = { window: ForecastWindow; error?: undefined; deviceUrl?: undefined } | { window?: undefined; error: string; deviceUrl?: string };
 
 /**
  * "Skied on this wax again today": a new session for today on the same waxes
@@ -319,7 +319,7 @@ async function forecastAt(supabase: Awaited<ReturnType<typeof createClient>>, ve
   const venue = (await loadVenues(supabase, { includeHidden: true })).filter(forecastable).find((v) => v.id === venueId);
   if (!venue) return { error: "That venue has no position, so there is no forecast for it." };
   const r = await forecastFor(venue, { at, hours: 2 });
-  return r.window ? { window: r.window } : { error: r.error ?? "No forecast for that date." };
+  return r.window ? { window: r.window } : { error: r.error ?? "No forecast for that date.", deviceUrl: r.deviceUrl };
 }
 
 /**
