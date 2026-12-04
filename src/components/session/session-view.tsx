@@ -25,7 +25,7 @@ import { Photos } from "@/app/(app)/history/[id]/photos";
 import { RateForm } from "./rate-form";
 import type { SnowInitial } from "@/components/snow-check-form";
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
-import { deleteSession, rateSession } from "@/app/(app)/history/actions";
+import { carryOver, deleteSession, rateSession } from "@/app/(app)/history/actions";
 import { WaxChecklist } from "./wax-checklist";
 import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { changeLayer, finishWaxing, markDone, unfinishWaxing, unmarkDone } from "@/app/(app)/session/actions";
@@ -160,6 +160,19 @@ export async function SessionView({
             <LocalTime iso={s.occurred_at} />
           </p>
           <h1 className="text-2xl font-bold">{s.event_name ?? s.venue?.name ?? `${TECHNIQUE_LABELS[s.technique]} session`}</h1>
+          {s.carry_day && (
+            // A later day on an earlier wax job, not re-waxed (the owner's idea).
+            <p className="text-sm">
+              Day {s.carry_day} on this wax job, not re-waxed ·{" "}
+              {s.carried_from ? (
+                <Link href={`/session/${s.carried_from}`} className="text-link underline">
+                  the wax job
+                </Link>
+              ) : (
+                "the original wax job was deleted"
+              )}
+            </p>
+          )}
           <p className="text-muted">
             {[s.skier ? `${s.skier.name}'s skis` : null, TECHNIQUE_LABELS[s.technique], MODE_LABELS[s.mode], s.ski?.name, s.event_name ? s.venue?.name : null]
               .filter(Boolean)
@@ -197,6 +210,18 @@ export async function SessionView({
         >
           Use this session for today&apos;s wax job
         </Link>
+      )}
+      {/* Skied on it again on a later day without re-waxing: a new session for
+          today, with today's conditions and its own rating (the owner's idea). */}
+      {stage === "done" && s.layers.length > 0 && (
+        <form action={carryOver.bind(null, s.id)}>
+          <button
+            type="submit"
+            className="flex min-h-11 w-full items-center justify-center rounded-lg border border-accent px-4 font-semibold text-link active:bg-tile"
+          >
+            Skied on this wax again today
+          </button>
+        </form>
       )}
 
       {stage === "done" && (

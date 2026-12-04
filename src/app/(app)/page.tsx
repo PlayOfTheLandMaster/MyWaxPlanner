@@ -22,6 +22,9 @@ import { progress, setupSteps } from "@/lib/setup/steps";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { isExpert } from "@/lib/profile/style";
 import { readerTimeZone } from "@/lib/reader-zone";
+import { CARRY_WINDOW_DAYS, nextDay, rewaxAdvised, rootOf } from "@/lib/history/carry";
+import { carryOver } from "./history/actions";
+import { dayIn } from "@/lib/venues/today";
 import { todayDate } from "@/lib/today-title";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
@@ -251,7 +254,59 @@ async function Today() {
           )}
         </>
       )}
+      <Suspense fallback={null}>
+        <CarryLink skier={who.key} hasSkiers={who.skiers.length > 0} day={today.day} blocked={blocked !== null} />
+      </Suspense>
     </>
+  );
+}
+
+/**
+ * "Skiing on your last wax job? Rate today on it": a later day on a wax job
+ * from the last week, not re-waxed, as its own session with today's
+ * conditions and rating (the owner's idea). For the skier picked on Today;
+ * not for a wax job from today, which is still today's. It needs Today's
+ * Skiing Conditions, like Record a wax job, so it waits for them.
+ */
+async function CarryLink({ skier, hasSkiers, day, blocked }: { skier: string; hasSkiers: boolean; day: string; blocked: boolean }) {
+  const supabase = await createClient();
+  // A week back from Today's date (the reader's), a day spare for time zones.
+  const since = new Date(Date.parse(`${day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
+  let q = supabase
+    .from("wax_session_list")
+    .select("id, occurred_at, waxes, glide_rating, grip_rating, carried_from, carry_day")
+    .eq("status", "completed")
+    .gte("occurred_at", since)
+    .neq("waxes", "")
+    .order("occurred_at", { ascending: false })
+    .limit(1);
+  if (hasSkiers) q = skier === "me" ? q.is("skier_id", null) : q.eq("skier_id", skier);
+  const [{ data }, tz] = await Promise.all([q, readerTimeZone()]);
+  const last = data?.[0] as
+    | { id: string; occurred_at: string; waxes: string; glide_rating: number | null; grip_rating: number | null; carried_from: string | null; carry_day: number | null }
+    | undefined;
+  if (!last || dayIn(new Date(last.occurred_at), tz) === day) return null;
+
+  const root = rootOf(last);
+  const { data: days } = await supabase.from("wax_sessions").select("carry_day").eq("carried_from", root);
+  const next = nextDay((days ?? []).map((d) => d.carry_day as number | null));
+  const rewax = rewaxAdvised(next, [last.glide_rating, last.grip_rating]);
+
+  if (blocked) {
+    return (
+      <p className="-mt-2 text-center text-sm text-muted">
+        Skiing on your last wax job again? Save Today&apos;s Skiing Conditions above first, then rate today on it.
+      </p>
+    );
+  }
+  return (
+    <form action={carryOver.bind(null, last.id)} className="-mt-2 flex flex-col items-center gap-0.5 text-center">
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center text-sm text-link underline">
+        Skiing on your last wax job? Rate today on it (day {next})
+      </button>
+      <span className="text-xs text-muted">{last.waxes}</span>
+      {rewax && <span className="text-xs text-danger">Re-waxing is recommended: it is past day 5, or the last rating was low.</span>}
+    </form>
   );
 }
 

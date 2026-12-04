@@ -10,6 +10,9 @@ export type InsightSession = {
   grip_rating: number | null;
   /** The waxes used, cleaning left out, by zone. */
   waxes: { zone: "glide" | "grip"; name: string }[];
+  /** A later day on an earlier wax job, not re-waxed: that job's id and this day's number. */
+  carried_from?: string | null;
+  carry_day?: number | null;
 };
 
 export type Zone = "glide" | "grip";
@@ -36,9 +39,52 @@ export function ratingFor(s: InsightSession, zone: Zone): number | null {
   return zone === "glide" ? s.glide_rating : s.technique === "classic" ? s.grip_rating : null;
 }
 
-/** Sessions that can be placed on a chart: rated in this zone, with a snow temperature. */
+/**
+ * Sessions that can be placed on a chart: freshly waxed, rated in this zone,
+ * with a snow temperature. Later days on an old wax job are left out (shown
+ * instead in holdUp), so a tired third day does not drag down a wax that is
+ * great when fresh (the owner's call).
+ */
 export function rated(sessions: InsightSession[], zone: Zone): InsightSession[] {
-  return sessions.filter((s) => ratingFor(s, zone) !== null && s.snow_temp_c !== null && s.waxes.some((w) => w.zone === zone));
+  return sessions.filter((s) => !s.carry_day && ratingFor(s, zone) !== null && s.snow_temp_c !== null && s.waxes.some((w) => w.zone === zone));
+}
+
+export type HoldUp = { name: string; days: { day: number; average: number; sessions: number }[] };
+
+/**
+ * How each wax held up over the days skied on one wax job without re-waxing:
+ * its average rating on day 1 (the wax job itself), day 2, day 3 and so on.
+ * Only waxes with at least one later day, most days first.
+ */
+export function holdUp(sessions: InsightSession[], zone: Zone, limit = 8): HoldUp[] {
+  const later = sessions.filter((s) => s.carry_day && s.carried_from && ratingFor(s, zone) !== null);
+  const roots = new Set(later.map((s) => s.carried_from as string));
+  const byId = new Map(sessions.map((s) => [s.id, s]));
+  const by = new Map<string, Map<number, number[]>>();
+  const add = (s: InsightSession, day: number) => {
+    const r = ratingFor(s, zone);
+    if (r === null) return;
+    for (const name of new Set(s.waxes.filter((w) => w.zone === zone).map((w) => w.name))) {
+      const days = by.get(name) ?? new Map<number, number[]>();
+      days.set(day, [...(days.get(day) ?? []), r]);
+      by.set(name, days);
+    }
+  };
+  for (const id of roots) {
+    const first = byId.get(id);
+    if (first) add(first, 1);
+  }
+  for (const s of later) add(s, s.carry_day as number);
+  return [...by.entries()]
+    .filter(([, days]) => [...days.keys()].some((d) => d >= 2))
+    .map(([name, days]) => ({
+      name,
+      days: [...days.entries()]
+        .sort((a, b) => a[0] - b[0])
+        .map(([day, r]) => ({ day, average: round1(r.reduce((t, x) => t + x, 0) / r.length), sessions: r.length })),
+    }))
+    .sort((a, b) => b.days.length - a.days.length || a.name.localeCompare(b.name))
+    .slice(0, limit);
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -91,7 +137,8 @@ export function bestByBand(sessions: InsightSession[], zone: Zone): BandBest[] {
 /** How many sessions used each wax in this zone, rated or not; most used first. */
 export function usage(sessions: InsightSession[], zone: Zone, limit = 10): Usage[] {
   const by = new Map<string, number>();
-  for (const s of sessions) {
+  // Times waxed: a later day on an old wax job was not waxed again.
+  for (const s of sessions.filter((x) => !x.carry_day)) {
     for (const name of new Set(s.waxes.filter((w) => w.zone === zone).map((w) => w.name))) {
       by.set(name, (by.get(name) ?? 0) + 1);
     }

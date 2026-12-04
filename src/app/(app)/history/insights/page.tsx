@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
-import { ENOUGH, bestByBand, rated, spreads, usage, type Zone } from "@/lib/history/insights";
+import { ENOUGH, bestByBand, holdUp, rated, spreads, usage, type Zone } from "@/lib/history/insights";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { temp } from "@/lib/history/share";
@@ -41,6 +41,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const spread = spreads(sessions, zone);
   const best = bestByBand(sessions, zone);
   const used = usage(sessions, zone);
+  const held = holdUp(sessions, zone);
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,7 +73,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               <h2 id="spread-h" className="text-lg font-semibold">
                 How each wax rated, by snow temperature
               </h2>
-              <p className="text-sm text-muted">One dot per session, showing its {word} rating, 1 to 5.</p>
+              <p className="text-sm text-muted">One dot per freshly waxed session, showing its {word} rating, 1 to 5.</p>
             </div>
             <Legend />
             <SpreadChart spread={spread} zone={zone} />
@@ -124,6 +125,34 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
             </ul>
           </section>
         </>
+      )}
+
+      {held.length > 0 && (
+        // Days skied on one wax job without re-waxing (Skied on this wax again
+        // today). Kept apart from the charts above, which are freshly waxed days.
+        <section aria-labelledby="held-h" className="flex flex-col gap-3">
+          <div>
+            <h2 id="held-h" className="text-lg font-semibold">
+              How each wax held up over the days
+            </h2>
+            <p className="text-sm text-muted">The average {word} rating on each day skied on one wax job without re-waxing. Day 1 is the wax job itself.</p>
+          </div>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            {held.map((h) => (
+              <li key={h.name} className="flex flex-col gap-1 p-3">
+                <span className="font-semibold">{h.name}</span>
+                <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {h.days.map((d) => (
+                    <span key={d.day}>
+                      Day {d.day}: <span className="font-medium">{d.average}/5</span>
+                      {d.sessions > 1 && <span className="text-muted"> ({d.sessions})</span>}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {used.length > 0 && (

@@ -118,7 +118,10 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
       .from("wax_session_list")
       .select("snow_temp_c, product_ids, glide_rating, grip_rating")
       .eq("status", "completed")
-      .not("snow_temp_c", "is", null),
+      .not("snow_temp_c", "is", null)
+      // Freshly waxed days only: a later day on an old wax job is rated on a
+      // tired wax, and would count against a wax that is good when fresh.
+      .is("carry_day", null),
     // The skier's own snow ranges: the only way an air-rated wax (every
     // shared-catalogue wax) gets a snow range the engine can compare.
     loadSnowRanges(supabase),
