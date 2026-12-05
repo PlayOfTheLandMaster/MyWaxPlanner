@@ -118,8 +118,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   **Plan a guided wax session**. Expert-facing words keep "Plan a wax
   session". Record a wax job offers no way to suggestions: it is for waxing
   already done. A guided waxer reaches it by **Record a missing wax job**, the
-  last link on Today, below Start a wax session and Record another ski on
-  skis already waxed (the owner's wording and place; it was "Already waxed? Record a wax
+  last link on Today, below Start a wax session and Record on skis already
+  waxed (the owner's wording and place; it was "Already waxed? Record a wax
   job", under the main button).
 - **Every wax session starts on Today.** The planner is `/plan/start`, opened
   only from Today (Start a wax session; What would the app suggest? for an
@@ -161,8 +161,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
-  change. The owner chose: on Today a **Record another ski on skis already waxed** button (the owner's
-  wording; it was "Ski on skis already waxed")
+  change. The owner chose: on Today a **Record on skis already waxed** button (the owner's
+  wording; it was "Ski on skis already waxed", then "Record another ski on
+  skis already waxed")
   to `/carry`, which lists every skier's pairs waxed in the last 10 days,
   grouped by skier, to pick the pair (`carryGroups`; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
