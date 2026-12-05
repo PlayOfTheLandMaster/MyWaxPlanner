@@ -84,6 +84,22 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   for that reason. Where a refusal is possible, add `.select("id")` and check
   that a row came back (`removeVenue`).
 
+- **Hosted Supabase grants anon everything on a new table.** It happened
+  twice (`20261201000000`, then `20261244000000` for signup_invites and
+  device_forecasts). RLS kept the rows safe, but revoke anon in the same
+  migration that creates a table.
+- **Browser security headers live in `next.config.ts`** (`headers()`): no
+  framing, nosniff, a referrer policy, HSTS, and a CSP limited to
+  `frame-ancestors`, `base-uri`, `form-action` and `object-src`. Scripts are
+  not restricted yet: Next's inline scripts would need a per-request nonce.
+  `form-action 'self'` means no form may post to another site.
+- **Account ends with About this app**: the tech stack and security summary
+  PDFs (`public/docs/`, behind sign-in through `proxy.ts`), the owner's
+  request. Their sources are `docs-src/*.html`, printed with the preinstalled
+  Chromium (`page.pdf`). A new edition gets a new filename (`public/` is not
+  fingerprinted) and the links on Account change with it. Rewrite the
+  security summary after a later audit; it states what was true on its date.
+
 ## Migrations
 
 The owner cannot run the Supabase CLI. Migrations go live through the Supabase

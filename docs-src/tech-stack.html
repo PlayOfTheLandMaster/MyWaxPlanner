@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><title>My Wax Planner: Tech Stack</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>My Wax Planner: Tech Stack</h1>
+<p class="sub">What the app is built with, where it runs and which outside services it uses · December 2026</p>
+
+<div class="box">My Wax Planner is a private, invitation-only web app for planning, recording and rating cross-country ski waxing. It runs in any modern browser and can be installed to a phone or tablet's home screen. Each account's skis, waxes, sessions, notes and photos are private to that account.</div>
+
+<h2>At a glance</h2>
+<table>
+<tr><th style="width:26%">Layer</th><th style="width:30%">Technology</th><th>What it does</th></tr>
+<tr><td>Web app</td><td>Next.js 16 (App Router), React 19, TypeScript</td><td>Draws every screen on the server and in the browser. Saving is done by server actions, which re-check the signed-in person on every save.</td></tr>
+<tr><td>Styling</td><td>Tailwind CSS 4</td><td>Layout, light and dark themes, phone and tablet sizes. Every tap target is at least 44 px.</td></tr>
+<tr><td>Database</td><td>Supabase: PostgreSQL 17</td><td>22 tables. Row Level Security on every one, so the database itself decides who may read or change each row.</td></tr>
+<tr><td>Sign-in</td><td>Supabase Auth</td><td>Email and password. New accounts only for invited addresses.</td></tr>
+<tr><td>Photo storage</td><td>Supabase Storage</td><td>Four private buckets (session, wax, skier and catalogue photos), images only, 10 MB each at most.</td></tr>
+<tr><td>Hosting</td><td>Vercel</td><td>Builds every change, gives each pull request its own preview, and serves the live site at www.mywaxplanner.com over HTTPS.</td></tr>
+<tr><td>Source code</td><td>GitHub (private repository)</td><td>Every change is reviewed on a pull request and merged only by the owner.</td></tr>
+<tr><td>Install to home screen</td><td>Web app manifest</td><td>Installs with its own icon and opens without the browser's address bar. An update bar offers to reload when a new version goes live.</td></tr>
+</table>
+
+<h2>Outside services</h2>
+<table>
+<tr><th style="width:26%">Service</th><th style="width:30%">Used for</th><th>What it is sent</th></tr>
+<tr><td>Open-Meteo</td><td>Weather forecasts and past weather at a venue</td><td>A venue's latitude, longitude and height. No name or account. Asked by the server, or by the skier's own device when the server is turned away.</td></tr>
+<tr><td>OpenStreetMap (Nominatim)</td><td>Finding ski venues by name</td><td>The words typed in the venue search.</td></tr>
+<tr><td>YouTube and Vimeo</td><td>Videos in the Learn library</td><td>Loaded only when a video is opened; YouTube through its privacy-enhanced (no-cookie) player.</td></tr>
+<tr><td>Google's site-icon service</td><td>The ski maker's logo beside a pair of skis</td><td>The maker's web address (for example madshus.com), from the viewer's browser.</td></tr>
+</table>
+<p>No advertising, analytics or tracking services are used, and no data is sold or shared.</p>
+
+<h2>How the pieces fit</h2>
+<ul>
+<li><b>Browser → Vercel:</b> every page request first passes a gate (<code>proxy.ts</code>) that refreshes the sign-in and sends a signed-out visitor to the sign-in page before anything is drawn.</li>
+<li><b>Vercel → Supabase:</b> the app talks to the database only as the signed-in person, using the public key plus that person's sign-in token. It holds no key that could bypass the privacy rules.</li>
+<li><b>Supabase:</b> Row Level Security policies, written as part of the database, decide what each request may see or change.</li>
+<li><b>Weather:</b> a forecast is kept for 15 minutes and shared by every screen for that venue. If the weather service turns the server away, the skier's device asks instead and the reply is kept for that account for an hour.</li>
+</ul>
+
+<h2>Main features and where they live</h2>
+<table>
+<tr><th style="width:26%">Screen</th><th>What it does</th></tr>
+<tr><td>Today</td><td>Location, weather and today's skiing conditions. Starting a wax session, or recording one already done.</td></tr>
+<tr><td>Sessions and History</td><td>Wax sessions under way, past wax jobs with ratings, filters (including days similar to today), comparison and a spreadsheet export.</td></tr>
+<tr><td>Wax box, Skis and Tools</td><td>What each skier owns, with photos, amounts left and temperature ranges.</td></tr>
+<tr><td>Suggestions</td><td>A rules engine chooses waxes from the skier's own box by temperature, snow and past results, and writes the steps.</td></tr>
+<tr><td>Learn</td><td>Private notes, a shared video library, a glossary and a how-to guide.</td></tr>
+<tr><td>Account</td><td>Skiers, preferences and photos; for the admin, the invitation list.</td></tr>
+</table>
+
+<h2>Quality checks on every change</h2>
+<ul>
+<li>Code style check (ESLint) and type check (TypeScript).</li>
+<li>Automated tests of the app's logic (Node's built-in test runner), from wax suggestions to date handling.</li>
+<li>A full production build.</li>
+<li>A database privacy check (<code>rls_check.sql</code>) with two made-up users, proving every rule both ways: what is allowed, and what is refused.</li>
+<li>Supabase's security advisor after every database change.</li>
+<li>A weekly automatic check of every main screen on an emulated Android phone.</li>
+</ul>
+
+<p class="foot">My Wax Planner · Tech stack · December 2026. Versions are those in use on the date written.</p>
+</body></html>

@@ -9,6 +9,28 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BUILD: process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || "dev",
   },
   partialPrefetching: true,
+  // Security audit, December 2026: instructions to the browser on every
+  // response. No other site may show these pages inside a frame (a disguised
+  // button could trick a tap), a file is never read as a different type than
+  // it says, other sites are told only our address on a link, and forms post
+  // only back here. Location is for "Use my location" on Venues; nothing uses
+  // the microphone. Scripts are not restricted here: Next's own inline scripts
+  // would need a per-request nonce, a bigger change than this one.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "geolocation=(self), microphone=(), payment=(), usb=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

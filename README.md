@@ -96,6 +96,8 @@ The full product spec is in [docs/xc-wax-app-spec.md](docs/xc-wax-app-spec.md). 
 
 **Background photos:** the owner's own trail photos, faint behind every screen, the next one fading in each time a page is opened (`components/background-photo.tsx`, nine files in `public/backgrounds/`). Cards stay solid, so text never sits on a photo. How strong they show is the opacity of `.background-photo` in `globals.css`: 0.121 in light mode and 0.176 in dark (made 10% stronger at the owner's request; dark needs more to show at all).
 
+**About this app** (the foot of Account): a **Tech stack** PDF and a **Security summary** PDF from the December 2026 security review (`public/docs/`, sources in `docs-src/`). Like every page, they need a sign-in.
+
 **How to use** (`/learn/how-to`): a brief guide in the app, reached from the top of Learn and from Account, one fold per part (getting started, Today, starting and recording a wax job, rating, the wax box, venues, for the admin, history). Its text is in `src/lib/learn/how-to.ts`, also the source of the shareable copy, so update it with the screens.
 
 ## Set up
