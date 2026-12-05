@@ -99,6 +99,12 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   Chromium (`page.pdf`). A new edition gets a new filename (`public/` is not
   fingerprinted) and the links on Account change with it. Rewrite the
   security summary after a later audit; it states what was true on its date.
+- **The live password policy was not checked by the audit** (no tool here
+  reads it). `supabase/config.toml` says 6 characters, but that is the local
+  template, not the live project. The owner was given the steps
+  (**Supabase:** Authentication → Sign In / Providers → Email: 10 or more,
+  leaked-password refusal if the plan has it); the security summary lists it
+  as planned. Ask before assuming it was done.
 
 ## Migrations
 
