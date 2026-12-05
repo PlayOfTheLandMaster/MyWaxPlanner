@@ -12,10 +12,10 @@ import { CARRY_WINDOW_DAYS, carryGroups, rootOf, type CarryRow } from "@/lib/his
 import { LocalTime } from "@/components/local-time";
 import { carryOver } from "../history/actions";
 
-export const metadata: Metadata = { title: "Ski on skis already waxed · My Wax Planner" };
+export const metadata: Metadata = { title: "Record another ski on skis already waxed · My Wax Planner" };
 
 /**
- * Ski on skis already waxed (the owner's idea, opened from Today): every
+ * Record another ski on skis already waxed (the owner's idea, opened from Today): every
  * skier's pairs waxed in the last 10 days, grouped by skier. Tapping a pair
  * makes today's session on that wax, not re-waxed, with today's conditions,
  * to ski and rate (carryOver).
@@ -27,7 +27,7 @@ export default function CarryPage() {
         ← Today
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">Ski on skis already waxed</h1>
+        <h1 className="text-2xl font-bold">Record another ski on skis already waxed</h1>
         <p className="text-sm text-muted">
           Pick the pair you&apos;re skiing on today, not re-waxed. The app makes today&apos;s session on that wax, with today&apos;s conditions, to
           ski and rate.
