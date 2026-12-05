@@ -190,6 +190,28 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           </button>
         </form>
       </section>
+
+      {/* The owner's request: the app's tech stack and security summary, at the
+          foot of Account. Files in public/docs, behind sign-in like every page
+          (proxy.ts). public/ is not fingerprinted, so a new edition gets a new
+          filename; their sources are docs-src/. */}
+      <section className={card} aria-labelledby="about-app">
+        <h2 id="about-app" className="font-semibold">
+          About this app
+        </h2>
+        <ul className="mt-1 flex flex-col">
+          <li>
+            <a href="/docs/tech-stack-2026-12.pdf" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-link underline">
+              Tech stack (PDF)
+            </a>
+          </li>
+          <li>
+            <a href="/docs/security-summary-2026-12.pdf" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-link underline">
+              Security summary (PDF)
+            </a>
+          </li>
+        </ul>
+      </section>
     </>
   );
 }
