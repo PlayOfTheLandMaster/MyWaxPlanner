@@ -145,9 +145,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   **Plan a guided wax session**. Expert-facing words keep "Plan a wax
   session". Record a wax job offers no way to suggestions: it is for waxing
   already done. A guided waxer reaches it by **Record a missing wax job**, the
-  last link on Today, below Start a wax session and Record on skis already
-  waxed (the owner's wording and place; it was "Already waxed? Record a wax
-  job", under the main button).
+  last link on Today, below Start a wax session, Record on skis previously
+  waxed and Wax for a future ski (the owner's wording and place; it was
+  "Already waxed? Record a wax job", under the main button, and stays last).
 - **Every wax session starts on Today.** The planner is `/plan/start`, opened
   only from Today (Start a wax session; What would the app suggest? for an
   expert). The **Sessions** tab (`/plan`, titled My Sessions) lists sessions
@@ -317,6 +317,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   or typing: `worthRestoring`), and its note says it is not in My Sessions
   until Save: a stray tap once made every visit say "restored" while the
   Sessions tab was empty, and the owner was confused.
+- **Wax for a future ski** is the owner's name for it, on its own bordered
+  button on Today (like Record on skis previously waxed; it was a small
+  "Record a wax job not skied yet" link). The Sessions tab still groups
+  these as "Waxed, not skied yet", which says what state they are in.
 - **A wax job can be recorded before it is skied** (`awaiting_ski`,
   `20261248000000`, the owner's request: skis waxed on 1 December for a day
   not known yet). While it is true, `occurred_at` and `waxed_at` are the
