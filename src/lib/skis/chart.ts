@@ -130,3 +130,27 @@ export function readColumns(saved: unknown): string[] {
   const kept = saved.filter((k): k is string => typeof k === "string" && known.has(k));
   return kept.length > 0 ? CHART_COLUMNS.map((c) => c.key).filter((k) => kept.includes(k)) : FIRST_COLUMNS;
 }
+
+/** Skier and Ski stay on the left, where they stick while the rest scrolls; only the others are reordered. */
+export const FIXED_COLUMNS = ["skier", "ski"];
+export const DEFAULT_ORDER = CHART_COLUMNS.map((c) => c.key);
+
+/**
+ * The column order saved on a device (the owner's request: rearranged under
+ * Columns), made whole: Skier and Ski first, then the saved keys that still
+ * exist in their saved order, then any column added since, in its usual place.
+ */
+export function readOrder(saved: unknown): string[] {
+  const movable = DEFAULT_ORDER.filter((k) => !FIXED_COLUMNS.includes(k));
+  const kept = Array.isArray(saved) ? saved.filter((k): k is string => typeof k === "string" && movable.includes(k)) : [];
+  const unique = [...new Set(kept)];
+  return [...FIXED_COLUMNS, ...unique, ...movable.filter((k) => !unique.includes(k))];
+}
+
+/** The order with one movable column put at another's place (`to` is an index in the whole order). */
+export function moveColumn(order: string[], key: string, to: number): string[] {
+  if (FIXED_COLUMNS.includes(key) || !order.includes(key)) return order;
+  const rest = order.filter((k) => k !== key);
+  const at = Math.min(Math.max(to, FIXED_COLUMNS.length), rest.length);
+  return [...rest.slice(0, at), key, ...rest.slice(at)];
+}
