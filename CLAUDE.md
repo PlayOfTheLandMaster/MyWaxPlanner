@@ -317,6 +317,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   or typing: `worthRestoring`), and its note says it is not in My Sessions
   until Save: a stray tap once made every visit say "restored" while the
   Sessions tab was empty, and the owner was confused.
+- **A wax job can be recorded before it is skied** (`awaiting_ski`,
+  `20261248000000`, the owner's request: skis waxed on 1 December for a day
+  not known yet). While it is true, `occurred_at` and `waxed_at` are the
+  waxing and there is no venue or forecast; `stageOf` keeps it at Ski however
+  old, or the clock would have called it time to rate. **Skiing on it today**
+  (`skiOnItToday`) is the only way out: it waits for Today's Skiing
+  Conditions, then sets now, Today's venue and its forecast, so the rating
+  is matched to the snow the wax met, never the waxing day's. The Sessions
+  tab drops one whose pair was waxed again later (`stillOnSkis`; only the
+  latest wax is on the skis, the owner's call); it is not deleted.
+  `save_wax_session()` does not know the column: Save sets it with an
+  update afterwards, as it does `waxed_at`.
 - **Record a wax job starts only once Today has a location and Today's Skiing
   Conditions for it, today** (`recordBlocker` in `lib/snow/check.ts`). Today
   shows its Record buttons greyed with the reason; the Record page itself

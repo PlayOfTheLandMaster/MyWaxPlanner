@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -31,6 +32,7 @@ import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { carryOver, deleteSession, rateSession } from "@/app/(app)/history/actions";
 import { WaxChecklist } from "./wax-checklist";
 import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
+import { AwaitingCard } from "./awaiting-card";
 import { changeLayer, finishWaxing, markDone, unfinishWaxing, unmarkDone } from "@/app/(app)/session/actions";
 
 // One page for a waxing session, from plan to rating: Plan → Wax → Ski → Rate.
@@ -170,10 +172,13 @@ export async function SessionView({
       <div className={planned ? `flex flex-col gap-3 rounded-xl border border-l-8 border-line p-4 ${tint}` : ""}>
         <div>
           <p className="text-sm text-muted">
-            {stage === "rate" ? "Completed ski · " : planned ? "In Progress · " : ""}
+            {s.awaiting_ski ? "Not skied yet · waxed " : stage === "rate" ? "Completed ski · " : planned ? "In Progress · " : ""}
             <LocalTime iso={s.occurred_at} />
           </p>
-          <h1 className="text-2xl font-bold">{s.event_name ?? s.venue?.name ?? `${TECHNIQUE_LABELS[s.technique]} session`}</h1>
+          <h1 className="text-2xl font-bold">
+            {/* Not skied yet: no venue, so the pair names it. */}
+            {s.event_name ?? s.venue?.name ?? (s.awaiting_ski ? s.ski?.name : null) ?? `${TECHNIQUE_LABELS[s.technique]} session`}
+          </h1>
           {s.carry_day && (
             // A later day on an earlier wax job, not re-waxed (the owner's idea).
             <p className="text-sm">
@@ -206,7 +211,14 @@ export async function SessionView({
           owner's call). Not on a later day (carry_day): nothing was waxed that
           day, and its waxed_at is only when the day was made (the owner's
           point); the header already says "not re-waxed". */}
-      {planned && stage !== "rate" && !s.carry_day && s.waxed_at && (
+      {/* Waxed, not skied yet: the waxing date and Skiing on it today, in
+          place of Waxed … Undo and I'm Done Skiing until it has a day. */}
+      {planned && s.awaiting_ski && s.waxed_at && (
+        <Suspense fallback={null}>
+          <AwaitingCard sessionId={s.id} waxedAt={s.waxed_at} />
+        </Suspense>
+      )}
+      {planned && !s.awaiting_ski && stage !== "rate" && !s.carry_day && s.waxed_at && (
         <form action={unfinishWaxing.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
           <span>
             Waxed <LocalTime iso={s.waxed_at} />
@@ -224,7 +236,7 @@ export async function SessionView({
           Session tab's list instead. */}
       {!planned ? null : s.done_at ? (
         stage === "rate" ? null : doneLine
-      ) : stage === "ski" ? (
+      ) : stage === "ski" && !s.awaiting_ski ? (
         <form action={markDone.bind(null, s.id, "session")} className={card}>
           <p className="text-sm text-muted">Finished? Mark it done and rate it later; it waits under Unrated sessions.</p>
           <button type="submit" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">

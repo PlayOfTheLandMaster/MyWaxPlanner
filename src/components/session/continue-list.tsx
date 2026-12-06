@@ -10,6 +10,7 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { markDone } from "@/app/(app)/session/actions";
 import { splitByDay } from "@/lib/history/groups";
 import { readerTimeZone } from "@/lib/reader-zone";
+import { stillOnSkis } from "@/lib/history/awaiting";
 
 const NEXT: Record<string, string> = { wax: "Wax it", ski: "Ready to ski", rate: "Rate it" };
 
@@ -24,7 +25,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
   const who = await loadSkierContext();
   const q = supabase
     .from("wax_sessions")
-    .select("id, occurred_at, technique, event_name, waxed_at, done_at, venue:venues (name), skier:skiers (name)")
+    .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, ski:skis (name), venue:venues (name), skier:skiers (name)")
     .eq("status", "planned");
   const { data } = await q.order("occurred_at", { ascending: false }).limit(60);
   const rows = (data ?? []).map((r) => ({
@@ -37,15 +38,38 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
     // Only worth saying when the account waxes for more than one person.
     skier_name: who.skiers.length > 0 ? ((r.skier as unknown as { name: string } | null)?.name ?? who.me) : null,
     venue_name: (r.venue as unknown as { name: string } | null)?.name ?? null,
+    awaiting_ski: r.awaiting_ski === true,
+    ski_id: r.ski_id as string | null,
+    ski_name: (r.ski as unknown as { name: string } | null)?.name ?? null,
   }));
-  if (rows.length === 0) return empty;
+
+  // Waxed, not skied yet: listed on their own, and only while that wax is
+  // still on the skis (a pair waxed again since drops its older job).
+  const waiting = rows.filter((r) => r.awaiting_ski);
+  let ready = waiting;
+  const pairs = [...new Set(waiting.map((r) => r.ski_id).filter((x): x is string => !!x))];
+  if (pairs.length) {
+    const { data: waxings } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").in("ski_id", pairs).not("waxed_at", "is", null);
+    ready = stillOnSkis(waiting, (waxings ?? []) as { id: string; ski_id: string | null; waxed_at: string | null }[]);
+  }
+  const under = rows.filter((r) => !r.awaiting_ski);
+  if (under.length === 0 && ready.length === 0) return empty;
 
   const now = new Date();
-  const { current, unrated } = splitByDay(rows, now, await readerTimeZone());
+  const { current, unrated } = splitByDay(under, now, await readerTimeZone());
   return (
     <>
       {current.length > 0 && (
         <Group id="current-h" title="Current sessions" note="Today's and coming up. Tap one to open it, or Done Skiing when it's skied." rows={current} now={now} offerDone />
+      )}
+      {ready.length > 0 && (
+        <Group
+          id="waiting-h"
+          title="Waxed, not skied yet"
+          note="Wax jobs recorded before the day they're skied. Open one and tap Skiing on it today on that day."
+          rows={ready}
+          now={now}
+        />
       )}
       {unrated.length > 0 && (
         <Group id="unrated-h" title="Unrated sessions" note="From previous days and not yet rated. The ratings are used to build a history that is used to improve recommendations for future wax sessions." rows={unrated} now={now} />
@@ -54,7 +78,18 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
   );
 }
 
-type Row = { id: string; occurred_at: string; technique: "classic" | "skate"; event_name: string | null; waxed_at: string | null; done_at: string | null; venue_name: string | null; skier_name: string | null };
+type Row = {
+  id: string;
+  occurred_at: string;
+  technique: "classic" | "skate";
+  event_name: string | null;
+  waxed_at: string | null;
+  done_at: string | null;
+  venue_name: string | null;
+  skier_name: string | null;
+  awaiting_ski: boolean;
+  ski_name: string | null;
+};
 
 function Group({ id, title, note, rows, now, offerDone = false }: { id: string; title: string; note: string; rows: Row[]; now: Date; offerDone?: boolean }) {
   return (
@@ -67,7 +102,9 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
       </div>
       <ul className="flex flex-col gap-2">
         {rows.map((r) => {
-          const stage = stageOf({ status: "planned", occurred_at: r.occurred_at, waxed_at: r.waxed_at, done_at: r.done_at }, now);
+          const stage = stageOf({ status: "planned", occurred_at: r.occurred_at, waxed_at: r.waxed_at, done_at: r.done_at, awaiting_ski: r.awaiting_ski }, now);
+          // A job not skied yet has no venue: the pair names it.
+          const title = r.awaiting_ski ? (r.ski_name ?? `${TECHNIQUE_LABELS[r.technique]} skis`) : (r.event_name ?? r.venue_name ?? `${TECHNIQUE_LABELS[r.technique]} session`);
           return (
             <li
               key={r.id}
@@ -81,13 +118,19 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
                 className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-l-xl p-3 active:bg-tile"
               >
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">{r.event_name ?? r.venue_name ?? `${TECHNIQUE_LABELS[r.technique]} session`}</span>
+                  <span className="block truncate font-medium">{title}</span>
                   <span className="block text-sm text-muted">
                     {r.skier_name && <span className="font-medium text-ink">{r.skier_name} · </span>}
-                    <LocalTime iso={r.occurred_at} />
+                    {r.awaiting_ski ? (
+                      <>
+                        Waxed <LocalTime iso={r.waxed_at ?? r.occurred_at} format="date" />
+                      </>
+                    ) : (
+                      <LocalTime iso={r.occurred_at} />
+                    )}
                   </span>
                 </span>
-                <span className={`shrink-0 text-sm ${stage === "rate" ? "font-semibold text-link" : "text-muted"}`}>{NEXT[stage]} →</span>
+                <span className={`shrink-0 text-sm ${stage === "rate" ? "font-semibold text-link" : "text-muted"}`}>{r.awaiting_ski ? "Not skied yet" : NEXT[stage]} →</span>
               </Link>
               {/* One tap, no opening the session: a coach marks a dozen pairs in a row. */}
               {offerDone && (

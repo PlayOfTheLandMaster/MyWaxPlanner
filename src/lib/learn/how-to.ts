@@ -55,6 +55,16 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: "later",
+    title: "Record a wax job not skied yet",
+    steps: [
+      "Waxed skis for a day you don't know yet? On Today, tap Record a wax job not skied yet. No location or Skiing Conditions are needed.",
+      "Enter when you waxed, the skis and what went on, then Save. It waits on the Sessions tab under Waxed, not skied yet, and the Skis chart shows it as the pair's last waxing.",
+      "On the day you ski it, set Today's location and Skiing Conditions, open it on the Sessions tab and tap Skiing on it today. It takes that day's location and forecast; after skiing, tap I'm Done Skiing and rate it.",
+      "Waxed the pair again before skiing it? The older job drops off the Sessions tab by itself.",
+    ],
+  },
+  {
     id: "rate",
     title: "Rate a session",
     intro: "Rating is what teaches the app what works for you.",

@@ -40,6 +40,13 @@ export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
 /** After "Copy to other skis", or Record a wax job's Save: what was made, listed just below. */
 async function Copied({ searchParams }: { searchParams: PageProps<"/plan">["searchParams"] }) {
   const q = await searchParams;
+  if (q.saved === "later") {
+    return (
+      <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+        <strong>Wax job saved.</strong> It&apos;s under Waxed, not skied yet. On the day you ski it, open it and tap Skiing on it today.
+      </p>
+    );
+  }
   if (q.saved === "recorded") {
     return (
       <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">

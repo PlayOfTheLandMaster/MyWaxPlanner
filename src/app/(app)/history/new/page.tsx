@@ -36,6 +36,9 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
   // "Record today's wax" (the expert's main button on Today): set to now, at
   // the venue Today showed, with its forecast saved alongside.
   const record = sp.record === "1";
+  // Waxed, not skied yet (the owner's request): no venue, forecast or
+  // Today's conditions, so none of Record's waiting applies.
+  const later = record && sp.later === "1";
   const supabase = await createClient();
   const [allOptions, source, who, venues, today, snowCheck] = await Promise.all([
     loadFormOptions(supabase),
@@ -100,6 +103,34 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
   // Record a wax job starts only once Today has a location and Today's
   // Skiing Conditions for it (the owner's rule); Today holds its buttons back
   // too, and this covers a bookmark or a back button.
+  if (later)
+    return (
+      <>
+        <div>
+          <BackLink fallback="/" />
+          <h1 className="text-2xl font-bold">
+            {who.current ? `Record a wax job not skied yet for ${who.current.name}` : "Record a wax job not skied yet"}
+          </h1>
+          <p className="text-sm text-muted">
+            For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and
+            tap Skiing on it today: it takes that day&apos;s location and conditions, and you rate it after skiing.
+          </p>
+        </div>
+        <SkierBanner />
+        <SessionForm
+          options={options}
+          save={saveSession.bind(null, null)}
+          initial={{ ...blankAt(null), occurred_at: new Date().toISOString() }}
+          submitLabel="Save"
+          cancelHref="/"
+          hidden={{ record: "1", later: "1" }}
+          skiOwner={owner}
+          skiOwnerName={ownerName}
+          draftName={`later:${owner ?? "me"}`}
+        />
+      </>
+    );
+
   const blocked = record ? recordBlocker(recordVenue?.id ?? null, snowCheck, today?.day ?? "") : null;
   if (blocked)
     return (
@@ -116,6 +147,9 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
             className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
           >
             Go to Today
+          </Link>
+          <Link href="/history/new?record=1&later=1" className="inline-flex min-h-11 items-center self-center text-sm text-link underline">
+            Waxed, but not skiing on it today? Record it as not skied yet
           </Link>
         </section>
       </>
@@ -212,6 +246,9 @@ async function Record({
       </div>
       {/* Under the title and its note: who this wax job is for. */}
       <SkierBanner />
+      <Link href="/history/new?record=1&later=1" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
+        Not skiing on it today? Record it as not skied yet
+      </Link>
       {/* An expert sees the setting, and where to change it. A guided waxer
           sees nothing here: this form is for waxing already done, so pointing
           at suggestions (once "Or Start a wax session…") came too late. */}
@@ -239,8 +276,8 @@ async function Record({
   );
 }
 
-/** A fresh session for now at a venue, nothing else chosen. */
-function blankAt(venueId: string): SessionInitial {
+/** A fresh session for now at a venue (none for a job not skied yet), nothing else chosen. */
+function blankAt(venueId: string | null): SessionInitial {
   return {
     occurred_at: new Date().toISOString(),
     status: "planned",

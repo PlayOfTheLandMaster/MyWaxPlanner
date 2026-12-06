@@ -228,6 +228,8 @@ function SessionFormInner({
   const classic = technique === "classic";
   // Record a wax job (record=1): waxing done before skiing, so no rating here.
   const recording = hidden?.record === "1";
+  // Waxed, not skied yet: the date is the waxing, and there is no venue yet.
+  const later = recording && hidden?.later === "1";
   const shownLayers = classic ? layers : layers.filter((l) => l.zone === "glide");
   const skisForTechnique = useMemo(
     () => allOptions.skis.filter((k) => !technique || k.technique === technique),
@@ -393,7 +395,7 @@ function SessionFormInner({
             session that was already done stays done. */}
         {initial?.status && <input type="hidden" name="status" value={initial.status} />}
         <label className={label}>
-          Date and time
+          {later ? "When you waxed" : "Date and time"}
           <input
             type="datetime-local"
             name="occurred_at"
@@ -406,13 +408,16 @@ function SessionFormInner({
             className={field}
           />
         </label>
+        {later ? (
+          <input type="hidden" name="venue_id" value="" />
+        ) : (
         <label className={label}>
           Venue
           <select name="venue_id" value={venue} onChange={(e) => {
               setVenue(e.target.value);
               onWhereWhen?.(e.target.value, momentOf(when));
             }} className={field}>
-            <option value="">{skisForTechnique.length > 0 && technique ? "Choose the skis" : "Not set"}</option>
+            <option value="">Not set</option>
             {options.venues.filter((v) => !v.hidden || v.id === initial?.venue_id).map((v) => (
               <option key={v.id} value={v.id}>
                 {v.name}
@@ -421,7 +426,8 @@ function SessionFormInner({
             <option value="new">New venue…</option>
           </select>
         </label>
-        {venue === "new" && (
+        )}
+        {!later && venue === "new" && (
           <input name="new_venue_name" placeholder="e.g. Lake Louise, Canmore Nordic Centre" aria-label="New venue name" className={field} />
         )}
       </section>
@@ -461,7 +467,7 @@ function SessionFormInner({
             }}
             className={field}
           >
-            <option value="">Not set</option>
+            <option value="">{skisForTechnique.length > 0 && technique ? "Choose the skis" : "Not set"}</option>
             {skisForTechnique.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.name}
