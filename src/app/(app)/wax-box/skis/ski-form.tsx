@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import type { SkiFormState } from "./actions";
+import { BackField } from "@/components/nav-trail";
 import {
   SKI_BRANDS,
   SKI_CATEGORIES,
@@ -57,6 +58,8 @@ export function SkiForm({
       }}
       className="flex flex-col gap-5"
     >
+      {/* Save returns to the list or chart as it was left, skier filter included. */}
+      <BackField fallback="/wax-box/skis" />
       {skiers.length > 0 && (
         <label className={label}>
           Owner

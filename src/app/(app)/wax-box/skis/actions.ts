@@ -4,6 +4,12 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { readSki } from "@/lib/skis/input";
+import { safeBack } from "@/lib/nav/trail";
+
+// Save and Delete return to the page the form was opened from (BackField):
+// the Skis list or chart with its skier filter, as left (the owner found the
+// filter gone after editing a pair). Else the plain list.
+const back = (formData?: FormData) => safeBack(formData?.get("back"), "/wax-box/skis");
 
 export type SkiFormState = { error?: string };
 
@@ -20,7 +26,7 @@ export async function createSki(_prev: SkiFormState, formData: FormData): Promis
   if (error !== undefined) return { error };
   const { error: saveError } = await supabase.from("skis").insert({ ...ski, user_id: userId });
   if (saveError) return { error: `Could not save the skis: ${saveError.message}` };
-  redirect("/wax-box/skis");
+  redirect(back(formData));
 }
 
 export async function updateSki(id: string, _prev: SkiFormState, formData: FormData): Promise<SkiFormState> {
@@ -31,7 +37,7 @@ export async function updateSki(id: string, _prev: SkiFormState, formData: FormD
   const { data, error: saveError } = await supabase.from("skis").update(ski).eq("id", id).select("id");
   if (saveError) return { error: `Could not save the skis: ${saveError.message}` };
   if (!data?.length) return { error: "These skis are no longer in your list." };
-  redirect("/wax-box/skis");
+  redirect(back(formData));
 }
 
 /**
@@ -39,11 +45,11 @@ export async function updateSki(id: string, _prev: SkiFormState, formData: FormD
  * From the list it stays on the list as it was (owner filter included);
  * from the edit page, whose pair is gone, it goes back to the list.
  */
-export async function deleteSki(id: string, from: "edit" | "list" = "edit") {
+export async function deleteSki(id: string, from: "edit" | "list" = "edit", formData?: FormData) {
   const { supabase } = await signedIn();
   await supabase.from("skis").delete().eq("id", id);
   if (from === "list") refresh();
-  else redirect("/wax-box/skis");
+  else redirect(back(formData));
 }
 
 export type AddedSki = {
