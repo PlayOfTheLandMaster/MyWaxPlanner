@@ -314,7 +314,9 @@ export async function SessionView({
           {/* Folded by default, just above Start wax-along, which is the way in;
               the full list is here when wanted. An expert has neither. */}
           {/* Gone once rating: the waxing is long done, and the page leads to How did it go?. */}
-          {!expert && steps.length > 0 && stage !== "rate" && (
+          {/* Only while waxing: once waxed (Ski, Rate, or a later day on the
+              same wax) the checklist is done and only took room (the owner's call). */}
+          {!expert && steps.length > 0 && waxing && (
             <details className="rounded-xl border border-line bg-surface">
               <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
                 Wax{s.waxed_at || !waxing ? " ✓" : " · step by step"}
@@ -398,8 +400,8 @@ export async function SessionView({
 
       {/* A plan's steps are shown as the checklist above; anything else written as finish notes is shown here. */}
       {(s.finish_tags.length > 0 || (s.finish_notes && !(planned && steps.length > 0))) && (
-        // Folded once rated, like the waxes above; open while the session is under way.
-        <details open={planned} className="rounded-xl border border-line bg-surface">
+        // Always folded at first, under way or rated (the owner's call): one line until opened.
+        <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Glide Finish</summary>
           <div className="flex flex-col gap-2 px-4 pb-4">
             {s.finish_tags.length > 0 && <p className="text-sm">{s.finish_tags.join(" → ")}</p>}
