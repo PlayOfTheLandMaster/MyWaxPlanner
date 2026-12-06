@@ -18,7 +18,7 @@ export type Topic = (typeof TOPICS)[number];
 export const TOPIC_LABELS: Record<Topic, string> = {
   cleaning: "Cleaning",
   glide: "Glide waxing",
-  grip_hardwax: "Grip – hardwax",
+  grip_hardwax: "Grip", // the owner's label; the key stays grip_hardwax
   grip_klister: "Grip – klister",
   skins: "Skins",
   brushing: "Brushing & roto",
