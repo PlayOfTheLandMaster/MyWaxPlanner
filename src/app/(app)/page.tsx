@@ -246,7 +246,7 @@ async function Today() {
                 aria-disabled
                 className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
               >
-                {who.current ? `Record a wax job for ${who.current.name}` : "Record a wax job"}
+                Record a wax job
               </span>
               <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
             </div>
@@ -255,7 +255,7 @@ async function Today() {
               href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
               className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
             >
-              {who.current ? `Record a wax job for ${who.current.name}` : "Record a wax job"}
+              Record a wax job
             </Link>
           )}
           {!blocked && (
@@ -274,19 +274,21 @@ async function Today() {
               aria-disabled
               className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
             >
-              {who.current ? `Start a new wax session for ${who.current.name}` : "Start a new wax session"}
+              Start a new wax session
             </span>
             <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
           </div>
         ) : (
           <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
-            {who.current ? `Start a new wax session for ${who.current.name}` : "Start a new wax session"}
+            Start a new wax session
           </PlanLink>
         )
       )}
       <Suspense fallback={null}>
         <CarryLink day={today.day} skierId={who.current?.id ?? null} />
       </Suspense>
+      {/* Today's buttons never add the skier's name (the owner's call): the
+          "Waxing for" photo above already says whose skis these are. */}
       {/* Waxed now for a day not known yet (the owner's request, and its own
           button, styled as Record on skis previously waxed): no location or
           conditions needed, so never greyed. */}
@@ -294,7 +296,7 @@ async function Today() {
         href="/history/new?record=1&later=1"
         className="-mt-2 flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 font-semibold text-link active:bg-tile"
       >
-        {who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
+        Wax for a future ski
       </Link>
       {/* A guided waxer's way to record a wax job, the last thing on Today
           (the owner's call). Not shown while blocked: the line under Start a
