@@ -231,6 +231,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
   Skiing, which leads to How did it go?. Do not add a second way to rate.
+- **An empty /carry says why.** When every pair waxed lately is left out
+  only because it already has a session today, the page says so and links
+  to Sessions: "No skis waxed in the last 10 days" made the owner think the
+  fix had deleted their skis.
 - **Later days are numbered without gaps.** The next day is the highest
   `carry_day` + 1, so deleting a middle day once left Day 1 then Day 3; the
   trigger `wax_sessions_renumber_carry` (`20261246000000`) renumbers a wax

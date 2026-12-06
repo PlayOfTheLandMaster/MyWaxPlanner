@@ -78,6 +78,21 @@ async function Pairs() {
   const groups = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me, busy);
 
   if (groups.length === 0) {
+    // Pairs waxed lately that are left out only because they already have a
+    // session today: say where they went, not "no skis" (the owner thought
+    // they had been deleted).
+    const skiedToday = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me).length > 0;
+    if (skiedToday) {
+      return (
+        <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+          Every pair waxed in the last {CARRY_WINDOW_DAYS} days already has a session today. They&apos;re on the{" "}
+          <Link href="/plan" className="text-link underline">
+            Sessions
+          </Link>{" "}
+          tab, to ski and rate.
+        </p>
+      );
+    }
     return (
       <p className="rounded-xl border border-line bg-surface p-4 text-muted">
         No skis waxed in the last {CARRY_WINDOW_DAYS} days, apart from today&apos;s. A wax job shows here from the day after it is rated.
