@@ -12,7 +12,7 @@ export const GUIDE: GuideSection[] = [
     steps: [
       "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or I know what I'm doing (you enter your own).",
       "Pick your Home Venue. Its forecast and conditions are on Today.",
-      "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
+      "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
       "Add your skis in Wax box → Skis. A known maker's logo appears beside each pair.",
       "Add your waxes in Wax box → Add a wax, and tick the tools you own in Wax box → Tools.",
       "Put the app on your home screen: in Chrome on an iPad or iPhone, tap Share, then Add to Home Screen; on Android, tap ⋮, then Add to Home screen or Install app. It opens like an app, with the blue folder icon.",
@@ -23,7 +23,7 @@ export const GUIDE: GuideSection[] = [
     title: "Today",
     steps: [
       "Check the Location card. Change it if you're skiing somewhere else today; tomorrow starts at home again.",
-      "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Recording a wax job needs this first. Keep the estimated temperature if you can't measure it; type your reading if you can, and waxes with a snow range are matched on snow. Clear today's conditions goes back to the forecast's estimate.",
+      "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Starting a wax session and recording a wax job both need this first; until then their buttons are greyed. Keep the estimated temperature if you can't measure it; type your reading if you can, and waxes with a snow range are matched on snow. Clear today's conditions goes back to the forecast's estimate.",
       "Sessions under way, and skied ones waiting for a rating, are on the Sessions tab. Tap one to open it.",
     ],
   },
@@ -32,7 +32,7 @@ export const GUIDE: GuideSection[] = [
     title: "Start a wax session (the app suggests)",
     steps: [
       "On Today, tap Start a wax session.",
-      "If Today's Skiing Conditions are saved, you go straight to choosing your skis, with Today's location and snow. If not, check where and when you'll ski, the weather and the snow, then tap Apply the above to start a guided session. ← Change conditions, on the skis screen, opens that screen.",
+      "You go straight to choosing your skis, with Today's location and snow (save Today's Skiing Conditions first: the button waits for them). ← Change conditions, on the skis screen, lets you adjust where, when and the snow for this session.",
       "Choose the skis and the kind of session, then tap RECOMMEND.",
       "Read the plan: the waxes from your box and why. Tap Use this plan to save it.",
       "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
@@ -117,7 +117,7 @@ export const GUIDE: GuideSection[] = [
     id: "history",
     title: "History",
     steps: [
-      "Filter by season, skis, venue, snow and more. Days similar to today, inside Filter, fills in today's snow.",
+      "History lists rated sessions only; one under way, or skied and not rated yet, is on the Sessions tab until you rate it. Filter by season, skis, venue, snow and more. Days similar to today, inside Filter, fills in today's snow.",
       "Open a past session to Share a summary (a picture or PDF, never with names or skis) or Copy to other skis.",
       "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",
       "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures, and how each wax held up over days skied without re-waxing.",

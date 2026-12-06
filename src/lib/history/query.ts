@@ -18,7 +18,9 @@ export function historyQuery(
   /** The account's season start month (1–12), for "this season" and named seasons. */
   startMonth?: number,
 ) {
-  let query = supabase.from("wax_session_list").select(select);
+  // Only rated sessions (the owner's call): one under way, or skied and not
+  // rated yet, is on the Sessions tab until its rating lands it here.
+  let query = supabase.from("wax_session_list").select(select).eq("status", "completed");
   const range = periodRange(f.period, now, startMonth);
   if (range?.from) query = query.gte("occurred_at", range.from);
   if (range?.to) query = query.lt("occurred_at", range.to);
@@ -28,7 +30,6 @@ export function historyQuery(
   if (f.ski) query = query.eq("ski_id", f.ski);
   if (f.venue) query = query.eq("venue_id", f.venue);
   if (f.mode) query = query.eq("mode", f.mode);
-  if (f.status) query = query.eq("status", f.status);
   if (f.snow) query = query.eq("snow_type", f.snow);
   if (f.snowhum) query = query.eq("snow_humidity_band", f.snowhum);
   if (f.airhum) query = query.eq("air_humidity_band", f.airhum);

@@ -4,7 +4,7 @@
 
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES } from "@/lib/skis/input";
-import { KICK_FEELS, MODES, STATUSES } from "./vocab";
+import { KICK_FEELS, MODES } from "./vocab";
 
 export const SORTS = ["date", "glide", "grip", "snow_temp"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -21,7 +21,6 @@ export type Filters = {
   ski?: string;
   venue?: string;
   mode?: string;
-  status?: string;
   snow?: string;
   snowhum?: string;
   airhum?: string;
@@ -92,7 +91,6 @@ export function parseFilters(params: Params): Filters {
     ski: uuid(p("ski")),
     venue: uuid(p("venue")),
     mode: pick(MODES, p("mode")),
-    status: pick(STATUSES, p("status")),
     snow: pick(SNOW_TYPES, p("snow")),
     snowhum: pick(HUMIDITY_BANDS, p("snowhum")),
     airhum: pick(HUMIDITY_BANDS, p("airhum")),

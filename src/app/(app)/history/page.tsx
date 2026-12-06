@@ -17,7 +17,7 @@ import {
   type Filters,
   type Sort,
 } from "@/lib/history/filters";
-import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS, STATUSES, STATUS_LABELS } from "@/lib/history/vocab";
+import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS } from "@/lib/history/vocab";
 import { LocalTime } from "@/components/local-time";
 import { historyQuery } from "@/lib/history/query";
 import { ExportLink } from "@/components/history/export-link";
@@ -136,7 +136,6 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     f.ski && { field: "Skis", label: skiName.get(f.ski) ?? "Skis", without: { ski: undefined } },
     f.venue && { field: "Venue", label: venueName.get(f.venue) ?? "Venue", without: { venue: undefined } },
     f.mode && { field: "Kind", label: MODE_LABELS[f.mode as "race"], without: { mode: undefined } },
-    f.status && { field: "Status", label: STATUS_LABELS[f.status as "planned"], without: { status: undefined } },
     (f.tmin !== undefined || f.tmax !== undefined) && {
       field: "Snow temperature",
       label: `${f.tmax !== undefined ? deg(f.tmax) : "…"} to ${f.tmin !== undefined ? deg(f.tmin) : "…"}`,
@@ -254,8 +253,9 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
             <div className="col-span-2">
               <Select name="snow" label="Snow type" value={f.snow} options={SNOW_TYPES.map((t) => [t, SNOW_TYPE_LABELS[t]])} />
             </div>
-            <Select name="brand" label="Brand used" value={f.brand} options={brandNames.map((b) => [b, b])} />
-            <Select name="status" label="Status" value={f.status} options={STATUSES.map((s) => [s, STATUS_LABELS[s]])} />
+            <div className="col-span-2">
+              <Select name="brand" label="Brand used" value={f.brand} options={brandNames.map((b) => [b, b])} />
+            </div>
             <Select name="glide" label="Glide at least" value={f.glide?.toString()} options={[1, 2, 3, 4, 5].map((r) => [String(r), String(r)])} />
             <Select name="grip" label="Grip at least" value={f.grip?.toString()} options={[1, 2, 3, 4, 5].map((r) => [String(r), String(r)])} />
             <div className="col-span-2">
@@ -435,7 +435,6 @@ function SessionRow({ row: r }: { row: Row }) {
           <div className="min-w-0">
             <p className="text-sm text-muted">
               <LocalTime iso={r.occurred_at} format="date" />
-              {r.status === "planned" && <span className="ml-2 rounded-full bg-tile px-2 text-xs">In Progress</span>}
               {r.carry_day && <span className="ml-2 rounded-full bg-tile px-2 text-xs">Day {r.carry_day}, not re-waxed</span>}
             </p>
             <p className="truncate font-medium">
