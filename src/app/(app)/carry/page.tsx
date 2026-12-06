@@ -16,8 +16,9 @@ import { stillOnSkis } from "@/lib/history/awaiting";
 export const metadata: Metadata = { title: "Record on skis previously waxed · My Wax Planner" };
 
 /**
- * Record on skis previously waxed (the owner's idea, opened from Today): every
- * skier's pairs waxed in the last 10 days, grouped by skier. Tapping a pair
+ * Record on skis previously waxed (the owner's idea, opened from Today): the
+ * pairs waxed in the last 10 days of the skier picked on Today, and only
+ * theirs (the owner's call: the list once showed every skier's pairs). Tapping a pair
  * makes today's session on that wax, not re-waxed, with today's conditions,
  * to ski and rate (carryOver).
  */
@@ -45,16 +46,21 @@ async function Pairs() {
   const supabase = await createClient();
   const [who, today, snowCheck, tz] = await Promise.all([loadSkierContext(), loadTodayVenue(supabase), loadSnowCheck(supabase), readerTimeZone()]);
   const blocked = recordBlocker(today.id, snowCheck, today.day);
+  // Only the skier picked on Today ("me" is the account holder's own skis, skier_id null).
+  const skierId = who.current?.id ?? null;
+  const whose = who.current ? who.current.name : null;
   // Ten days back from Today's date (the reader's), a day spare for time zones.
   const since = new Date(Date.parse(`${today.day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
-  const { data, error } = await supabase
+  const list = supabase
     .from("wax_session_list")
-    .select("id, occurred_at, ski_id, ski_name, skier_id, skier_name, waxes, glide_rating, grip_rating, carried_from, carry_day")
+    .select("id, occurred_at, ski_id, ski_name, skier_id, skier_name, waxes, glide_rating, grip_rating, carried_from, carry_day");
+  const { data, error } = await (skierId ? list.eq("skier_id", skierId) : list.is("skier_id", null))
     .eq("status", "completed")
     .gte("occurred_at", since)
     .neq("waxes", "")
     .order("occurred_at", { ascending: false })
     .limit(200);
+
   if (error) return <p className="text-danger">Could not read your sessions: {error.message}</p>;
   const rows = (data ?? []) as CarryRow[];
   const roots = [...new Set(rows.map(rootOf))];
@@ -82,7 +88,8 @@ async function Pairs() {
   // here): today is their first day, made by Skiing on it today, not by a
   // later day. Only while that wax is still on the skis, and not when the
   // pair already has a session today.
-  const { data: waiting } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").eq("awaiting_ski", true).eq("status", "planned");
+  const waitingQ = supabase.from("wax_sessions").select("id, ski_id, waxed_at").eq("awaiting_ski", true).eq("status", "planned");
+  const { data: waiting } = await (skierId ? waitingQ.eq("skier_id", skierId) : waitingQ.is("skier_id", null));
   let future: { id: string; ski_id: string | null; waxed_at: string | null }[] = (waiting ?? []) as typeof future;
   const futurePairs = [...new Set(future.map((f) => f.ski_id).filter((x): x is string => !!x))];
   if (futurePairs.length) {
@@ -112,7 +119,7 @@ async function Pairs() {
     if (skiedToday) {
       return (
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-          Every pair waxed in the last {CARRY_WINDOW_DAYS} days already has a session today. They&apos;re on the{" "}
+          Every pair {whose ? `of ${whose}'s` : "of yours"} waxed in the last {CARRY_WINDOW_DAYS} days already has a session today. They&apos;re on the{" "}
           <Link href="/plan" className="text-link underline">
             Sessions
           </Link>{" "}
@@ -122,7 +129,12 @@ async function Pairs() {
     }
     return (
       <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-        No skis waxed in the last {CARRY_WINDOW_DAYS} days, apart from today&apos;s. A wax job shows here from the day after it is rated.
+        {whose ? `None of ${whose}'s skis were` : "None of your skis were"} waxed in the last {CARRY_WINDOW_DAYS} days, apart from today&apos;s. A
+        wax job shows here from the day after it is rated. To see another skier&apos;s, pick them on{" "}
+        <Link href="/" className="text-link underline">
+          Today
+        </Link>
+        .
       </p>
     );
   }
