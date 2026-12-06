@@ -383,6 +383,8 @@ function SessionFormInner({
         </p>
       )}
       <input type="hidden" name="tz_offset" value={tz} />
+      {/* Whose skis the list shows: Save refuses "Not set" while that skier has a pair of the technique (pairMissing). */}
+      <input type="hidden" name="ski_owner" value={skiOwner ?? ""} />
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
 
       <section className={section} aria-label="When and where">
@@ -410,7 +412,7 @@ function SessionFormInner({
               setVenue(e.target.value);
               onWhereWhen?.(e.target.value, momentOf(when));
             }} className={field}>
-            <option value="">Not set</option>
+            <option value="">{skisForTechnique.length > 0 && technique ? "Choose the skis" : "Not set"}</option>
             {options.venues.filter((v) => !v.hidden || v.id === initial?.venue_id).map((v) => (
               <option key={v.id} value={v.id}>
                 {v.name}
