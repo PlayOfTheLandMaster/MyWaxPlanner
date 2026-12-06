@@ -333,14 +333,8 @@ export async function SessionView({
             </form>
           ) : null}
 
-          {stage !== "rate" && (
-            <details id="rate" className="scroll-mt-4 rounded-xl border border-line bg-surface">
-              <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-                {stage === "ski" ? "Back already? Rate it" : "Already skied? Rate it"}
-              </summary>
-              <div className="px-4 pb-4">{rateForm}</div>
-            </details>
-          )}
+          {/* No "Back already? Rate it" fold here (the owner's call): it repeated
+              the rating that I'm Done Skiing leads to. Rating is the Rate stage. */}
         </>
       ) : (
         <>
