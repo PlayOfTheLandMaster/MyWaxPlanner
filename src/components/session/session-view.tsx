@@ -147,24 +147,24 @@ export async function SessionView({
 
   return (
     <>
-      <BackLink
-        fallback={from === "history" ? "/history" : "/plan"}
-        fallbackLabel={from === "history" ? "History" : "My Sessions"}
-        className="inline-flex min-h-11 items-center self-start text-sm text-link underline"
-      />
-
-      {/* Picked on Record on skis previously waxed: the wrong pair is one tap
-          to undo, while the session is untouched (the owner's report). */}
-      {saved === "picked" && undoable(s) && s.photos.length === 0 && (
-        <div role="status" className="flex flex-col gap-2 rounded-lg border border-accent bg-tile p-3 text-sm">
-          <p>Today&apos;s session on this pair is ready to ski. Picked the wrong pair?</p>
-          <form action={undoPick.bind(null, s.id)}>
-            <button type="submit" className="min-h-11 rounded-lg border border-accent bg-surface px-4 font-semibold text-link active:bg-tile">
-              Undo and pick again
-            </button>
-          </form>
-        </div>
+      {/* Picked on Record on skis previously waxed and still untouched: the
+          back arrow undoes the pick and returns to the list, so a wrong pair is
+          not left with a session (the owner's call; it was a separate "Undo and
+          pick again" button). Otherwise the ordinary way back. */}
+      {saved === "picked" && undoable(s) && s.photos.length === 0 ? (
+        <form action={undoPick.bind(null, s.id)} className="self-start">
+          <button type="submit" className="inline-flex min-h-11 items-center text-sm text-link underline">
+            ← Back
+          </button>
+        </form>
+      ) : (
+        <BackLink
+          fallback={from === "history" ? "/history" : "/plan"}
+          fallbackLabel={from === "history" ? "History" : "My Sessions"}
+          className="inline-flex min-h-11 items-center self-start text-sm text-link underline"
+        />
       )}
+
       {saved && saved !== "picked" && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           {saved === "plan"
