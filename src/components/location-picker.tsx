@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { setTodayVenue } from "@/app/(app)/snow-actions";
 import { hideVenue, removeVenue } from "@/app/(app)/venues/actions";
 import { groupByPlace, placeOf } from "@/lib/venues/place";
@@ -124,23 +125,7 @@ export function LocationPicker({ venues, current, home }: { venues: V[]; current
                       <li key={v.id} className="flex flex-col">
                         <div className="flex items-center gap-1">
                           <form action={setTodayVenue.bind(null, v.id === home ? "home" : v.id)} className="min-w-0 flex-1">
-                            <button
-                              type="submit"
-                              aria-pressed={on}
-                              className="flex min-h-11 w-full items-center gap-3 text-left active:bg-tile"
-                            >
-                              <span
-                                aria-hidden
-                                className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs ${on ? "border-accent bg-accent text-on-accent" : "border-line"}`}
-                              >
-                                {on ? "✓" : ""}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className={`block truncate ${on ? "font-semibold" : ""}`}>{v.name}</span>
-                                {v.region && <span className="block truncate text-xs text-muted">{v.region}</span>}
-                              </span>
-                              {v.id === home && <span className="shrink-0 text-xs text-muted">home</span>}
-                            </button>
+                            <VenueChoice name={v.name} region={v.region} on={on} home={v.id === home} />
                           </form>
                           <button
                             type="button"
@@ -236,5 +221,35 @@ function RemovePanel({ venue, others, onCancel }: { venue: V; others: V[]; onCan
         {cancel}
       </div>
     </form>
+  );
+}
+
+/**
+ * One row of the list. Switching takes a round trip and a fresh Today, so the
+ * row says so at once ("Switching…", its circle filled) instead of looking
+ * untouched for a second or two; a row that looked untouched got tapped again.
+ * A child of the <form>, as useFormStatus needs.
+ */
+function VenueChoice({ name, region, on, home }: { name: string; region: string | null; on: boolean; home: boolean }) {
+  const { pending } = useFormStatus();
+  const marked = on || pending;
+  return (
+    <button type="submit" aria-pressed={on} disabled={pending} className="flex min-h-11 w-full items-center gap-3 text-left active:bg-tile">
+      <span
+        aria-hidden
+        className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-xs ${marked ? "border-accent bg-accent text-on-accent" : "border-line"}`}
+      >
+        {on ? "✓" : pending ? "…" : ""}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block truncate ${marked ? "font-semibold" : ""}`}>{name}</span>
+        {pending ? (
+          <span className="block truncate text-xs text-muted">Switching…</span>
+        ) : (
+          region && <span className="block truncate text-xs text-muted">{region}</span>
+        )}
+      </span>
+      {home && <span className="shrink-0 text-xs text-muted">home</span>}
+    </button>
   );
 }
