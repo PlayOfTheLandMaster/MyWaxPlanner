@@ -227,6 +227,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job filled in; once, at the top) and **Skied on this wax
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
+- **Wax box → Skis has a List | Chart switch** (the owner's request; List
+  the default). "Last waxed" in the chart is the last root wax job with
+  `waxed_at` or rated (`chart-load.ts`), never a later day (`carried_from`),
+  which only adds to Days skied and the last ratings: a later day is skiing
+  on old wax, not waxing. The chart breaks out of the page's `max-w-xl`
+  column to the screen's width and scrolls sideways, Skier and Ski sticky.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
 - **The step-by-step Wax checklist shows only while waxing.** Once waxed, and
   on every later day on the same wax, it is gone (the owner's call).
