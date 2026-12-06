@@ -45,11 +45,14 @@ export type ChartLayer = { zone: "glide" | "grip"; position: number; wax: string
  * A zone's waxes in the order they went on, into three columns. A fourth or
  * later layer is not dropped: the third column says how many more there are.
  */
-export function layerColumns(layers: ChartLayer[], zone: "glide" | "grip"): (string | null)[] {
-  const names = layers
-    .filter((l) => l.zone === zone)
-    .sort((a, b) => a.position - b.position)
-    .map((l) => l.wax ?? "Unnamed wax");
+export function layerColumns(layers: ChartLayer[], zone: "glide" | "grip", first: string[] = []): (string | null)[] {
+  const names = [
+    ...first,
+    ...layers
+      .filter((l) => l.zone === zone)
+      .sort((a, b) => a.position - b.position)
+      .map((l) => l.wax ?? "Unnamed wax"),
+  ];
   const out: (string | null)[] = [names[0] ?? null, names[1] ?? null, names[2] ?? null];
   if (names.length > 3) out[2] = `${names[2]} (+${names.length - 3} more)`;
   return out;
@@ -60,7 +63,7 @@ const num = (v: number | null | undefined, shown?: string): Cell =>
   typeof v === "number" && Number.isFinite(v) ? { text: shown ?? String(v), sort: v } : null;
 
 export type ChartInput = {
-  ski: { id: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length?: number | null };
+  ski: { id: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length?: number | null; skin?: boolean };
   skier: string;
   /** The last wax job on the pair (a later day on the same wax does not count), or null if never waxed. */
   job: {
@@ -77,7 +80,10 @@ export type ChartInput = {
 
 export function chartRow({ ski, skier, job }: ChartInput): ChartRow {
   const glide = job ? layerColumns(job.layers, "glide") : [null, null, null];
-  const grip = job ? layerColumns(job.layers, "grip") : [null, null, null];
+  // A skin ski's grip is its skin (the owner's call): always the first grip
+  // layer, waxed or not; anything put on the grip zone (skin care) follows.
+  const skin = ski.skin ? ["Skin"] : [];
+  const grip = layerColumns(job?.layers ?? [], "grip", skin);
   const snow = job?.snowTempC;
   return {
     id: ski.id,

@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { chartRow, type ChartInput, type ChartLayer, type ChartRow } from "./chart";
 
-type Ski = { id: string; skier_id: string | null; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length: number | null };
+type Ski = { id: string; skier_id: string | null; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length: number | null; skin: boolean };
 
 type JobRow = {
   id: string;

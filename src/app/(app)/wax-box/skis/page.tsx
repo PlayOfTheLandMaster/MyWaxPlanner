@@ -144,6 +144,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
                 maker: [k.brand, k.model].filter(Boolean).join(" ") || null,
                 grind: k.grind,
                 length: k.length_cm,
+                skin: k.category === "skin",
               })),
               skierName,
             )}
