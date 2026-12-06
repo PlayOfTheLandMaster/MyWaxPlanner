@@ -210,9 +210,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
-  change. The owner chose: on Today a **Record on skis already waxed** button (the owner's
+  change. The owner chose: on Today a **Record on skis previously waxed** button (the owner's
   wording; it was "Ski on skis already waxed", then "Record another ski on
-  skis already waxed")
+  skis already waxed", then "Record on skis already waxed")
   to `/carry`, which lists every skier's pairs waxed in the last 10 days,
   grouped by skier, to pick the pair (`carryGroups`; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two

@@ -303,7 +303,7 @@ async function Today() {
 }
 
 /**
- * Record on skis already waxed (the owner's idea): when any skier has a pair
+ * Record on skis previously waxed (the owner's idea): when any skier has a pair
  * waxed in the last 10 days (not today), a button to the list of those pairs,
  * where one is picked and today's session made on that wax, not re-waxed.
  */
@@ -329,7 +329,7 @@ async function CarryLink({ day }: { day: string }) {
       href="/carry"
       className="-mt-2 flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 font-semibold text-link active:bg-tile"
     >
-      Record on skis already waxed
+      Record on skis previously waxed
     </Link>
   );
 }
