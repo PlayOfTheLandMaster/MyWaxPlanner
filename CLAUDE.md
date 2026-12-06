@@ -227,6 +227,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job filled in; once, at the top) and **Skied on this wax
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
+- **A wax job needs its pair when the skier has one of that technique**
+  (`pairMissing` in `lib/skis/owner.ts`, checked in `saveSession`): Record a
+  wax job and Edit this record once saved with the Skis pull-down left on
+  "Not set", so Anna's 4 December skate job (and the later days, which copy
+  the pair) sat on no pair and was missing from the chart. "Not set" stays
+  only for a skier with no pair of that kind. The form sends whose skis it
+  lists (`ski_owner`); the planner has the same rule (RECOMMEND waits).
 - **Wax box → Skis has a List | Chart switch** (the owner's request; List
   the default). "Last waxed" in the chart is the last root wax job with
   `waxed_at` or rated (`chart-load.ts`), never a later day (`carried_from`),

@@ -12,6 +12,7 @@ import { refresh, revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { claimForCurrentSkier } from "@/lib/skiers/current";
 import { readSession } from "@/lib/history/input";
+import { pairMissing } from "@/lib/skis/owner";
 import { carryPayload, nextDay, rootOf } from "@/lib/history/carry";
 import { loadCopy } from "@/app/(app)/session/[id]/copy/load";
 import { loadCarryRefusal } from "@/lib/history/carry-check";
@@ -39,6 +40,17 @@ export async function saveSession(
   const { supabase } = await signedIn();
   const { payload, error } = readSession(formData);
   if (error !== undefined) return { error };
+
+  // A pair is needed when the skier has one of that technique, so the job
+  // sits on the pair (Skis chart, History). The form says whose skis it
+  // lists; this is a product rule, not a privacy one (RLS limits the skis read).
+  if (!payload.session.ski_id) {
+    const raw = formData.get("ski_owner");
+    const owner = typeof raw === "string" && raw ? raw : null;
+    const { data: skis } = await supabase.from("skis").select("skier_id, technique");
+    const missing = pairMissing((skis ?? []) as { skier_id: string | null; technique: string }[], owner, String(payload.session.technique), null);
+    if (missing) return { error: missing };
+  }
 
   // Record a wax job (record=1) saves the forecast for the date, time and
   // venue the form was saved with, worked out again here rather than taken

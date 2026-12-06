@@ -21,3 +21,21 @@ export function formOwner(
   if (session) return session.skier_id;
   return picked;
 }
+
+/**
+ * Why a wax job may not be saved without a pair, or null when it may: the
+ * skier owns a pair of that technique, so "Not set" would leave the job off
+ * the pair (the owner found Anna's skate wax job missing from the Skis
+ * chart). With no pair of that kind (a friend's skis), Not set is fine.
+ */
+export function pairMissing(
+  skis: { skier_id: string | null; technique: string }[],
+  owner: string | null,
+  technique: string,
+  skiId: string | null,
+): string | null {
+  if (skiId) return null;
+  const n = skisOf(skis, owner).filter((k) => k.technique === technique).length;
+  if (n === 0) return null;
+  return `Choose the skis first: ${n === 1 ? "there is a" : "there are"} ${technique} pair${n === 1 ? "" : "s"} to pick from.`;
+}
