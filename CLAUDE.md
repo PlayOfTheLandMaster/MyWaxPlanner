@@ -149,6 +149,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   last link on Today, below Start a new wax session, Record on skis previously
   waxed and Wax for a future ski (the owner's wording and place; it was
   "Already waxed? Record a wax job", under the main button, and stays last).
+  **Today's buttons never add the skier's name** (the owner's call; they
+  read "Start a new wax session for Anna E." and the like until 6
+  December): the "Waxing for" photo above them already says whose skis.
 - **Every wax session starts on Today.** The planner is `/plan/start`, opened
   only from Today (Start a new wax session; What would the app suggest? for an
   expert). The **Sessions** tab (`/plan`, titled My Sessions) lists sessions
@@ -216,7 +219,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   skis already waxed", then "Record on skis already waxed")
   to `/carry`, which lists the pairs waxed in the last 10 days of the
   skier picked on Today only (the owner's call; it once listed every
-  skier's, grouped), to pick the pair (`carryGroups`; a pair with a session today in any state is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; it replaced a link that
+  skier's, grouped; that skier's photo and name sit once at the top, and
+  the skied pairs' heading is **Waxed and already skied on**, the owner's
+  words, not the name), to pick the pair (`carryGroups`; a pair with a session today in any state is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
   pairs); and a button on a finished session; later days shown apart in Insights (`rated` and `usage` skip
   them, `holdUp` shows them); no limit, but re-waxing suggested past day 5 or
