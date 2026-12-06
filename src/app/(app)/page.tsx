@@ -331,8 +331,14 @@ async function CarryLink({ day }: { day: string }) {
     readerTimeZone(),
   ]);
   const oldest = data?.[0] as { occurred_at: string } | undefined;
+  // A pair waxed for a future ski is listed there too, for its first day.
+  const { count: waiting } = await supabase
+    .from("wax_sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("awaiting_ski", true)
+    .eq("status", "planned");
   // Only today's wax jobs: nothing to carry on from yet.
-  if (!oldest || dayIn(new Date(oldest.occurred_at), tz) === day) return null;
+  if ((!oldest || dayIn(new Date(oldest.occurred_at), tz) === day) && !waiting) return null;
   return (
     <Link
       href="/carry"

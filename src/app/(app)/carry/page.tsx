@@ -10,7 +10,8 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, type CarryRow } from "@/lib/history/carry";
 import { LocalTime } from "@/components/local-time";
-import { carryOver } from "../history/actions";
+import { carryOver, skiOnItToday } from "../history/actions";
+import { stillOnSkis } from "@/lib/history/awaiting";
 
 export const metadata: Metadata = { title: "Record on skis previously waxed · My Wax Planner" };
 
@@ -77,7 +78,33 @@ async function Pairs() {
   );
   const groups = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me, busy);
 
-  if (groups.length === 0) {
+  // Pairs waxed for a future ski and not skied yet (the owner looked for them
+  // here): today is their first day, made by Skiing on it today, not by a
+  // later day. Only while that wax is still on the skis, and not when the
+  // pair already has a session today.
+  const { data: waiting } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").eq("awaiting_ski", true).eq("status", "planned");
+  let future: { id: string; ski_id: string | null; waxed_at: string | null }[] = (waiting ?? []) as typeof future;
+  const futurePairs = [...new Set(future.map((f) => f.ski_id).filter((x): x is string => !!x))];
+  if (futurePairs.length) {
+    const { data: waxings } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").in("ski_id", futurePairs).not("waxed_at", "is", null);
+    future = stillOnSkis(future, (waxings ?? []) as typeof future);
+  }
+  const { data: futureRows } = future.length
+    ? await supabase.from("wax_session_list").select("id, ski_id, ski_name, skier_id, skier_name, waxes").in("id", future.map((f) => f.id))
+    : { data: [] };
+  const firstDays = ((futureRows ?? []) as { id: string; ski_id: string | null; ski_name: string | null; skier_id: string | null; skier_name: string | null; waxes: string }[])
+    .filter((r) => !busy.has(pairKey(r)))
+    .map((r) => ({ ...r, waxed_at: future.find((f) => f.id === r.id)?.waxed_at ?? null }))
+    .sort((a, b) => (a.skier_name ?? who.me).localeCompare(b.skier_name ?? who.me) || (a.ski_name ?? "").localeCompare(b.ski_name ?? ""));
+
+  // A pair waxed for a future ski since its last skied wax job carries the
+  // new wax, not the old one: offer it only for its first day, above.
+  const rewaxed = (skiId: string | null, since: string) =>
+    !!skiId && future.some((f) => f.ski_id === skiId && f.waxed_at !== null && f.waxed_at > since);
+  for (const g of groups) g.pairs = g.pairs.filter((p) => !rewaxed(p.row.ski_id, p.row.occurred_at));
+  const shownGroups = groups.filter((g) => g.pairs.length > 0);
+
+  if (shownGroups.length === 0 && firstDays.length === 0) {
     // Pairs waxed lately that are left out only because they already have a
     // session today: say where they went, not "no skis" (the owner thought
     // they had been deleted).
@@ -109,7 +136,38 @@ async function Pairs() {
           </Link>
         </p>
       )}
-      {groups.map((g) => (
+      {firstDays.length > 0 && (
+        <section aria-label="Waxed for a future ski" className="flex flex-col gap-2">
+          <h2 className="font-semibold">Waxed for a future ski, not skied yet</h2>
+          <ul className="flex flex-col gap-2">
+            {firstDays.map((r) => (
+              <li key={r.id}>
+                <form action={skiOnItToday.bind(null, r.id)}>
+                  <button
+                    type="submit"
+                    disabled={blocked !== null}
+                    className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-line bg-surface p-3 text-left active:bg-tile disabled:opacity-50"
+                  >
+                    <span className="flex w-full items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate font-medium">
+                        {r.skier_name ?? who.me} · {r.ski_name ?? "Skis not chosen"}
+                      </span>
+                      <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day 1</span>
+                    </span>
+                    {r.waxes && <span className="text-sm">{r.waxes}</span>}
+                    {r.waxed_at && (
+                      <span className="text-sm text-muted">
+                        Waxed <LocalTime iso={r.waxed_at} format="date" />, not skied yet
+                      </span>
+                    )}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {shownGroups.map((g) => (
         <section key={g.skierId ?? "me"} aria-label={g.name} className="flex flex-col gap-2">
           <h2 className="font-semibold">{g.name}</h2>
           <ul className="flex flex-col gap-2">

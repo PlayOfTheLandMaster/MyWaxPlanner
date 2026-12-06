@@ -336,6 +336,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   latest wax is on the skis, the owner's call); it is not deleted.
   `save_wax_session()` does not know the column: Save sets it with an
   update afterwards, as it does `waxed_at`.
+  **`/carry` lists these too** (the owner looked for their 1 December skin
+  skis there and found only the skied pairs): "Today: day 1", and a tap is
+  `skiOnItToday`, never `carryOver`, as it is the wax's first day. A skied
+  wax job on a pair waxed for a future ski since is left off the list.
 - **Record a wax job starts only once Today has a location and Today's Skiing
   Conditions for it, today** (`recordBlocker` in `lib/snow/check.ts`). Today
   shows its Record buttons greyed with the reason; the Record page itself
