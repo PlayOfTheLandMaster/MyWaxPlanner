@@ -309,8 +309,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `lib/history/carry.ts`): a tap makes today's session at once, and the
   pair then had a session today and left the list, so the owner, going back
   after a change of mind, found it gone. It stays under **Picked today**
-  with Open and Undo, and the session opens (`?saved=picked`) with "Undo and
-  pick again", both only while it is untouched (not done skiing, no photos).
+  with Open and Undo, and on the session it opens (`?saved=picked`) the
+  ← Back arrow is the undo (the owner's call; it was a separate "Undo and
+  pick again" button), both only while it is untouched (not done skiing, no
+  photos).
   Undo deletes a later day and puts a future-ski wax job back to waiting.
   `carryOver` and `skiOnItToday` take where they were tapped (`"carry"` or
   `"session"`): bind both arguments.
