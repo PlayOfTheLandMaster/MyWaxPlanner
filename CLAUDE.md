@@ -157,6 +157,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job's Save goes there.
   **With Today's Skiing Conditions saved, the planner skips its first screen**
   (the owner's call: it only repeated Today's location, weather and snow).
+  **And Start a wax session waits for them** (the owner's call, as Record
+  does: `recordBlocker`), greyed with the reason under it, so the first
+  screen is never on the way in; an expert's What would the app suggest? is
+  hidden until then, and so is a guided waxer's Record a missing wax job
+  (the line under Start already says what comes first).
   Today's buttons (`PlanLink`) link straight to the skis screen with
   `draftFromWindow` (Today's check over the next two hours' forecast). A
   redirect on `/plan/start` was tried first and, on the owner's iPad, the
@@ -165,6 +170,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   skis screen opens `/plan/start` to adjust them. That screen's back link is a
   fixed "← Today", not the trail's `BackLink`: the trail made the two links
   point at each other, a loop the owner found.
+- **History lists rated sessions only** (the owner's call): `historyQuery`
+  filters `status = completed`, which only a rating sets (`statusFor`), so the
+  spreadsheet follows. Under way or skied-not-rated is the Sessions tab's
+  job; do not bring back a Status filter or an "In Progress" tag in History.
+- **Today's "Waxing for" photo opens the skier picker in place** (the
+  owner's request): a `<details>` keyed on the picked skier, as in
+  `SkierBanner`, so it folds shut once a pick lands.
+- **RECOMMEND is dimmed until a pair or Classic or Skate is chosen.** The
+  choice lives in `SkiFields` (client) and the button in the server form, so
+  `SkiFields` renders a hidden `data-plan-ready` marker and the button uses
+  `group-has-[[data-plan-ready]]:` (checked in Chromium). The server's own
+  "Choose a pair of skis, or classic or skate." stays as the second line.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
