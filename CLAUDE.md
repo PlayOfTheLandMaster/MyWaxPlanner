@@ -210,7 +210,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and sky are still copied from the forecast, and Edit this record has the
   full set.
   A finished rating always goes to Today (`afterRating`): the session is
-  done, and reviewing it again is History's job.
+  done, and reviewing it again is History's job. For the same reason the
+  Rate stage shows no waxes, Glide Finish or forecast folds (the owner's
+  call): only the photos and How did it go?.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
