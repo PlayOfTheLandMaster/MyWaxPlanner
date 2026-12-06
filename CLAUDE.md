@@ -495,6 +495,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   crossed the continent: switching Today's location took 2.3 to 2.8 s on the
   live site (6 December 2026, the test account), most of it in the server
   action's re-render of Today. Keep the two together if either moves.
+- **Today's Location card folds once a location is picked** (the owner's
+  call): the `<details>` is keyed on the venue, so the new one arrives shut.
+  The same trick folds the skier picker (keyed on the picked skier).
 - **A tap that waits on the server says so at once.** The location list's
   rows (`VenueChoice`) fill their circle and say "Switching…" through
   `useFormStatus`, as `ConfirmDelete` does; a row that looks untouched for two

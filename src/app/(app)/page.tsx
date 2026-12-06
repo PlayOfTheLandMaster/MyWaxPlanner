@@ -185,7 +185,8 @@ async function Today() {
       {/* Sessions under way are on the Sessions tab, not here (the owner's call). */}
       {/* Set once here; Plan a wax session and Record a wax job follow it until the day ends. */}
       {usable.length > 0 && (
-        <details className={fold}>
+        // Keyed on the location, so the card folds shut once a new one is picked (the owner's call).
+        <details key={venue?.id ?? "none"} className={fold}>
           {/* The fold's own arrow opens the list, as on the cards below it. */}
           <summary className={foldHead}>
             <span aria-hidden className="text-2xl leading-none">
