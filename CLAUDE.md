@@ -275,6 +275,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   in `lib/skis/input.ts`, the owner's rule): name, maker, model, base,
   grind, flex and notes; the rest is kept as typed ("RCS" stays). It is done
   in `readSki`, so the full form and + Add a pair of skis both follow it.
+- **Wax box → Skis has no "Waxing for" picker** (the owner's call: one
+  place to choose the skier waxed for, Today). Its row of skier photos
+  (Everyone, then each owner) only filters the list and chart, starting on
+  Today's skier, and never changes who is being waxed for.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the

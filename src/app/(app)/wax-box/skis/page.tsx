@@ -9,7 +9,6 @@ import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { WaxBoxNav } from "@/components/wax-box-nav";
 import { loadSkierContext } from "@/lib/skiers/current";
-import { SkierBanner } from "@/components/skier-banner";
 import { SKI_CATEGORY_LABELS, TECHNIQUE_LABELS, type SkiCategory, type Technique } from "@/lib/skis/input";
 import { BrandLogo } from "@/components/brand-logo";
 import { cookies } from "next/headers";
@@ -108,7 +107,8 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
 
   return (
     <div className="flex flex-col gap-5">
-      <SkierBanner returnTo={wanted ? "/wax-box/skis" : undefined} everyone={!pick} override={askedOwner ? owners.find((o) => o.id === askedOwner)?.name : null} />
+      {/* No "Waxing for" picker here (the owner's call): the skier waxed for is
+          picked on Today. The photos below only choose whose skis this list shows. */}
       {owners.length > 1 && (
         <nav aria-label="Owner" className="flex flex-wrap gap-2">
           {[{ id: undefined as string | undefined, name: "Everyone", photo_url: null as string | null | undefined }, ...owners].map((o) => (
