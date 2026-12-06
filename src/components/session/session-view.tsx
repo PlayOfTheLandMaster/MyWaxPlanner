@@ -302,8 +302,11 @@ export async function SessionView({
         </div>
       )}
 
+      {/* While rating, the waxes, Glide Finish and forecast folds are not shown
+          (the owner's call): they only took room, and History has them once rated. */}
       {planned ? (
         <>
+          {stage !== "rate" && (
           <details open={stage === "wax"} className="rounded-xl border border-line bg-surface">
             <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
               {/* A recorded wax job has no plan: these are the waxes already on the skis. */}
@@ -322,6 +325,7 @@ export async function SessionView({
               <Layers layers={s.layers} plan={s.plan} compare={compare} change={stage === "wax" ? { sessionId: s.id, box } : null} />
             </div>
           </details>
+          )}
 
           {/* The step-by-step list, folded by default. An expert has none.
               (Wax-along, a step per screen, was removed: the owner found this list enough.) */}
@@ -403,7 +407,7 @@ export async function SessionView({
       )}
 
       {/* A plan's steps are shown as the checklist above; anything else written as finish notes is shown here. */}
-      {(s.finish_tags.length > 0 || (s.finish_notes && !(planned && steps.length > 0))) && (
+      {stage !== "rate" && (s.finish_tags.length > 0 || (s.finish_notes && !(planned && steps.length > 0))) && (
         // Always folded at first, under way or rated (the owner's call): one line until opened.
         <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Glide Finish</summary>
@@ -416,7 +420,7 @@ export async function SessionView({
 
       {/* Folded to one line: the forecast's snow and air temperatures; opens on
           the full forecast and, beside it, what was recorded on the day. */}
-      {(s.actual || s.forecast) && (
+      {stage !== "rate" && (s.actual || s.forecast) && (
         <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2">
             <span className="font-semibold">{s.forecast ? "Forecast at time of session" : "What you recorded on the day"}</span>
@@ -471,8 +475,8 @@ export async function SessionView({
         photos={s.photos.map((p) => ({ id: p.id, caption: p.caption, url: urlFor.get(p.storage_path) ?? null }))}
       />
 
-      {/* Rating reads top to bottom: what you did (waxes, finish, forecast and
-          photos, above), then how it went, then one Save, the last thing on the page. */}
+      {/* Rating reads top to bottom: the photos, then how it went, then one
+          Save, the last thing on the page. */}
       {stage === "rate" && (
         <section id="rate" aria-labelledby="rate-h" className="flex scroll-mt-4 flex-col gap-3">
           <h2 id="rate-h" className="text-xl font-bold">
