@@ -129,3 +129,22 @@ export function carryRefusal(
   if (pairRows.some((r) => r.id !== rootId && r.carried_from === null && r.occurred_at > rootAt)) return { reason: "rewaxed" };
   return null;
 }
+
+/**
+ * Whether a session made by picking a pair on Record on skis previously waxed
+ * can still be undone: under way, not done skiing, and either a later day
+ * (`carry_day`) or a wax job waxed for a future ski that "Skiing on it today"
+ * started (waxed on an earlier day than its session, at least 12 hours before).
+ */
+export function undoable(s: {
+  status: string;
+  done_at: string | null;
+  carry_day: number | null;
+  awaiting_ski: boolean;
+  waxed_at: string | null;
+  occurred_at: string;
+}): boolean {
+  if (s.status !== "planned" || s.done_at !== null || s.awaiting_ski) return false;
+  if (s.carry_day !== null) return true;
+  return s.waxed_at !== null && Date.parse(s.occurred_at) - Date.parse(s.waxed_at) >= 12 * 3_600_000;
+}

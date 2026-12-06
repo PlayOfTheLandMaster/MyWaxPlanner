@@ -29,7 +29,8 @@ import { Photos } from "@/app/(app)/history/[id]/photos";
 import { RateForm } from "./rate-form";
 import type { SnowInitial } from "@/components/snow-check-form";
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
-import { carryOver, deleteSession, rateSession } from "@/app/(app)/history/actions";
+import { carryOver, deleteSession, rateSession, undoPick } from "@/app/(app)/history/actions";
+import { undoable } from "@/lib/history/carry";
 import { WaxChecklist } from "./wax-checklist";
 import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
@@ -152,7 +153,19 @@ export async function SessionView({
         className="inline-flex min-h-11 items-center self-start text-sm text-link underline"
       />
 
-      {saved && (
+      {/* Picked on Record on skis previously waxed: the wrong pair is one tap
+          to undo, while the session is untouched (the owner's report). */}
+      {saved === "picked" && undoable(s) && s.photos.length === 0 && (
+        <div role="status" className="flex flex-col gap-2 rounded-lg border border-accent bg-tile p-3 text-sm">
+          <p>Today&apos;s session on this pair is ready to ski. Picked the wrong pair?</p>
+          <form action={undoPick.bind(null, s.id)}>
+            <button type="submit" className="min-h-11 rounded-lg border border-accent bg-surface px-4 font-semibold text-link active:bg-tile">
+              Undo and pick again
+            </button>
+          </form>
+        </div>
+      )}
+      {saved && saved !== "picked" && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           {saved === "plan"
             ? "Plan saved. Wax with the steps below; after skiing, rate it here."
@@ -272,7 +285,7 @@ export async function SessionView({
         </Link>
       )}
       {stage === "done" && s.layers.length > 0 && !fromToday && !carry && (
-        <form action={carryOver.bind(null, s.id)} className="flex flex-col gap-1">
+        <form action={carryOver.bind(null, s.id, "session")} className="flex flex-col gap-1">
           <button
             type="submit"
             className="flex min-h-11 w-full items-center justify-center rounded-lg border border-accent px-4 font-semibold text-link active:bg-tile"

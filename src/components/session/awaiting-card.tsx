@@ -40,7 +40,7 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
           </p>
         </>
       ) : (
-        <form action={skiOnItToday.bind(null, sessionId)}>
+        <form action={skiOnItToday.bind(null, sessionId, "session")}>
           <button
             type="submit"
             className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
