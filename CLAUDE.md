@@ -301,6 +301,15 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   when the pair already has a session today (the button then opens it). The
   owner made a "Day 2" of a 29 November wax on skis re-waxed on 4 December,
   beside that day's Day 3.
+- **A pair picked on /carry can be undone** (`undoPick`, `undoable` in
+  `lib/history/carry.ts`): a tap makes today's session at once, and the
+  pair then had a session today and left the list, so the owner, going back
+  after a change of mind, found it gone. It stays under **Picked today**
+  with Open and Undo, and the session opens (`?saved=picked`) with "Undo and
+  pick again", both only while it is untouched (not done skiing, no photos).
+  Undo deletes a later day and puts a future-ski wax job back to waiting.
+  `carryOver` and `skiOnItToday` take where they were tapped (`"carry"` or
+  `"session"`): bind both arguments.
 - **An empty /carry says why.** When every pair waxed lately is left out
   only because it already has a session today, the page says so and links
   to Sessions: "No skis waxed in the last 10 days" made the owner think the

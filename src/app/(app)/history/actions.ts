@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { claimForCurrentSkier } from "@/lib/skiers/current";
 import { readSession } from "@/lib/history/input";
 import { pairMissing } from "@/lib/skis/owner";
-import { carryPayload, nextDay, rootOf } from "@/lib/history/carry";
+import { carryPayload, nextDay, rootOf, undoable } from "@/lib/history/carry";
 import { loadCopy } from "@/app/(app)/session/[id]/copy/load";
 import { loadCarryRefusal } from "@/lib/history/carry-check";
 import { readerTimeZone } from "@/lib/reader-zone";
@@ -306,7 +306,7 @@ type Forecast = { window: ForecastWindow; error?: undefined; deviceUrl?: undefin
  * what to set first. Today's forecast is saved with it, the session counts as
  * waxed, and it opens on its own page to be skied and rated.
  */
-export async function carryOver(sourceId: string) {
+export async function carryOver(sourceId: string, from: "carry" | "session" = "session") {
   const { supabase } = await signedIn();
   const [{ source }, today, snowCheck] = await Promise.all([loadCopy(supabase, sourceId), loadTodayVenue(supabase), loadSnowCheck(supabase)]);
   if (!source) redirect("/history");
@@ -349,7 +349,8 @@ export async function carryOver(sourceId: string) {
     .eq("id", id as string);
   revalidatePath("/plan");
   revalidatePath("/history");
-  redirect(`/session/${id as string}`);
+  // From the list of pairs: the page offers Undo, for a pair picked by mistake.
+  redirect(`/session/${id as string}${from === "carry" ? "?saved=picked" : ""}`);
 }
 
 /** The two-hour forecast at a venue from an exact moment, or why there is none. */
@@ -376,7 +377,7 @@ export async function recordForecast(venueId: string, at: string): Promise<Forec
  * Skiing Conditions, like Record a wax job; the waxing date (waxed_at) stays.
  * Then it carries on as any session at Ski: I'm Done Skiing, then the rating.
  */
-export async function skiOnItToday(sessionId: string) {
+export async function skiOnItToday(sessionId: string, from: "carry" | "session" = "session") {
   const { supabase, userId } = await signedIn();
   const { data: s } = await supabase.from("wax_sessions").select("id, awaiting_ski").eq("id", sessionId).maybeSingle();
   if (!s) redirect("/plan");
@@ -400,5 +401,35 @@ export async function skiOnItToday(sessionId: string) {
     .update({ occurred_at: now, venue_id: today.id, forecast_conditions_id: forecastId, awaiting_ski: false })
     .eq("id", sessionId);
   revalidatePath("/plan");
-  redirect(`/session/${sessionId}`);
+  redirect(`/session/${sessionId}${from === "carry" ? "?saved=picked" : ""}`);
 }
+
+/**
+ * Undo a pair picked on Record on skis previously waxed (the owner changed
+ * their mind, went back and found the pair gone: it already had today's
+ * session). Only while that session is untouched: not done, not rated, no
+ * photos. A later day is deleted; a wax job waxed for a future ski goes back
+ * to waiting (no venue or forecast, its waxing time as its time). Back to the list.
+ */
+export async function undoPick(sessionId: string) {
+  const { supabase } = await signedIn();
+  const { data: s } = await supabase
+    .from("wax_sessions")
+    .select("id, status, done_at, carry_day, awaiting_ski, waxed_at, occurred_at")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (!s || !undoable(s)) redirect("/carry");
+  const { count: photos } = await supabase.from("wax_session_photos").select("id", { count: "exact", head: true }).eq("session_id", sessionId);
+  if (photos) redirect(`/session/${sessionId}`);
+  if (s.carry_day !== null) {
+    await supabase.from("wax_sessions").delete().eq("id", sessionId);
+  } else {
+    await supabase
+      .from("wax_sessions")
+      .update({ occurred_at: s.waxed_at, venue_id: null, forecast_conditions_id: null, awaiting_ski: true })
+      .eq("id", sessionId);
+  }
+  revalidatePath("/plan");
+  redirect("/carry");
+}
+

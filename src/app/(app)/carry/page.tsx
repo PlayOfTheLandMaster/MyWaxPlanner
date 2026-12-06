@@ -8,10 +8,10 @@ import { loadSnowCheck } from "@/lib/snow/load";
 import { recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
-import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, type CarryRow } from "@/lib/history/carry";
+import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, undoable, type CarryRow } from "@/lib/history/carry";
 import { LocalTime } from "@/components/local-time";
 import { SkierAvatar } from "@/components/skier-avatar";
-import { carryOver, skiOnItToday } from "../history/actions";
+import { carryOver, skiOnItToday, undoPick } from "../history/actions";
 import { stillOnSkis } from "@/lib/history/awaiting";
 
 export const metadata: Metadata = { title: "Record on skis previously waxed · My Wax Planner" };
@@ -112,7 +112,29 @@ async function Pairs() {
   for (const g of groups) g.pairs = g.pairs.filter((p) => !rewaxed(p.row.ski_id, p.row.occurred_at));
   const shownGroups = groups.filter((g) => g.pairs.length > 0);
 
-  if (shownGroups.length === 0 && firstDays.length === 0) {
+  // Pairs already picked today, still untouched: kept on the list with Open
+  // and Undo, so a pair picked by mistake is not lost from it (the owner went
+  // back and found the pair gone).
+  const startedQ = supabase
+    .from("wax_sessions")
+    .select("id, status, done_at, carry_day, awaiting_ski, waxed_at, occurred_at, ski:skis (name)")
+    .eq("status", "planned")
+    .gte("occurred_at", new Date(Date.parse(`${today.day}T00:00:00Z`) - 86_400_000).toISOString());
+  const { data: startedRows } = await (skierId ? startedQ.eq("skier_id", skierId) : startedQ.is("skier_id", null));
+  const started = (
+    (startedRows ?? []) as unknown as {
+      id: string;
+      status: string;
+      done_at: string | null;
+      carry_day: number | null;
+      awaiting_ski: boolean;
+      waxed_at: string | null;
+      occurred_at: string;
+      ski: { name: string } | null;
+    }[]
+  ).filter((r) => dayIn(new Date(r.occurred_at), tz) === today.day && undoable(r));
+
+  if (shownGroups.length === 0 && firstDays.length === 0 && started.length === 0) {
     // Pairs waxed lately that are left out only because they already have a
     // session today: say where they went, not "no skis" (the owner thought
     // they had been deleted).
@@ -156,13 +178,33 @@ async function Pairs() {
           </Link>
         </p>
       )}
+      {started.length > 0 && (
+        <section aria-label="Picked today" className="flex flex-col gap-2">
+          <h2 className="font-semibold">Picked today</h2>
+          <ul className="flex flex-col gap-2">
+            {started.map((r) => (
+              <li key={r.id} className="flex items-center gap-2 rounded-xl border border-line bg-surface p-3">
+                <Link href={`/session/${r.id}`} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center active:bg-tile">
+                  <span className="truncate font-medium">{r.ski?.name ?? "Skis not chosen"}</span>
+                  <span className="text-sm text-muted">{r.carry_day ? `Today: day ${r.carry_day}` : "Today: day 1"} · open it →</span>
+                </Link>
+                <form action={undoPick.bind(null, r.id)} className="shrink-0">
+                  <button type="submit" className="min-h-11 rounded-lg border border-accent px-3 text-sm font-semibold text-link active:bg-tile">
+                    Undo
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {firstDays.length > 0 && (
         <section aria-label="Waxed for a future ski" className="flex flex-col gap-2">
           <h2 className="font-semibold">Waxed for a future ski, not skied yet</h2>
           <ul className="flex flex-col gap-2">
             {firstDays.map((r) => (
               <li key={r.id}>
-                <form action={skiOnItToday.bind(null, r.id)}>
+                <form action={skiOnItToday.bind(null, r.id, "carry")}>
                   <button
                     type="submit"
                     disabled={blocked !== null}
@@ -195,7 +237,7 @@ async function Pairs() {
           <ul className="flex flex-col gap-2">
             {g.pairs.map((p) => (
               <li key={p.row.id}>
-                <form action={carryOver.bind(null, p.row.id)}>
+                <form action={carryOver.bind(null, p.row.id, "carry")}>
                   <button
                     type="submit"
                     disabled={blocked !== null}
