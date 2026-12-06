@@ -301,7 +301,10 @@ export async function SessionView({
             </Link>
           )}
           {/* Outside the fold: it is what moves the session on to Ski (and offers Done). */}
-          {stage === "rate" ? null : s.waxed_at ? (
+          {/* No "Waxed … Undo" on a later day (carry_day): nothing was waxed that
+              day, and its waxed_at is only when the day was made (the owner's
+              point); the header already says "not re-waxed". */}
+          {stage === "rate" || s.carry_day ? null : s.waxed_at ? (
             <form action={unfinishWaxing.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
               <span>
                 Waxed <LocalTime iso={s.waxed_at} />
