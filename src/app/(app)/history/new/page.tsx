@@ -251,7 +251,7 @@ async function Record({
       </Link>
       {/* An expert sees the setting, and where to change it. A guided waxer
           sees nothing here: this form is for waxing already done, so pointing
-          at suggestions (once "Or Start a wax session…") came too late. */}
+          at suggestions (once "Or Start a new wax session…") came too late. */}
       {expert && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 font-semibold">Expert mode</span>

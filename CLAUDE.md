@@ -141,15 +141,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "Plan today's wax" while the Session tab said "Plan a wax", and the full form
   had three names. New entry points use these two names.
   The owner has since reworded what a guided waxer sees: Today's main button
-  and the setup note say **Start a wax session**, and the planner's heading
+  and the setup note say **Start a new wax session** (it was "Start a wax
+  session" until 6 December), and the planner's heading
   **Plan a guided wax session**. Expert-facing words keep "Plan a wax
   session". Record a wax job offers no way to suggestions: it is for waxing
   already done. A guided waxer reaches it by **Record a missing wax job**, the
-  last link on Today, below Start a wax session, Record on skis previously
+  last link on Today, below Start a new wax session, Record on skis previously
   waxed and Wax for a future ski (the owner's wording and place; it was
   "Already waxed? Record a wax job", under the main button, and stays last).
 - **Every wax session starts on Today.** The planner is `/plan/start`, opened
-  only from Today (Start a wax session; What would the app suggest? for an
+  only from Today (Start a new wax session; What would the app suggest? for an
   expert). The **Sessions** tab (`/plan`, titled My Sessions) lists sessions
   under way and starts nothing: it once offered an expert a guided session,
   which the owner found a disconnect. Venues has no Forecast button. Today
@@ -157,7 +158,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job's Save goes there.
   **With Today's Skiing Conditions saved, the planner skips its first screen**
   (the owner's call: it only repeated Today's location, weather and snow).
-  **And Start a wax session waits for them** (the owner's call, as Record
+  **And Start a new wax session waits for them** (the owner's call, as Record
   does: `recordBlocker`), greyed with the reason under it, so the first
   screen is never on the way in; an expert's What would the app suggest? is
   hidden until then, and so is a guided waxer's Record a missing wax job
