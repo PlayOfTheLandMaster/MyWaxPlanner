@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
-import { SKI_CATEGORIES } from "@/lib/skis/input";
+import { SKI_CATEGORIES, SKI_CATEGORY_LABELS, TECHNIQUE_LABELS } from "@/lib/skis/input";
+import { MODE_LABELS } from "@/lib/history/vocab";
+import { fold, foldHead } from "@/components/fold";
 import { buildRecommendation, draftConditions, loadConditions, loadSkis, type PlanChoice } from "@/lib/recommend/load";
 import { decodeDraft } from "@/lib/plan/draft";
 import { CATEGORY_TEXT, ROLE_TEXT, type Pick, type Recommendation } from "@/lib/recommend/engine";
@@ -124,23 +126,63 @@ async function Step({
         </p>
       </section>
 
-      <form method="get" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
-        <input type="hidden" name="go" value="1" />
-        {draft && <input type="hidden" name="c" value={one(p.c)} />}
-        <SkiFields
-          skis={skis}
-          skiers={skiers.map((k) => ({ id: k.id, name: k.name }))}
-          me={who.me}
-          initialSki={ski?.id ?? ""}
-          initialOwner={owner}
-          initialTechnique={technique}
-          initialGrip={gripType ?? ""}
-          initialMode={modeParam ?? ""}
-          initialFamily={familyParam ?? ""}
-          families={FAMILIES}
-        />
-        {one(p.go) === "1" && !ready && <p className="text-sm text-danger">Choose everything above, then RECOMMEND.</p>}
-      </form>
+      {built ? (
+        // After RECOMMEND the choices fold into one line, so the waxes come
+        // straight under the conditions (the owner's call); Change reopens them.
+        <details className={`group ${fold}`}>
+          <summary className={foldHead}>
+            <span className="min-w-0 flex-1 truncate text-sm">
+              {[
+                ski ? ski.name : TECHNIQUE_LABELS[built.req.technique],
+                ski ? TECHNIQUE_LABELS[ski.technique] : built.req.gripType ? SKI_CATEGORY_LABELS[built.req.gripType] : null,
+                MODE_LABELS[mode],
+                `glide wax: ${(FAMILIES.find(([k]) => k === family)?.[1] ?? "").toLowerCase()}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <span className="shrink-0 text-sm text-link underline group-open:hidden">Change</span>
+            <span className="hidden shrink-0 text-sm text-link underline group-open:inline">Close</span>
+          </summary>
+          <form method="get" className="flex flex-col gap-4 p-4">
+            <input type="hidden" name="go" value="1" />
+            {draft && <input type="hidden" name="c" value={one(p.c)} />}
+            <SkiFields
+              skis={skis}
+              skiers={skiers.map((k) => ({ id: k.id, name: k.name }))}
+              me={who.me}
+              initialSki={ski?.id ?? ""}
+              initialOwner={owner}
+              initialTechnique={technique}
+              initialGrip={gripType ?? ""}
+              initialMode={modeParam ?? ""}
+              initialFamily={familyParam ?? ""}
+              families={FAMILIES}
+            />
+            {one(p.go) === "1" && !ready && <p className="text-sm text-danger">Choose everything above, then RECOMMEND.</p>}
+          </form>
+        </details>
+      ) : (
+        <div className={fold}>
+        <form method="get" className="flex flex-col gap-4 p-4">
+          <input type="hidden" name="go" value="1" />
+          {draft && <input type="hidden" name="c" value={one(p.c)} />}
+          <SkiFields
+            skis={skis}
+            skiers={skiers.map((k) => ({ id: k.id, name: k.name }))}
+            me={who.me}
+            initialSki={ski?.id ?? ""}
+            initialOwner={owner}
+            initialTechnique={technique}
+            initialGrip={gripType ?? ""}
+            initialMode={modeParam ?? ""}
+            initialFamily={familyParam ?? ""}
+            families={FAMILIES}
+          />
+          {one(p.go) === "1" && !ready && <p className="text-sm text-danger">Choose everything above, then RECOMMEND.</p>}
+        </form>
+        </div>
+      )}
 
       {built && (
         <>

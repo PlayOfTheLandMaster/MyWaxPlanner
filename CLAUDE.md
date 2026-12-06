@@ -184,6 +184,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   type. So Account's usual mode (`default_mode`) no longer pre-selects the
   planner. `SkiFields` holds all of them and the button, disabled with "Choose
   … first." naming what is left; the page's `ready` is the second line.
+  **After RECOMMEND the choices fold into one line** above the results (ski
+  or technique, grip, mode, glide wax), with Change to reopen them (the
+  owner's call: the results were below the form, off the screen).
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
@@ -492,6 +495,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   crossed the continent: switching Today's location took 2.3 to 2.8 s on the
   live site (6 December 2026, the test account), most of it in the server
   action's re-render of Today. Keep the two together if either moves.
+- **Today's Location card folds once a location is picked** (the owner's
+  call): the `<details>` is keyed on the venue, so the new one arrives shut.
+  The same trick folds the skier picker (keyed on the picked skier).
 - **A tap that waits on the server says so at once.** The location list's
   rows (`VenueChoice`) fill their circle and say "Switching…" through
   `useFormStatus`, as `ConfirmDelete` does; a row that looks untouched for two
