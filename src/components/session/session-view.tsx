@@ -6,6 +6,7 @@ import { isExpert } from "@/lib/profile/style";
 import { currentUser } from "@/lib/auth/current-user";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
+import { loadCarryRefusal } from "@/lib/history/carry-check";
 import { loadSession, type Conditions, type SessionLayer, type SessionPlan } from "@/lib/history/load";
 import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
@@ -79,7 +80,16 @@ export async function SessionView({
 
   const stage = stageOf(s, new Date());
   // A session from the reader's today has no later day to carry on to yet.
-  const fromToday = dayIn(new Date(s.occurred_at), await readerTimeZone()) === dayIn(new Date(), await readerTimeZone());
+  const tz = await readerTimeZone();
+  const todayDay = dayIn(new Date(), tz);
+  const fromToday = dayIn(new Date(s.occurred_at), tz) === todayDay;
+  // Skied on this wax again: not once the pair was re-waxed after this wax
+  // job, nor when it already has a session today (the owner made a Day 2 of
+  // a 29 November wax beside today's Day 3 of the 4 December one).
+  const carry =
+    stage === "done" && s.layers.length > 0 && !fromToday
+      ? await loadCarryRefusal(supabase, s, (iso) => dayIn(new Date(iso), tz) === todayDay)
+      : null;
   const planned = stage !== "done";
   const classic = s.technique === "classic";
   const steps = s.plan?.steps ?? [];
@@ -241,7 +251,15 @@ export async function SessionView({
       {/* Skied on it again on a later day without re-waxing: a new session for
           today, with today's conditions and its own rating (the owner's idea).
           Not on a session from today: there is no later day yet. */}
-      {stage === "done" && s.layers.length > 0 && !fromToday && (
+      {stage === "done" && s.layers.length > 0 && !fromToday && carry?.reason === "today" && (
+        <Link
+          href={`/session/${carry.sessionId}`}
+          className="flex min-h-11 items-center justify-center rounded-lg border border-accent px-4 font-semibold text-link active:bg-tile"
+        >
+          These skis already have a session today: open it
+        </Link>
+      )}
+      {stage === "done" && s.layers.length > 0 && !fromToday && !carry && (
         <form action={carryOver.bind(null, s.id)} className="flex flex-col gap-1">
           <button
             type="submit"

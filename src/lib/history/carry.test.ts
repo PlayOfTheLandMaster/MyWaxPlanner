@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryGroups, carryPayload, nextDay, pairKey, rewaxAdvised, rootOf, type CarryRow } from "./carry";
+import { carryGroups, carryPayload, carryRefusal, nextDay, pairKey, rewaxAdvised, rootOf, type CarryRow } from "./carry";
 
 test("a later day always points at the original wax job", () => {
   assert.equal(rootOf({ id: "a", carried_from: null }), "a");
@@ -83,4 +83,17 @@ test("a pair with an unrated session today is not offered again", () => {
   // Today's day 3 on Speedmax is planned, not rated: it is not among the (rated) rows.
   const groups = carryGroups(rows, isToday, new Map([["a1", [2, 3]]]), "Finn P.", new Set([pairKey({ skier_id: null, ski_id: "k1" })]));
   assert.deepEqual(groups[0].pairs.map((p) => p.row.id), ["b"]);
+});
+
+test("a later day is refused on a wax job the pair was re-waxed after, or with a session today", () => {
+  const isToday = (iso: string) => iso.startsWith("2026-12-06");
+  const rows = [
+    { id: "nov29", occurred_at: "2026-11-29T23:00:00Z", carried_from: null },
+    { id: "dec4", occurred_at: "2026-12-04T15:38:00Z", carried_from: null },
+    { id: "dec5", occurred_at: "2026-12-05T19:41:00Z", carried_from: "dec4" },
+  ];
+  assert.deepEqual(carryRefusal("nov29", rows[0].occurred_at, rows, isToday), { reason: "rewaxed" });
+  assert.equal(carryRefusal("dec4", rows[1].occurred_at, rows, isToday), null);
+  const withToday = [...rows, { id: "d3", occurred_at: "2026-12-06T16:56:00Z", carried_from: "dec4" }];
+  assert.deepEqual(carryRefusal("dec4", rows[1].occurred_at, withToday, isToday), { reason: "today", sessionId: "d3" });
 });

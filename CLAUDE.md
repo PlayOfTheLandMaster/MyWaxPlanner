@@ -239,6 +239,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
   Skiing, which leads to How did it go?. Do not add a second way to rate.
+- **Skied on this wax again checks the pair, not only the date**
+  (`carryRefusal`, `lib/history/carry-check.ts`, on the button and in
+  `carryOver`): refused once the pair was waxed afresh after that wax job, and
+  when the pair already has a session today (the button then opens it). The
+  owner made a "Day 2" of a 29 November wax on skis re-waxed on 4 December,
+  beside that day's Day 3.
 - **An empty /carry says why.** When every pair waxed lately is left out
   only because it already has a session today, the page says so and links
   to Sessions: "No skis waxed in the last 10 days" made the owner think the
