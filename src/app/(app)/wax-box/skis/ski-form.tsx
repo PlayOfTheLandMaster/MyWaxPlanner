@@ -188,7 +188,7 @@ export function SkiForm({
         <input
           name="base_material"
           defaultValue={initial?.base_material ?? ""}
-          placeholder="e.g. sintered race base"
+          placeholder="e.g. Sintered race base"
           className={field}
         />
       </label>
@@ -198,14 +198,14 @@ export function SkiForm({
         <input
           name="grind"
           defaultValue={initial?.grind ?? ""}
-          placeholder="e.g. fine, universal, or the grind's name"
+          placeholder="e.g. Fine, Universal, or the grind's name"
           className={field}
         />
       </label>
 
       <label className={label}>
         Flex
-        <input name="flex" defaultValue={initial?.flex ?? ""} placeholder="e.g. medium, or a number" className={field} />
+        <input name="flex" defaultValue={initial?.flex ?? ""} placeholder="e.g. Medium, or a number" className={field} />
       </label>
 
       <label className={label}>

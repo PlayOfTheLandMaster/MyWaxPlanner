@@ -57,8 +57,18 @@ const text = (v: FormDataEntryValue | null): string | null => {
   return s === "" ? null : s;
 };
 
+/**
+ * The first letter capitalised, the rest as typed (the owner's rule for every
+ * ski field: "rock skis" is saved as "Rock skis", "fischer" as "Fischer",
+ * "RCS" stays "RCS").
+ */
+export function capitalise(s: string | null): string | null {
+  return s === null ? null : s.charAt(0).toLocaleUpperCase() + s.slice(1);
+}
+const field = (v: FormDataEntryValue | null) => capitalise(text(v));
+
 export function readSki(form: FormData): SkiResult {
-  const name = text(form.get("name"));
+  const name = field(form.get("name"));
   if (!name) return { error: "Give the pair a name, such as “Race classic” or “Rock skis”." };
 
   const technique = text(form.get("technique"));
@@ -109,14 +119,14 @@ export function readSki(form: FormData): SkiResult {
       skier_id: skier && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(skier) ? skier : null,
       technique: technique as Technique,
       category,
-      brand: text(form.get("brand")),
-      model: text(form.get("model")),
-      base_material: text(form.get("base_material")),
-      grind: text(form.get("grind")),
-      flex: text(form.get("flex")),
+      brand: field(form.get("brand")),
+      model: field(form.get("model")),
+      base_material: field(form.get("base_material")),
+      grind: field(form.get("grind")),
+      flex: field(form.get("flex")),
       grip_zone_cm: gripZone,
       length_cm: length,
-      notes: text(form.get("notes")),
+      notes: field(form.get("notes")),
     },
   };
 }
