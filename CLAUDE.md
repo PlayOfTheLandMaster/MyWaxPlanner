@@ -320,7 +320,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Wax for a future ski** is the owner's name for it, on its own bordered
   button on Today (like Record on skis previously waxed; it was a small
   "Record a wax job not skied yet" link). The Sessions tab still groups
-  these as "Waxed, not skied yet", which says what state they are in.
+  these as "Waxed, not skied yet", which says what state they are in. Its
+  form has no Actual Conditions on the day (the owner's call), and Save
+  drops any sent: those belong to the day it is skied.
 - **A wax job can be recorded before it is skied** (`awaiting_ski`,
   `20261248000000`, the owner's request: skis waxed on 1 December for a day
   not known yet). While it is true, `occurred_at` and `waxed_at` are the

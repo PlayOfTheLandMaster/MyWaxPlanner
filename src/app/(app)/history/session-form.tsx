@@ -602,6 +602,8 @@ function SessionFormInner({
         </label>
       </section>
 
+      {/* Wax for a future ski: no day yet, so no conditions to describe (the owner's call); they come when it is skied and rated. */}
+      {!later && (
       <details className={section} open={hasActual || undefined}>
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Actual Conditions on the day</summary>
         <p className="text-sm text-muted">Describe the actual snow conditions so they can be matched to similar days in your History.</p>
@@ -686,6 +688,7 @@ function SessionFormInner({
           </label>
         </div>
       </details>
+      )}
 
       {/* Recording a wax job is done before skiing: rating comes later, on the
           session's own page (the rating step), so the form asks nothing of it. */}
