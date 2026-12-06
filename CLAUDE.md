@@ -210,9 +210,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
-  change. The owner chose: on Today a **Record on skis already waxed** button (the owner's
+  change. The owner chose: on Today a **Record on skis previously waxed** button (the owner's
   wording; it was "Ski on skis already waxed", then "Record another ski on
-  skis already waxed")
+  skis already waxed", then "Record on skis already waxed")
   to `/carry`, which lists every skier's pairs waxed in the last 10 days,
   grouped by skier, to pick the pair (`carryGroups`; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
@@ -227,6 +227,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job filled in; once, at the top) and **Skied on this wax
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
+- **Rating has one way in: the Rate stage.** A session page once also had
+  "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
+  with the same rating form; the owner removed it as a repeat of I'm Done
+  Skiing, which leads to How did it go?. Do not add a second way to rate.
 - **Once waxed, the waxes are fixed** on the session page (no Change, past
   tense). Corrections after skiing go through I changed something.
 - **Record a wax job's forecast is worked out on the server at Save**, for the

@@ -9,7 +9,7 @@ import { copyPayload, type CopySource } from "./copy";
 export const REWAX_AFTER_DAYS = 5;
 /** A glide (or grip) rating at or under this suggests re-waxing too. */
 export const REWAX_AT_RATING = 2;
-/** How far back Record on skis already waxed looks for a wax job (the owner's call: up to 10 days). */
+/** How far back Record on skis previously waxed looks for a wax job (the owner's call: up to 10 days). */
 export const CARRY_WINDOW_DAYS = 10;
 
 /** The original wax job a day carries on from: itself, unless it is already a later day. */
@@ -48,7 +48,7 @@ export function carryPayload(src: CopySource & { ski_id: string | null }, venueI
   };
 }
 
-/** A finished session, as Record on skis already waxed reads it (wax_session_list). */
+/** A finished session, as Record on skis previously waxed reads it (wax_session_list). */
 export type CarryRow = {
   id: string;
   occurred_at: string;
