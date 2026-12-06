@@ -118,7 +118,7 @@ async function Step({
         </p>
       </section>
 
-      <form method="get" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
+      <form method="get" className="group flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
         <input type="hidden" name="go" value="1" />
         {draft && <input type="hidden" name="c" value={one(p.c)} />}
         <SkiFields
@@ -148,9 +148,14 @@ async function Step({
             ))}
           </select>
         </label>
-        <button type="submit" className="min-h-12 rounded-lg bg-accent px-4 text-lg font-bold tracking-wide text-on-accent active:opacity-70">
+        {/* Dimmed and untappable until a pair or Classic or Skate is chosen (the owner's call). */}
+        <button
+          type="submit"
+          className="pointer-events-none min-h-12 rounded-lg bg-accent px-4 text-lg font-bold tracking-wide text-on-accent opacity-50 active:opacity-70 group-has-[[data-plan-ready]]:pointer-events-auto group-has-[[data-plan-ready]]:opacity-100"
+        >
           RECOMMEND
         </button>
+        <p className="-mt-2 text-center text-sm text-muted group-has-[[data-plan-ready]]:hidden">Choose Classic or Skate first.</p>
         {one(p.go) === "1" && technique === null && <p className="text-sm text-danger">Choose a pair of skis, or classic or skate.</p>}
       </form>
 
