@@ -11,6 +11,7 @@ import {
 import type { PlanSki } from "@/lib/recommend/load";
 import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
+import { MODES, MODE_LABELS } from "@/lib/history/vocab";
 
 const field =
   "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -19,9 +20,14 @@ const choice =
   "flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-tile has-[:checked]:font-semibold";
 
 /**
- * Skis, technique and grip type. A chosen pair answers the other two, so they
- * are hidden; skate skis have no grip, so the grip choice only appears for
- * classic. Hidden fields are not submitted, so nothing stale is sent.
+ * Skis, technique and grip type, then recreational or race, the glide wax type
+ * and RECOMMEND. A chosen pair answers technique and grip, so they are hidden;
+ * skate skis have no grip, so the grip choice only appears for classic. Hidden
+ * fields are not submitted, so nothing stale is sent.
+ *
+ * Nothing is pre-filled, and RECOMMEND stays dimmed until every choice on the
+ * screen is made, a pair of skis included when the skier has any (the
+ * owner's call). The page checks the same on the server (planReady).
  */
 export function SkiFields({
   skis,
@@ -31,6 +37,9 @@ export function SkiFields({
   initialOwner,
   initialTechnique,
   initialGrip,
+  initialMode,
+  initialFamily,
+  families,
 }: {
   skis: PlanSki[];
   skiers: { id: string; name: string }[];
@@ -40,8 +49,16 @@ export function SkiFields({
   /** "me", a skier id, or "other" (someone with no saved skis). */
   initialOwner: string;
   initialTechnique: Technique | null;
+  /** "" when not chosen yet. */
   initialGrip: string;
+  initialMode: string;
+  initialFamily: string;
+  /** Glide wax types: [value, label]. */
+  families: [string, string][];
 }) {
+  const [grip, setGrip] = useState(initialGrip);
+  const [mode, setMode] = useState(initialMode);
+  const [family, setFamily] = useState(initialFamily);
   // Pairs added here (Add a pair of skis…) join the list without leaving the plan.
   const [added, setAdded] = useState<PlanSki[]>([]);
   const [adding, setAdding] = useState(false);
@@ -63,10 +80,17 @@ export function SkiFields({
           owner === "me" ? k.skier_id === null : k.skier_id === owner,
         );
 
+  // What is still to choose, in screen order; RECOMMEND waits until it is empty.
+  const missing = [
+    !ski && pairs.length > 0 && "a pair of skis",
+    !ski && pairs.length === 0 && !technique && "Classic or Skate",
+    !ski && technique === "classic" && !grip && "the grip type",
+    !mode && "Recreational or Race",
+    !family && "the glide wax type",
+  ].filter((m): m is string => typeof m === "string");
+
   return (
     <>
-      {/* RECOMMEND waits for a pair or a technique: the form's button reads this marker (group-has). */}
-      {(ski || technique) && <span data-plan-ready hidden />}
       {skiers.length > 0 && (
         <label className={label}>
           Whose skis
@@ -160,7 +184,8 @@ export function SkiFields({
           {technique === "classic" && (
             <label className={label}>
               Grip type
-              <select name="grip" defaultValue={initialGrip} className={field}>
+              <select name="grip" value={grip} onChange={(e) => setGrip(e.target.value)} className={field}>
+                <option value="">Choose…</option>
                 {SKI_CATEGORIES.map((g) => (
                   <option key={g} value={g}>
                     {SKI_CATEGORY_LABELS[g]}
@@ -171,6 +196,38 @@ export function SkiFields({
           )}
         </>
       )}
+      <div className="grid grid-cols-2 gap-2">
+        {MODES.map((m) => (
+          <label key={m} className={choice}>
+            <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
+            {MODE_LABELS[m]}
+          </label>
+        ))}
+      </div>
+      <label className={label}>
+        Glide wax type
+        <select name="family" value={family} onChange={(e) => setFamily(e.target.value)} className={field}>
+          <option value="">Choose…</option>
+          {families.map(([k, l]) => (
+            <option key={k} value={k}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="submit"
+        disabled={missing.length > 0}
+        className="min-h-12 rounded-lg bg-accent px-4 text-lg font-bold tracking-wide text-on-accent active:opacity-70 disabled:opacity-50"
+      >
+        RECOMMEND
+      </button>
+      {missing.length > 0 && <p className="-mt-2 text-center text-sm text-muted">Choose {listed(missing)} first.</p>}
     </>
   );
+}
+
+/** "a, b and c". */
+function listed(items: string[]): string {
+  return items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
