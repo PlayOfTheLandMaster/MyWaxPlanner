@@ -66,6 +66,16 @@ export type CopySource = {
 };
 
 /**
+ * Whether the copies are waxed too (the owner's call): copied from a session
+ * under way that is already waxed, the squad was waxed with it, so each copy
+ * opens on Ski with I'm Done Skiing. Copied before waxing, or from a finished
+ * session (copied for now, to wax again), each copy starts at Wax.
+ */
+export function copiesWaxed(src: { status: string; waxed_at?: string | null }): boolean {
+  return src.status === "planned" && !!src.waxed_at;
+}
+
+/**
  * One copy, as the save function takes it. A planned session keeps its time
  * (the squad skis the same race); a finished one is copied for now. Ratings,
  * results and what the snow was really like stay behind: they belong to the

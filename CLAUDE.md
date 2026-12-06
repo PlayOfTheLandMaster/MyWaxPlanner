@@ -238,6 +238,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   call: the one full form read as expert mode); a rated session keeps it.
   A later day (`carry_day`) has no "Waxed … Undo" line: its `waxed_at` is
   set when the day is made, so it showed today's time for wax put on days ago.
+- **A copy follows the original's waxing** (`copiesWaxed`, the owner's
+  call): copied from a session under way that is already waxed, each copy is
+  waxed too and opens on Ski; copied before waxing, or from a finished
+  session, each starts at Wax. Before this a copy had no `waxed_at` and the
+  clock (`stageOf`) moved it to Ski, so it looked waxed with nothing saying
+  so. The Copy page's line names the real next step, in the owner's words.
 - **Rating has one way in: the Rate stage.** A session page once also had
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
