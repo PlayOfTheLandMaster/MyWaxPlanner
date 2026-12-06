@@ -216,7 +216,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   skis already waxed", then "Record on skis already waxed")
   to `/carry`, which lists the pairs waxed in the last 10 days of the
   skier picked on Today only (the owner's call; it once listed every
-  skier's, grouped), to pick the pair (`carryGroups`; a pair with a session today in any state is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; it replaced a link that
+  skier's, grouped; that skier's photo and name sit once at the top, and
+  the skied pairs' heading is **Waxed and already skied on**, the owner's
+  words, not the name), to pick the pair (`carryGroups`; a pair with a session today in any state is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
   pairs); and a button on a finished session; later days shown apart in Insights (`rated` and `usage` skip
   them, `holdUp` shows them); no limit, but re-waxing suggested past day 5 or
