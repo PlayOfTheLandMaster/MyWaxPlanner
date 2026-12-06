@@ -10,6 +10,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, type CarryRow } from "@/lib/history/carry";
 import { LocalTime } from "@/components/local-time";
+import { SkierAvatar } from "@/components/skier-avatar";
 import { carryOver, skiOnItToday } from "../history/actions";
 import { stillOnSkis } from "@/lib/history/awaiting";
 
@@ -140,6 +141,13 @@ async function Pairs() {
   }
   return (
     <div className="flex flex-col gap-5">
+      {/* Whose skis these are: the skier picked on Today, the only one listed. */}
+      <div className="flex items-center gap-3">
+        <SkierAvatar name={who.current ? who.current.name : who.me} photo={who.current ? who.current.photo_url : who.mePhoto} size="sm" />
+        <Link href="/" className="inline-flex min-h-11 items-center text-sm text-link underline">
+          Another skier? Pick them on Today
+        </Link>
+      </div>
       {blocked && (
         <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-sm">
           {RECORD_BLOCKED[blocked]} Today&apos;s session needs today&apos;s conditions.{" "}
@@ -162,7 +170,7 @@ async function Pairs() {
                   >
                     <span className="flex w-full items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate font-medium">
-                        {r.skier_name ?? who.me} · {r.ski_name ?? "Skis not chosen"}
+                        {r.ski_name ?? "Skis not chosen"}
                       </span>
                       <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day 1</span>
                     </span>
@@ -181,7 +189,9 @@ async function Pairs() {
       )}
       {shownGroups.map((g) => (
         <section key={g.skierId ?? "me"} aria-label={g.name} className="flex flex-col gap-2">
-          <h2 className="font-semibold">{g.name}</h2>
+          {/* One skier's pairs only (the one picked on Today), so the heading
+              says what these are, not whose (the owner's wording). */}
+          <h2 className="font-semibold">Waxed and already skied on</h2>
           <ul className="flex flex-col gap-2">
             {g.pairs.map((p) => (
               <li key={p.row.id}>
