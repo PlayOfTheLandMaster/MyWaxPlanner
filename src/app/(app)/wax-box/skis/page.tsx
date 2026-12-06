@@ -12,6 +12,10 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { SkierBanner } from "@/components/skier-banner";
 import { SKI_CATEGORY_LABELS, TECHNIQUE_LABELS, type SkiCategory, type Technique } from "@/lib/skis/input";
 import { BrandLogo } from "@/components/brand-logo";
+import { cookies } from "next/headers";
+import { SkiChart } from "@/components/ski-chart";
+import { RememberSkisView } from "@/components/remember-skis-view";
+import { loadChartRows } from "@/lib/skis/chart-load";
 
 export const metadata: Metadata = { title: "Skis · My Wax Planner" };
 
@@ -47,7 +51,11 @@ export default function SkisPage({ searchParams }: PageProps<"/wax-box/skis">) {
 }
 
 async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/skis">["searchParams"] }) {
-  const wanted = (await searchParams).skier;
+  const params = await searchParams;
+  const wanted = params.skier;
+  // List or Chart (the owner's request): from the address, else the last one picked on this device.
+  const asked = params.view === "chart" || params.view === "list" ? params.view : null;
+  const view = asked ?? ((await cookies()).get("skisView")?.value === "chart" ? "chart" : "list");
   const supabase = await createClient();
   const [who, { data, error }] = await Promise.all([
     loadSkierContext(),
@@ -80,13 +88,26 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
     (o) => o.id === who.key || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
   );
   // No choice in the address: the skier picked on Today ("all" shows everyone).
-  const asked = typeof wanted === "string" && owners.some((o) => o.id === wanted) ? wanted : undefined;
-  const pick = wanted === "all" || skiers.length === 0 ? undefined : (asked ?? who.key);
+  const askedOwner = typeof wanted === "string" && owners.some((o) => o.id === wanted) ? wanted : undefined;
+  const pick = wanted === "all" || skiers.length === 0 ? undefined : (askedOwner ?? who.key);
   const shown = owners.filter((o) => !pick || o.id === pick);
+  const ownerOf = (k: Ski) => (k.skier_id === null ? "me" : k.skier_id);
+  const shownSkis = all.filter((k) => shown.some((o) => o.id === ownerOf(k)));
+  const skierName = (id: string | null) => (id === null ? who.me : (skiers.find((k) => k.id === id)?.name ?? "A skier"));
+  const viewHref = (v: "list" | "chart") => `/wax-box/skis?view=${v}${typeof wanted === "string" ? `&skier=${wanted}` : ""}`;
+  const viewLink = (v: "list" | "chart", label: string) => (
+    <Link
+      href={viewHref(v)}
+      aria-current={view === v ? "page" : undefined}
+      className={`flex min-h-11 flex-1 items-center justify-center rounded-lg px-4 text-sm font-semibold active:bg-tile ${view === v ? "bg-tile text-ink" : "text-muted"}`}
+    >
+      {label}
+    </Link>
+  );
 
   return (
     <div className="flex flex-col gap-5">
-      <SkierBanner returnTo={wanted ? "/wax-box/skis" : undefined} everyone={!pick} override={asked ? owners.find((o) => o.id === asked)?.name : null} />
+      <SkierBanner returnTo={wanted ? "/wax-box/skis" : undefined} everyone={!pick} override={askedOwner ? owners.find((o) => o.id === askedOwner)?.name : null} />
       {owners.length > 1 && (
         <nav aria-label="Owner" className="flex flex-wrap gap-2">
           {[{ id: undefined as string | undefined, name: "Everyone", photo_url: null as string | null | undefined }, ...owners].map((o) => (
@@ -102,7 +123,32 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
           ))}
         </nav>
       )}
-      {shown.map((o) => (
+      <RememberSkisView view={view} />
+      <nav aria-label="Show as" className="flex gap-1 rounded-xl border border-line bg-surface p-1">
+        {viewLink("list", "List")}
+        {viewLink("chart", "Chart")}
+      </nav>
+      {view === "chart" ? (
+        // Wider than the page's column, centred on the screen: a chart of many columns needs the room.
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2">
+          <SkiChart
+            rows={await loadChartRows(
+              supabase,
+              shownSkis.map((k) => ({
+                id: k.id,
+                skier_id: k.skier_id,
+                name: k.name,
+                technique: TECHNIQUE_LABELS[k.technique],
+                gripType: k.category ? SKI_CATEGORY_LABELS[k.category] : null,
+                maker: [k.brand, k.model].filter(Boolean).join(" ") || null,
+                grind: k.grind,
+              })),
+              skierName,
+            )}
+          />
+        </div>
+      ) : (
+      shown.map((o) => (
         <section key={o.id}>
           {owners.length > 1 && <h2 className="mb-2 font-semibold">{o.name}</h2>}
           {all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)) ? (
@@ -116,7 +162,8 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
             </p>
           )}
         </section>
-      ))}
+      ))
+      )}
     </div>
   );
 }
