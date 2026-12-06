@@ -45,6 +45,8 @@ export type SkiInput = {
   grind: string | null;
   flex: string | null;
   grip_zone_cm: number | null;
+  /** Whole centimetres, as printed on the ski; optional. */
+  length_cm: number | null;
   notes: string | null;
 };
 
@@ -89,6 +91,17 @@ export function readSki(form: FormData): SkiResult {
     gripZone = Math.round(n * 10) / 10;
   }
 
+  // Length (the owner's request): whole centimetres, 50 to 250, as the database checks.
+  let length: number | null = null;
+  const rawLength = text(form.get("length_cm"));
+  if (rawLength !== null) {
+    const n = Number(rawLength.replace(",", "."));
+    if (!Number.isFinite(n) || Math.round(n) < 50 || Math.round(n) > 250) {
+      return { error: "Length should be in centimetres, between 50 and 250, such as 192." };
+    }
+    length = Math.round(n);
+  }
+
   const skier = text(form.get("skier_id"));
   return {
     ski: {
@@ -102,6 +115,7 @@ export function readSki(form: FormData): SkiResult {
       grind: text(form.get("grind")),
       flex: text(form.get("flex")),
       grip_zone_cm: gripZone,
+      length_cm: length,
       notes: text(form.get("notes")),
     },
   };

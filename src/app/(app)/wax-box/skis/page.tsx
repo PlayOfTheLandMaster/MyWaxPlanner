@@ -28,6 +28,7 @@ type Ski = {
   brand: string | null;
   model: string | null;
   grind: string | null;
+  length_cm: number | null;
 };
 
 export default function SkisPage({ searchParams }: PageProps<"/wax-box/skis">) {
@@ -61,7 +62,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
     loadSkierContext(),
     supabase
       .from("skis")
-      .select("id, skier_id, name, technique, category, brand, model, grind")
+      .select("id, skier_id, name, technique, category, brand, model, grind, length_cm")
       .order("technique")
       .order("name"),
   ]);
@@ -142,6 +143,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
                 gripType: k.category ? SKI_CATEGORY_LABELS[k.category] : null,
                 maker: [k.brand, k.model].filter(Boolean).join(" ") || null,
                 grind: k.grind,
+                length: k.length_cm,
               })),
               skierName,
             )}
@@ -182,6 +184,7 @@ function SkiRows({ skis }: { skis: Ski[] }) {
                 TECHNIQUE_LABELS[s.technique],
                 s.category ? SKI_CATEGORY_LABELS[s.category] : null,
                 [s.brand, s.model].filter(Boolean).join(" ") || null,
+                s.length_cm ? `${s.length_cm} cm` : null,
                 s.grind,
               ]
                 .filter(Boolean)

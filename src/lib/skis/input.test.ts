@@ -53,3 +53,11 @@ test("the maker is required on every pair", () => {
   assert.match(readSki(form({ name: "X", technique: "skate" })).error ?? "", /maker/);
   assert.equal(readSki(form({ name: "X", technique: "skate", brand: "Madshus" })).ski?.brand, "Madshus");
 });
+
+test("length is whole centimetres between 50 and 250, and optional", () => {
+  assert.equal(readSki(form({ name: "X", brand: "Fischer", technique: "skate", length_cm: "186" })).ski?.length_cm, 186);
+  assert.equal(readSki(form({ name: "X", brand: "Fischer", technique: "skate", length_cm: "191,6" })).ski?.length_cm, 192);
+  assert.equal(readSki(form({ name: "X", brand: "Fischer", technique: "skate" })).ski?.length_cm, null);
+  assert.ok(readSki(form({ name: "X", brand: "Fischer", technique: "skate", length_cm: "1.86" })).error, "metres are refused");
+  assert.ok(readSki(form({ name: "X", brand: "Fischer", technique: "skate", length_cm: "long" })).error);
+});

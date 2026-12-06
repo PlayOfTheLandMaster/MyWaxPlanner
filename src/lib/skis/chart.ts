@@ -24,6 +24,7 @@ export const CHART_COLUMNS: ChartColumn[] = [
   { key: "technique", label: "Technique", first: false, kind: "text" },
   { key: "gripType", label: "Grip type", first: false, kind: "text" },
   { key: "maker", label: "Maker and model", first: false, kind: "text" },
+  { key: "length", label: "Length", first: false, kind: "number" },
   { key: "grind", label: "Grind", first: false, kind: "text" },
   { key: "venue", label: "Venue", first: false, kind: "text" },
   { key: "days", label: "Days skied on it", first: false, kind: "number" },
@@ -59,7 +60,7 @@ const num = (v: number | null | undefined, shown?: string): Cell =>
   typeof v === "number" && Number.isFinite(v) ? { text: shown ?? String(v), sort: v } : null;
 
 export type ChartInput = {
-  ski: { id: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null };
+  ski: { id: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length?: number | null };
   skier: string;
   /** The last wax job on the pair (a later day on the same wax does not count), or null if never waxed. */
   job: {
@@ -94,6 +95,7 @@ export function chartRow({ ski, skier, job }: ChartInput): ChartRow {
       technique: text(ski.technique),
       gripType: text(ski.gripType),
       maker: text(ski.maker),
+      length: num(ski.length, ski.length ? `${ski.length} cm` : undefined),
       grind: text(ski.grind),
       venue: text(job?.venue),
       days: num(job?.days),
