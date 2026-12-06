@@ -287,9 +287,18 @@ async function Today() {
       <Suspense fallback={null}>
         <CarryLink day={today.day} />
       </Suspense>
-      {/* A guided waxer's way to record a wax job, below the two buttons (the
-          owner's call). Not shown while blocked: the line under Start a wax
-          session already says what comes first. */}
+      {/* Waxed now for a day not known yet (the owner's request, and its own
+          button, styled as Record on skis previously waxed): no location or
+          conditions needed, so never greyed. */}
+      <Link
+        href="/history/new?record=1&later=1"
+        className="-mt-2 flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 font-semibold text-link active:bg-tile"
+      >
+        {who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
+      </Link>
+      {/* A guided waxer's way to record a wax job, the last thing on Today
+          (the owner's call). Not shown while blocked: the line under Start a
+          wax session already says what comes first. */}
       {!expert && !blocked && (
         <Link
           href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
@@ -298,14 +307,6 @@ async function Today() {
           Record a missing wax job
         </Link>
       )}
-      {/* Waxed now for a day not known yet (the owner's request): no location
-          or conditions needed, so never greyed. */}
-      <Link
-        href="/history/new?record=1&later=1"
-        className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
-      >
-        Record a wax job not skied yet
-      </Link>
     </>
   );
 }

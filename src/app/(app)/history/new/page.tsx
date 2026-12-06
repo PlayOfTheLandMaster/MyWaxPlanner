@@ -109,7 +109,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         <div>
           <BackLink fallback="/" />
           <h1 className="text-2xl font-bold">
-            {who.current ? `Record a wax job not skied yet for ${who.current.name}` : "Record a wax job not skied yet"}
+            {who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
           </h1>
           <p className="text-sm text-muted">
             For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and
@@ -149,7 +149,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
             Go to Today
           </Link>
           <Link href="/history/new?record=1&later=1" className="inline-flex min-h-11 items-center self-center text-sm text-link underline">
-            Waxed, but not skiing on it today? Record it as not skied yet
+            Waxed, but not skiing on it today? Wax for a future ski
           </Link>
         </section>
       </>
@@ -247,7 +247,7 @@ async function Record({
       {/* Under the title and its note: who this wax job is for. */}
       <SkierBanner />
       <Link href="/history/new?record=1&later=1" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
-        Not skiing on it today? Record it as not skied yet
+        Not skiing on it today? Wax for a future ski
       </Link>
       {/* An expert sees the setting, and where to change it. A guided waxer
           sees nothing here: this form is for waxing already done, so pointing
