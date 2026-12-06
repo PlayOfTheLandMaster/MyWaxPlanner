@@ -227,14 +227,24 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job filled in; once, at the top) and **Skied on this wax
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
-- **A session under way: I'm Done Skiing comes right under the header card,
+- **A session under way: Waxed … Undo, then I'm Done Skiing, right under the header card,
   and Copy to other skis below the forecast fold** (the owner's layout).
   Wax the same way again is not offered on a session under way, only once
   rated: the wax has not been skied yet, so there is nothing to repeat.
+  A guided waxer gets no Edit this record on a session under way (the owner's
+  call: the one full form read as expert mode); a rated session keeps it.
+  A later day (`carry_day`) has no "Waxed … Undo" line: its `waxed_at` is
+  set when the day is made, so it showed today's time for wax put on days ago.
 - **Rating has one way in: the Rate stage.** A session page once also had
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
   Skiing, which leads to How did it go?. Do not add a second way to rate.
+- **Skied on this wax again checks the pair, not only the date**
+  (`carryRefusal`, `lib/history/carry-check.ts`, on the button and in
+  `carryOver`): refused once the pair was waxed afresh after that wax job, and
+  when the pair already has a session today (the button then opens it). The
+  owner made a "Day 2" of a 29 November wax on skis re-waxed on 4 December,
+  beside that day's Day 3.
 - **An empty /carry says why.** When every pair waxed lately is left out
   only because it already has a session today, the page says so and links
   to Sessions: "No skis waxed in the last 10 days" made the owner think the

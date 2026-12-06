@@ -107,3 +107,25 @@ export function carryGroups(
     .map((g) => ({ ...g, pairs: g.pairs.sort(byName) }))
     .sort((a, b) => (a.skierId === null ? -1 : b.skierId === null ? 1 : a.name.localeCompare(b.name)));
 }
+
+export type CarryRefusal = { reason: "rewaxed" } | { reason: "today"; sessionId: string };
+
+/**
+ * Whether a later day may still be made on a wax job (`rootId`, waxed at
+ * `rootAt`), given every session on the same pair since then (`pairRows`).
+ * Refused when the pair was waxed afresh after it (that wax is no longer on
+ * the skis: the owner made a "Day 2" of a 29 November wax on skis re-waxed on
+ * 4 December), or when the pair already has a session today (returned, to
+ * open instead). Null means allowed.
+ */
+export function carryRefusal(
+  rootId: string,
+  rootAt: string,
+  pairRows: { id: string; occurred_at: string; carried_from: string | null }[],
+  isToday: (iso: string) => boolean,
+): CarryRefusal | null {
+  const today = pairRows.find((r) => isToday(r.occurred_at));
+  if (today) return { reason: "today", sessionId: today.id };
+  if (pairRows.some((r) => r.id !== rootId && r.carried_from === null && r.occurred_at > rootAt)) return { reason: "rewaxed" };
+  return null;
+}

@@ -6,6 +6,7 @@ import { isExpert } from "@/lib/profile/style";
 import { currentUser } from "@/lib/auth/current-user";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
+import { loadCarryRefusal } from "@/lib/history/carry-check";
 import { loadSession, type Conditions, type SessionLayer, type SessionPlan } from "@/lib/history/load";
 import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
@@ -79,7 +80,16 @@ export async function SessionView({
 
   const stage = stageOf(s, new Date());
   // A session from the reader's today has no later day to carry on to yet.
-  const fromToday = dayIn(new Date(s.occurred_at), await readerTimeZone()) === dayIn(new Date(), await readerTimeZone());
+  const tz = await readerTimeZone();
+  const todayDay = dayIn(new Date(), tz);
+  const fromToday = dayIn(new Date(s.occurred_at), tz) === todayDay;
+  // Skied on this wax again: not once the pair was re-waxed after this wax
+  // job, nor when it already has a session today (the owner made a Day 2 of
+  // a 29 November wax beside today's Day 3 of the 4 December one).
+  const carry =
+    stage === "done" && s.layers.length > 0 && !fromToday
+      ? await loadCarryRefusal(supabase, s, (iso) => dayIn(new Date(iso), tz) === todayDay)
+      : null;
   const planned = stage !== "done";
   const classic = s.technique === "classic";
   const steps = s.plan?.steps ?? [];
@@ -192,6 +202,20 @@ export async function SessionView({
       {/* Rating: the session's status sits with its title, not in the middle of the page. */}
       {stage === "rate" && s.done_at && doneLine}
 
+      {/* When the skis were waxed, with Undo, just above I'm Done Skiing (the
+          owner's call). Not on a later day (carry_day): nothing was waxed that
+          day, and its waxed_at is only when the day was made (the owner's
+          point); the header already says "not re-waxed". */}
+      {planned && stage !== "rate" && !s.carry_day && s.waxed_at && (
+        <form action={unfinishWaxing.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
+          <span>
+            Waxed <LocalTime iso={s.waxed_at} />
+          </span>
+          <button type="submit" className="min-h-11 px-2 text-link underline">
+            Undo
+          </button>
+        </form>
+      )}
       {/* "I'm Done Skiing": skied, rating later. Right under the header card
           (the owner's call), where the eye lands on opening a session being skied. Offered only at Ski, so
           there is one "done" button at a time and its name says which
@@ -227,7 +251,15 @@ export async function SessionView({
       {/* Skied on it again on a later day without re-waxing: a new session for
           today, with today's conditions and its own rating (the owner's idea).
           Not on a session from today: there is no later day yet. */}
-      {stage === "done" && s.layers.length > 0 && !fromToday && (
+      {stage === "done" && s.layers.length > 0 && !fromToday && carry?.reason === "today" && (
+        <Link
+          href={`/session/${carry.sessionId}`}
+          className="flex min-h-11 items-center justify-center rounded-lg border border-accent px-4 font-semibold text-link active:bg-tile"
+        >
+          These skis already have a session today: open it
+        </Link>
+      )}
+      {stage === "done" && s.layers.length > 0 && !fromToday && !carry && (
         <form action={carryOver.bind(null, s.id)} className="flex flex-col gap-1">
           <button
             type="submit"
@@ -301,16 +333,8 @@ export async function SessionView({
             </Link>
           )}
           {/* Outside the fold: it is what moves the session on to Ski (and offers Done). */}
-          {stage === "rate" ? null : s.waxed_at ? (
-            <form action={unfinishWaxing.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
-              <span>
-                Waxed <LocalTime iso={s.waxed_at} />
-              </span>
-              <button type="submit" className="min-h-11 px-2 text-link underline">
-                Undo
-              </button>
-            </form>
-          ) : waxing ? (
+          {/* Waxed … Undo is above I'm Done Skiing, under the header card. */}
+          {stage !== "rate" && !s.waxed_at && waxing ? (
             <form action={finishWaxing.bind(null, s.id)}>
               {/* The same size as Start wax-along above: the two steps of waxing. */}
               <button
@@ -457,7 +481,10 @@ export async function SessionView({
       {/* Edit this record at the foot. Wax the same way again is only on a
           finished session, at the top: on one under way the wax is not yet
           skied, so there is nothing to repeat (the owner's call). */}
-      {stage !== "rate" && (
+      {/* Not for a guided waxer while the session is under way (the owner's
+          call): the full form reads as expert mode, and the waxes are fixed once
+          waxed; a correction after skiing is I changed something, when rating. */}
+      {stage !== "rate" && !(planned && !expert) && (
         <div className="grid gap-2">
           <Link
             href={`/history/${id}/edit`}

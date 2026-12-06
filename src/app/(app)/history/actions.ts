@@ -14,6 +14,9 @@ import { claimForCurrentSkier } from "@/lib/skiers/current";
 import { readSession } from "@/lib/history/input";
 import { carryPayload, nextDay, rootOf } from "@/lib/history/carry";
 import { loadCopy } from "@/app/(app)/session/[id]/copy/load";
+import { loadCarryRefusal } from "@/lib/history/carry-check";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { dayIn } from "@/lib/venues/today";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { recordBlocker } from "@/lib/snow/check";
 import { afterRating, readRating } from "@/lib/history/rate";
@@ -285,6 +288,15 @@ export async function carryOver(sourceId: string) {
 
   const src = source as typeof source & { carried_from: string | null };
   const root = rootOf(src);
+  // The same rule as the button (a stale page, or the back button, can still post).
+  const tz = await readerTimeZone();
+  const refusal = await loadCarryRefusal(
+    supabase,
+    { id: sourceId, occurred_at: src.occurred_at as string, carried_from: src.carried_from, ski_id: src.ski_id as string | null, skier_id: src.skier_id as string | null },
+    (iso) => dayIn(new Date(iso), tz) === today.day,
+  );
+  if (refusal?.reason === "today") redirect(`/session/${refusal.sessionId}`);
+  if (refusal) redirect(`/session/${sourceId}`);
   const { data: days } = await supabase.from("wax_sessions").select("carry_day").eq("carried_from", root);
   const day = nextDay((days ?? []).map((d) => d.carry_day as number | null));
 
