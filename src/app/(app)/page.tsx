@@ -285,7 +285,7 @@ async function Today() {
         )
       )}
       <Suspense fallback={null}>
-        <CarryLink day={today.day} />
+        <CarryLink day={today.day} skierId={who.current?.id ?? null} />
       </Suspense>
       {/* Waxed now for a day not known yet (the owner's request, and its own
           button, styled as Record on skis previously waxed): no location or
@@ -312,17 +312,17 @@ async function Today() {
 }
 
 /**
- * Record on skis previously waxed (the owner's idea): when any skier has a pair
- * waxed in the last 10 days (not today), a button to the list of those pairs,
- * where one is picked and today's session made on that wax, not re-waxed.
+ * Record on skis previously waxed (the owner's idea): when the skier picked
+ * above has a pair waxed in the last 10 days (not today), a button to the
+ * list of those pairs (theirs only), where one is picked and today's session
+ * made on that wax, not re-waxed.
  */
-async function CarryLink({ day }: { day: string }) {
+async function CarryLink({ day, skierId }: { day: string; skierId: string | null }) {
   const supabase = await createClient();
   const since = new Date(Date.parse(`${day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
+  const list = supabase.from("wax_session_list").select("occurred_at");
   const [{ data }, tz] = await Promise.all([
-    supabase
-      .from("wax_session_list")
-      .select("occurred_at")
+    (skierId ? list.eq("skier_id", skierId) : list.is("skier_id", null))
       .eq("status", "completed")
       .gte("occurred_at", since)
       .neq("waxes", "")
@@ -332,9 +332,8 @@ async function CarryLink({ day }: { day: string }) {
   ]);
   const oldest = data?.[0] as { occurred_at: string } | undefined;
   // A pair waxed for a future ski is listed there too, for its first day.
-  const { count: waiting } = await supabase
-    .from("wax_sessions")
-    .select("id", { count: "exact", head: true })
+  const waitingQ = supabase.from("wax_sessions").select("id", { count: "exact", head: true });
+  const { count: waiting } = await (skierId ? waitingQ.eq("skier_id", skierId) : waitingQ.is("skier_id", null))
     .eq("awaiting_ski", true)
     .eq("status", "planned");
   // Only today's wax jobs: nothing to carry on from yet.
