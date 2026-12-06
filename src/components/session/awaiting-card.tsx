@@ -8,7 +8,7 @@ import { LocalTime } from "@/components/local-time";
 
 /**
  * A wax job recorded as not skied yet (the owner's request): when it was
- * waxed, and Skiing on it today, which gives it today's venue, time and
+ * waxed, and Skied today, which gives it today's venue, time and
  * forecast. It waits for Today's Skiing Conditions, as Record a wax job does.
  */
 export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; waxedAt: string }) {
@@ -21,7 +21,8 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
         Waxed <LocalTime iso={waxedAt} format="date" />, not skied yet.
       </p>
       <p className="text-sm text-muted">
-        On the day you ski it, tap Skiing on it today: it takes Today&apos;s location, forecast and Skiing Conditions, and you rate it after
+        {/* The owner's wording. */}
+        On the day you ski, tap Skied today: it uses Today&apos;s location, forecast and Skiing Conditions, and then you rate it after
         skiing.
       </p>
       {blocked ? (
@@ -30,7 +31,7 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
             aria-disabled
             className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
           >
-            Skiing on it today
+            Skied today
           </span>
           <p className="text-sm text-muted">
             {RECORD_BLOCKED[blocked]}{" "}
@@ -45,7 +46,7 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
             type="submit"
             className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
           >
-            Skiing on it today
+            Skied today
           </button>
         </form>
       )}

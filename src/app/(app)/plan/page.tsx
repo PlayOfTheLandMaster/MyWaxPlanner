@@ -43,7 +43,7 @@ async function Copied({ searchParams }: { searchParams: PageProps<"/plan">["sear
   if (q.saved === "later") {
     return (
       <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-        <strong>Wax job saved.</strong> It&apos;s under Waxed, not skied yet. On the day you ski it, open it and tap Skiing on it today.
+        <strong>Wax job saved.</strong> It&apos;s under Waxed, not skied yet. On the day you ski it, open it and tap Skied today.
       </p>
     );
   }

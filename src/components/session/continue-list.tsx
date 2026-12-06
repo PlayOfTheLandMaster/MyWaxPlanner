@@ -66,7 +66,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
         <Group
           id="waiting-h"
           title="Waxed, not skied yet"
-          note="Wax jobs recorded before the day they're skied. Open one and tap Skiing on it today on that day."
+          note="Wax jobs recorded before the day they're skied. Open one and tap Skied today on that day."
           rows={ready}
           now={now}
         />

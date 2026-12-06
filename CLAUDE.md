@@ -361,8 +361,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261248000000`, the owner's request: skis waxed on 1 December for a day
   not known yet). While it is true, `occurred_at` and `waxed_at` are the
   waxing and there is no venue or forecast; `stageOf` keeps it at Ski however
-  old, or the clock would have called it time to rate. **Skiing on it today**
-  (`skiOnItToday`) is the only way out: it waits for Today's Skiing
+  old, or the clock would have called it time to rate. **Skied today**
+  (`skiOnItToday`; the owner's wording, it was "Skiing on it today") is the only way out: it waits for Today's Skiing
   Conditions, then sets now, Today's venue and its forecast, so the rating
   is matched to the snow the wax met, never the waxing day's. The Sessions
   tab drops one whose pair was waxed again later (`stillOnSkis`; only the

@@ -58,7 +58,7 @@ export async function saveSession(
   // Outside the forecast's range nothing is saved.
   const recorded = !id && formData.get("record") === "1";
   // Waxed, not skied yet (the owner's request): the date is the waxing, and
-  // there is no venue or forecast until Skiing on it today gives it a day.
+  // there is no venue or forecast until Skied today gives it a day.
   const later = recorded && formData.get("later") === "1";
   let session: typeof payload.session & { forecast_conditions_id?: string } = later
     ? { ...payload.session, venue_id: null, new_venue_name: null }
@@ -372,7 +372,7 @@ export async function recordForecast(venueId: string, at: string): Promise<Forec
 }
 
 /**
- * "Skiing on it today", on a wax job recorded as not skied yet: it takes
+ * "Skied today", on a wax job recorded as not skied yet: it takes
  * today's venue, now as its time and that venue's forecast, with Today's
  * Skiing Conditions, like Record a wax job; the waxing date (waxed_at) stays.
  * Then it carries on as any session at Ski: I'm Done Skiing, then the rating.

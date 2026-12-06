@@ -86,7 +86,7 @@ async function Pairs() {
   const groups = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me, busy);
 
   // Pairs waxed for a future ski and not skied yet (the owner looked for them
-  // here): today is their first day, made by Skiing on it today, not by a
+  // here): today is their first day, made by Skied today, not by a
   // later day. Only while that wax is still on the skis, and not when the
   // pair already has a session today.
   const waitingQ = supabase.from("wax_sessions").select("id, ski_id, waxed_at").eq("awaiting_ski", true).eq("status", "planned");

@@ -133,7 +133,7 @@ export function carryRefusal(
 /**
  * Whether a session made by picking a pair on Record on skis previously waxed
  * can still be undone: under way, not done skiing, and either a later day
- * (`carry_day`) or a wax job waxed for a future ski that "Skiing on it today"
+ * (`carry_day`) or a wax job waxed for a future ski that "Skied today"
  * started (waxed on an earlier day than its session, at least 12 hours before).
  */
 export function undoable(s: {
