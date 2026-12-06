@@ -7,7 +7,7 @@ const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 tex
 
 /**
  * The skier's own iron temperature for a shared wax the maker gives none for.
- * The wax-along and plans use it; the maker's own figure, where there is one,
+ * Plans use it; the maker's own figure, where there is one,
  * always comes first, so this box only appears when there is a gap.
  */
 export function IronTempForm({ yours, save }: { yours: number | null; save: (prev: WaxFormState, data: FormData) => Promise<WaxFormState> }) {
@@ -18,7 +18,7 @@ export function IronTempForm({ yours, save }: { yours: number | null; save: (pre
         <h2 className="font-semibold">Your iron temperature</h2>
         <p className="mt-1 text-sm text-muted">
           The maker doesn&apos;t publish one for this wax. Enter the temperature from the packaging or your own experience, and
-          plans and the wax-along will use it. Leave it blank for a wax that isn&apos;t ironed. Only you see it.
+          plans will use it. Leave it blank for a wax that isn&apos;t ironed. Only you see it.
         </p>
       </div>
       <form

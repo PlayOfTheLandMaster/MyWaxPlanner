@@ -15,11 +15,10 @@ const MAX = 30;
 export const pathOf = (url: string) => url.split(/[?#]/)[0] || "/";
 
 /**
- * Pages "back" never returns to: forms (new, edit, add, copy), and wax-along,
- * which is a mode of its session page with its own Close.
+ * Pages "back" never returns to: forms (new, edit, add, copy).
  */
 export function isFormPage(url: string): boolean {
-  return /\/(new|edit|add|wax|copy)$/.test(pathOf(url));
+  return /\/(new|edit|add|copy)$/.test(pathOf(url));
 }
 
 /** A session's own page, under either address. */

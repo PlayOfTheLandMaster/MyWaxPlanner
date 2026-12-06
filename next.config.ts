@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   // only back here. Location is for "Use my location" on Venues; nothing uses
   // the microphone. Scripts are not restricted here: Next's own inline scripts
   // would need a per-request nonce, a bigger change than this one.
+  // Wax-along was removed (the owner's call: the step-by-step list is enough);
+  // an old link or bookmark to it opens the session.
+  async redirects() {
+    return [{ source: "/session/:id/wax", destination: "/session/:id", permanent: false }];
+  },
   async headers() {
     return [
       {

@@ -241,6 +241,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   on old wax, not waxing. The chart breaks out of the page's `max-w-xl`
   column to the screen's width and scrolls sideways, Skier and Ski sticky.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
+- **No wax-along** (the owner's call): the one-step-per-screen mode, with
+  its timers, was removed; the **Wax · step by step** list is the way to
+  wax, and **I'm Done Waxing** is the blue main button under it. Do not bring
+  back a second way through the steps. `/session/[id]/wax` redirects to the
+  session in `next.config.ts`, for old links.
 - **The step-by-step Wax checklist shows only while waxing.** Once waxed, and
   on every later day on the same wax, it is gone (the owner's call).
 - **A session under way: Waxed … Undo, then I'm Done Skiing, right under the header card,
