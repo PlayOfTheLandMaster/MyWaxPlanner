@@ -302,12 +302,13 @@ export async function SessionView({
         </div>
       )}
 
-      {/* While rating, the waxes, Glide Finish and forecast folds are not shown
-          (the owner's call): they only took room, and History has them once rated. */}
+      {/* While skiing and rating, the waxes, Glide Finish and forecast folds are
+          not shown (the owner's call): they only took room, and History has them
+          once rated. While waxing they are the work in hand. */}
       {planned ? (
         <>
-          {stage !== "rate" && (
-          <details open={stage === "wax"} className="rounded-xl border border-line bg-surface">
+          {stage === "wax" && (
+          <details open className="rounded-xl border border-line bg-surface">
             <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
               {/* A recorded wax job has no plan: these are the waxes already on the skis. */}
               {expert || !s.plan ? (stage === "wax" ? "Your waxes" : "Waxes") : "The plan"}
@@ -407,7 +408,7 @@ export async function SessionView({
       )}
 
       {/* A plan's steps are shown as the checklist above; anything else written as finish notes is shown here. */}
-      {stage !== "rate" && (s.finish_tags.length > 0 || (s.finish_notes && !(planned && steps.length > 0))) && (
+      {stage !== "rate" && stage !== "ski" && (s.finish_tags.length > 0 || (s.finish_notes && !(planned && steps.length > 0))) && (
         // Always folded at first, under way or rated (the owner's call): one line until opened.
         <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Glide Finish</summary>
@@ -420,7 +421,7 @@ export async function SessionView({
 
       {/* Folded to one line: the forecast's snow and air temperatures; opens on
           the full forecast and, beside it, what was recorded on the day. */}
-      {stage !== "rate" && (s.actual || s.forecast) && (
+      {stage !== "rate" && stage !== "ski" && (s.actual || s.forecast) && (
         <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2">
             <span className="font-semibold">{s.forecast ? "Forecast at time of session" : "What you recorded on the day"}</span>
