@@ -99,6 +99,12 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   Chromium (`page.pdf`). A new edition gets a new filename (`public/` is not
   fingerprinted) and the links on Account change with it. Rewrite the
   security summary after a later audit; it states what was true on its date.
+- **The live password policy was not checked by the audit** (no tool here
+  reads it). `supabase/config.toml` says 6 characters, but that is the local
+  template, not the live project. The owner was given the steps
+  (**Supabase:** Authentication → Sign In / Providers → Email: 10 or more,
+  leaked-password refusal if the plan has it); the security summary lists it
+  as planned. Ask before assuming it was done.
 
 ## Migrations
 
@@ -266,7 +272,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   a per-wax figure; the catalogue keeps the cold end. The makers' sites
   (swixsport.com and www.swixsport.com, vauhti.fi and www.vauhti.fi, www.toko.ch,
   rexwax-usa.com, www.rexwax.cz, Skigo's www.skigo.se and shopen.skigo.se,
-  Holmenkol's www.holmenkol.com and Star's www.starskiwax.com) are
+  Holmenkol's www.holmenkol.com, Star's www.starskiwax.com and Maplus's
+  www.maplus.it) are
   on this coding environment's allowed hosts for checking a figure. A
   `user_snow_ranges` row may hold only an iron temperature (or only an
   old-snow range): the first table rule demanded a new-snow end and refused
@@ -288,6 +295,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Copy the brand's `temperature_basis` (Vauhti, Swix, Toko, Rex, Skigo, HWK, Masterwax and Star are air),
   leaving the snow range empty for an air brand; its printed range is what
   suggestions use.
+  **Maplus is the exception that fits the same columns** (`20261245000000`):
+  its page says which temperature it prints, snow (TEMPERATURA NEVE) for its
+  glide waxes and air (TEMPERATURA ARIA) for its Gripwax klisters and sticks.
+  The brand stays 'air'; a glide wax's range goes in `temp_*` (its snow
+  range) with `published_temp_*` empty, and a grip wax's in `published_temp_*`.
+  Do the same for any later brand that labels a range as snow.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo
