@@ -214,7 +214,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   wording; it was "Ski on skis already waxed", then "Record another ski on
   skis already waxed", then "Record on skis already waxed")
   to `/carry`, which lists every skier's pairs waxed in the last 10 days,
-  grouped by skier, to pick the pair (`carryGroups`; it replaced a link that
+  grouped by skier, to pick the pair (`carryGroups`; a pair with a session today in any state is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
   pairs); and a button on a finished session; later days shown apart in Insights (`rated` and `usage` skip
   them, `holdUp` shows them); no limit, but re-waxing suggested past day 5 or
@@ -231,6 +231,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
   Skiing, which leads to How did it go?. Do not add a second way to rate.
+- **Later days are numbered without gaps.** The next day is the highest
+  `carry_day` + 1, so deleting a middle day once left Day 1 then Day 3; the
+  trigger `wax_sessions_renumber_carry` (`20261246000000`) renumbers a wax
+  job's remaining days in date order after any delete.
 - **Once waxed, the waxes are fixed** on the session page (no Change, past
   tense). Corrections after skiing go through I changed something.
 - **Record a wax job's forecast is worked out on the server at Save**, for the

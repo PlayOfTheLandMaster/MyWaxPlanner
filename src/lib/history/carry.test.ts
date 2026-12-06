@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryGroups, carryPayload, nextDay, rewaxAdvised, rootOf, type CarryRow } from "./carry";
+import { carryGroups, carryPayload, nextDay, pairKey, rewaxAdvised, rootOf, type CarryRow } from "./carry";
 
 test("a later day always points at the original wax job", () => {
   assert.equal(rootOf({ id: "a", carried_from: null }), "a");
@@ -71,4 +71,16 @@ test("each pair's latest wax job, grouped by skier with the account holder first
   assert.deepEqual(groups.map((g) => g.name), ["Finn P.", "Anna E.", "Ben K."]);
   assert.deepEqual(groups[0].pairs.map((p) => [p.row.id, p.nextDay]), [["a2", 3]], "the newest day of the pair, and Carbonlite (today) left out");
   assert.equal(groups[1].pairs[0].rewax, true, "a rating of 2 suggests re-waxing");
+});
+
+test("a pair with an unrated session today is not offered again", () => {
+  const rows = [
+    row({ id: "a1", occurred_at: "2026-12-04T16:00:00Z" }),
+    row({ id: "a2", occurred_at: "2026-12-05T16:00:00Z", carried_from: "a1", carry_day: 2 }),
+    row({ id: "b", ski_id: "k2", ski_name: "Carbonlite", occurred_at: "2026-12-05T16:00:00Z" }),
+  ];
+  const isToday = (iso: string) => iso.startsWith("2026-12-06");
+  // Today's day 3 on Speedmax is planned, not rated: it is not among the (rated) rows.
+  const groups = carryGroups(rows, isToday, new Map([["a1", [2, 3]]]), "Finn P.", new Set([pairKey({ skier_id: null, ski_id: "k1" })]));
+  assert.deepEqual(groups[0].pairs.map((p) => p.row.id), ["b"]);
 });

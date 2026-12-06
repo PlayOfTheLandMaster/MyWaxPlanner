@@ -63,13 +63,20 @@ export type CarryRow = {
   carry_day: number | null;
 };
 
+/** One pair of one skier: the unit a later day carries on. */
+export function pairKey(r: { skier_id: string | null; ski_id: string | null }): string {
+  return `${r.skier_id ?? "me"}|${r.ski_id ?? "none"}`;
+}
+
 export type CarryPair = { row: CarryRow; nextDay: number; rewax: boolean };
 export type CarryGroup = { skierId: string | null; name: string; pairs: CarryPair[] };
 
 /**
  * Each pair's latest finished wax job from the window, grouped by skier: the
  * account holder first, then skiers A–Z, pairs A–Z ("Skis not chosen" last).
- * A pair last skied today is left out: today's session is still today's. The
+ * A pair last skied today is left out: today's session is still today's.
+ * `busyToday` holds the pairs (`pairKey`) with a session today in any state,
+ * rated or not, so a pair is not offered a second day 3 beside an unrated one. The
  * newest row of a pair may itself be a later day; it carries on from the same
  * original wax job. `daysOf` gives the days already skied on each original.
  */
@@ -78,15 +85,16 @@ export function carryGroups(
   isToday: (iso: string) => boolean,
   daysOf: Map<string, (number | null)[]>,
   me: string,
+  busyToday: Set<string> = new Set(),
 ): CarryGroup[] {
   const latest = new Map<string, CarryRow>();
   for (const r of [...rows].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))) {
-    const key = `${r.skier_id ?? "me"}|${r.ski_id ?? "none"}`;
+    const key = pairKey(r);
     if (!latest.has(key)) latest.set(key, r);
   }
   const groups = new Map<string, CarryGroup>();
   for (const r of latest.values()) {
-    if (isToday(r.occurred_at) || !r.waxes) continue;
+    if (isToday(r.occurred_at) || busyToday.has(pairKey(r)) || !r.waxes) continue;
     const next = nextDay(daysOf.get(rootOf(r)) ?? []);
     const key = r.skier_id ?? "me";
     const g = groups.get(key) ?? { skierId: r.skier_id, name: r.skier_id ? (r.skier_name ?? "A skier") : me, pairs: [] };

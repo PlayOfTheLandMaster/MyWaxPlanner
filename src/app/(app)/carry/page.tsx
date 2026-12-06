@@ -8,7 +8,7 @@ import { loadSnowCheck } from "@/lib/snow/load";
 import { recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
-import { CARRY_WINDOW_DAYS, carryGroups, rootOf, type CarryRow } from "@/lib/history/carry";
+import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, type CarryRow } from "@/lib/history/carry";
 import { LocalTime } from "@/components/local-time";
 import { carryOver } from "../history/actions";
 
@@ -65,7 +65,17 @@ async function Pairs() {
       daysOf.set(k, [...(daysOf.get(k) ?? []), d.carry_day as number | null]);
     }
   }
-  const groups = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me);
+  // Pairs with a session today in any state (an unrated day 3 included): not offered again.
+  const { data: recent } = await supabase
+    .from("wax_session_list")
+    .select("occurred_at, ski_id, skier_id")
+    .gte("occurred_at", new Date(Date.parse(`${today.day}T00:00:00Z`) - 86_400_000).toISOString());
+  const busy = new Set(
+    ((recent ?? []) as { occurred_at: string; ski_id: string | null; skier_id: string | null }[])
+      .filter((r) => dayIn(new Date(r.occurred_at), tz) === today.day)
+      .map(pairKey),
+  );
+  const groups = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me, busy);
 
   if (groups.length === 0) {
     return (
@@ -98,7 +108,7 @@ async function Pairs() {
                   >
                     <span className="flex w-full items-baseline justify-between gap-3">
                       <span className="min-w-0 truncate font-medium">{p.row.ski_name ?? "Skis not chosen"}</span>
-                      <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Day {p.nextDay}</span>
+                      <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day {p.nextDay}</span>
                     </span>
                     <span className="text-sm">{p.row.waxes}</span>
                     <span className="text-sm text-muted">
