@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BackLink } from "@/components/nav-trail";
+import { BackField, BackLink } from "@/components/nav-trail";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -48,6 +48,7 @@ async function Edit({ params }: { params: PageProps<"/wax-box/skis/[id]">["param
           Delete these skis
         </summary>
         <form action={deleteSki.bind(null, id, "edit")} className="flex flex-col gap-2 p-3 pt-0">
+          <BackField fallback="/wax-box/skis" />
           <p className="text-sm text-muted">
             Waxing sessions on these skis stay in your history; they just won&apos;t name a pair.
           </p>

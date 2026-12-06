@@ -240,6 +240,19 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   which only adds to Days skied and the last ratings: a later day is skiing
   on old wax, not waxing. The chart breaks out of the page's `max-w-xl`
   column to the screen's width and scrolls sideways, Skier and Ski sticky.
+  A skin ski's Grip layer 1 always reads **Skin** (the owner's call),
+  waxed or not; skin care and anything else on the grip zone follow it.
+- **A pair's length** (`skis.length_cm`, `20261247000000`, the owner's
+  request) is optional whole centimetres, 50 to 250, checked by `readSki`
+  and the table alike; a length typed in metres is refused, not guessed.
+  The box keeps the number keypad (`inputMode="numeric"`): a length is
+  never negative. It shows on the Skis list line and as a chart column.
+- **Saving or deleting a pair returns to the list as it was left**
+  (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
+  `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the
+  address (`?skier=`), so a fixed redirect to `/wax-box/skis` dropped it and
+  showed Today's skier instead (the owner's report). List or Chart is a
+  cookie and survived either way.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
 - **No wax-along** (the owner's call): the one-step-per-screen mode, with
   its timers, was removed; the **Wax · step by step** list is the way to
