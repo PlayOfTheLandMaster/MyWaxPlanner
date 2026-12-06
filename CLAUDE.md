@@ -213,8 +213,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   done, and reviewing it again is History's job. For the same reason the
   Rate stage shows no waxes, Glide Finish or forecast folds and no Copy to
   other skis (the owner's call): only the photos and How did it go?. The
-  Ski stage drops the same three folds too (the owner's call); they show
-  while waxing and once rated.
+  Ski stage drops the same three folds and Copy to other skis too (the
+  owner's call); they show while waxing and once rated.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
@@ -273,7 +273,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **The step-by-step Wax checklist shows only while waxing.** Once waxed, and
   on every later day on the same wax, it is gone (the owner's call).
 - **A session under way: Waxed … Undo, then I'm Done Skiing, right under the header card,
-  and Copy to other skis below the forecast fold** (the owner's layout).
+  and Copy to other skis below the forecast fold** (the owner's layout;
+  since 6 December the folds and Copy show only while waxing).
   Wax the same way again is not offered on a session under way, only once
   rated: the wax has not been skied yet, so there is nothing to repeat.
   A guided waxer gets no Edit this record on a session under way (the owner's

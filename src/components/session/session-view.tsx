@@ -459,8 +459,8 @@ export async function SessionView({
 
       {/* A coach waxing a squad the same way: one session, copied to each pair.
           Here while the session is under way, below the forecast fold (the owner's call); once rated it sits beside Share a summary.
-          Not while rating (the owner's call): the rating screen is photos and How did it go? only. */}
-      {s.layers.length > 0 && stage !== "done" && stage !== "rate" && (
+          Only while waxing (the owner's call): not at Ski or Rate. */}
+      {s.layers.length > 0 && stage === "wax" && (
         <div className="self-start">
         <Link
           href={`/session/${s.id}/copy`}
