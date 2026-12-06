@@ -1,5 +1,6 @@
 import { Suspense, cache } from "react";
 import { SkierAvatar } from "@/components/skier-avatar";
+import { SkierPicker } from "@/components/skier-picker";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -112,19 +113,42 @@ async function Today() {
           <span aria-hidden className="text-link">→</span>
         </Link>
       )}
-      {/* Who is waxing, and in which mode. No picker on Today: the main
-          button names the skier, and the screen it opens (Plan a wax session,
-          Record a wax job) has the picker. The mode is the account holder's,
-          set in Account, so the pill leads there. */}
-      <p className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
-        {/* Who is being waxed for: their photo (or an outline) with the name under it. */}
-        <span className="text-muted">Waxing for</span>
-        <SkierAvatar
-          name={who.current ? who.current.name : who.me === FALLBACK ? "My skis" : who.me}
-          photo={who.current ? who.current.photo_url : who.mePhoto}
-          size="sm"
-          selected
-        />
+      {/* Who is waxing, and in which mode. Tapping the photo opens the
+          picker here (the owner's request), so changing skier never leaves
+          Today. The mode is the account holder's, set in Account, so the pill
+          leads there. */}
+      <div className="-mt-2 flex flex-wrap items-start gap-2 text-sm">
+        {who.skiers.length > 0 ? (
+          // Keyed on the picked skier, so the picker folds shut again once a pick lands.
+          <details key={who.key} className="group min-w-0 flex-1">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+              <span className="text-muted">Waxing for</span>
+              <span className="rounded-xl active:bg-tile">
+                <SkierAvatar
+                  name={who.current ? who.current.name : who.me === FALLBACK ? "My skis" : who.me}
+                  photo={who.current ? who.current.photo_url : who.mePhoto}
+                  size="sm"
+                  selected
+                />
+              </span>
+              <span className="text-link underline group-open:hidden">Change</span>
+              <span className="hidden text-link underline group-open:inline">Close</span>
+            </summary>
+            <div className="pt-2">
+              <SkierPicker skiers={who.skiers} current={who.key} me={who.me} mePhoto={who.mePhoto} />
+            </div>
+          </details>
+        ) : (
+          <span className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="text-muted">Waxing for</span>
+            <SkierAvatar
+              name={who.me === FALLBACK ? "My skis" : who.me}
+              photo={who.mePhoto}
+              size="sm"
+              selected
+            />
+          </span>
+        )}
         <Link
           href="/account"
           className="inline-flex min-h-11 items-center"
@@ -134,7 +158,7 @@ async function Today() {
             {expert ? "Expert mode" : "Guided mode"}
           </span>
         </Link>
-      </p>
+      </div>
 
       {/* The checklist covers the account's first pair; this is a skier
           picked later, with none of their own yet. */}
@@ -223,7 +247,7 @@ async function Today() {
               >
                 {who.current ? `Record a wax job for ${who.current.name}` : "Record a wax job"}
               </span>
-              <span className="text-sm text-muted">{RECORD_BLOCKED[blocked]}</span>
+              <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
             </div>
           ) : (
           <Link
@@ -233,35 +257,46 @@ async function Today() {
               {who.current ? `Record a wax job for ${who.current.name}` : "Record a wax job"}
             </Link>
           )}
-          <PlanLink venue={venue} className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
-            What would the app suggest?
-          </PlanLink>
+          {!blocked && (
+            <PlanLink venue={venue} className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
+              What would the app suggest?
+            </PlanLink>
+          )}
         </>
       ) : (
-        <>
+        // Waits for Today's Skiing Conditions, like Record (the owner's call):
+        // with them saved, the button opens the planner on the skis, and the
+        // planner's own conditions screen is never needed on the way in.
+        blocked ? (
+          <div className="flex flex-col items-center gap-1">
+            <span
+              aria-disabled
+              className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
+            >
+              {who.current ? `Start a wax session for ${who.current.name}` : "Start a wax session"}
+            </span>
+            <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
+          </div>
+        ) : (
           <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
             {who.current ? `Start a wax session for ${who.current.name}` : "Start a wax session"}
           </PlanLink>
-        </>
+        )
       )}
       <Suspense fallback={null}>
         <CarryLink day={today.day} />
       </Suspense>
-      {/* A guided waxer's way to record a wax job, below the two buttons (the owner's call). */}
-      {!expert &&
-        (blocked ? (
-          <p className="-mt-2 text-center text-sm text-muted">
-            To record a missing wax job,{" "}
-            {RECORD_BLOCKED[blocked].charAt(0).toLowerCase() + RECORD_BLOCKED[blocked].slice(1).replace(" on Today first.", " above first.")}
-          </p>
-        ) : (
-          <Link
-            href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
-            className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
-          >
-            Record a missing wax job
-          </Link>
-        ))}
+      {/* A guided waxer's way to record a wax job, below the two buttons (the
+          owner's call). Not shown while blocked: the line under Start a wax
+          session already says what comes first. */}
+      {!expert && !blocked && (
+        <Link
+          href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
+          className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
+        >
+          Record a missing wax job
+        </Link>
+      )}
     </>
   );
 }
