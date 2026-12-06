@@ -113,7 +113,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
           </h1>
           <p className="text-sm text-muted">
             For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and
-            tap Skiing on it today: it takes that day&apos;s location and conditions, and you rate it after skiing.
+            tap Skied today: it takes that day&apos;s location and conditions, and you rate it after skiing.
           </p>
         </div>
         <SkierBanner />
