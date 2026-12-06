@@ -67,6 +67,11 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   browser bundle and anyone can call Supabase's sign-up directly. A fresh
   project therefore refuses its own first sign-up until an address is inserted
   by hand (README, Set up).
+  **Nothing emails an invitation**: adding an address only allows it, and the
+  admin sends the link (Copy link on the Invitations card, `SIGN_UP_LINK`).
+  That link must keep the `www`: on 6 December 2026 mywaxplanner.com had no
+  DNS record, and a friend who typed it without `www` got "server can't be
+  found". The fix is the owner's, in Vercel → Settings → Domains.
 - **A signed-out visitor is sent to /login by `proxy.ts`, before anything
   renders** (the owner's request). The `(app)` layout's own check is not
   enough on its own: Next renders a layout and its page side by side, so the
@@ -459,6 +464,19 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   every screen needs its own way back.
 - The manifest and `/api/version` skip `proxy.ts`: a phone fetches the
   manifest with no session, and neither needs one.
+
+## Where the server runs
+
+- **The database is in Oregon (Supabase us-west-2), so the server runs in
+  Portland** (`vercel.json`, `"regions": ["pdx1"]`). Vercel's default was
+  Washington, D.C. (`iad1`, read off `x-vercel-id`), and every database call
+  crossed the continent: switching Today's location took 2.3 to 2.8 s on the
+  live site (6 December 2026, the test account), most of it in the server
+  action's re-render of Today. Keep the two together if either moves.
+- **A tap that waits on the server says so at once.** The location list's
+  rows (`VenueChoice`) fill their circle and say "Switching…" through
+  `useFormStatus`, as `ConfirmDelete` does; a row that looks untouched for two
+  seconds gets tapped again.
 
 ## Testing a change in a browser
 
