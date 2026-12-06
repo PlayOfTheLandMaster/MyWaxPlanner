@@ -119,6 +119,13 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{title}</span>
+                  {/* Which skis: one skier may ski classic in the morning and
+                      skate in the afternoon (the owner's point). A job not
+                      skied yet already names its pair in the title. */}
+                  <span className="block truncate text-sm">
+                    {TECHNIQUE_LABELS[r.technique]}
+                    {!r.awaiting_ski && r.ski_name ? ` · ${r.ski_name}` : ""}
+                  </span>
                   <span className="block text-sm text-muted">
                     {r.skier_name && <span className="font-medium text-ink">{r.skier_name} · </span>}
                     {r.awaiting_ski ? (
