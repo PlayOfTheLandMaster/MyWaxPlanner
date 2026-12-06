@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readSki } from "./input";
+import { capitalise, readSki } from "./input";
 
 const form = (fields: Record<string, string>) => {
   const f = new FormData();
@@ -60,4 +60,28 @@ test("length is whole centimetres between 50 and 250, and optional", () => {
   assert.equal(readSki(form({ name: "X", brand: "Fischer", technique: "skate" })).ski?.length_cm, null);
   assert.ok(readSki(form({ name: "X", brand: "Fischer", technique: "skate", length_cm: "1.86" })).error, "metres are refused");
   assert.ok(readSki(form({ name: "X", brand: "Fischer", technique: "skate", length_cm: "long" })).error);
+});
+
+test("every ski field starts with a capital letter, the rest as typed", () => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries({
+    name: "rock skis",
+    technique: "skate",
+    brand: "fischer",
+    model: "speedmax 3D",
+    base_material: "sintered",
+    grind: "LG1",
+    flex: "medium",
+    notes: "ëxtra cold days",
+  }))
+    f.set(k, v);
+  const { ski } = readSki(f);
+  assert.equal(ski?.name, "Rock skis");
+  assert.equal(ski?.brand, "Fischer");
+  assert.equal(ski?.model, "Speedmax 3D");
+  assert.equal(ski?.base_material, "Sintered");
+  assert.equal(ski?.grind, "LG1");
+  assert.equal(ski?.flex, "Medium");
+  assert.equal(ski?.notes, "Ëxtra cold days");
+  assert.equal(capitalise(null), null);
 });
