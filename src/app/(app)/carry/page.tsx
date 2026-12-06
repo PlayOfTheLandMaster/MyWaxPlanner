@@ -32,8 +32,8 @@ export default function CarryPage() {
       <div>
         <h1 className="text-2xl font-bold">Record on skis previously waxed</h1>
         <p className="text-sm text-muted">
-          Pick the pair you&apos;re skiing on today, not re-waxed. The app makes today&apos;s session on that wax, with today&apos;s conditions, to
-          ski and rate.
+          {/* The owner's wording. */}
+          Pick the pair you&apos;re skiing on today. The app applies today&apos;s conditions.
         </p>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
