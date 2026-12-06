@@ -228,6 +228,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
+- **The step-by-step Wax checklist shows only while waxing.** Once waxed, and
+  on every later day on the same wax, it is gone (the owner's call).
 - **A session under way: Waxed … Undo, then I'm Done Skiing, right under the header card,
   and Copy to other skis below the forecast fold** (the owner's layout).
   Wax the same way again is not offered on a session under way, only once
