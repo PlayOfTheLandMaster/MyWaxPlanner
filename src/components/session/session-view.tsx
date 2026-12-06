@@ -192,6 +192,20 @@ export async function SessionView({
       {/* Rating: the session's status sits with its title, not in the middle of the page. */}
       {stage === "rate" && s.done_at && doneLine}
 
+      {/* When the skis were waxed, with Undo, just above I'm Done Skiing (the
+          owner's call). Not on a later day (carry_day): nothing was waxed that
+          day, and its waxed_at is only when the day was made (the owner's
+          point); the header already says "not re-waxed". */}
+      {planned && stage !== "rate" && !s.carry_day && s.waxed_at && (
+        <form action={unfinishWaxing.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
+          <span>
+            Waxed <LocalTime iso={s.waxed_at} />
+          </span>
+          <button type="submit" className="min-h-11 px-2 text-link underline">
+            Undo
+          </button>
+        </form>
+      )}
       {/* "I'm Done Skiing": skied, rating later. Right under the header card
           (the owner's call), where the eye lands on opening a session being skied. Offered only at Ski, so
           there is one "done" button at a time and its name says which
@@ -301,19 +315,8 @@ export async function SessionView({
             </Link>
           )}
           {/* Outside the fold: it is what moves the session on to Ski (and offers Done). */}
-          {/* No "Waxed … Undo" on a later day (carry_day): nothing was waxed that
-              day, and its waxed_at is only when the day was made (the owner's
-              point); the header already says "not re-waxed". */}
-          {stage === "rate" || s.carry_day ? null : s.waxed_at ? (
-            <form action={unfinishWaxing.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
-              <span>
-                Waxed <LocalTime iso={s.waxed_at} />
-              </span>
-              <button type="submit" className="min-h-11 px-2 text-link underline">
-                Undo
-              </button>
-            </form>
-          ) : waxing ? (
+          {/* Waxed … Undo is above I'm Done Skiing, under the header card. */}
+          {stage !== "rate" && !s.waxed_at && waxing ? (
             <form action={finishWaxing.bind(null, s.id)}>
               {/* The same size as Start wax-along above: the two steps of waxing. */}
               <button

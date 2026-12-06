@@ -227,7 +227,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job filled in; once, at the top) and **Skied on this wax
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
-- **A session under way: I'm Done Skiing comes right under the header card,
+- **A session under way: Waxed … Undo, then I'm Done Skiing, right under the header card,
   and Copy to other skis below the forecast fold** (the owner's layout).
   Wax the same way again is not offered on a session under way, only once
   rated: the wax has not been skied yet, so there is nothing to repeat.
