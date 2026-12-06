@@ -38,8 +38,9 @@ async function Copy({ params }: { params: PageProps<"/session/[id]/copy">["param
         <BackLink fallback={`/session/${id}`}>✕ Cancel</BackLink>
         <h1 className="text-2xl font-bold">Copy to other skis</h1>
         <p className="text-sm text-muted">
-          Each pair you tick gets its own session with the same waxes and finish
-          {source.status === "planned" ? ", at the same time" : ", planned for now"}. Mark each done and rate it on its own.
+          {/* The owner's wording. */}
+          Each pair you select creates its own session with the same waxes and finish. You can then mark each done when complete, and
+          rate it on its own.
         </p>
       </div>
       {groups.length === 0 ? (
