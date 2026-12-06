@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
-import { copyPayload, copyTargets, pickedSkis } from "@/lib/history/copy";
+import { copiesWaxed, copyPayload, copyTargets, pickedSkis } from "@/lib/history/copy";
 import { loadCopy } from "./load";
 
 export type CopyState = { error?: string };
@@ -25,7 +25,11 @@ export async function copySession(id: string, _prev: CopyState, form: FormData):
   let made = 0;
   for (const skiId of picked) {
     const p = copyPayload(source, skiId, now);
-    const { error } = await supabase.rpc("save_wax_session", { p_id: null, p_session: p.session, p_actual: null, p_layers: p.layers });
+    const { data: newId, error } = await supabase.rpc("save_wax_session", { p_id: null, p_session: p.session, p_actual: null, p_layers: p.layers });
+    // Waxed with the original: each copy is ready to ski (copiesWaxed).
+    if (!error && newId && copiesWaxed(source)) {
+      await supabase.from("wax_sessions").update({ waxed_at: now.toISOString() }).eq("id", newId as string);
+    }
     if (error) {
       return {
         error:

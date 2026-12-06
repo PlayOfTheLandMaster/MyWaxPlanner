@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { copyPayload, copyTargets, pickedSkis, type CopySource } from "./copy";
+import { copiesWaxed, copyPayload, copyTargets, pickedSkis, type CopySource } from "./copy";
 
 const skis = [
   { id: "mine-c", name: "Zero", technique: "classic", skier_id: null },
@@ -91,4 +91,10 @@ test("a finished session is copied for now, still unrated", () => {
   assert.equal(p.session.occurred_at, now.toISOString());
   assert.equal(p.session.status, "planned");
   assert.ok(!("glide_rating" in p.session));
+});
+
+test("copies are waxed only when copied from a session under way that is waxed", () => {
+  assert.equal(copiesWaxed({ status: "planned", waxed_at: "2026-12-06T16:00:00Z" }), true);
+  assert.equal(copiesWaxed({ status: "planned", waxed_at: null }), false);
+  assert.equal(copiesWaxed({ status: "completed", waxed_at: "2026-12-01T16:00:00Z" }), false);
 });

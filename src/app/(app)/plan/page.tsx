@@ -51,7 +51,7 @@ async function Copied({ searchParams }: { searchParams: PageProps<"/plan">["sear
   if (!Number.isInteger(n) || n < 1) return null;
   return (
     <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-      Copied to {n} {n === 1 ? "pair" : "pairs"}. Each is under Current sessions: mark it done and rate it on its own.
+      Copied to {n} {n === 1 ? "pair" : "pairs"}. Each is under Current sessions, to ski and rate on its own.
     </p>
   );
 }

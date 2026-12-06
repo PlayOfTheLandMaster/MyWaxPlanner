@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { BackLink } from "@/components/nav-trail";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
-import { copyTargets } from "@/lib/history/copy";
+import { copiesWaxed, copyTargets } from "@/lib/history/copy";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { loadCopy } from "./load";
 import { copySession } from "./actions";
@@ -38,9 +38,10 @@ async function Copy({ params }: { params: PageProps<"/session/[id]/copy">["param
         <BackLink fallback={`/session/${id}`}>✕ Cancel</BackLink>
         <h1 className="text-2xl font-bold">Copy to other skis</h1>
         <p className="text-sm text-muted">
-          {/* The owner's wording. */}
-          Each pair you select creates its own session with the same waxes and finish. You can then mark each done when complete, and
-          rate it on its own.
+          {/* The owner's wording, saying what each copy's next step really is. */}
+          {copiesWaxed(source)
+            ? "Each pair you select creates its own session with the same waxes and finish, ready to ski. After skiing, tap Done Skiing on each one, then rate it on its own."
+            : "Each pair you select creates its own session with the same waxes and finish, to wax. Tap I'm Done Waxing on each once it is waxed; after skiing, tap Done Skiing, then rate it on its own."}
         </p>
       </div>
       {groups.length === 0 ? (
