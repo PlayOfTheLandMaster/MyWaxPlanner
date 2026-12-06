@@ -192,18 +192,23 @@ export async function SessionView({
       {/* Rating: the session's status sits with its title, not in the middle of the page. */}
       {stage === "rate" && s.done_at && doneLine}
 
-      {/* A coach waxing a squad the same way: one session, copied to each pair.
-          Here while the session is under way; once rated it sits beside Share a summary. */}
-      {s.layers.length > 0 && stage !== "done" && (
-        <div className="self-start">
-        <Link
-          href={`/session/${s.id}/copy`}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
-        >
-          <span aria-hidden>⧉</span> Copy to other skis
-        </Link>
-        </div>
-      )}
+      {/* "I'm Done Skiing": skied, rating later. Right under the header card
+          (the owner's call), where the eye lands on opening a session being skied. Offered only at Ski, so
+          there is one "done" button at a time and its name says which
+          step it finishes; while waxing it would read as a second "Done
+          waxing". A coach with a dozen pairs uses Done Skiing on the
+          Session tab's list instead. */}
+      {!planned ? null : s.done_at ? (
+        stage === "rate" ? null : doneLine
+      ) : stage === "ski" ? (
+        <form action={markDone.bind(null, s.id, "session")} className={card}>
+          <p className="text-sm text-muted">Finished? Mark it done and rate it later; it waits under Unrated sessions.</p>
+          <button type="submit" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
+            I&apos;m Done Skiing
+          </button>
+        </form>
+      ) : null}
+
 
       {/* The two ways on from a finished session, worded by the one difference
           the owner found unclear: re-waxing or not. A line under each says what
@@ -317,21 +322,6 @@ export async function SessionView({
             </form>
           ) : null}
 
-          {/* "I'm Done Skiing": skied, rating later. Offered only at Ski, so
-              there is one "done" button at a time and its name says which
-              step it finishes; while waxing it would read as a second "Done
-              waxing". A coach with a dozen pairs uses Done Skiing on the
-              Session tab's list instead. */}
-          {s.done_at ? (
-            stage === "rate" ? null : doneLine
-          ) : stage === "ski" ? (
-            <form action={markDone.bind(null, s.id, "session")} className={card}>
-              <p className="text-sm text-muted">Finished? Mark it done and rate it later; it waits under Unrated sessions.</p>
-              <button type="submit" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
-                I&apos;m Done Skiing
-              </button>
-            </form>
-          ) : null}
 
           {/* No "Back already? Rate it" fold here (the owner's call): it repeated
               the rating that I'm Done Skiing leads to. Rating is the Rate stage. */}
@@ -430,6 +420,19 @@ export async function SessionView({
             )}
           </section>
         </details>
+      )}
+
+      {/* A coach waxing a squad the same way: one session, copied to each pair.
+          Here while the session is under way, below the forecast fold (the owner's call); once rated it sits beside Share a summary. */}
+      {s.layers.length > 0 && stage !== "done" && (
+        <div className="self-start">
+        <Link
+          href={`/session/${s.id}/copy`}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+        >
+          <span aria-hidden>⧉</span> Copy to other skis
+        </Link>
+        </div>
       )}
 
       <Photos

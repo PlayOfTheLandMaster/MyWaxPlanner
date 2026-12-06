@@ -227,6 +227,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Record a wax job filled in; once, at the top) and **Skied on this wax
   again, not re-waxed** (hidden on a session from today), each with a line
   saying what happens.
+- **A session under way: I'm Done Skiing comes right under the header card,
+  and Copy to other skis below the forecast fold** (the owner's layout).
 - **Rating has one way in: the Rate stage.** A session page once also had
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
