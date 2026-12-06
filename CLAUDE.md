@@ -502,6 +502,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   or markdown. The third tab, Glossary, is neither: it is written in the code
   (`lib/learn/glossary.ts`), the same for everyone, with no table and nothing
   to edit on screen; terms are added there by a change, as they come up.
+- **Video topics: change the label, never the key.** `TOPIC_LABELS` is what
+  people read ("Grip" for `grip_hardwax`, the owner's word); the keys are in
+  the database's check and every saved video, and a test keeps the two lists
+  equal.
 - **The how-to guide is `src/lib/learn/how-to.ts`**, and the shareable Claude
   Docs copy (artifact L54pdhQXd8XPcuqfVHq2Kh) is edited by hand to match.
   Update both when a screen changes.
