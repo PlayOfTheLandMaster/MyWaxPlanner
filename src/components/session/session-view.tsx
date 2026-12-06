@@ -463,7 +463,10 @@ export async function SessionView({
       {/* Edit this record at the foot. Wax the same way again is only on a
           finished session, at the top: on one under way the wax is not yet
           skied, so there is nothing to repeat (the owner's call). */}
-      {stage !== "rate" && (
+      {/* Not for a guided waxer while the session is under way (the owner's
+          call): the full form reads as expert mode, and the waxes are fixed once
+          waxed; a correction after skiing is I changed something, when rating. */}
+      {stage !== "rate" && !(planned && !expert) && (
         <div className="grid gap-2">
           <Link
             href={`/history/${id}/edit`}
