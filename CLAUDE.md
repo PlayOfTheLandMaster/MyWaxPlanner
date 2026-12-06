@@ -67,6 +67,11 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   browser bundle and anyone can call Supabase's sign-up directly. A fresh
   project therefore refuses its own first sign-up until an address is inserted
   by hand (README, Set up).
+  **Nothing emails an invitation**: adding an address only allows it, and the
+  admin sends the link (Copy link on the Invitations card, `SIGN_UP_LINK`).
+  That link must keep the `www`: on 6 December 2026 mywaxplanner.com had no
+  DNS record, and a friend who typed it without `www` got "server can't be
+  found". The fix is the owner's, in Vercel → Settings → Domains.
 - **A signed-out visitor is sent to /login by `proxy.ts`, before anything
   renders** (the owner's request). The `(app)` layout's own check is not
   enough on its own: Next renders a layout and its page side by side, so the
