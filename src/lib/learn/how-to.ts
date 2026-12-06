@@ -30,9 +30,9 @@ export const GUIDE: GuideSection[] = [
   },
   {
     id: "plan",
-    title: "Start a wax session (the app suggests)",
+    title: "Start a new wax session (the app suggests)",
     steps: [
-      "On Today, tap Start a wax session.",
+      "On Today, tap Start a new wax session.",
       "You go straight to choosing your skis, with Today's location and snow (save Today's Skiing Conditions first: the button waits for them). ← Change conditions, on the skis screen, lets you adjust where, when and the snow for this session.",
       "Choose the pair of skis (or Classic or Skate, for skis not in your list), Recreational or Race and the glide wax type, then tap RECOMMEND. It stays greyed until every choice is made, and the line under it says what is left.",
       "Read the plan: the waxes from your box and why. Your choices fold into one line above it; tap Change to adjust them and RECOMMEND again. Tap Use this plan to save it.",

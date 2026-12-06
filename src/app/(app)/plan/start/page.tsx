@@ -24,7 +24,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 /**
  * Plan a wax session: where and when, the weather and the snow, then the
  * app's suggestion. Every wax session starts on Today, so this page is opened
- * only from there (Start a wax session, or What would the app suggest? for an
+ * only from there (Start a new wax session, or What would the app suggest? for an
  * expert); the Sessions tab lists sessions already under way.
  */
 export default function PlanStartPage({ searchParams }: PageProps<"/plan/start">) {

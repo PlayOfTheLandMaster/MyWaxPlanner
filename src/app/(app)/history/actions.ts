@@ -82,7 +82,8 @@ export async function saveSession(
   const { data, error: saveError } = await supabase.rpc("save_wax_session", {
     p_id: id,
     p_session: session,
-    p_actual: payload.actual,
+    // A future ski has no day yet, so no actual conditions (the form hides them too).
+    p_actual: later ? null : payload.actual,
     p_layers: payload.layers,
   });
   if (saveError) {

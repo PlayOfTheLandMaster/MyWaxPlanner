@@ -274,13 +274,13 @@ async function Today() {
               aria-disabled
               className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
             >
-              {who.current ? `Start a wax session for ${who.current.name}` : "Start a wax session"}
+              {who.current ? `Start a new wax session for ${who.current.name}` : "Start a new wax session"}
             </span>
             <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
           </div>
         ) : (
           <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
-            {who.current ? `Start a wax session for ${who.current.name}` : "Start a wax session"}
+            {who.current ? `Start a new wax session for ${who.current.name}` : "Start a new wax session"}
           </PlanLink>
         )
       )}
@@ -347,7 +347,7 @@ async function CarryLink({ day }: { day: string }) {
 const nextTwoHours = cache((venue: VenueRow) => forecastFor(venue, { hours: 2 }));
 
 /**
- * Start a wax session (or What would the app suggest?). With Today's Skiing
+ * Start a new wax session (or What would the app suggest?). With Today's Skiing
  * Conditions saved for this venue and day, it opens the planner straight on
  * the skis with those conditions (the owner's call: the planner's first screen
  * only repeated this page). Otherwise, the planner's first screen. Built here,
