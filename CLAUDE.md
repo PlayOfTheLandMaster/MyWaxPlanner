@@ -229,6 +229,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   saying what happens.
 - **A session under way: I'm Done Skiing comes right under the header card,
   and Copy to other skis below the forecast fold** (the owner's layout).
+  Wax the same way again is not offered on a session under way, only once
+  rated: the wax has not been skied yet, so there is nothing to repeat.
 - **Rating has one way in: the Rate stage.** A session page once also had
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done

@@ -454,24 +454,17 @@ export async function SessionView({
 
       {/* The two ways on from a past session, filled in the accent so they
           stand out from the cards above (the owner's choice). */}
-      {/* Edit this record at the foot. Wax the same way again is offered once:
-          at the top for a finished session (it used to be in both places). */}
+      {/* Edit this record at the foot. Wax the same way again is only on a
+          finished session, at the top: on one under way the wax is not yet
+          skied, so there is nothing to repeat (the owner's call). */}
       {stage !== "rate" && (
-        <div className={`grid gap-2 ${stage === "done" ? "grid-cols-1" : "grid-cols-2"}`}>
+        <div className="grid gap-2">
           <Link
             href={`/history/${id}/edit`}
             className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"
           >
             Edit this record
           </Link>
-          {stage !== "done" && (
-            <Link
-              href={`/history/new?record=1&from=${id}`}
-              className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"
-            >
-              Wax the same way again
-            </Link>
-          )}
         </div>
       )}
 
