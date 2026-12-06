@@ -184,6 +184,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   type. So Account's usual mode (`default_mode`) no longer pre-selects the
   planner. `SkiFields` holds all of them and the button, disabled with "Choose
   … first." naming what is left; the page's `ready` is the second line.
+  **After RECOMMEND the choices fold into one line** above the results (ski
+  or technique, grip, mode, glide wax), with Change to reopen them (the
+  owner's call: the results were below the form, off the screen).
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
