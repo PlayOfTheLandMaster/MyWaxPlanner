@@ -69,7 +69,7 @@ export async function SessionView({
 }) {
   const supabase = await createClient();
   const [s, user, who] = await Promise.all([loadSession(supabase, id), currentUser(), loadSkierContext()]);
-  // An expert records their own waxes: no wax-along, no step-by-step list.
+  // An expert records their own waxes: no step-by-step list.
   const expert = isExpert(who.style);
   if (!s || !user) notFound();
 
@@ -311,8 +311,8 @@ export async function SessionView({
             </div>
           </details>
 
-          {/* Folded by default, just above Start wax-along, which is the way in;
-              the full list is here when wanted. An expert has neither. */}
+          {/* The step-by-step list, folded by default. An expert has none.
+              (Wax-along, a step per screen, was removed: the owner found this list enough.) */}
           {/* Gone once rating: the waxing is long done, and the page leads to How did it go?. */}
           {/* Only while waxing: once waxed (Ski, Rate, or a later day on the
               same wax) the checklist is done and only took room (the owner's call). */}
@@ -326,22 +326,14 @@ export async function SessionView({
               </div>
             </details>
           )}
-          {!expert && steps.length > 0 && waxing && !s.waxed_at && (
-            <Link
-              href={`/session/${s.id}/wax`}
-              className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
-            >
-              {s.wax_steps_done.length > 0 ? "Carry on waxing along" : "Start wax-along"}
-            </Link>
-          )}
           {/* Outside the fold: it is what moves the session on to Ski (and offers Done). */}
           {/* Waxed … Undo is above I'm Done Skiing, under the header card. */}
           {stage !== "rate" && !s.waxed_at && waxing ? (
             <form action={finishWaxing.bind(null, s.id)}>
-              {/* The same size as Start wax-along above: the two steps of waxing. */}
+              {/* Blue, the page's main button while waxing (the owner's call). */}
               <button
                 type="submit"
-                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-surface px-4 text-lg font-bold active:bg-tile"
+                className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
               >
                 I&apos;m Done Waxing
               </button>

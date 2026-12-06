@@ -227,7 +227,7 @@ async function removeEmptyRange(supabase: SupabaseClient, productId: string) {
 
 /**
  * Saves the skier's own iron temperature for a shared wax the maker gives
- * none for (user_snow_ranges.iron_temp_c). Plans and the wax-along use it.
+ * none for (user_snow_ranges.iron_temp_c). Plans use it.
  * Blank clears it. The snow range in the same row is left as it was.
  */
 export async function saveIronTemp(productId: string, _prev: WaxFormState, formData: FormData): Promise<WaxFormState> {

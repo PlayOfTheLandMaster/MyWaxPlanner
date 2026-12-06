@@ -28,7 +28,7 @@ async function Edit({ params }: { params: PageProps<"/wax-box/skis/[id]">["param
   const { skiers, me } = await loadSkierContext();
   const { data, error } = await supabase
     .from("skis")
-    .select("name, skier_id, technique, category, brand, model, base_material, grind, flex, grip_zone_cm, notes")
+    .select("name, skier_id, technique, category, brand, model, base_material, grind, flex, grip_zone_cm, length_cm, notes")
     .eq("id", id)
     .maybeSingle();
   // 22P02: not a uuid, which is just another way of not being found.

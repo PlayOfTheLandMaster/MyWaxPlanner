@@ -311,7 +311,7 @@ export function WaxForm({
         )}
       </fieldset>
 
-      {/* Out of More details: it is on the packaging and the wax-along needs it (the owner's call). */}
+      {/* Out of More details: it is on the packaging and the waxing steps use it (the owner's call). */}
       <label className={label}>
         Iron temperature, °C
         <input

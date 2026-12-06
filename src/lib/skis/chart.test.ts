@@ -39,3 +39,15 @@ test("saved columns keep only known ones, in chart order", () => {
   assert.deepEqual(readColumns("junk"), FIRST_COLUMNS);
   assert.deepEqual(readColumns([]), FIRST_COLUMNS);
 });
+
+test("a skin ski's first grip layer is Skin, waxed or not", () => {
+  const ski = { id: "s", name: "Skins", technique: "Classic", gripType: "Skin", maker: null, grind: null, skin: true };
+  const never = chartRow({ ski, skier: "Anna E.", job: null });
+  assert.equal(never.cells.grip1?.text, "Skin");
+  assert.equal(never.cells.grip2, null);
+  const job = { waxedAt: "2026-12-04T15:38:00Z", venue: null, days: 1, glideRating: null, gripRating: null, snowTempC: null,
+    layers: [{ zone: "grip" as const, position: 1, wax: "Swix Skin Boost" }] };
+  const waxed = chartRow({ ski, skier: "Anna E.", job });
+  assert.deepEqual([waxed.cells.grip1?.text, waxed.cells.grip2?.text], ["Skin", "Swix Skin Boost"]);
+  assert.equal(chartRow({ ski: { ...ski, skin: false }, skier: "Anna E.", job: null }).cells.grip1, null);
+});

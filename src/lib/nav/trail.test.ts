@@ -63,12 +63,6 @@ test("labels for the newer pages", () => {
   assert.equal(backLabel("/plan/draft?c=x"), "Plan");
 });
 
-test("wax-along is never a place to go back to", () => {
-  const s = "/session/00000000-0000-0000-0000-000000000001";
-  assert.ok(isFormPage(`${s}/wax`));
-  assert.equal(previous(["/plan", s, `${s}/wax`, `${s}/share`], `${s}/share`), s);
-});
-
 test("after Use this plan, back from the session skips the plan step", () => {
   const s = "/session/00000000-0000-0000-0000-000000000001?saved=plan";
   assert.equal(previous(["/", "/plan", "/plan/draft?c=x&go=1", s], s), "/plan");

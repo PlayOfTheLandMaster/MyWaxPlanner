@@ -173,6 +173,13 @@ export function SkiForm({
         </label>
       </div>
 
+      {/* The owner's request. Never negative, so the number keypad is fine here. */}
+      <label className={label}>
+        Length, cm
+        <input name="length_cm" inputMode="numeric" defaultValue={initial?.length_cm ?? ""} className={field} />
+        <span className="text-xs font-normal text-muted">As printed on the ski, for example 192.</span>
+      </label>
+
       <label className={label}>
         Base material
         <input

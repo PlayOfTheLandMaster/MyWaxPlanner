@@ -108,10 +108,6 @@ const WORDS: Term[] = [
     term: "Iron temperature",
     text: "The heat to iron a block wax in at. Too hot can burn the base; too cool and the wax doesn't soak in. The app uses the maker's figure, or your own where the maker gives none.",
   },
-  {
-    term: "Wax-along",
-    text: "The app's step-by-step waxing mode: one step per screen, with timers for the waits.",
-  },
 ];
 
 // How? names are phrased for a step ("Applying klister"); in an A-to-Z list

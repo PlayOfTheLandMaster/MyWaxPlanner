@@ -6,7 +6,7 @@ import { StepHow } from "./step-how";
 
 /**
  * The plan's steps as a tick-off list. Ticks are saved on the session
- * (wax_steps_done), so the list, the wax-along mode and every device agree.
+ * (wax_steps_done), so the list and every device agree.
  * A tick shows at once and is saved behind it; if the save fails it is taken
  * back and the list says why, so it never claims a step is saved when it is not.
  */
