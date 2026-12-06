@@ -5,8 +5,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { SKI_CATEGORIES } from "@/lib/skis/input";
-import { MODES, MODE_LABELS } from "@/lib/history/vocab";
-import { buildRecommendation, draftConditions, loadConditions, loadDefaultMode, loadSkis, type PlanChoice } from "@/lib/recommend/load";
+import { buildRecommendation, draftConditions, loadConditions, loadSkis, type PlanChoice } from "@/lib/recommend/load";
 import { decodeDraft } from "@/lib/plan/draft";
 import { CATEGORY_TEXT, ROLE_TEXT, type Pick, type Recommendation } from "@/lib/recommend/engine";
 import { LocalTime } from "@/components/local-time";
@@ -20,10 +19,6 @@ import { StepHow } from "@/components/session/step-how";
 
 export const metadata: Metadata = { title: "Plan · My Wax Planner" };
 
-const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
-const label = "flex flex-col gap-1 text-sm font-medium";
-const choice =
-  "flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-tile has-[:checked]:font-semibold";
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? undefined;
 const deg = (n: number | null) => (n === null ? "–" : `${n > 0 ? "+" : ""}${n}`.replace("-", "−") + " °C");
 
@@ -59,10 +54,9 @@ async function Step({
   // "draft": conditions not saved yet, carried in the address (?c=) until
   // "Use this plan". Any other id is a plan saved before drafts existed.
   const draft = id === "draft" ? decodeDraft(one(p.c)) : null;
-  const [c, skis, defaultMode, who] = await Promise.all([
+  const [c, skis, who] = await Promise.all([
     id === "draft" ? (draft ? draftConditions(supabase, draft) : Promise.resolve(null)) : loadConditions(supabase, id),
     loadSkis(supabase),
-    loadDefaultMode(supabase),
     loadSkierContext(),
   ]);
   const skiers = who.skiers;
@@ -80,9 +74,21 @@ async function Step({
   const technique = ski?.technique ?? (one(p.technique) === "classic" ? "classic" : one(p.technique) === "skate" ? "skate" : null);
   const gripParam = one(p.grip);
   const gripType = ski ? ski.category : (SKI_CATEGORIES as readonly string[]).includes(gripParam ?? "") ? (gripParam as PlanChoice["gripType"]) : null;
-  const mode = one(p.mode) === "race" ? "race" : one(p.mode) === "recreational" ? "recreational" : defaultMode;
-  const family = FAMILIES.some(([k]) => k === one(p.family)) ? (one(p.family) as string) : "any";
-  const go = one(p.go) === "1" && technique !== null;
+  // Nothing is pre-filled (the owner's call): each is chosen on the screen.
+  const modeParam = one(p.mode) === "race" ? "race" : one(p.mode) === "recreational" ? "recreational" : null;
+  const familyParam = FAMILIES.some(([k]) => k === one(p.family)) ? (one(p.family) as string) : null;
+  // Used only once ready, when both were chosen.
+  const mode = modeParam ?? "recreational";
+  const family = familyParam ?? "any";
+  // The button waits for every choice; this is the second line, for a submit that skips it.
+  const pairsFor = skis.filter((k) => (owner === "me" ? k.skier_id === null : k.skier_id === owner));
+  const ready =
+    technique !== null &&
+    modeParam !== null &&
+    familyParam !== null &&
+    (ski !== null || (owner === "other" || pairsFor.length === 0)) &&
+    (technique !== "classic" || gripType !== null);
+  const go = one(p.go) === "1" && ready;
 
   const built = go
     ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski })
@@ -118,7 +124,7 @@ async function Step({
         </p>
       </section>
 
-      <form method="get" className="group flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
+      <form method="get" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
         <input type="hidden" name="go" value="1" />
         {draft && <input type="hidden" name="c" value={one(p.c)} />}
         <SkiFields
@@ -128,35 +134,12 @@ async function Step({
           initialSki={ski?.id ?? ""}
           initialOwner={owner}
           initialTechnique={technique}
-          initialGrip={gripType ?? "waxable"}
+          initialGrip={gripType ?? ""}
+          initialMode={modeParam ?? ""}
+          initialFamily={familyParam ?? ""}
+          families={FAMILIES}
         />
-        <div className="grid grid-cols-2 gap-2">
-          {MODES.map((m) => (
-            <label key={m} className={choice}>
-              <input type="radio" name="mode" value={m} defaultChecked={mode === m} className="sr-only" />
-              {MODE_LABELS[m]}
-            </label>
-          ))}
-        </div>
-        <label className={label}>
-          Glide wax type
-          <select name="family" defaultValue={family} className={field}>
-            {FAMILIES.map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-        {/* Dimmed and untappable until a pair or Classic or Skate is chosen (the owner's call). */}
-        <button
-          type="submit"
-          className="pointer-events-none min-h-12 rounded-lg bg-accent px-4 text-lg font-bold tracking-wide text-on-accent opacity-50 active:opacity-70 group-has-[[data-plan-ready]]:pointer-events-auto group-has-[[data-plan-ready]]:opacity-100"
-        >
-          RECOMMEND
-        </button>
-        <p className="-mt-2 text-center text-sm text-muted group-has-[[data-plan-ready]]:hidden">Choose Classic or Skate first.</p>
-        {one(p.go) === "1" && technique === null && <p className="text-sm text-danger">Choose a pair of skis, or classic or skate.</p>}
+        {one(p.go) === "1" && !ready && <p className="text-sm text-danger">Choose everything above, then RECOMMEND.</p>}
       </form>
 
       {built && (

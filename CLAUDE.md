@@ -177,11 +177,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Today's "Waxing for" photo opens the skier picker in place** (the
   owner's request): a `<details>` keyed on the picked skier, as in
   `SkierBanner`, so it folds shut once a pick lands.
-- **RECOMMEND is dimmed until a pair or Classic or Skate is chosen.** The
-  choice lives in `SkiFields` (client) and the button in the server form, so
-  `SkiFields` renders a hidden `data-plan-ready` marker and the button uses
-  `group-has-[[data-plan-ready]]:` (checked in Chromium). The server's own
-  "Choose a pair of skis, or classic or skate." stays as the second line.
+- **RECOMMEND waits for every choice on the skis screen, and nothing is
+  pre-filled** (the owner's call): a pair of skis when the skier has any
+  (Classic or Skate stands in only when there is no pair to pick, or for
+  "Other"), the grip type for classic, Recreational or Race and the glide wax
+  type. So Account's usual mode (`default_mode`) no longer pre-selects the
+  planner. `SkiFields` holds all of them and the button, disabled with "Choose
+  … first." naming what is left; the page's `ready` is the second line.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`

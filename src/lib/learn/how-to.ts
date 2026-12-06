@@ -33,7 +33,7 @@ export const GUIDE: GuideSection[] = [
     steps: [
       "On Today, tap Start a wax session.",
       "You go straight to choosing your skis, with Today's location and snow (save Today's Skiing Conditions first: the button waits for them). ← Change conditions, on the skis screen, lets you adjust where, when and the snow for this session.",
-      "Choose the skis (or Classic or Skate) and the kind of session, then tap RECOMMEND; it stays greyed until one is chosen.",
+      "Choose the pair of skis (or Classic or Skate, for skis not in your list), Recreational or Race and the glide wax type, then tap RECOMMEND. It stays greyed until every choice is made, and the line under it says what is left.",
       "Read the plan: the waxes from your box and why. Tap Use this plan to save it.",
       "Wax with Start wax-along (one step per screen, with timers), then tap I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
       "After skiing, tap I'm Done Skiing. Rate it now or later.",
