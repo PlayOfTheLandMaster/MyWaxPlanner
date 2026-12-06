@@ -149,6 +149,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   last link on Today, below Start a new wax session, Record on skis previously
   waxed and Wax for a future ski (the owner's wording and place; it was
   "Already waxed? Record a wax job", under the main button, and stays last).
+  An expert's **What would the app suggest?** is likewise the last link on
+  Today, below Wax for a future ski (the owner's call; it was under the main
+  button).
   **Today's buttons never add the skier's name** (the owner's call; they
   read "Start a new wax session for Anna E." and the like until 6
   December): the "Waxing for" photo above them already says whose skis.

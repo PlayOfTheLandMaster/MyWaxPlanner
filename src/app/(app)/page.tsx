@@ -237,7 +237,7 @@ async function Today() {
       {/* At the bottom: location, weather and the snow are set first, then the wax. */}
       {expert ? (
         // An expert picks their own waxes: the main button records them, and
-        // the app's suggestion stays one tap away underneath.
+        // the app's suggestion is the last link on the page.
         <>
           {blocked ? (
             // Shown, but not yet a link: the line under it says what comes first.
@@ -257,11 +257,6 @@ async function Today() {
             >
               Record a wax job
             </Link>
-          )}
-          {!blocked && (
-            <PlanLink venue={venue} className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
-              What would the app suggest?
-            </PlanLink>
           )}
         </>
       ) : (
@@ -308,6 +303,13 @@ async function Today() {
         >
           Record a missing wax job
         </Link>
+      )}
+      {/* An expert's way to the app's suggestion, the last thing on Today
+          (the owner's call), as Record a missing wax job is a guided waxer's. */}
+      {expert && !blocked && (
+        <PlanLink venue={venue} className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
+          What would the app suggest?
+        </PlanLink>
       )}
     </>
   );
