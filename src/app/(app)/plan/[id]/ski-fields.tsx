@@ -65,6 +65,8 @@ export function SkiFields({
 
   return (
     <>
+      {/* RECOMMEND waits for a pair or a technique: the form's button reads this marker (group-has). */}
+      {(ski || technique) && <span data-plan-ready hidden />}
       {skiers.length > 0 && (
         <label className={label}>
           Whose skis
