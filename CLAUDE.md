@@ -191,6 +191,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   **After RECOMMEND the choices fold into one line** above the results (ski
   or technique, grip, mode, glide wax), with Change to reopen them (the
   owner's call: the results were below the form, off the screen).
+- **A session card names its technique and pair** (Sessions tab,
+  `continue-list.tsx`; History's cards already did): a skier may ski classic
+  in the morning and skate in the afternoon at one venue, and the two cards
+  looked the same (the owner's point). A new list of sessions does the same.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
   behaviour. Null means not chosen and behaves as guided.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
