@@ -298,6 +298,14 @@ async function Today() {
           Record a missing wax job
         </Link>
       )}
+      {/* Waxed now for a day not known yet (the owner's request): no location
+          or conditions needed, so never greyed. */}
+      <Link
+        href="/history/new?record=1&later=1"
+        className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
+      >
+        Record a wax job not skied yet
+      </Link>
     </>
   );
 }

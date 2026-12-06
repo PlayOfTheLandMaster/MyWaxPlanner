@@ -7,12 +7,15 @@ export type Stage = "wax" | "ski" | "rate" | "done";
 export const SKI_HOURS = 3;
 
 export function stageOf(
-  s: { status: "planned" | "completed"; occurred_at: string; waxed_at?: string | null; done_at?: string | null },
+  s: { status: "planned" | "completed"; occurred_at: string; waxed_at?: string | null; done_at?: string | null; awaiting_ski?: boolean | null },
   now: Date,
 ): Stage {
   if (s.status === "completed") return "done";
   // Marked "Done" (skied, not rated yet): rating is all that is left.
   if (s.done_at) return "rate";
+  // Waxed, not skied yet: its date is the waxing, so the clock says nothing
+  // about skiing; it stays at Ski until Skiing on it today gives it a day.
+  if (s.awaiting_ski) return "ski";
   const start = Date.parse(s.occurred_at);
   // Waxed already ("I'm Done Waxing"): next is skiing, even before the start time.
   if (Number.isNaN(start) || now.getTime() < start) return s.waxed_at ? "ski" : "wax";

@@ -57,8 +57,13 @@ export async function saveSession(
   // from the page: the person may have changed any of them since it opened.
   // Outside the forecast's range nothing is saved.
   const recorded = !id && formData.get("record") === "1";
-  let session: typeof payload.session & { forecast_conditions_id?: string } = payload.session;
-  if (recorded && payload.session.venue_id) {
+  // Waxed, not skied yet (the owner's request): the date is the waxing, and
+  // there is no venue or forecast until Skiing on it today gives it a day.
+  const later = recorded && formData.get("later") === "1";
+  let session: typeof payload.session & { forecast_conditions_id?: string } = later
+    ? { ...payload.session, venue_id: null, new_venue_name: null }
+    : payload.session;
+  if (recorded && !later && payload.session.venue_id) {
     const [{ window: w }, snowCheck] = await Promise.all([
       forecastAt(supabase, String(payload.session.venue_id), String(payload.session.occurred_at)),
       loadSnowCheck(supabase),
@@ -91,6 +96,14 @@ export async function saveSession(
   // session page offers I'm Done Skiing. It is listed on the Sessions tab,
   // where the person goes next, and rated later on its own page: the Record
   // form asks no rating (the owner's call).
+  if (later) {
+    await supabase
+      .from("wax_sessions")
+      .update({ waxed_at: payload.session.occurred_at, awaiting_ski: true })
+      .eq("id", data as string);
+    revalidatePath("/plan");
+    redirect("/plan?saved=later");
+  }
   if (recorded && payload.session.status === "planned") {
     await supabase.from("wax_sessions").update({ waxed_at: new Date().toISOString() }).eq("id", data as string);
     revalidatePath("/plan");
@@ -354,4 +367,37 @@ export async function recordForecast(venueId: string, at: string): Promise<Forec
   const { supabase } = await signedIn();
   if (!/^[0-9a-f-]{36}$/i.test(venueId) || Number.isNaN(Date.parse(at))) return { error: "Choose a venue and a time." };
   return forecastAt(supabase, venueId, at);
+}
+
+/**
+ * "Skiing on it today", on a wax job recorded as not skied yet: it takes
+ * today's venue, now as its time and that venue's forecast, with Today's
+ * Skiing Conditions, like Record a wax job; the waxing date (waxed_at) stays.
+ * Then it carries on as any session at Ski: I'm Done Skiing, then the rating.
+ */
+export async function skiOnItToday(sessionId: string) {
+  const { supabase, userId } = await signedIn();
+  const { data: s } = await supabase.from("wax_sessions").select("id, awaiting_ski").eq("id", sessionId).maybeSingle();
+  if (!s) redirect("/plan");
+  if (!s.awaiting_ski) redirect(`/session/${sessionId}`);
+  const [today, snowCheck] = await Promise.all([loadTodayVenue(supabase), loadSnowCheck(supabase)]);
+  // The button waits for these on the page too; this covers a stale page.
+  if (recordBlocker(today.id, snowCheck, today.day) || !today.id) redirect(`/session/${sessionId}`);
+  const now = new Date().toISOString();
+  const { window: w } = await forecastAt(supabase, today.id, now);
+  let forecastId: string | null = null;
+  if (w) {
+    const { data: row } = await supabase
+      .from("conditions")
+      .insert({ ...draftFromWindow(w, snowCheck), observed_at: now, user_id: userId, source: "forecast" })
+      .select("id")
+      .single();
+    forecastId = (row?.id as string | undefined) ?? null;
+  }
+  await supabase
+    .from("wax_sessions")
+    .update({ occurred_at: now, venue_id: today.id, forecast_conditions_id: forecastId, awaiting_ski: false })
+    .eq("id", sessionId);
+  revalidatePath("/plan");
+  redirect(`/session/${sessionId}`);
 }
