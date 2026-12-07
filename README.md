@@ -263,7 +263,7 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=
 | `src/lib/learn/` | Learn: the tabs, notes, videos, the in-app guide (`how-to.ts`) and the Glossary (`glossary.ts`) |
 | `src/lib/catalogue/` | The rules a wax must pass (shared by *Add a wax* and the CSV loader), the allowed values, and the words shown for them |
 | `scripts/seed-catalogue.mts` | The `npm run seed` command |
-| `src/app/icon.svg`, `scripts/make-icons.mjs` | The app icon, a white folder on the app's blue, drawn once. `node scripts/make-icons.mjs` makes every size from it: `src/app/apple-icon.png` (iPad and iPhone home screen), `public/icons/` (the install icons) and `src/app/favicon.ico` (the browser tab) |
+| `src/app/icon.svg`, `scripts/make-icons.mjs` | The app icon, a white wax drop holding a snowflake on the app's blue, drawn once. `node scripts/make-icons.mjs` makes every size from it: `src/app/apple-icon.png` (iPad and iPhone home screen), `public/icons/` (the install icons) and `src/app/favicon.ico` (the browser tab) |
 | `src/app/manifest.ts` | What a phone uses to install the app: its name ("Wax Planner" under the icon), the icons, full screen without the browser's bars, and the page colour for the splash screen. The Apple half (Add to Home Screen) is `appleWebApp` in `src/app/layout.tsx` |
 | `src/components/update-bar.tsx` | "A new version is ready" with **Reload**, shown above the tab bar once a newer version is live (it asks `/api/version` every few minutes and when the app comes back on screen) |
 | `.claude/skills/frontend-design/` | Anthropic's frontend-design skill (with its Apache 2.0 licence), copied unchanged from `anthropics/claude-plugins-official`, for coding sessions designing a screen. The app does not use it |
