@@ -250,7 +250,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   table is too easy to hit, so delete is on the session's page.
   **Filter is a checklist**: ticks in one group mean any of them (`.in()`,
   brands `.overlaps()`), the groups all apply; the snow range stays two
-  number boxes; Period and Whose skis are one-choice. A ticked group sends
+  number boxes; Period is one-choice. **Whose sessions is a row of photos
+  above Filter**, as on the Skis tab (the owner's request): Everyone, the
+  account holder, then each skier; none in the address means Today's skier.
+  It replaced the "Waxing for" banner and Filter's Whose skis, rides through
+  Apply Filter and Clear as a hidden `skier`, and is not counted in
+  Filter (n) (`activeCount` skips it). A ticked group sends
   one value each, so read the address with `getAll` (the export route once
   used `Object.fromEntries`, which keeps only the last).
   **No saved filters** (the owner's call): the screen and its actions are

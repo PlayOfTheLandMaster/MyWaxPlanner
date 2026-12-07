@@ -143,10 +143,10 @@ export function periodRange(
   return seasonRange(period === "season" ? seasonOf(now, startMonth) : period, startMonth);
 }
 
-/** How many filters are set, not counting the period and the sort. */
+/** How many filters are set, not counting the period, the sort, or whose sessions (picked in the photos above Filter). */
 export function activeCount(f: Filters): number {
   return Object.entries(f).filter(
-    ([k, v]) => k !== "period" && k !== "sort" && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
+    ([k, v]) => k !== "period" && k !== "sort" && k !== "skier" && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
   ).length;
 }
 

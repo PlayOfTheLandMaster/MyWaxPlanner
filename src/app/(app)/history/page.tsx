@@ -1,6 +1,6 @@
 import { BackLink } from "@/components/nav-trail";
 import { Suspense } from "react";
-import { SkierBanner } from "@/components/skier-banner";
+import { SkierAvatar } from "@/components/skier-avatar";
 import { loadSkierContext } from "@/lib/skiers/current";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -66,10 +66,9 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     who.seasonStart,
   ).limit(300);
 
-  const [list, skis, skiers, venues, brands] = await Promise.all([
+  const [list, skis, venues, brands] = await Promise.all([
     query,
     supabase.from("skis").select("id, name").order("name"),
-    supabase.from("skiers").select("id, name").order("name"),
     supabase.from("venues").select("id, name").order("name"),
     supabase.from("wax_session_list").select("brand_names"),
   ]);
@@ -92,15 +91,6 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const chips = (
     [
       f.technique.length > 0 && { field: "Technique", label: either(f.technique, (t) => TECHNIQUE_LABELS[t as "classic"]) },
-      f.skier && {
-        field: "Skier",
-        label:
-          f.skier === "me"
-            ? `${who.me}'s skis`
-            : f.skier === "all"
-              ? "Everyone's skis"
-              : `${(skiers.data ?? []).find((k) => k.id === f.skier)?.name ?? "Skier"}'s skis`,
-      },
       f.ski.length > 0 && { field: "Skis", label: either(f.ski, (id) => skiName.get(id) ?? "Skis") },
       f.venue.length > 0 && { field: "Venue", label: either(f.venue, (id) => venueName.get(id) ?? "Venue") },
       f.mode.length > 0 && { field: "Kind", label: either(f.mode, (m) => MODE_LABELS[m as "race"]) },
@@ -123,23 +113,14 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const periodLabel = (p: string) =>
     p === "season" ? "This season" : p === "30d" ? "Last 30 days" : p === "all" ? "All time" : `Season ${seasonLabel(p, who.seasonStart)}`;
 
-  // The card always says whose sessions and which skis, even when they come
-  // from the skier picked on Today rather than from the filter itself.
-  const skierName =
-    skier === undefined || skier === "all"
-      ? null
-      : skier === "me"
-        ? who.me
-        : ((skiers.data ?? []).find((k) => k.id === skier)?.name ?? null);
   const summaryRows = [
-    ...(chips.some((c) => c.field === "Skier") || !skierName ? [] : [{ field: "Skier", label: skierName }]),
     ...(chips.some((c) => c.field === "Skis") ? [] : [{ field: "Skis", label: "All pairs" }]),
     ...chips,
   ];
 
   // The list itself was read; a failed read of a filter's choices would show
   // empty tick lists, so it is said instead.
-  const filtersFailed = [skis, skiers, venues, brands].some((r) => r.error);
+  const filtersFailed = [skis, venues, brands].some((r) => r.error);
   const chartRows = rows.map(historyRow);
 
   return (
@@ -149,7 +130,29 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
           Some filter choices could not be loaded. Your sessions below are all there; reload the page to try the filters again.
         </p>
       )}
-      <SkierBanner returnTo={`/history${toQuery(f, { skier: undefined })}`} everyone={skier === "all"} override={f.skier && f.skier !== "all" ? (f.skier === "me" ? who.me : (skiers.data ?? []).find((k) => k.id === f.skier)?.name ?? null) : null} />
+      {/* Whose sessions, as on Wax box → Skis (the owner's request): a row of
+          photos above the filter, Everyone first. With none picked in the
+          address, the skier picked on Today. It only chooses what History
+          shows; who is being waxed for is still picked on Today. */}
+      {who.skiers.length > 0 && (
+        <nav aria-label="Whose sessions" className="flex flex-wrap gap-2">
+          {[
+            { id: "all", name: "Everyone", photo: null as string | null },
+            { id: "me", name: who.me, photo: who.mePhoto },
+            ...who.skiers.map((k) => ({ id: k.id, name: k.name, photo: k.photo_url ?? null })),
+          ].map((o) => (
+            <Link
+              key={o.id}
+              href={`/history${toQuery(f, { skier: o.id })}`}
+              aria-current={skier === o.id ? "true" : undefined}
+              aria-label={o.name}
+              className={`rounded-xl p-1 active:bg-tile ${skier === o.id ? "bg-tile" : ""}`}
+            >
+              <SkierAvatar name={o.name} photo={o.photo} selected={skier === o.id} group={o.id === "all"} />
+            </Link>
+          ))}
+        </nav>
+      )}
       <nav aria-label="Period" className="flex gap-1 overflow-x-auto rounded-xl bg-tile p-1">
         {["season", "30d", "all"].map((p) => (
           <Link
@@ -171,13 +174,13 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
           <span>Filter{n > 0 ? ` (${n})` : ""}</span>
           {/* On the fold itself, so clearing needs no opening first. */}
           {n > 0 && (
-            <Link href="/history" className="ml-auto inline-flex min-h-11 items-center px-1 text-sm font-normal text-link underline">
+            <Link href={`/history${f.skier ? `?skier=${f.skier}` : ""}`} className="ml-auto inline-flex min-h-11 items-center px-1 text-sm font-normal text-link underline">
               Clear
             </Link>
           )}
         </summary>
         {/* A plain GET form: the filters become the page address, so the back
-            button, bookmarks and saved filters all just work. */}
+            button and bookmarks just work. */}
         <form method="get" action="/history" className="flex flex-col gap-3 p-4 pt-0">
           {f.sort !== "date" && <input type="hidden" name="sort" value={f.sort} />}
           {/* Its own boundary: it waits on the forecast, the rest of the fold does not. */}
@@ -190,19 +193,8 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
             ...recentSeasons(now, 5, who.seasonStart).slice(1).map((p): [string, string] => [p, periodLabel(p)]),
             ["all", "All time"],
           ]} />
-          {(skiers.data ?? []).length > 0 && (
-            <Choices
-              name="skier"
-              legend="Whose skis"
-              value={f.skier ?? ""}
-              options={[
-                ["", `${who.current?.name ?? who.me} (who you're waxing for)`],
-                ["all", "Everyone"],
-                ["me", who.me],
-                ...(skiers.data ?? []).map((k): [string, string] => [k.id, k.name]),
-              ]}
-            />
-          )}
+          {/* The person picked in the photos above rides along. */}
+          {f.skier && <input type="hidden" name="skier" value={f.skier} />}
           <Ticks name="technique" legend="Technique" values={f.technique} options={TECHNIQUES.map((t) => [t, TECHNIQUE_LABELS[t]])} />
           <Ticks name="mode" legend="Race or recreational" values={f.mode} options={MODES.map((m) => [m, MODE_LABELS[m]])} />
           <Ticks name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
