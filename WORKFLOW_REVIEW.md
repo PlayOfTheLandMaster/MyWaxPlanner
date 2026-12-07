@@ -2,7 +2,8 @@
 
 A review of the app's main journeys from a user's point of view. Written on
 7 December 2026 from the code on `main` (after the redesign, PR #198). No code
-was changed for it.
+was changed for it. Quick wins 1 to 7 have since been done (#200); the
+findings below describe the app as it was before them.
 
 Each journey lists:
 
@@ -400,23 +401,23 @@ broken tool as missing, or the field should go.
 
 ### Quick wins (small changes, a day or less each)
 
-1. **Rename the search heading on Add a wax** to say it searches the shared
+1. **Done (#200).** **Rename the search heading on Add a wax** to say it searches the shared
    list ("Find your wax in the shared list of 240"). Biggest time saving for
    the least change. `wax-box/add/page.tsx:93`.
-2. **Add `error.tsx` and `not-found.tsx`** in the app's style: what went
+2. **Done (#200).** **Add `error.tsx` and `not-found.tsx`** in the app's style: what went
    wrong in plain words, a Try again button, and a link to Today. Fixes every
    dead end at once, which matters most in the installed app.
-3. **Make failures look like failures.** Check the `error` on the Sessions
+3. **Done (#200).** **Make failures look like failures.** Check the `error` on the Sessions
    tab, Today's setup counts, /carry's sections, History's filters and
    Account's invitations, and say "Could not load…, try again" instead of
    the empty message.
-4. **Pending state on every button that waits**, starting with /carry's
+4. **Done (#200).** **Pending state on every button that waits**, starting with /carry's
    three (they create sessions). The `ConfirmDelete` pattern
    (`useFormStatus`) is already in the app to copy.
-5. **Say something when a save fails**: `setAmount` and `hideVenue`.
-6. **Treat a tool marked broken or worn out as missing** in the suggestions,
+5. **Done (#200).** **Say something when a save fails**: `setAmount` and `hideVenue`.
+6. **Done (#200), for "Needs replacing"; Worn still counts.** **Treat a tool marked broken or worn out as missing** in the suggestions,
    or remove the condition field.
-7. **Explain birth year, month and weight** on the skier form ("for your own
+7. **Done (#200).** **Explain birth year, month and weight** on the skier form ("for your own
    records; not used in suggestions"), or make them clearly optional.
 8. **An empty message on Venues** when there are none.
 9. **Sign-up wording:** say an email is on its way and from whom; say an

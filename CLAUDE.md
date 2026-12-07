@@ -622,7 +622,30 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A button that starts slow work says so and takes no more taps.**
   `ConfirmDelete` shows "Deleting…" and disables itself through
   `useFormStatus` (it must be a child of the `<form>`). A Delete that looked
-  unchanged for two seconds was tapped again and again.
+  unchanged for two seconds was tapped again and again. Every other plain
+  form button uses `SubmitButton` (`components/submit-button.tsx`):
+  `pendingLabel` swaps its words ("Saving…"), `pendingNote` adds a line under
+  a card-like button, and with `name` and `value` only the pressed one of a
+  row changes (a wax's amount). On /carry it matters most: its cards create
+  a session, and a double tap could make two. A new plain `<button
+  type="submit">` that waits on the server uses it too.
+- **A failure must not look like an empty list.** The Sessions tab once said
+  "No sessions under way" when its read failed, which reads as sessions lost.
+  Check `error` on every read whose emptiness is shown: throw when the screen
+  is about that read (the Sessions tab, /carry's sections), so the error
+  screen says so; say what could not be loaded when it is a side part
+  (History's filters, Account's invitations); and on Today, which must not go
+  down for a count, leave out what a failed count would get wrong (the setup
+  checklist) or keep what it would hide (Record on skis previously waxed).
+  An update that RLS may refuse also counts rows (`.select("id")`) and throws
+  on none: `setAmount` and the venue actions once failed silently.
+- **Error and Not found screens** (`app/error.tsx`, `app/not-found.tsx` and
+  the pair in `(app)`, sharing `ErrorScreen` and `NotFoundScreen`): plain
+  words, Try again (Next 16's `retry`, which fetches again) and Go to Today.
+  Next's own pages had no way back, a dead end in the installed app. The
+  `(app)` pair keeps the tab bar; an address matching no screen gets the
+  root one, without it. A server action that throws lands on the error
+  screen too, so a failed button is never silent.
 - **A list of sessions deletes with an X, not a swipe** (the owner asked for
   an easier delete and chose between the two). History's cards and the
   Sessions tab's rows take `ConfirmDelete` with `icon`: an X, then Delete or
@@ -819,6 +842,10 @@ each time, so a change to it takes effect once merged.
   is written only when some wax layer was not already brushed by the roto
   (`waxLayers > rotoBrushed`), so no wax is brushed twice; it names only the
   rotos owned.
+- **A tool marked Needs replacing counts as not owned** (`usableTool`,
+  `lib/tools/condition.ts`, read in `recommend/load.ts`), so the plan names it
+  as missing: a plan once said to iron with an iron so marked. Worn still
+  counts. The Tools page says so.
 - **Tools are kinds, never makers** (`tools`: type, sub_type, size). A
   maker's line is ticked as the kind it is: Holmenkol's Speed Brushes, from
   its own pages, are roto brushes (Bronze → `brass_steel`, Fibre and Nylon →
@@ -872,6 +899,18 @@ each time, so a change to it takes effect once merged.
   `max-h-[70vh] w-full object-contain`: the full width, the whole photo.
   List thumbnails stay small squares on purpose.
 
+- **A thumbnail falls back to the full photo** (`ThumbImg`,
+  `lib/storage/thumb-fallback.ts`). Thumbnails are Supabase's image
+  resizing (`signedPhotoUrls` with `thumb`), which answers a burst with "Too
+  many requests" (429 in the storage log, 400 to the browser): on 7 December
+  the owner's wax box of 20 photos showed about half blank. Each thumbnail's
+  link carries its original's in the fragment (`#full=…`, never sent to the
+  server), and `ThumbImg` swaps to it on error, also checking an image that
+  failed before the page's JavaScript ran. Show a signed thumbnail through
+  `ThumbImg` (the wax box, Add a wax's results, `SkierAvatar`), never a bare
+  `<img>`. To find why a photo is blank, read the `storage_logs` attributes
+  (`error.raw`), not only the edge log's status.
+
 - **The background photos' strength is the owner's call** (`.background-photo`
   opacity in `globals.css`, light and dark set separately). They asked for
   10% stronger, twice, and got exactly that each time (0.11 → 0.121 →
@@ -879,6 +918,14 @@ each time, so a change to it takes effect once merged.
   used. Cards stay solid, so no text ever sits on a photo; keep it that way
   at any strength. `public/` is not fingerprinted, so a replaced photo needs
   a new filename or phones keep the old one.
+
+## The workflow review
+
+`WORKFLOW_REVIEW.md` (7 December 2026) maps the main journeys and ends with a
+prioritised list. Quick wins 1 to 7 are done (#200); the owner picks what
+comes next from the rest (quick wins 8 to 10, the medium changes, the bigger
+features). It describes the app as it was that day: check the code before
+quoting a finding, and mark an item done there when it ships.
 
 ## Tables
 
