@@ -54,9 +54,11 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   served from `/_next/static`, which `proxy.ts` skips, so the sign-in page gets
   the face too; a font put in `public/` would be sent to /login instead
   (the matcher skips images, not fonts).
-- **A button that waits is tile with muted text** (Today's Start a new wax
+- **A button that waits is tile with dark text** (Today's Start a new wax
   session and Record a wax job before the conditions are in), not a faded
-  blue that cannot be read. Other faded buttons elsewhere are untouched.
+  blue that cannot be read. It was muted grey text until 7 December, which
+  the owner found too faint; the reason line under it is dark too. The grey
+  tile alone says it is not ready. Other faded buttons elsewhere are untouched.
 - **A list is one panel, a row each, not a stack of cards** (`panel` in
   `components/fold.ts`: a border, a larger corner and a line between rows).
   A new list uses it too. Rows inside carry no border or corner of their own;
