@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SubmitButton } from "@/components/submit-button";
 import { useFormStatus } from "react-dom";
 import { setTodayVenue } from "@/app/(app)/snow-actions";
 import { hideVenue, removeVenue } from "@/app/(app)/venues/actions";
@@ -173,9 +174,9 @@ function RemovePanel({ venue, others, onCancel }: { venue: V; others: V[]; onCan
           can show it again on the Venues page.
         </p>
         <div className="flex items-center gap-2">
-          <button type="submit" className={`${btn} bg-danger text-on-accent`}>
+          <SubmitButton pendingLabel="Hiding…" className={`${btn} bg-danger text-on-accent disabled:opacity-60`}>
             Hide
-          </button>
+          </SubmitButton>
           {cancel}
         </div>
       </form>

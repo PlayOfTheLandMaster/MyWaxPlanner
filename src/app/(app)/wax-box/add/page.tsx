@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { ThumbImg } from "@/components/thumb-img";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
@@ -39,7 +41,7 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
         <BackLink fallback="/wax-box" />
         <h1 className="text-2xl font-bold">Add a wax</h1>
         <p className="text-sm text-muted">
-          One at a time. Start with the waxes you use most; you can add the rest whenever you like.
+          One at a time. Look for it on the shared list first; type it in below only if it isn&apos;t there.
         </p>
       </div>
 
@@ -81,6 +83,7 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
 
   // Nothing to find until there is something not already in the box.
   if (products.every((p) => inBox.has(p.id))) return null;
+  const others = products.filter((p) => !inBox.has(p.id)).length;
 
   // Up to SHOWN results; "swix" + Grip alone is 29, and a cut-off list once hid every Swix hard wax behind its klisters.
   const matches = searchWaxes(products, q, inBox, Infinity, group?.categories);
@@ -90,7 +93,16 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3">
-      <h2 className="font-semibold">Find a wax you&apos;ve added before</h2>
+      {/* It searches the shared list as well as waxes the skier typed in before;
+          "Find a wax you've added before" hid that list from a new skier, who
+          then typed every wax in by hand (the workflow review). */}
+      <div>
+        <h2 className="font-semibold">Find your wax on the shared list</h2>
+        <p className="mt-1 text-sm text-muted">
+          {others} {others === 1 ? "wax" : "waxes"} copied from the makers&apos; labels, and any you typed in before. Search, then tap
+          Add: nothing to fill in.
+        </p>
+      </div>
       {/* Links, not buttons: each keeps what was typed and works before the page's JavaScript has loaded. */}
       <nav aria-label="Type of wax" className="flex flex-wrap gap-2">
         {KINDS.map((k) => {
@@ -146,8 +158,7 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
             return (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2">
                 {p.photo_path && pictures.get(p.photo_path) && (
-                  // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
-                  <img src={pictures.get(p.photo_path)} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />
+                  <ThumbImg src={pictures.get(p.photo_path)!} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
@@ -159,12 +170,12 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
                   </p>
                 </div>
                 <form action={addKnownWax.bind(null, p.id)}>
-                  <button
-                    type="submit"
-                    className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent active:opacity-70"
+                  <SubmitButton
+                    pendingLabel="Adding…"
+                    className="min-h-11 shrink-0 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent active:opacity-70 disabled:opacity-60"
                   >
                     Add
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             );

@@ -116,7 +116,12 @@ export async function setAmount(boxId: string, formData: FormData) {
   const { supabase } = await signedIn();
   const amount = formData.get("amount_left");
   if (!isAmount(amount)) return;
-  await supabase.from("user_products").update({ amount_left: amount }).eq("id", boxId);
+  // A refused update is not an error, only no rows (CLAUDE.md), so count them:
+  // a tap that quietly changed nothing looked like a button that did not work.
+  // Thrown, it reaches the error screen, which says so and offers Try again.
+  const { data, error } = await supabase.from("user_products").update({ amount_left: amount }).eq("id", boxId).select("id");
+  if (error) throw new Error(`Could not save how much is left: ${error.message}`);
+  if (!data?.length) throw new Error("Could not save how much is left: that wax is no longer in your wax box.");
   refresh();
 }
 
@@ -137,7 +142,7 @@ export async function saveNotes(boxId: string, _prev: WaxFormState, formData: Fo
 
 /**
  * Takes a wax out of the box. The wax itself is kept (the user's own stays
- * findable under "Find a wax you've added before"), and history that used it
+ * findable in Add a wax's search), and history that used it
  * keeps its record.
  */
 export async function removeFromBox(boxId: string) {

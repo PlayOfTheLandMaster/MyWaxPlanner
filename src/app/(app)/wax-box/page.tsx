@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { ThumbImg } from "@/components/thumb-img";
 import { panel } from "@/components/fold";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -134,8 +135,7 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
         <div className="flex items-start justify-between gap-3">
           {/* The container's photo, when there is one, so the wax can be spotted in the box. */}
           {photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
-            <img src={photo} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg bg-tile object-cover" />
+            <ThumbImg src={photo} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg bg-tile object-cover" />
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">

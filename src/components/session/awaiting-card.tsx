@@ -18,7 +18,7 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4" aria-label="Not skied yet">
       <p>
-        Waxed <LocalTime iso={waxedAt} format="date" />, not skied yet.
+        Waxed <LocalTime iso={waxedAt} format="date" />, not skied on yet.
       </p>
       <p className="text-sm text-muted">
         {/* The owner's wording. */}

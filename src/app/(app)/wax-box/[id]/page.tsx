@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import { notFound } from "next/navigation";
@@ -93,18 +94,18 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
         </p>
         <div role="group" aria-labelledby="amount-label" className="grid grid-cols-4 gap-2">
           {(Object.keys(AMOUNT_LABELS) as (keyof typeof AMOUNT_LABELS)[]).map((a) => (
-            <button
+            <SubmitButton
               key={a}
-              type="submit"
               name="amount_left"
               value={a}
+              pendingLabel="Saving…"
               aria-pressed={row.amount_left === a}
-              className={`min-h-11 rounded-lg border text-sm active:bg-tile ${
+              className={`min-h-11 rounded-lg border text-sm active:bg-tile disabled:opacity-60 aria-busy:opacity-100 ${
                 row.amount_left === a ? "border-accent bg-tile font-semibold" : "border-line bg-surface"
               }`}
             >
               {AMOUNT_LABELS[a]}
-            </button>
+            </SubmitButton>
           ))}
         </div>
       </form>
@@ -159,15 +160,15 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
           <form action={removeFromBox.bind(null, row.id)} className="flex flex-col gap-2 p-3 pt-0">
             <p className="text-sm text-muted">
               {own
-                ? "It stays saved, so you can find it again under Add a wax → Find a wax you've added before."
+                ? "It stays saved, so you can find it again under Add a wax, in the list's search."
                 : "You can add it back from Add a wax at any time."}
             </p>
-            <button
-              type="submit"
-              className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70"
+            <SubmitButton
+              pendingLabel="Removing…"
+              className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60"
             >
               Yes, remove it
-            </button>
+            </SubmitButton>
           </form>
         </details>
       </div>

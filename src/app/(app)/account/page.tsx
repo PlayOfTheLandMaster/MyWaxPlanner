@@ -1,4 +1,5 @@
 import { CopyLink } from "./copy-link";
+import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import Link from "next/link";
 import { displayName } from "@/lib/profile/name";
@@ -79,17 +80,17 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
             const on = (readStyle(profile.data?.waxing_style) ?? null) === s;
             return (
               <form key={s} action={setWaxingStyle.bind(null, s)}>
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingNote="Saving…"
                   aria-pressed={on}
-                  className={`flex min-h-11 w-full flex-col items-start rounded-lg border px-4 py-2 text-left active:bg-tile ${on ? "border-accent bg-tile" : "border-line bg-surface"}`}
+                  className={`flex min-h-11 w-full flex-col items-start rounded-lg border px-4 py-2 text-left active:bg-tile disabled:opacity-60 aria-busy:opacity-100 ${on ? "border-accent bg-tile" : "border-line bg-surface"}`}
                 >
                   <span className="font-semibold">
                     {on ? "✓ " : ""}
                     {STYLE_LABELS[s].title}
                   </span>
                   <span className="text-sm text-muted">{STYLE_LABELS[s].detail}</span>
-                </button>
+                </SubmitButton>
               </form>
             );
           })}
@@ -185,9 +186,9 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           Signed in as <span className="font-medium">{user?.email}</span>
         </p>
         <form action={signOut}>
-          <button type="submit" className="min-h-11 shrink-0 rounded-lg border border-line px-4 active:bg-tile">
+          <SubmitButton pendingLabel="Signing out…" className="min-h-11 shrink-0 rounded-lg border border-line px-4 active:bg-tile disabled:opacity-60">
             Sign out
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -225,7 +226,20 @@ async function Invitations() {
   const supabase = await createClient();
   const { data: admin } = await supabase.from("app_admins").select("user_id").maybeSingle();
   if (!admin) return null;
-  const { data } = await supabase.from("signup_invites").select("email, note, created_at, used_at").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("signup_invites").select("email, note, created_at, used_at").order("created_at", { ascending: false });
+  // A failed read would show an empty list and an open "Invite someone", as if nobody had been invited.
+  if (error) {
+    return (
+      <section className={card} aria-labelledby="invites">
+        <h2 id="invites" className="font-semibold">
+          Invitations
+        </h2>
+        <p role="alert" className="text-sm text-danger">
+          The invitation list could not be loaded. Reload the page to try again.
+        </p>
+      </section>
+    );
+  }
   const invites = (data ?? []) as { email: string; note: string | null; created_at: string; used_at: string | null }[];
   return (
     <section className={card} aria-labelledby="invites">

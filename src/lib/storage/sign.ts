@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { withFallback } from "./thumb-fallback";
 
 /**
  * Short-lived links to photos in a private bucket, by storage key.
@@ -8,7 +9,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * (Pro plan). A list of 20 waxes once downloaded every phone photo at full
  * size, about 440 KB each, to show them 56 px wide, and the wax box crawled.
  * Transformed links can only be signed one at a time; they are signed in
- * parallel. Without `thumb`: the original, all signed in one call.
+ * parallel, and each carries its original's link as a fallback (ThumbImg).
+ * Without `thumb`: the original, all signed in one call.
  */
 export async function signedPhotoUrls(
   supabase: SupabaseClient,
@@ -23,11 +25,25 @@ export async function signedPhotoUrls(
     const { data } = await store.createSignedUrls(keys, 3600);
     return new Map((data ?? []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
   }
-  const signed = await Promise.all(
-    keys.map(async (key) => {
-      const { data } = await store.createSignedUrl(key, 3600, { transform: { width: thumb, height: thumb, resize: "cover", quality: 70 } });
-      return [key, data?.signedUrl] as const;
-    }),
+  // The originals too, in one call: the resizer refuses a burst ("Too many
+  // requests"), and ThumbImg then shows the original instead of a blank square.
+  const [signed, originals] = await Promise.all([
+    Promise.all(
+      keys.map(async (key) => {
+        const { data } = await store.createSignedUrl(key, 3600, { transform: { width: thumb, height: thumb, resize: "cover", quality: 70 } });
+        return [key, data?.signedUrl] as const;
+      }),
+    ),
+    store.createSignedUrls(keys, 3600),
+  ]);
+  const full = new Map((originals.data ?? []).filter((d) => d.path && d.signedUrl).map((d) => [d.path as string, d.signedUrl as string]));
+  return new Map(
+    keys
+      .map((key) => {
+        const small = signed.find(([k]) => k === key)?.[1];
+        // No thumbnail link at all: the original alone.
+        return [key, small ? withFallback(small, full.get(key)) : full.get(key)] as const;
+      })
+      .filter((s): s is readonly [string, string] => Boolean(s[1])),
   );
-  return new Map(signed.filter((s): s is readonly [string, string] => Boolean(s[1])));
 }

@@ -28,7 +28,10 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
     .from("wax_sessions")
     .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, ski:skis (name), venue:venues (name), skier:skiers (name)")
     .eq("status", "planned");
-  const { data } = await q.order("occurred_at", { ascending: false }).limit(60);
+  const { data, error } = await q.order("occurred_at", { ascending: false }).limit(60);
+  // A failed read must not fall through to "No sessions under way": that reads
+  // as sessions lost. The error page says what happened and offers Try again.
+  if (error) throw new Error(`Could not read your sessions: ${error.message}`);
   const rows = (data ?? []).map((r) => ({
     id: r.id as string,
     occurred_at: r.occurred_at as string,
@@ -50,7 +53,8 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
   let ready = waiting;
   const pairs = [...new Set(waiting.map((r) => r.ski_id).filter((x): x is string => !!x))];
   if (pairs.length) {
-    const { data: waxings } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").in("ski_id", pairs).not("waxed_at", "is", null);
+    const { data: waxings, error: waxingsError } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").in("ski_id", pairs).not("waxed_at", "is", null);
+    if (waxingsError) throw new Error(`Could not read when the skis were waxed: ${waxingsError.message}`);
     ready = stillOnSkis(waiting, (waxings ?? []) as { id: string; ski_id: string | null; waxed_at: string | null }[]);
   }
   const under = rows.filter((r) => !r.awaiting_ski);

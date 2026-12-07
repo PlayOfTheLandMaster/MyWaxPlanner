@@ -68,6 +68,18 @@ export async function addVenue(_prev: VenueFormState, formData: FormData): Promi
   redirect(back.startsWith("/plan") ? `/plan/start?venue=${data.id}` : "/venues");
 }
 
+/** An update to the reader's own profile that throws when it fails or touches no row (a refusal is not an error). */
+async function saveProfile(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  values: { hidden_venues?: string[]; home_venue_id?: string | null },
+  what: string,
+) {
+  const { data, error } = await supabase.from("profiles").update(values).eq("id", userId).select("id");
+  if (error) throw new Error(`Could not ${what}: ${error.message}`);
+  if (!data?.length) throw new Error(`Could not ${what}: your profile was not found.`);
+}
+
 function revalidateVenues() {
   for (const p of ["/", "/venues", "/plan", "/history"]) revalidatePath(p);
 }
@@ -127,25 +139,29 @@ export async function hideVenue(id: string) {
   const { supabase, userId } = await signedIn();
   const { data: venue } = await supabase.from("venues").select("id, user_id").eq("id", id).maybeSingle();
   if (!venue || venue.user_id !== null) return;
-  const { data } = await supabase.from("profiles").select("hidden_venues").eq("id", userId).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("hidden_venues").eq("id", userId).maybeSingle();
+  if (error) throw new Error(`Could not hide the venue: ${error.message}`);
   const hidden = new Set(((data?.hidden_venues as string[] | null) ?? []).map(String));
   hidden.add(id);
-  await supabase.from("profiles").update({ hidden_venues: [...hidden] }).eq("id", userId);
+  // Each of these once failed silently, and the tap looked like it did nothing;
+  // thrown, the error screen says so and offers Try again.
+  await saveProfile(supabase, userId, { hidden_venues: [...hidden] }, "hide the venue");
   await repoint(supabase, userId, id, null);
   revalidateVenues();
 }
 
 export async function unhideVenue(id: string) {
   const { supabase, userId } = await signedIn();
-  const { data } = await supabase.from("profiles").select("hidden_venues").eq("id", userId).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("hidden_venues").eq("id", userId).maybeSingle();
+  if (error) throw new Error(`Could not show the venue again: ${error.message}`);
   const hidden = ((data?.hidden_venues as string[] | null) ?? []).map(String).filter((v) => v !== id);
-  await supabase.from("profiles").update({ hidden_venues: hidden }).eq("id", userId);
+  await saveProfile(supabase, userId, { hidden_venues: hidden }, "show the venue again");
   revalidateVenues();
 }
 
 export async function setHomeVenue(id: string | null) {
   const { supabase, userId } = await signedIn();
-  await supabase.from("profiles").update({ home_venue_id: id }).eq("id", userId);
+  await saveProfile(supabase, userId, { home_venue_id: id }, "make it your home venue");
   revalidatePath("/venues");
   revalidatePath("/");
 }
