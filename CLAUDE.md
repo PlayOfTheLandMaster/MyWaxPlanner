@@ -637,7 +637,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   typed-in ones; four cells per row (iron, snow types, snow humidity, fluoro),
   saved as each changes, through `set_wax_details()` (`20261253000000`),
   which, like `set_catalogue_photo`, is the one door to those columns of a
-  shared wax and changes nothing else. "Only missing" is fixed when the page
+  shared wax and changes nothing else (the advisor flags it as callable by
+  signed-in users, as it does that one; intended, and the refusals are in
+  `rls_check.sql`). "Only missing" is fixed when the page
   opens, so a row being filled does not vanish. Brand, name, type and range
   are read-only there. "Ironed" is one rule (`isIroned` in
   `lib/catalogue/ironed.ts`: the type, and never a liquid), used by Add a
