@@ -452,10 +452,10 @@ broken tool as missing, or the field should go.
     temperature is marked down there, as a low grip rating already is.
 19. **Done as advice lines (#208).** **Use track and sky in the suggestions**: glazed or icy track and sun on
     the snow are things an experienced waxer weighs. Needs rules data first.
-20. **Use ski flex and skier weight for the grip zone and kick wax.** A stiff
+20. **Parked (the owner, 7 December).** **Use ski flex and skier weight for the grip zone and kick wax.** A stiff
     ski for a light skier needs a different kick approach. Needs the owner's
     and an expert's input on the rules.
-21. **"Same as last time"** on the planner's skis screen: one tap that fills
+21. **Done (#209).** **"Same as last time"** on the planner's skis screen: one tap that fills
     the last session's four choices, kept as a deliberate choice rather than
     a pre-fill.
 22. **A shopping list from Running low and the suggestions**: what to buy

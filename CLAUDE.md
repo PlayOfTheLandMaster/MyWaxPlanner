@@ -285,6 +285,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   type. So Account's usual mode (`default_mode`) no longer pre-selects the
   planner. `SkiFields` holds all of them and the button, disabled with "Choose
   … first." naming what is left; the page's `ready` is the second line.
+  **"Same as last time"** (review item 21, `lib/plan/last.ts`) is the
+  one exception, and a deliberate one: a button above the choices, shown
+  only before any is made, that fills the last session's pair (or
+  technique), mode and glide wax type for the skier the plan is for;
+  RECOMMEND is still the next tap. The glide wax type is kept on the saved
+  plan (`recommendations.family`, `20261250000000`); plans from before have
+  none, so that one is left to choose.
   **After RECOMMEND the choices fold into one line** above the results (ski
   or technique, grip, mode, glide wax), with Change to reopen them (the
   owner's call: the results were below the form, off the screen).
@@ -1033,6 +1040,13 @@ prioritised list. Its quick wins are done (1 to 7 in #200, 8 to 10 in
 then the bigger features). One finding was wrong (an uninvited address
 already had its own message); it is marked as a correction there. It describes the app as it was that day: check the code before
 quoting a finding, and mark an item done there when it ships.
+
+Where it stands (7 December 2026): 11 to 19 and 21 are done (#204 to
+#209). **20, ski flex and skier weight for the grip zone, is parked at the
+owner's word**: do not start it, or offer it as next, until they bring it
+back; it needs their or an expert's rules first. **22, the shopping list,
+is to be its own build**, so the owner can see what it looks like before
+anything else joins it.
 
 ## Tables
 
