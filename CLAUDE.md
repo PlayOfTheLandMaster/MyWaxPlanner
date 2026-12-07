@@ -632,6 +632,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   refusal for a non-admin is proved in `rls_check.sql`. Its migration was
   applied in two calls (column and bucket, then the function), the known
   timeout for both in one.
+- **Account → Wax details is the admin's spreadsheet** (`/account/waxes`,
+  the enhancement batch's item 2): shared waxes, and a tab for the admin's own
+  typed-in ones; four cells per row (iron, snow types, snow humidity, fluoro),
+  saved as each changes, through `set_wax_details()` (`20261253000000`),
+  which, like `set_catalogue_photo`, is the one door to those columns of a
+  shared wax and changes nothing else. "Only missing" is fixed when the page
+  opens, so a row being filled does not vanish. Brand, name, type and range
+  are read-only there. "Ironed" is one rule (`isIroned` in
+  `lib/catalogue/ironed.ts`: the type, and never a liquid), used by Add a
+  wax, the wax's page, the plan and the sheet.
 - **Moving someone's typed-in wax onto a shared one** keeps their box row:
   point `user_products.product_id` at the shared wax (amount, notes and photo
   live on the box row), then delete the old product only if no box row, wax

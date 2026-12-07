@@ -184,6 +184,8 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         <span aria-hidden className="text-muted">→</span>
       </Link>
 
+      <WaxDetailsLink />
+
       <Invitations />
 
       <section className="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
@@ -219,6 +221,19 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </ul>
       </section>
     </>
+  );
+}
+
+/** Admins only: the wax spreadsheet, for filling in iron, snow types, humidity and fluoro. */
+async function WaxDetailsLink() {
+  const supabase = await createClient();
+  const { data: admin } = await supabase.from("app_admins").select("user_id").maybeSingle();
+  if (!admin) return null;
+  return (
+    <Link href="/account/waxes" className="flex min-h-11 items-center justify-between rounded-xl border border-line bg-surface px-4 active:bg-tile">
+      <span>Wax details (spreadsheet)</span>
+      <span aria-hidden className="text-muted">→</span>
+    </Link>
   );
 }
 
