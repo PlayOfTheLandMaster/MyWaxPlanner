@@ -141,16 +141,16 @@ details[open] > summary::before,
 
 /*
  * Background photos: faint enough that the page stays calm and readable.
- * Dark mode needs a little more to show at all. Both made 10% stronger at
- * the owner's request (from 0.11 and 0.16).
+ * Dark mode needs a little more to show at all. Made 10% stronger twice at
+ * the owner's request (0.11 → 0.121 → 0.133; 0.16 → 0.176 → 0.194).
  */
 .background-photo {
-  opacity: 0.121;
+  opacity: 0.133;
   animation: background-fade 600ms ease-out;
 }
 @media (prefers-color-scheme: dark) {
   .background-photo {
-    opacity: 0.176;
+    opacity: 0.194;
   }
 }
 @keyframes background-fade {
