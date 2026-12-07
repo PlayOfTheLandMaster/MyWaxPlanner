@@ -29,6 +29,14 @@ export type Conditions = {
    */
   snow_temp_estimated?: boolean;
   air_temp_c: number | null;
+  /**
+   * The session's coldest and warmest air, °C (the forecast window). When both
+   * are known and differ, an air-rated wax is judged over the whole spread, so
+   * one that covers only the warm end scores lower (the enhancement batch,
+   * item 3). Absent, as on plans saved before, it is judged on air_temp_c alone.
+   */
+  air_temp_min_c?: number | null;
+  air_temp_max_c?: number | null;
   snow_type: SnowType | null;
   snow_humidity_band: HumidityBand | null;
   air_humidity_band: HumidityBand | null;
@@ -55,6 +63,8 @@ export type Candidate = Product & {
   price: number | null;
   currency: string | null;
   buy_url: string | null;
+  /** The skier marked it Discontinued: it sorts below a wax of the same score. */
+  discontinued?: boolean;
 };
 
 export type HistoryRow = {
@@ -93,6 +103,10 @@ export type Pick = {
   t?: number;
   /** True when the temperature sits inside the wax's range (temperatureFit ≥ 0.8). */
   inRange?: boolean;
+  /** Over the session's low to high air: true when both ends are inside the range; absent when not judged so. */
+  coversDay?: boolean;
+  /** One line on where the wax falls short today ("a bit warm for today's low of −9 °C"); absent when it doesn't. */
+  offNote?: string;
 };
 
 export type LayerPlan = {
@@ -108,6 +122,15 @@ export type LayerPlan = {
   boxFits: boolean;
   /** Waxes from the catalogue that would beat the pick (or fill the gap); in range first when the box has none. */
   market: Pick[];
+  /**
+   * True when the pick covers today (for a layer chosen by temperature: in
+   * range, over the whole day where the day's spread is known). Shown as
+   * Best match; otherwise the pick is a Close fit. Absent on plans saved
+   * before it existed, where boxFits says the same.
+   */
+  bestMatch?: boolean;
+  /** Up to two more waxes from the box, next best, for a layer chosen by temperature. */
+  others?: Pick[];
   note: string | null;
 };
 
@@ -299,6 +322,20 @@ export function kickBoost(p: Candidate, t: number | null, history: HistoryRow[])
   return { boost: 0.15 * ((good - slipped - iced) / n), reason };
 }
 
+/**
+ * Where a range falls short of one temperature, in a few words: "a bit warm
+ * for today's low of −9 °C". A wax whose range starts above the temperature
+ * is too warm for it; one that ends below it, too cold. Null when it covers it.
+ */
+export function offText(range: { temp_min_c: number | null; temp_max_c: number | null }, t: number, what: string): string | null {
+  const lo = range.temp_min_c === null ? null : Number(range.temp_min_c);
+  const hi = range.temp_max_c === null ? null : Number(range.temp_max_c);
+  const by = lo !== null && t < lo ? lo - t : hi !== null && t > hi ? t - hi : 0;
+  if (by <= 0) return null;
+  const side = lo !== null && t < lo ? "warm" : "cold";
+  return `${by <= 2 ? "a bit " : "too "}${side} for ${what} of ${deg(Math.round(t * 10) / 10)} °C`;
+}
+
 export function scoreProduct(
   p: Candidate,
   role: string,
@@ -324,12 +361,28 @@ export function scoreProduct(
   const tb = temperatureBasis(p, c);
   const tf = tb ? temperatureFit(tb.range, tb.t) : null;
   let score: number;
+  // The day's spread, judged on air only: the low and high are air temperatures.
+  const lowT = c.air_temp_min_c ?? null;
+  const highT = c.air_temp_max_c ?? null;
+  const spread = tb !== null && tf !== null && tb.basis === "air" && lowT !== null && highT !== null && highT > lowT;
+  let coversDay: boolean | undefined;
+  let offNote: string | undefined;
   if (tb === null || tf === null) {
     score = tempCritical ? 0.35 : 0.65;
     if (tempCritical) reasons.push("no temperature range on record");
   } else {
     score = tf;
     const r = tb.range;
+    if (spread) {
+      const fLow = temperatureFit(r, lowT)!;
+      const fHigh = temperatureFit(r, highT)!;
+      // The now, the low and the high count alike: a wax that misses either end is a close fit, not the best.
+      score = (tf + fLow + fHigh) / 3;
+      coversDay = tf >= 0.8 && fLow >= 0.8 && fHigh >= 0.8;
+      offNote = offText(r, lowT, "today's low") ?? offText(r, highT, "today's high") ?? offText(r, tb.t, "today") ?? undefined;
+    } else if (tf < 0.8) {
+      offNote = offText(r, tb.t, tb.basis === "air" ? "today's air" : "today's snow") ?? undefined;
+    }
     const which = tb.basis === "air" ? "air" : tb.estimated ? "snow (estimated)" : "snow, as you measured it";
     const range = `${r.old ? "old-snow " : ""}${tb.basis} range ${r.temp_max_c === null ? "…" : deg(Number(r.temp_max_c))} to ${r.temp_min_c === null ? "…" : deg(Number(r.temp_min_c))} °C`;
     reasons.push(tf >= 0.8 ? `${range} covers ${deg(tb.t)} °C ${which}` : `${range}, a little off ${deg(tb.t)} °C ${which}`);
@@ -379,6 +432,8 @@ export function scoreProduct(
     fit,
     reasons,
     ...(basis ? { basis, t: tb!.t, inRange: tf! >= 0.8 } : {}),
+    ...(coversDay !== undefined ? { coversDay } : {}),
+    ...(offNote ? { offNote } : {}),
   };
 }
 
@@ -411,10 +466,20 @@ export function recommend(
         // brand or price. Price used to break ties, which put brands with no
         // stored price (and prices from one shop, in one currency) last, and
         // name order would always put the same brands first.
-        .sort((a, b) => b.score - a.score || (a.product.id < b.product.id ? -1 : a.product.id > b.product.id ? 1 : 0));
-    const pick = rank(box)[0] ?? null;
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            // A discontinued wax gives way to another of the same score: use it sparingly.
+            Number(a.product.discontinued ?? false) - Number(b.product.discontinued ?? false) ||
+            (a.product.id < b.product.id ? -1 : a.product.id > b.product.id ? 1 : 0),
+        );
+    const ranked = rank(box);
+    const pick = ranked[0] ?? null;
     const ownedIds = new Set(box.map((b) => b.id));
     const boxFits = pick !== null && (!TEMP_CRITICAL.includes(role) || pick.inRange === true);
+    const bestMatch = boxFits && (!TEMP_CRITICAL.includes(role) || pick!.coversDay !== false);
+    // Close fits: the next two from the box, for a layer chosen by temperature only.
+    const others = TEMP_CRITICAL.includes(role) ? ranked.slice(1, 3) : [];
     const better = rank(catalogue.filter((p) => !ownedIds.has(p.id))).filter((m) => !pick || m.score > pick.score + 0.05);
     // Nothing in the box covers today: offer the shared waxes that do, when there are any.
     const covering = better.filter((m) => m.inRange === true);
@@ -422,7 +487,7 @@ export function recommend(
     const zone: "glide" | "grip" = GRIP_ROLES.includes(role) ? "grip" : "glide";
     const categories = [...weights.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     if (!pick) gaps.push({ kind: "wax", text: `${ROLE_TEXT[role] ?? role}: nothing suitable in your box (${categories.map((k) => CATEGORY_TEXT[k] ?? k).join(" or ")}).` });
-    return { role, zone, categories, pick, boxFits, market, note: notes[0] ?? null };
+    return { role, zone, categories, pick, boxFits, market, bestMatch, others, note: notes[0] ?? null };
   });
 
   if (!layers.some((l) => l.role === "temperature")) warnings.push("No glide layer matched the rules. Check the rules table.");
