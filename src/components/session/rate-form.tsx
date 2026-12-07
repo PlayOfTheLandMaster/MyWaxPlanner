@@ -18,7 +18,7 @@ export type RateBoxWax = { id: string; group: string; name: string };
  * "How did it go?": the few taps that finish a session, all on this one card.
  * "I changed something" opens each layer's pull-down here and "Different"
  * opens the snow questions here, so one Save at the end saves everything.
- * Bigger corrections (adding a layer, durability, race result) are Edit this
+ * Bigger corrections (adding a layer, km or hours lasted, race result) are Edit this
  * record, from History, once it is rated.
  */
 export function RateForm({
@@ -78,6 +78,9 @@ export function RateForm({
             </div>
           </fieldset>
         )}
+        {/* One more row of 1 to 5 (the owner's call): how well the wax held up,
+            which the suggestions and Insights now use. */}
+        <Rating name="durability_rating" legend="Lasted" hint="How well the wax held up through the ski" />
       </section>
 
       {(hasLayers || askSnow) && (
@@ -208,10 +211,11 @@ export function RateForm({
   );
 }
 
-function Rating({ name, legend }: { name: string; legend: string }) {
+function Rating({ name, legend, hint }: { name: string; legend: string; hint?: string }) {
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
+      {hint && <p className="-mt-1 mb-1 text-xs text-muted">{hint}</p>}
       <div className="grid grid-cols-5 gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={`${choice} flex-col gap-0 leading-tight`}>

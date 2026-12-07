@@ -15,7 +15,7 @@ export async function loadInsightSessions(supabase: SupabaseClient, skier: strin
   for (let from = 0; from < MAX; from += PAGE) {
     let q = supabase
       .from("wax_session_list")
-      .select("id, technique, snow_temp_c, glide_rating, grip_rating, carried_from, carry_day")
+      .select("id, technique, snow_temp_c, glide_rating, grip_rating, durability_rating, kick_feel, carried_from, carry_day")
       .eq("status", "completed")
       .order("occurred_at", { ascending: false })
       .order("id")

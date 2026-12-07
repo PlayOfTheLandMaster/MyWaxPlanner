@@ -222,6 +222,7 @@ export async function rateSession(
     .update({
       glide_rating: rating.glide_rating,
       grip_rating: rating.grip_rating,
+      durability_rating: rating.durability_rating,
       kick_feel: rating.kick_feel,
       notes: rating.notes,
       actual_conditions_id: actualId,

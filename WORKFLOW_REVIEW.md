@@ -446,9 +446,9 @@ broken tool as missing, or the field should go.
 
 ### Bigger features (a week or more, and a decision by the owner first)
 
-17. **Use durability in suggestions and insights.** "Lasted 25 km on average"
+17. **Done (#208).** **Use durability in suggestions and insights.** "Lasted 25 km on average"
     beside a wax, and a nudge to re-wax sooner when a wax wears fast.
-18. **Use kick feel in the grip suggestions**: a grip wax that slipped at a
+18. **Done (#208).** **Use kick feel in the grip suggestions**: a grip wax that slipped at a
     temperature is marked down there, as a low grip rating already is.
 19. **Use track and sky in the suggestions**: glazed or icy track and sun on
     the snow are things an experienced waxer weighs. Needs rules data first.

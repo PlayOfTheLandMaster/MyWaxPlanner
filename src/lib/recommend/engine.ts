@@ -62,6 +62,10 @@ export type HistoryRow = {
   product_ids: string[];
   glide_rating: number | null;
   grip_rating: number | null;
+  /** Lasted, 1 to 5 (the rating card's last row). */
+  durability_rating?: number | null;
+  /** Classic only: how the kick felt. */
+  kick_feel?: "slipping" | "good" | "icing" | null;
 };
 
 export type Ski = { name: string; grind: string | null; grip_zone_cm: number | null } | null;
@@ -245,6 +249,56 @@ function historyBoost(p: Candidate, zone: "glide" | "grip", t: number | null, hi
   };
 }
 
+/** Past sessions in snow within 3 °C of today that used this wax: the window every history note uses. */
+function similar(p: Candidate, t: number, history: HistoryRow[]): HistoryRow[] {
+  return history.filter((h) => h.snow_temp_c !== null && Math.abs(h.snow_temp_c - t) <= 3 && h.product_ids.includes(p.id));
+}
+
+/**
+ * How well the wax lasted in similar snow (the workflow review, item 17).
+ * Half the weight of a glide or grip rating: it says how long a wax works,
+ * not whether it is the right one for the temperature.
+ */
+export function durabilityBoost(p: Candidate, t: number | null, history: HistoryRow[]): { boost: number; reason: string | null } {
+  if (t === null) return { boost: 0, reason: null };
+  const lasted = similar(p, t, history)
+    .map((h) => h.durability_rating ?? null)
+    .filter((r): r is number => r !== null);
+  if (!lasted.length) return { boost: 0, reason: null };
+  const avg = lasted.reduce((s, r) => s + r, 0) / lasted.length;
+  return {
+    boost: 0.05 * (avg - 3), // a 5 adds 0.1, a 1 takes 0.1 away
+    reason: `lasted ${avg.toFixed(1)}/5 in similar snow (${lasted.length}×)`,
+  };
+}
+
+/**
+ * How the kick felt in similar snow with this grip wax on (the workflow
+ * review, item 18): a wax that slipped or iced there is marked down, one
+ * that held well is lifted, by the share of sessions each way. Kick and
+ * cover layers only: they are what the foot stands on.
+ */
+export function kickBoost(p: Candidate, t: number | null, history: HistoryRow[]): { boost: number; reason: string | null } {
+  if (t === null) return { boost: 0, reason: null };
+  const felt = similar(p, t, history)
+    .map((h) => h.kick_feel ?? null)
+    .filter((k): k is "slipping" | "good" | "icing" => k !== null);
+  if (!felt.length) return { boost: 0, reason: null };
+  const n = felt.length;
+  const count = (k: string) => felt.filter((f) => f === k).length;
+  const good = count("good");
+  const slipped = count("slipping");
+  const iced = count("icing");
+  const times = (k: number) => (n === 1 ? "last time" : `${k} of ${n} times`);
+  const reason =
+    slipped >= iced && slipped > 0
+      ? `slipped ${times(slipped)} in similar snow`
+      : iced > 0
+        ? `iced ${times(iced)} in similar snow`
+        : `good kick ${times(good)} in similar snow`;
+  return { boost: 0.15 * ((good - slipped - iced) / n), reason };
+}
+
 export function scoreProduct(
   p: Candidate,
   role: string,
@@ -306,6 +360,14 @@ export function scoreProduct(
   const h = historyBoost(p, zone, c.snow_temp_c, history);
   score += h.boost;
   if (h.reason) reasons.push(h.reason);
+  const d = durabilityBoost(p, c.snow_temp_c, history);
+  score += d.boost;
+  if (d.reason) reasons.push(d.reason);
+  if (req.technique === "classic" && (role === "kick" || role === "cover")) {
+    const k = kickBoost(p, c.snow_temp_c, history);
+    score += k.boost;
+    if (k.reason) reasons.push(k.reason);
+  }
 
   score = Math.max(0, Math.min(1.2, score));
   const fit: Fit = score >= 0.8 ? "great" : score >= 0.55 ? "good" : "workable";

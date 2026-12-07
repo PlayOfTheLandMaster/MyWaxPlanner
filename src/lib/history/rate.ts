@@ -6,6 +6,8 @@ import { KICK_FEELS, type KickFeel } from "./vocab";
 export type RatingInput = {
   glide_rating: number | null;
   grip_rating: number | null;
+  /** How well the wax lasted, 1 to 5 (the owner's call: one more row on the card). */
+  durability_rating: number | null;
   kick_feel: KickFeel | null;
   notes: string | null;
   /** "forecast": the forecast becomes the actual conditions. "different": the card's snow questions do. */
@@ -26,7 +28,8 @@ const oneToFive = (v: FormDataEntryValue | null): number | null | "invalid" => {
 export function readRating(form: FormData, classic: boolean): RatingResult {
   const glide = oneToFive(form.get("glide_rating"));
   const grip = classic ? oneToFive(form.get("grip_rating")) : null;
-  if (glide === "invalid" || grip === "invalid") return { error: "Ratings go from 1 to 5." };
+  const lasted = oneToFive(form.get("durability_rating"));
+  if (glide === "invalid" || grip === "invalid" || lasted === "invalid") return { error: "Ratings go from 1 to 5." };
 
   const kickRaw = classic ? String(form.get("kick_feel") ?? "") : "";
   const kick = (KICK_FEELS as readonly string[]).includes(kickRaw) ? (kickRaw as KickFeel) : null;
@@ -44,6 +47,7 @@ export function readRating(form: FormData, classic: boolean): RatingResult {
     rating: {
       glide_rating: glide,
       grip_rating: grip,
+      durability_rating: lasted,
       kick_feel: kick,
       notes: notes === "" ? null : notes,
       snow: snow === "forecast" || snow === "different" ? snow : null,

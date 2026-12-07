@@ -72,7 +72,7 @@ export const GUIDE: GuideSection[] = [
     intro: "Rating is what teaches the app what works for you.",
     steps: [
       "After skiing, tap I'm Done Skiing on the session, or open it from the Sessions tab, where one waiting for a rating is green. The rating page shows its photos and How did it go?.",
-      "Under How did it go?, rate the glide (and grip and kick for classic).",
+      "Under How did it go?, rate the glide (and grip and kick for classic), and how long the wax lasted, 1 to 5. The app's suggestions use all of them: a wax that lasted well, or a grip wax that held without slipping or icing, is picked more often in similar snow.",
       "If you changed a wax, tap I changed something and pick what went on instead.",
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History. Another pair waiting? Tap Rate the next one there to go straight to it.",
@@ -135,7 +135,7 @@ export const GUIDE: GuideSection[] = [
       "Filter is a list of tick boxes: tick two in one group for either of them (two venues, say), and every group you tick must match. Days similar to today, inside Filter, ticks today's snow. Tap Apply Filter.",
       "Open a past session to Share a summary (a picture or PDF, never with names or skis) or Copy to other skis.",
       "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",
-      "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures, and how each wax held up over days skied without re-waxing.",
+      "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures, how each wax held up over days skied without re-waxing, how long each wax lasted and, for grip, how the kick felt.",
       "Download as spreadsheet gives you every session as a CSV file.",
       "To delete a session, tap the X on its row, then Delete. Keep changes your mind.",
     ],

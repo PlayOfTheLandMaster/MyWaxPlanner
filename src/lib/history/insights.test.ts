@@ -85,3 +85,33 @@ test("later days on a wax job stay out of the fresh charts and show in how a wax
     { name: "LF8", days: [{ day: 1, average: 5, sessions: 1 }, { day: 2, average: 4, sessions: 1 }, { day: 3, average: 2, sessions: 1 }] },
   ]);
 });
+
+test("how long each wax lasted: best first, later days and unrated left out", async () => {
+  const { lasted } = await import("./insights");
+  const rows = [
+    s("a", -5, 4, ["Green", "Blue"], { durability_rating: 4 }),
+    s("b", -5, 4, ["Green"], { durability_rating: 2 }),
+    s("c", -5, 4, ["Blue"], { durability_rating: 5 }),
+    s("d", -5, 4, ["Blue"], { durability_rating: 1, carry_day: 2, carried_from: "c" }),
+    s("e", -5, 4, ["Red"]),
+  ];
+  assert.deepEqual(lasted(rows, "glide"), [
+    { name: "Blue", average: 4.5, sessions: 2 },
+    { name: "Green", average: 3, sessions: 2 },
+  ]);
+});
+
+test("how the kick felt with each grip wax: counts, classic only", async () => {
+  const { kickFelt } = await import("./insights");
+  const grip = (id: string, kick: "slipping" | "good" | "icing" | null, names: string[]): InsightSession => ({
+    ...s(id, -3, null, []),
+    technique: "classic",
+    kick_feel: kick,
+    waxes: names.map((name) => ({ zone: "grip" as const, name })),
+  });
+  const rows = [grip("a", "slipping", ["VR40"]), grip("b", "good", ["VR40"]), grip("c", "icing", ["VR50"]), grip("d", null, ["VR50"])];
+  assert.deepEqual(kickFelt(rows), [
+    { name: "VR40", good: 1, slipping: 1, icing: 0 },
+    { name: "VR50", good: 0, slipping: 0, icing: 1 },
+  ]);
+});

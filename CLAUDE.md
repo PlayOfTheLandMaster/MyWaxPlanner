@@ -315,7 +315,15 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   for a rating, the "Rating saved" note there offers **Rate the next one**
   (`nextToRate`; the review's item 15, the owner's choices): the rated
   session's day first, earliest first, then older days, everyone the
-  account waxes for. `afterRating` carries the rated id for that. For the same reason the
+  account waxes for. `afterRating` carries the rated id for that.
+  The card's last rating row is **Lasted**, 1 to 5 (the owner's call,
+  review item 17); km and hours lasted stay on Edit this record.
+- **The suggestions learn from four answers, not two** (review items 17
+  and 18): glide and grip ratings (`historyBoost`), Lasted at half their
+  weight (`durabilityBoost`), and on a classic kick or cover layer the kick
+  feel (`kickBoost`, slipped or iced marks down, good lifts). All look at
+  snow within 3 °C of today and skip later days. Lasted at 2 or less also
+  advises re-waxing on /carry (`rewaxAdvised`). For the same reason the
   Rate stage shows no waxes, Glide Finish or forecast folds and no Copy to
   other skis (the owner's call): only the photos and How did it go?. The
   Ski stage drops the same three folds and Copy to other skis too (the
