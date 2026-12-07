@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- My Wax Planner: a white folder on the app's wax blue (--accent). -->
+  <!-- My Wax Planner: a white wax drop holding a snowflake, on the app's wax blue (the accent colour). -->
   <rect width="512" height="512" rx="112" fill="#1d4f91"/>
-  <path d="M136 152h84a24 24 0 0 1 17 7l33 33h106a24 24 0 0 1 24 24v152a24 24 0 0 1-24 24H136a24 24 0 0 1-24-24V176a24 24 0 0 1 24-24z" fill="#ffffff"/>
-  <path d="M112 236a24 24 0 0 1 24-24h240a24 24 0 0 1 24 24v132a24 24 0 0 1-24 24H136a24 24 0 0 1-24-24z" fill="#dce8f8"/>
+  <path d="M256 70C256 70 126 226 126 318a130 130 0 0 0 260 0c0-92-130-248-130-248z" fill="#ffffff"/>
+  <g transform="translate(256 318)" stroke="#1d4f91" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g><path d="M0 0V-76M-20-62l20 20 20-20"/></g>
+    <g transform="rotate(60)"><path d="M0 0V-76M-20-62l20 20 20-20"/></g>
+    <g transform="rotate(120)"><path d="M0 0V-76M-20-62l20 20 20-20"/></g>
+    <g transform="rotate(180)"><path d="M0 0V-76M-20-62l20 20 20-20"/></g>
+    <g transform="rotate(240)"><path d="M0 0V-76M-20-62l20 20 20-20"/></g>
+    <g transform="rotate(300)"><path d="M0 0V-76M-20-62l20 20 20-20"/></g>
+  </g>
+  <circle cx="256" cy="318" r="15" fill="#f0643c"/>
 </svg>
