@@ -84,7 +84,9 @@ export const GUIDE: GuideSection[] = [
     title: "Wax box",
     steps: [
       "Add a wax: search the shared list, tick each wax you have, and tap Add to put them all in your box at once. Type one in below the list only if it isn't there.",
-      "Tap a wax to set how much is left; anything low or empty gathers under Running low, at the bottom of the list.",
+      "Your waxes are grouped by type. Glide, Grip and Cleaners and solvents start folded: tap a heading to open it.",
+      "Tap a wax to set how much is left; anything low or empty is on the Shopping list, the last row of the box. There, tap Bought it once you have a new one: it is marked Full and leaves the list.",
+      "A wax its maker no longer sells (taken off the market, reformulated or renamed): open it and tick Discontinued. It still shows in your box and is still suggested while you have some; on the Shopping list it says to find a replacement.",
       "Add a photo of the container so you can spot it on the list: Take a photo opens the camera, Choose a photo your library. You can add one while adding the wax, too. On the wax's page it saves as soon as you pick it; Save and return to my wax box, at the bottom of the wax's page, saves your notes and takes you back.",
       "Grip waxes (and some glide waxes) have a second range for old or transformed snow. Suggestions use it on old snow.",
       "Suggestions match the temperature range printed on the wax with the forecast's air temperature. If you know a wax's snow range, add it in Your snow range (optional): it's used on days you measure the snow.",

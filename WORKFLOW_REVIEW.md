@@ -459,7 +459,8 @@ broken tool as missing, or the field should go.
     the last session's four choices, kept as a deliberate choice rather than
     a pre-fill.
 22. **A shopping list from Running low and the suggestions**: what to buy
-    before the next cold spell.
+    before the next cold spell. **Done (#210)**, as the owner chose from a
+    drawing: the box's Low and Empty waxes only, on its own screen under Wax box.
 
 ---
 

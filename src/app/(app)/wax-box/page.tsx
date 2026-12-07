@@ -10,6 +10,7 @@ import { AMOUNT_LABELS, CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS } from "
 import { cataloguePhotoUrls, loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
 import { rangeText } from "@/lib/wax-box/describe";
 import { WaxBoxNav } from "@/components/wax-box-nav";
+import { shoppingSummary } from "@/lib/wax-box/shopping";
 import { BoxFold } from "./box-fold";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
@@ -63,11 +64,9 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const byName = (a: BoxRow, b: BoxRow) =>
     `${a.product.brand.name} ${a.product.name}`.localeCompare(`${b.product.brand.name} ${b.product.name}`);
 
-  // The reorder list: anything low or empty, gathered in one card so it can be
-  // read out in a shop. At the foot of the box, the owner's call: the waxes
-  // come first. Brand-neutral equivalents need a catalogue to
-  // suggest from, so for now this names the wax and nothing else.
-  const runningLow = rows.filter((r) => r.amount_left === "low" || r.amount_left === "empty").sort(byName);
+  // The shopping list (review item 22) replaced the Running low card here: one
+  // row after the last group, the owner's place for it, saying how many are low.
+  const toBuy = rows.filter((r) => r.amount_left === "low" || r.amount_left === "empty").length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,28 +95,19 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
         );
       })}
 
-      {runningLow.length > 0 && (
-        <section aria-labelledby="running-low" className="rounded-xl border border-line bg-surface p-3">
-          <h2 id="running-low" className="font-semibold">
-            Running low <span className="font-normal text-muted">({runningLow.length})</span>
-          </h2>
-          <ul className="mt-1 text-sm">
-            {runningLow.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/wax-box/${r.id}`}
-                  className="flex min-h-11 items-center justify-between gap-3 active:bg-tile"
-                >
-                  <span className="min-w-0 truncate">
-                    {r.product.brand.name} {r.product.name}
-                  </span>
-                  <span className="shrink-0 text-danger">{AMOUNT_LABELS[r.amount_left]}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ul className={panel}>
+        <li>
+          <Link href="/wax-box/shopping" className="flex min-h-14 items-center gap-3 px-4 py-2 active:bg-tile">
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Shopping list</span>
+              <span className={`block text-sm ${toBuy ? "text-danger" : "text-muted"}`}>{shoppingSummary(toBuy)}</span>
+            </span>
+            <span aria-hidden className="text-xl text-muted">
+              ›
+            </span>
+          </Link>
+        </li>
+      </ul>
     </div>
   );
 }
@@ -145,6 +135,7 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
             </p>
             <p className="text-sm text-muted">{CATEGORY_LABELS[p.category]}</p>
             {range && <p className="text-sm">{range}</p>}
+            {row.discontinued && <p className="text-sm text-muted">Discontinued</p>}
             {p.fluoro_status !== "fluoro_free" && (
               <p className="text-sm text-muted">{FLUORO_LABELS[p.fluoro_status]}</p>
             )}

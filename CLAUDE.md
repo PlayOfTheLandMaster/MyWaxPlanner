@@ -406,6 +406,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   place to choose the skier waxed for, Today). Its row of skier photos
   (Everyone, then each owner) only filters the list and chart, starting on
   Everyone (the owner's call; it was Today's skier), and never changes who is being waxed for.
+- **Wax box's Glide, Grip and Cleaners and solvents start folded on every visit** (the owner's
+  call, `STARTS_FOLDED` in `wax-box/box-fold.tsx`); the other groups open
+  unless folded before on that device. A group holding a wax just added
+  always opens.
+- **Discontinued is a mark, never a filter** (`user_products.discontinued`,
+  `20261251000000`, the owner's word and choices): a tick on a wax's page,
+  unticked when added, on the box row so it works for shared and typed-in
+  waxes. Suggestions still use the wax while there is some left; the box
+  shows a grey line; the Shopping list keeps a low one with "find a
+  replacement". Ask before letting it change suggestions.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the
@@ -1045,8 +1055,11 @@ Where it stands (7 December 2026): 11 to 19 and 21 are done (#204 to
 #209). **20, ski flex and skier weight for the grip zone, is parked at the
 owner's word**: do not start it, or offer it as next, until they bring it
 back; it needs their or an expert's rules first. **22, the shopping list,
-is to be its own build**, so the owner can see what it looks like before
-anything else joins it.
+was built on its own** (#210) after the owner saw a drawing: the box's Low
+and Empty waxes on `/wax-box/shopping` (the last row of Wax box, below the
+groups, the owner's place for it), with Bought it (marks Full); Copy the list
+was drawn and left out at the owner's word. Nothing from the forecast or the plans' "to buy" waxes: the owner
+chose the box's own marks only. Ask before adding either.
 
 ## Tables
 

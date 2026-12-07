@@ -22,7 +22,7 @@ import { isAdmin } from "@/lib/learn/load";
 import { WaxPhoto } from "./wax-photo";
 import { CataloguePhoto } from "./catalogue-photo";
 import { rangeText } from "@/lib/wax-box/describe";
-import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, setAmount } from "../actions";
+import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, setAmount, setDiscontinued } from "../actions";
 import { NotesForm } from "./notes-form";
 import { SnowRangeForm } from "./snow-range-form";
 import { IronTempForm } from "./iron-temp-form";
@@ -108,6 +108,29 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
             </SubmitButton>
           ))}
         </div>
+      </form>
+
+      {/* Unticked when added; a tap flips it. The wax is still suggested while there is some left. */}
+      <form action={setDiscontinued.bind(null, row.id)}>
+        <input type="hidden" name="discontinued" value={row.discontinued ? "0" : "1"} />
+        <SubmitButton
+          pendingNote="Saving…"
+          aria-pressed={row.discontinued}
+          className="flex min-h-11 w-full items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-left active:bg-tile"
+        >
+          <span
+            aria-hidden
+            className={`flex size-5 shrink-0 items-center justify-center rounded border text-xs ${
+              row.discontinued ? "border-accent bg-accent text-on-accent" : "border-muted"
+            }`}
+          >
+            {row.discontinued ? "✓" : ""}
+          </span>
+          <span>
+            <span className="block font-medium">Discontinued</span>
+            <span className="block text-sm text-muted">No longer sold: taken off the market, reformulated or renamed.</span>
+          </span>
+        </SubmitButton>
       </form>
 
       <dl className="divide-y divide-line rounded-xl border border-line bg-surface">
