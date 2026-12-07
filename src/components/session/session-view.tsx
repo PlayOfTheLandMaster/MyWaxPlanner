@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { weatherHeading } from "@/lib/weather/label";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -437,7 +438,7 @@ export async function SessionView({
       {stage !== "rate" && stage !== "ski" && (s.actual || s.forecast) && (
         <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2">
-            <span className="font-semibold">{s.forecast ? "Forecast at time of session" : "What you recorded on the day"}</span>
+            <span className="font-semibold">{s.forecast ? weatherHeading(s.occurred_at, new Date()) : "What you recorded on the day"}</span>
             <span className="min-w-0 truncate text-sm text-muted">
               {conditionsLines((s.forecast ?? s.actual)!)
                 .slice(0, 2)
@@ -448,7 +449,7 @@ export async function SessionView({
           <section className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
             {s.forecast && (
               <div>
-                {s.actual && <h2 className="font-semibold">Forecast at time of session</h2>}
+                {s.actual && <h2 className="font-semibold">{weatherHeading(s.occurred_at, new Date())}</h2>}
                 <ul className="text-sm">
                   {conditionsLines(s.forecast).map((x) => (
                     <li key={x}>{x}</li>

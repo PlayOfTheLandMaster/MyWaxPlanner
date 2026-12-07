@@ -407,6 +407,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   any of them after the page opened. A recorded wax job counts as waxed.
   Its form has no How it went section: rating is the rating step, on the
   session's page after skiing. Edit this record (same form) keeps it.
+  **Its card is "Weather at time of session" for a moment already past** and
+  "Forecast for the session" for one to come (`weatherHeading`, the owner's
+  call; it said "Forecast at time of session" for a wax job from last week).
+  For a past hour Open-Meteo's figures are its own record, not a forecast
+  made beforehand and not a station's reading. The session's page uses the
+  same heading; the column keeps its name (`forecast_conditions_id`).
 - **A wax missing from the box is added from the layer** (+ Add a wax to the list under
   the layer's pull-down, `history/add-layer-wax.tsx`): catalogue search first,
   then a quick add by maker, name and type; it goes into the box and is
