@@ -58,7 +58,9 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   session and Record a wax job before the conditions are in), not a faded
   blue that cannot be read. It was muted grey text until 7 December, which
   the owner found too faint; the reason line under it is dark too. The grey
-  tile alone says it is not ready. Other faded buttons elsewhere are untouched.
+  tile alone says it is not ready. It has the accent outline of the buttons
+  below it (the owner's request, 7 December): a plain grey block did not read
+  as a button. Other faded buttons elsewhere are untouched.
 - **A list is one panel, a row each, not a stack of cards** (`panel` in
   `components/fold.ts`: a border, a larger corner and a line between rows).
   A new list uses it too. Rows inside carry no border or corner of their own;
@@ -256,7 +258,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   season / Last 30 days / All time tabs were removed, the owner's call), and
   the fold's own row names the period in use. **Whose sessions is a row of photos
   above Filter**, as on the Skis tab (the owner's request): Everyone, the
-  account holder, then each skier; none in the address means Today's skier.
+  account holder, then each skier; none in the address means Everyone (the owner's call;
+  it was Today's skier).
   It replaced the "Waxing for" banner and Filter's Whose skis, rides through
   Apply Filter and Clear as a hidden `skier`, and is not counted in
   Filter (n) (`activeCount` skips it). A ticked group sends
@@ -369,7 +372,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Wax box → Skis has no "Waxing for" picker** (the owner's call: one
   place to choose the skier waxed for, Today). Its row of skier photos
   (Everyone, then each owner) only filters the list and chart, starting on
-  Today's skier, and never changes who is being waxed for.
+  Everyone (the owner's call; it was Today's skier), and never changes who is being waxed for.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the
@@ -430,6 +433,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   job's remaining days in date order after any delete.
 - **Once waxed, the waxes are fixed** on the session page (no Change, past
   tense). Corrections after skiing go through I changed something.
+- **Record a wax job folds what is optional** (the workflow review): When
+  and where is one line while recording (open on Edit this record, and when
+  "New venue…" is picked), Glide Finish folds unless it holds something.
+  Folds are `<details>`, never a conditional: a folded field must still be in
+  the form, or Save drops it and the draft loses it.
+- **The plan says which temperature it matched on, and what to buy when
+  nothing in the box covers today** (`lib/recommend/explain.ts`). Each pick
+  carries `basis`, `t` and `inRange`; a temperature-chosen layer (`TEMP_CRITICAL`)
+  whose box pick is out of range has `boxFits` false, and its `market` is
+  then the shared waxes that cover today, shown open with "Have it? Add it to
+  your box". Saved plans from before have none of these fields; nothing reads
+  them from a saved plan.
 - **Record a wax job's forecast is worked out on the server at Save**, for the
   date, time and venue saved, never taken from the page: the person may change
   any of them after the page opened. A recorded wax job counts as waxed.

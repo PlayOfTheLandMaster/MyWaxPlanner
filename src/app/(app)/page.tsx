@@ -260,7 +260,7 @@ async function Today() {
             <div className="flex flex-col items-center gap-1">
               <span
                 aria-disabled
-                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-ink"
+                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-accent bg-tile px-4 text-lg font-bold text-ink"
               >
                 Record a wax job
               </span>
@@ -283,7 +283,7 @@ async function Today() {
           <div className="flex flex-col items-center gap-1">
             <span
               aria-disabled
-              className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-ink"
+              className="flex min-h-14 w-full items-center justify-center rounded-xl border border-accent bg-tile px-4 text-lg font-bold text-ink"
             >
               Start a new wax session
             </span>

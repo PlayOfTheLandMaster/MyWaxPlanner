@@ -131,6 +131,22 @@ test("the best wax in the box wins, and the catalogue only offers better ones", 
   assert.equal(r.gaps.length, 0);
 });
 
+test("a box with nothing in range says so, and the shared waxes that cover today come first", () => {
+  const red = wax("Red", "hydrocarbon", -4, 0);
+  const shopBlue = wax("Shop blue", "hydrocarbon", -9, -3, { user_product_id: null, amount_left: null });
+  const shopNearly = wax("Shop violet", "hydrocarbon", -4, -1, { user_product_id: null, amount_left: null, snow_types: ["fine_grained"], humidity_bands: ["dry"] });
+  const r = recommend(req({}), rules, [red], [shopBlue, shopNearly], [], allTools);
+  const temp = r.layers.find((l) => l.role === "temperature")!;
+  assert.equal(temp.pick?.product.name, "Red");
+  assert.equal(temp.pick?.inRange, false);
+  assert.equal(temp.boxFits, false);
+  assert.deepEqual(temp.market.map((m) => m.product.name), ["Shop blue"]);
+  assert.equal(temp.market[0].inRange, true);
+
+  const fits = recommend(req({}), rules, [wax("Blue", "hydrocarbon", -10, -3)], [], [], allTools).layers.find((l) => l.role === "temperature")!;
+  assert.equal(fits.boxFits, true);
+});
+
 test("race plans never use fluoro wax, and empty waxes are skipped", () => {
   const fluoro = wax("HF Blue", "synthetic", -10, -3, { fluoro_status: "high" });
   const empty = wax("Empty blue", "synthetic", -10, -3, { amount_left: "empty" });

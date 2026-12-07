@@ -389,7 +389,18 @@ function SessionFormInner({
       <input type="hidden" name="ski_owner" value={skiOwner ?? ""} />
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
 
-      <section className={section} aria-label="When and where">
+      {/* Recording, the time is now and the venue Today's, so this folds to
+          one line (the workflow review: the form opens as the layers and Save).
+          A <details>, not a conditional: folded, the fields stay in the form. */}
+      <details className={section} aria-label="When and where" open={!recording || venue === "new" || undefined}>
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+          <span>{later ? "When you waxed" : "When and where"}</span>
+          {/* The server's wording of a date can differ from the phone's; the phone's wins. */}
+          <span suppressHydrationWarning className="min-w-0 truncate text-sm font-normal text-muted">
+            · {whenText(when)}
+            {!later && ` · ${options.venues.find((v) => v.id === venue)?.name ?? "no venue"}`}
+          </span>
+        </summary>
         {/* No Skied / Planned switch: a session counts as done once it is rated
             (statusFor). The previous status rides along so an older, unrated
             session that was already done stays done. */}
@@ -430,7 +441,7 @@ function SessionFormInner({
         {!later && venue === "new" && (
           <input name="new_venue_name" placeholder="e.g. Lake Louise, Canmore Nordic Centre" aria-label="New venue name" className={field} />
         )}
-      </section>
+      </details>
 
       <section className={section} aria-label="Skis and mode">
         <fieldset className="flex flex-col gap-1">
@@ -555,8 +566,12 @@ function SessionFormInner({
         )}
       </section>
 
-      <section className={section} aria-label="Glide Finish">
-        <h2 className="font-semibold">Glide Finish</h2>
+      {/* Optional, so folded until wanted; open when it already holds something (an edit, a restored draft). */}
+      <details className={section} aria-label="Glide Finish" open={tags.length > 0 || Boolean(initial?.finish_notes) || undefined}>
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+          <span>Glide Finish</span>
+          <span className="min-w-0 truncate text-sm font-normal text-muted">· {tags.length > 0 ? tags.join(" → ") : "optional"}</span>
+        </summary>
         <div className="flex flex-wrap gap-2">
           {/* Each tap adds the step to the end of the sequence, so a step can
               come more than once (brass, nylon, brass…). Undo and Clear below
@@ -600,7 +615,7 @@ function SessionFormInner({
           Finish notes
           <textarea name="finish_notes" rows={2} defaultValue={s(initial?.finish_notes)} placeholder="Order, passes, rill tool and insert…" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base" />
         </label>
-      </section>
+      </details>
 
       {/* Wax for a future ski: no day yet, so no conditions to describe (the owner's call); they come when it is skied and rated. */}
       {!later && (
@@ -940,6 +955,14 @@ function LayerRow({
 }
 
 /** A datetime-local value (the browser's own clock) as a moment, or null while it is incomplete. */
+/** "Mon, Dec 7, 9:07 AM" (the reader's own wording, as LocalTime writes it) from a datetime-local value, read as written. */
+function whenText(local: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
+  if (!m) return "not set";
+  const at = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  return at.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
 function momentOf(local: string): string | null {
   const t = new Date(local);
   return local && !Number.isNaN(t.getTime()) ? t.toISOString() : null;

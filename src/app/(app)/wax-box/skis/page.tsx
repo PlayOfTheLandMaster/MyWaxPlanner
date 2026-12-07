@@ -88,9 +88,9 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   const owners = [{ id: "me", name: who.me, photo_url: who.mePhoto }, ...skiers].filter(
     (o) => o.id === who.key || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
   );
-  // No choice in the address: the skier picked on Today ("all" shows everyone).
+  // No choice in the address: Everyone (the owner's call; it was the skier picked on Today).
   const askedOwner = typeof wanted === "string" && owners.some((o) => o.id === wanted) ? wanted : undefined;
-  const pick = wanted === "all" || skiers.length === 0 ? undefined : (askedOwner ?? who.key);
+  const pick = skiers.length === 0 ? undefined : askedOwner;
   const shown = owners.filter((o) => !pick || o.id === pick);
   const ownerOf = (k: Ski) => (k.skier_id === null ? "me" : k.skier_id);
   const shownSkis = all.filter((k) => shown.some((o) => o.id === ownerOf(k)));

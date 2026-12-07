@@ -6,8 +6,8 @@ type Client = Awaited<ReturnType<typeof createClient>>;
 /**
  * The History list's question, filters and sort included, so the list and the
  * spreadsheet download can never disagree about which sessions match.
- * `skier` is the resolved skier: the one in the address, or else the one
- * picked on Today ("me", "all" or a skier id).
+ * `skier` is the resolved skier: the one in the address, or else
+ * Everyone ("me", "all" or a skier id).
  */
 export function historyQuery(
   supabase: Client,
