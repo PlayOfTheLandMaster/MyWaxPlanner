@@ -44,7 +44,7 @@ export default function TodayPage({ searchParams }: PageProps<"/">) {
       <header className="flex items-center justify-between gap-3">
         {/* The date reads the reader's time-zone cookie, so it waits in its own boundary. */}
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight">Today</h1>
+          <h1 className="text-4xl font-bold">Today</h1>
           {/* The date on its own line under the heading (the owner's design pick, step 1). */}
           <Suspense fallback={null}>
             <p className="text-muted">

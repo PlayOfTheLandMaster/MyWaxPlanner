@@ -119,6 +119,23 @@
   --color-tin-red: var(--tin-red);
   --color-tin-yellow: var(--tin-yellow);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Headings and big numbers (layout.tsx loads the file); body text stays --font-sans. */
+  --font-display: var(--font-barlow), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Every page and card heading takes the display face, so a new screen gets it
+   without remembering a class. In the base layer, so a utility still wins. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+  /* The narrow face reads a size smaller than the body text beside it, so a
+     card heading with no size of its own goes up one step. */
+  h2 {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
 }
 
 body {

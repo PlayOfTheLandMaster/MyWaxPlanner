@@ -27,7 +27,7 @@ export function WeatherFold({ w, compact = false }: { w: ForecastWindow; compact
       <summary className={`${foldHead} py-4`}>
         <span className="flex min-w-0 flex-1 flex-col gap-4">
           <span className="flex items-end justify-between gap-3">
-            <span className="whitespace-nowrap text-5xl leading-none font-semibold tracking-tight tabular-nums">
+            <span className="font-display whitespace-nowrap text-6xl leading-none font-semibold tabular-nums">
               {signed(w.air_temp_c)}
               <span className="ml-1 text-2xl font-medium text-muted">°C</span>
             </span>
@@ -61,7 +61,7 @@ function TinBand({ c }: { c: number }) {
         className="absolute top-2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-ink bg-surface"
         style={{ left: `${at}%` }}
       />
-      <span className="relative mt-2 block h-4 text-xs text-muted tabular-nums">
+      <span className="font-display relative mt-2 block h-4 text-sm text-muted tabular-nums">
         {TIN_JOINS.map((j, i) => (
           <span key={j} className="absolute -translate-x-1/2" style={{ left: `${(i + 1) * 20}%` }}>
             {signed(j)}
