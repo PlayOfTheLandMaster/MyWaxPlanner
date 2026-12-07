@@ -212,7 +212,7 @@ async function Pairs() {
       )}
       {firstDays.length > 0 && (
         <section aria-label="Waxed for a future ski" className="flex flex-col gap-2">
-          <h2 className="font-semibold">Waxed for a future ski, not skied yet</h2>
+          <h2 className="font-semibold">Waxed for a future ski, not skied on yet</h2>
           <ul className="flex flex-col gap-2">
             {firstDays.map((r) => (
               <li key={r.id}>
