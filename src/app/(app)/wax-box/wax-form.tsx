@@ -91,6 +91,9 @@ export function WaxForm({
   const initialGroup = CATEGORY_GROUPS.find((g) => (g.categories as string[]).includes(initial?.category ?? ""))?.key ?? "glide";
   const [group, setGroup] = useState(initialGroup);
   const [category, setCategory] = useState(initial?.category ?? "");
+  // Don't know until said otherwise: a new wax once defaulted to Fluoro-free,
+  // which race plans trust. A Fluorocarbon wax is fluoro, High unless set to Low.
+  const [fluoro, setFluoro] = useState<string>(initial?.fluoro_status ?? "unknown");
   const shownGroup = CATEGORY_GROUPS.find((g) => g.key === group) ?? CATEGORY_GROUPS[0];
 
   const known = brands.find((b) => b.name.toLowerCase() === brand.trim().toLowerCase());
@@ -208,7 +211,10 @@ export function WaxForm({
           name="category"
           required
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => {
+            setCategory(e.target.value);
+            if (e.target.value === "fluorocarbon" && fluoro !== "low" && fluoro !== "high") setFluoro("high");
+          }}
           className={field}
         >
           <option value="" disabled>
@@ -326,7 +332,7 @@ export function WaxForm({
 
       <label className={label}>
         Fluoro
-        <select name="fluoro_status" defaultValue={initial?.fluoro_status ?? "fluoro_free"} className={field}>
+        <select name="fluoro_status" value={fluoro} onChange={(e) => setFluoro(e.target.value)} className={field}>
           {FLUORO_STATUSES.map((f) => (
             <option key={f} value={f}>
               {FLUORO_LABELS[f]}

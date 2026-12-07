@@ -110,7 +110,7 @@ const WORDS: Term[] = [
   },
   {
     term: "Fluoro (fluorocarbon)",
-    text: "Fluorinated wax (low- or high-fluoro) glides well on wet snow, but its chemicals persist in nature. It is banned in FIS and most national races, so the app never suggests it for a race.",
+    text: "Fluorinated wax (low- or high-fluoro) glides well on wet snow, but its chemicals persist in nature. It is banned in FIS and most national races, so the app never suggests it for a race. A fluoro glide wax has its own type, Fluorocarbon; any other wax shows its fluoro mark as a small label: Fluoro-free, Low fluoro or High fluoro.",
   },
   {
     term: "Iron temperature",

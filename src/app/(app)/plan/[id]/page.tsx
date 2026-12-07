@@ -1,3 +1,4 @@
+import { FluoroBadge } from "@/components/fluoro-badge";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,6 +35,8 @@ const FAMILIES: [string, string][] = [
   ["liquid_glider", "Liquid"],
   ["paste_glider", "Paste"],
   ["powder", "Powder"],
+  // Recreational only: race plans never use a fluoro wax (20261252000000).
+  ["fluorocarbon", "Fluorocarbon (not for racing)"],
 ];
 
 export default function PlanStepTwo({ params, searchParams }: PageProps<"/plan/[id]">) {
@@ -245,6 +248,7 @@ function PickLine({ pick, owned }: { pick: Pick; owned: boolean }) {
       <p className="font-medium">
         {p.brand.name} {p.name}
         <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${pick.fit === "great" ? "bg-accent text-on-accent" : "bg-tile"}`}>{FIT_TEXT[pick.fit]}</span>
+        <FluoroBadge status={p.fluoro_status} />
       </p>
       {pick.reasons.length > 0 && <p className="text-sm text-muted">{pick.reasons.join(" · ")}</p>}
       {/* No price for a wax not in the box: the catalogue's prices are from

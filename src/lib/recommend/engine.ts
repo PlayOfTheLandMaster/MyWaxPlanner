@@ -487,6 +487,7 @@ const CATEGORY_TEXT: Record<string, string> = {
   paste_glider: "paste glider",
   top_coat: "top coat",
   powder: "powder",
+  fluorocarbon: "fluoro wax",
   binder: "binder",
   hardwax: "hardwax",
   klister: "klister",
