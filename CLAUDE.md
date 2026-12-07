@@ -1045,8 +1045,11 @@ Where it stands (7 December 2026): 11 to 19 and 21 are done (#204 to
 #209). **20, ski flex and skier weight for the grip zone, is parked at the
 owner's word**: do not start it, or offer it as next, until they bring it
 back; it needs their or an expert's rules first. **22, the shopping list,
-is to be its own build**, so the owner can see what it looks like before
-anything else joins it.
+was built on its own** (#210) after the owner saw a drawing: the box's Low
+and Empty waxes on `/wax-box/shopping` (the last row of Wax box, below the
+groups, the owner's place for it), with Bought it (marks Full) and Copy the
+list. Nothing from the forecast or the plans' "to buy" waxes: the owner
+chose the box's own marks only. Ask before adding either.
 
 ## Tables
 
