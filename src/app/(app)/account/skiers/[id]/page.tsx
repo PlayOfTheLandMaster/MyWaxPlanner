@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import { BackLink } from "@/components/nav-trail";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -80,9 +81,9 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove {skier.name}</summary>
         <form action={deleteSkier.bind(null, id)} className="flex flex-col gap-2 p-3 pt-0">
           <p className="text-sm text-muted">Their skis and waxing history are kept, listed as yours.</p>
-          <button type="submit" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70">
+          <SubmitButton pendingLabel="Removing…" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
             Yes, remove
-          </button>
+          </SubmitButton>
         </form>
       </details>
     </>

@@ -95,6 +95,10 @@ async function Today() {
   const waxes = box.data ?? [];
   const steps = setupSteps({ style: who.style, home: home !== null, skiers: skierCount.count ?? 0, skis: skiCount.count ?? 0, waxes: waxes.length, tools: toolCount.count ?? 0 });
   const { todo } = progress(steps);
+  // A count that failed reads as zero, and the checklist would then ask for
+  // skis or waxes already added. Leave the checklist (and the "no skis yet"
+  // note) out when any count failed, rather than take Today down for it.
+  const countsRead = ![skiCount, box, toolCount, skierCount, theirSkis].some((r) => r.error);
   const expert = isExpert(who.style);
 
   // Today's location: picked on this page for every wax job today, else home.
@@ -164,7 +168,7 @@ async function Today() {
 
       {/* The checklist covers the account's first pair; this is a skier
           picked later, with none of their own yet. */}
-      {(skiCount.count ?? 0) > 0 && theirSkis.count === 0 && (
+      {countsRead && (skiCount.count ?? 0) > 0 && theirSkis.count === 0 && (
         <Link
           href={`/wax-box/skis/new?skier=${who.key}`}
           className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-accent bg-tile px-4 py-2 text-sm active:opacity-70"
@@ -177,7 +181,7 @@ async function Today() {
         </Link>
       )}
 
-      {todo > 0 && (
+      {countsRead && todo > 0 && (
         <section className={card} aria-label="Getting started">
           <SetupChecklist steps={steps} next={steps.find((s) => !s.done)?.key} />
         </section>
@@ -331,7 +335,7 @@ async function CarryLink({ day, skierId }: { day: string; skierId: string | null
   const supabase = await createClient();
   const since = new Date(Date.parse(`${day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
   const list = supabase.from("wax_session_list").select("occurred_at");
-  const [{ data }, tz] = await Promise.all([
+  const [{ data, error }, tz] = await Promise.all([
     (skierId ? list.eq("skier_id", skierId) : list.is("skier_id", null))
       .eq("status", "completed")
       .gte("occurred_at", since)
@@ -343,11 +347,14 @@ async function CarryLink({ day, skierId }: { day: string; skierId: string | null
   const oldest = data?.[0] as { occurred_at: string } | undefined;
   // A pair waxed for a future ski is listed there too, for its first day.
   const waitingQ = supabase.from("wax_sessions").select("id", { count: "exact", head: true });
-  const { count: waiting } = await (skierId ? waitingQ.eq("skier_id", skierId) : waitingQ.is("skier_id", null))
+  const { count: waiting, error: waitingError } = await (skierId ? waitingQ.eq("skier_id", skierId) : waitingQ.is("skier_id", null))
     .eq("awaiting_ski", true)
     .eq("status", "planned");
-  // Only today's wax jobs: nothing to carry on from yet.
-  if ((!oldest || dayIn(new Date(oldest.occurred_at), tz) === day) && !waiting) return null;
+  // Only today's wax jobs: nothing to carry on from yet. A read that failed
+  // still shows the button: /carry says why its list is empty, while a
+  // missing button says nothing at all.
+  const unknown = !!error || !!waitingError;
+  if (!unknown && (!oldest || dayIn(new Date(oldest.occurred_at), tz) === day) && !waiting) return null;
   return (
     <Link
       href="/carry"

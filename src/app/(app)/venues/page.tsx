@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
@@ -77,9 +78,9 @@ async function List() {
                   <div className="flex flex-wrap gap-2">
                     {v.id !== home && (
                       <form action={setHomeVenue.bind(null, v.id)}>
-                        <button type="submit" className="min-h-11 rounded-lg border border-line px-3 text-sm">
+                        <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-lg border border-line px-3 text-sm disabled:opacity-60">
                           Make home
-                        </button>
+                        </SubmitButton>
                       </form>
                     )}
                     {/* Sessions here keep the name; Today's ✕ also offers to move them. */}
@@ -89,9 +90,9 @@ async function List() {
                     {!v.user_id && admin && <ConfirmDelete action={removeVenue.bind(null, v.id, "keep")} label={v.name} />}
                     {!v.user_id && !admin && (
                       <form action={hideVenue.bind(null, v.id)}>
-                        <button type="submit" className="min-h-11 rounded-lg px-3 text-sm text-danger">
+                        <SubmitButton pendingLabel="Hiding…" className="min-h-11 rounded-lg px-3 text-sm text-danger disabled:opacity-60">
                           Hide
-                        </button>
+                        </SubmitButton>
                       </form>
                     )}
                   </div>
@@ -113,9 +114,9 @@ async function List() {
                   {v.region && <span className="block truncate text-xs text-muted">{v.region}</span>}
                 </span>
                 <form action={unhideVenue.bind(null, v.id)}>
-                  <button type="submit" className="min-h-11 px-2 text-sm text-link underline">
+                  <SubmitButton pendingLabel="Showing…" className="min-h-11 px-2 text-sm text-link underline disabled:opacity-60">
                     Show again
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

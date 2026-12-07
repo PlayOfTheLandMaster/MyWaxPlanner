@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { usableTool } from "@/lib/tools/condition";
 import type { Candidate, Conditions, HistoryRow, Mode, Request, Rule, GripType } from "./engine";
 import { recommend, toolKey } from "./engine";
 import type { SkiCategory, Technique } from "@/lib/skis/input";
@@ -113,7 +114,7 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
       .eq("active", true),
     supabase.from("user_products").select(`id, amount_left, product:products!inner (${PRODUCT})`),
     supabase.from("products").select(PRODUCT).is("created_by", null).eq("active", true),
-    supabase.from("user_tools").select("tool:tools!inner (type, sub_type)"),
+    supabase.from("user_tools").select("condition, tool:tools!inner (type, sub_type)"),
     supabase
       .from("wax_session_list")
       .select("snow_temp_c, product_ids, glide_rating, grip_rating")
@@ -145,8 +146,9 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
     })),
     snowRanges,
   );
+  // A tool marked "Needs replacing" is left out, so the plan names it as missing.
   const owned = new Set(
-    (tools.data ?? []).map((t) => {
+    (tools.data ?? []).filter((t) => usableTool(t.condition as string | null)).map((t) => {
       const tool = t.tool as unknown as { type: string; sub_type: string | null };
       return toolKey(tool.type, tool.sub_type);
     }),

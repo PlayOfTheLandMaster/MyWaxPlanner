@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import { notFound } from "next/navigation";
@@ -89,9 +90,9 @@ async function Detail({ params }: { params: PageProps<"/learn/[id]">["params"] }
             <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove from the library</summary>
             <form action={deleteVideo.bind(null, v.id)} className="flex flex-col gap-2 p-3 pt-0">
               <p className="text-sm text-muted">Removes it for every user. The video stays on YouTube.</p>
-              <button type="submit" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70">
+              <SubmitButton pendingLabel="Removing…" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
                 Yes, remove it
-              </button>
+              </SubmitButton>
             </form>
           </details>
         </>

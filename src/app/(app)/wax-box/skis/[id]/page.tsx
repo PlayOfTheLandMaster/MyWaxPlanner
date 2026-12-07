@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SubmitButton } from "@/components/submit-button";
 import { BackField, BackLink } from "@/components/nav-trail";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -52,9 +53,9 @@ async function Edit({ params }: { params: PageProps<"/wax-box/skis/[id]">["param
           <p className="text-sm text-muted">
             Waxing sessions on these skis stay in your history; they just won&apos;t name a pair.
           </p>
-          <button type="submit" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70">
+          <SubmitButton pendingLabel="Deleting…" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
             Yes, delete them
-          </button>
+          </SubmitButton>
         </form>
       </details>
     </>

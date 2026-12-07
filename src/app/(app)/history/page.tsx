@@ -174,9 +174,17 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const savedList = (saved.data ?? []) as { id: string; name: string; query: string }[];
   // The saved filter the page is showing now, if any.
   const active = savedList.find((sf) => here === `?${sf.query}`) ?? null;
+  // The list itself was read; a failed read of a filter's choices would show
+  // empty pull-downs and "None yet" saved filters, so it is said instead.
+  const filtersFailed = [skis, skiers, venues, brands, saved].some((r) => r.error);
 
   return (
     <div className="flex flex-col gap-4">
+      {filtersFailed && (
+        <p role="alert" className="rounded-lg border border-line bg-surface p-3 text-sm text-danger">
+          Some filter choices or saved filters could not be loaded. Your sessions below are all there; reload the page to try the filters again.
+        </p>
+      )}
       <SkierBanner returnTo={`/history${toQuery(f, { skier: undefined })}`} everyone={skier === "all"} override={f.skier && f.skier !== "all" ? (f.skier === "me" ? who.me : (skiers.data ?? []).find((k) => k.id === f.skier)?.name ?? null) : null} />
       <nav aria-label="Period" className="flex gap-1 overflow-x-auto rounded-xl bg-tile p-1">
         {["season", "30d", "all"].map((p) => (
@@ -286,7 +294,9 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
           </span>
         </summary>
         <div className="flex flex-col gap-3 p-4 pt-0">
-          {savedList.length === 0 ? (
+          {saved.error ? (
+            <p className="text-sm text-danger">Your saved filters could not be loaded. Reload the page to try again.</p>
+          ) : savedList.length === 0 ? (
             <p className="text-sm text-muted">None yet. Set a filter above, then save it here to use it again with one tap.</p>
           ) : (
             <ul className="flex flex-col divide-y divide-line">

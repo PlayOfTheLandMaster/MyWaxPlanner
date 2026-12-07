@@ -29,7 +29,8 @@ export default function ToolsPage({ searchParams }: PageProps<"/wax-box/tools">)
       <WaxBoxNav current="tools" />
       <SetupNext step="tools" searchParams={searchParams} />
       <p className="text-sm text-muted">
-        Tick the tools you own. Waxing plans will only ask you to use tools that are ticked.
+        Tick the tools you own. Waxing plans will only ask you to use tools that are ticked, and leave out any marked Needs
+        replacing.
       </p>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Checklist />
