@@ -400,6 +400,12 @@ select pg_temp.expect_error($$insert into storage.objects (bucket_id, name)
   'someone who is not an admin cannot upload a picture for everyone');
 select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c1', null)$$,
   'someone who is not an admin cannot set a picture for everyone');
+-- The wax spreadsheet's one door (set_wax_details): an admin for shared waxes,
+-- the owner for a typed-in one, nobody else.
+select pg_temp.expect_error($$select public.set_wax_details('00000000-0000-0000-0000-0000000000c1', 120, '{}', '{}', 'unknown')$$,
+  'someone who is not an admin cannot change a shared wax''s details');
+select pg_temp.expect_error($$select public.set_wax_details('00000000-0000-0000-0000-0000000000c2', 120, '{}', '{}', 'unknown')$$,
+  'nobody can change the details of someone else''s typed-in wax');
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 insert into storage.objects (bucket_id, name)
@@ -410,6 +416,13 @@ select pg_temp.expect((select photo_path from public.products where id = '000000
   'an admin can give a shared wax a picture for everyone');
 select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c2', null)$$,
   'an admin cannot give a typed-in wax a picture for everyone');
+select public.set_wax_details('00000000-0000-0000-0000-0000000000c1', 130, '{falling}', '{dry}', 'fluoro_free');
+select pg_temp.expect((select iron_temp_c = 130 and snow_types = '{falling}' and fluoro_status = 'fluoro_free'
+                       from public.products where id = '00000000-0000-0000-0000-0000000000c1'),
+  'an admin can fill in a shared wax''s details');
+select public.set_wax_details('00000000-0000-0000-0000-0000000000c2', null, '{}', '{wet}', 'unknown');
+select pg_temp.expect((select humidity_bands = '{wet}' from public.products where id = '00000000-0000-0000-0000-0000000000c2'),
+  'the owner can fill in their own typed-in wax''s details');
 select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c1',
   '00000000-0000-0000-0000-0000000000c2/a.jpg')$$,
   'a picture for everyone must be in its own wax''s folder');

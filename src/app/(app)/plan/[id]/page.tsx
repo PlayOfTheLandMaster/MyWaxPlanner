@@ -1,4 +1,5 @@
 import { FluoroBadge } from "@/components/fluoro-badge";
+import { isIroned } from "@/lib/catalogue/ironed";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -251,6 +252,8 @@ function PickLine({ pick, owned }: { pick: Pick; owned: boolean }) {
         <FluoroBadge status={p.fluoro_status} />
       </p>
       {pick.reasons.length > 0 && <p className="text-sm text-muted">{pick.reasons.join(" · ")}</p>}
+      {/* The skier's own figure where the maker gives none (applySnowRanges), else the maker's. */}
+      {isIroned(p.category, p.form) && p.iron_temp_c !== null && <p className="text-sm text-muted">Iron at {p.iron_temp_c} °C</p>}
       {/* No price for a wax not in the box: the catalogue's prices are from
           one shop, in one currency (mostly US dollars), and would mislead. */}
       {!owned && p.buy_url && (

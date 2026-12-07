@@ -22,6 +22,8 @@ import {
   type TemperatureBasis,
 } from "@/lib/catalogue/vocab";
 
+import { isIroned } from "@/lib/catalogue/ironed";
+
 export type KnownBrand = { name: string; temperature_basis: TemperatureBasis };
 
 /** What an existing wax fills the form with when it is being edited. */
@@ -94,6 +96,8 @@ export function WaxForm({
   // Don't know until said otherwise: a new wax once defaulted to Fluoro-free,
   // which race plans trust. A Fluorocarbon wax is fluoro, High unless set to Low.
   const [fluoro, setFluoro] = useState<string>(initial?.fluoro_status ?? "unknown");
+  const [waxForm, setWaxForm] = useState(initial?.form ?? "");
+  const ironed = isIroned(category, waxForm);
   const shownGroup = CATEGORY_GROUPS.find((g) => g.key === group) ?? CATEGORY_GROUPS[0];
 
   const known = brands.find((b) => b.name.toLowerCase() === brand.trim().toLowerCase());
@@ -317,18 +321,38 @@ export function WaxForm({
         )}
       </fieldset>
 
-      {/* Out of More details: it is on the packaging and the waxing steps use it (the owner's call). */}
-      <label className={label}>
-        Iron temperature, °C
+      {/* Out of More details: it is on the packaging and the waxing steps use it (the owner's call).
+          Only for a wax that is ironed; hidden and disabled otherwise, so a figure typed
+          before the type changed is kept on screen but never saved on a liquid or kick wax. */}
+      <label hidden={!ironed} className={label}>
+        Iron temperature, °C (optional)
         <input
           name="iron_temp_c"
           inputMode="numeric"
-          placeholder="e.g. 130, as on the packaging"
+          disabled={!ironed}
           defaultValue={num(initial?.iron_temp_c)}
           className={field}
         />
-        <span className="text-xs font-normal text-muted">Leave blank for a wax that isn&apos;t ironed.</span>
+        <span className="text-xs font-normal text-muted">As on the packaging, for example 130.</span>
       </label>
+
+      {/* Out of More details (the enhancement batch): what snow the wax suits is
+          worth filling in. Both optional; nothing ticked means not known. */}
+      <CheckGroup
+        legend="Snow types it suits (optional)"
+        name="snow_types"
+        values={SNOW_TYPES}
+        labels={SNOW_TYPE_LABELS}
+        checked={initial?.snow_types}
+      />
+      <CheckGroup
+        legend="Snow humidity (optional)"
+        name="humidity_bands"
+        values={HUMIDITY_BANDS}
+        labels={HUMIDITY_LABELS}
+        checked={initial?.humidity_bands}
+        columns
+      />
 
       <label className={label}>
         Fluoro
@@ -362,26 +386,11 @@ export function WaxForm({
         onClick={() => setMoreOpen(!moreOpen)}
         className="fold-toggle inline-flex min-h-11 items-center self-start text-sm text-link underline active:opacity-70"
       >
-        {moreOpen ? "Fewer details" : "More details (snow types, humidity, form…)"}
+        {moreOpen ? "Fewer details" : "More details (used as, form, notes)"}
       </button>
 
       {/* Hidden rather than unmounted, so folding it away keeps what was typed. */}
       <div hidden={!moreOpen} className="flex flex-col gap-5">
-        <CheckGroup
-          legend="Snow types it suits"
-          name="snow_types"
-          values={SNOW_TYPES}
-          labels={SNOW_TYPE_LABELS}
-          checked={initial?.snow_types}
-        />
-        <CheckGroup
-          legend="Snow humidity"
-          name="humidity_bands"
-          values={HUMIDITY_BANDS}
-          labels={HUMIDITY_LABELS}
-          checked={initial?.humidity_bands}
-          columns
-        />
         <CheckGroup
           legend="Used as"
           name="layer_roles"
@@ -392,7 +401,7 @@ export function WaxForm({
 
         <label className={label}>
           Form
-          <select name="form" defaultValue={initial?.form ?? ""} className={field}>
+          <select name="form" value={waxForm} onChange={(e) => setWaxForm(e.target.value)} className={field}>
             <option value="">—</option>
             {PRODUCT_FORMS.map((f) => (
               <option key={f} value={f}>

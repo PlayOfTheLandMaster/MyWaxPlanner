@@ -26,12 +26,7 @@ import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, 
 import { NotesForm } from "./notes-form";
 import { SnowRangeForm } from "./snow-range-form";
 import { IronTempForm } from "./iron-temp-form";
-
-
-// Waxes that go on with an iron: solid and powder glide waxes, top coats and
-// grip base binders. Liquids, pastes, sprays, kick waxes and klisters are
-// not asked for an iron temperature.
-const IRONED = new Set(["hydrocarbon", "synthetic", "powder", "top_coat", "base_prep", "binder"]);
+import { isIroned } from "@/lib/catalogue/ironed";
 
 export const metadata: Metadata = { title: "Wax · My Wax Planner" };
 
@@ -160,7 +155,7 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
       )}
 
       {/* The maker's figure comes first; this fills a gap in the shared catalogue. */}
-      {!own && (p.iron_temp_c === null || p.iron_is_yours) && IRONED.has(p.category) && (
+      {!own && (p.iron_temp_c === null || p.iron_is_yours) && isIroned(p.category, p.form) && (
         <IronTempForm yours={p.iron_is_yours ? p.iron_temp_c : null} save={saveIronTemp.bind(null, p.id)} />
       )}
 
