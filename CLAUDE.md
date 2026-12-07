@@ -406,6 +406,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   place to choose the skier waxed for, Today). Its row of skier photos
   (Everyone, then each owner) only filters the list and chart, starting on
   Everyone (the owner's call; it was Today's skier), and never changes who is being waxed for.
+- **Wax box's Glide and Grip start folded on every visit** (the owner's
+  call, `STARTS_FOLDED` in `wax-box/box-fold.tsx`); the other groups open
+  unless folded before on that device. A group holding a wax just added
+  always opens.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the

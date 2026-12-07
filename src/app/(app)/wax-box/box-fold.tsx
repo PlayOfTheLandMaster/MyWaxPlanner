@@ -6,6 +6,9 @@ import { useEffect, useRef } from "react";
 // the skier folded it before on this device; a group holding a wax just added
 // always opens, so the "added" mark is never hidden. Per device and best
 // effort: a private window simply starts open each time.
+// Glide and Grip, the long lists, start folded on every visit instead (the
+// owner's call), unless they hold a wax just added; opening one is not kept.
+const STARTS_FOLDED = new Set(["glide", "grip"]);
 const KEY = "wax-box:folded";
 
 function readFolded(): string[] {
@@ -29,17 +32,19 @@ export function BoxFold({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const startsFolded = STARTS_FOLDED.has(group) && !forceOpen;
 
   // Rendered open on the server; folded ones close once the page is live.
   useEffect(() => {
-    if (!forceOpen && ref.current && readFolded().includes(group)) ref.current.open = false;
+    if (!forceOpen && !STARTS_FOLDED.has(group) && ref.current && readFolded().includes(group)) ref.current.open = false;
   }, [group, forceOpen]);
 
   return (
     <details
       ref={ref}
-      open
+      open={!startsFolded}
       onToggle={(e) => {
+        if (STARTS_FOLDED.has(group)) return;
         const open = (e.currentTarget as HTMLDetailsElement).open;
         try {
           const rest = readFolded().filter((g) => g !== group);
