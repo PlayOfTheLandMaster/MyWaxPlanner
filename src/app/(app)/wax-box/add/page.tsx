@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ThumbImg } from "@/components/thumb-img";
 import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
@@ -157,8 +158,7 @@ async function Find({ searchParams }: { searchParams: PageProps<"/wax-box/add">[
             return (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2">
                 {p.photo_path && pictures.get(p.photo_path) && (
-                  // eslint-disable-next-line @next/next/no-img-element -- a signed, short-lived URL from a private bucket
-                  <img src={pictures.get(p.photo_path)} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />
+                  <ThumbImg src={pictures.get(p.photo_path)!} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">
