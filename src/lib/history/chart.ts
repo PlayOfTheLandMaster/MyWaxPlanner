@@ -54,7 +54,12 @@ export type HistoryRow = {
 const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
 const rating = (n: number | null) => numCell(n, n ? `${n}/5` : undefined);
 
-export function historyRow(r: HistoryRow): ChartRow {
+/**
+ * One session's cells. `me` is the account holder's name: their own sessions
+ * have no skier (skier_id null), so the view's skier_name is empty for them,
+ * as in the spreadsheet download.
+ */
+export function historyRow(r: HistoryRow, me: string): ChartRow {
   return {
     id: r.id,
     cells: {
@@ -65,7 +70,7 @@ export function historyRow(r: HistoryRow): ChartRow {
       snow: temp(r.snow_temp_c),
       glide: rating(r.glide_rating),
       grip: rating(r.grip_rating),
-      skier: textCell(r.skier_name),
+      skier: textCell(r.skier_name ?? me),
       technique: textCell(TECHNIQUE_LABELS[r.technique]),
       mode: textCell(MODE_LABELS[r.mode]),
       air: temp(r.air_temp_c),

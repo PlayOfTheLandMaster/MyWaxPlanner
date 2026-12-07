@@ -121,7 +121,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   // The list itself was read; a failed read of a filter's choices would show
   // empty tick lists, so it is said instead.
   const filtersFailed = [skis, venues, brands].some((r) => r.error);
-  const chartRows = rows.map(historyRow);
+  const chartRows = rows.map((r) => historyRow(r, who.me));
 
   return (
     <div className="flex flex-col gap-4">

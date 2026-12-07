@@ -1,0 +1,45 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { HISTORY_SET, historyRow, initialSort, type HistoryRow } from "./chart";
+
+const row: HistoryRow = {
+  id: "s1",
+  occurred_at: "2026-12-04T17:00:00Z",
+  technique: "skate",
+  mode: "recreational",
+  skier_name: null,
+  ski_name: "Race Skis",
+  venue_name: "Canmore Nordic Centre",
+  event_name: null,
+  glide_rating: 4,
+  grip_rating: null,
+  kick_feel: null,
+  snow_temp_c: -8,
+  air_temp_c: 2,
+  snow_type: null,
+  snow_humidity_band: null,
+  waxes: "",
+  carry_day: 2,
+};
+
+test("the account holder's own sessions carry their name in the Skier column", () => {
+  assert.equal(historyRow(row, "Finn P.").cells.skier?.text, "Finn P.");
+  assert.equal(historyRow({ ...row, skier_name: "Anna E." }, "Finn P.").cells.skier?.text, "Anna E.");
+});
+
+test("cells read as the app writes them, and an empty one is a dash", () => {
+  const c = historyRow(row, "Finn P.").cells;
+  assert.equal(c.snow?.text, "−8");
+  assert.equal(c.air?.text, "+2");
+  assert.equal(c.glide?.text, "4/5");
+  assert.equal(c.grip, null);
+  assert.equal(c.waxes, null);
+  assert.equal(c.day?.text, "Day 2");
+});
+
+test("six columns to start, Date fixed first, and the address's sort", () => {
+  assert.deepEqual(HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip"]);
+  assert.deepEqual(HISTORY_SET.readOrder(["glide", "date", "venue"]).slice(0, 3), ["date", "glide", "venue"]);
+  assert.deepEqual(initialSort("glide"), { key: "glide", dir: "desc" });
+  assert.deepEqual(initialSort("date"), { key: "date", dir: "desc" });
+});
