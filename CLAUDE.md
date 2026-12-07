@@ -409,6 +409,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Every Wax box group starts folded on every visit** (the owner's call,
   `BoxFold` in `wax-box/box-fold.tsx`), and opening one is not remembered.
   A group holding a wax just added always opens.
+- **Fluorocarbon is a type, fluoro is a mark** (`20261252000000`, the
+  owner's call): the Fluorocarbon type is for fluoro glide waxes and is in
+  the recreational temperature rule only, as race plans refuse any fluoro
+  wax. Powders stay Powder, with their fluoro mark. A new wax's Fluoro
+  starts on Don't know, never Fluoro-free, which race plans trust; choosing
+  Fluorocarbon sets High. `FluoroBadge` shows the mark in the box and on
+  the plan, nothing for Don't know.
 - **Discontinued is a mark, never a filter** (`user_products.discontinued`,
   `20261251000000`, the owner's word and choices): a tick on a wax's page,
   unticked when added, on the box row so it works for shared and typed-in

@@ -14,7 +14,7 @@ export const CATEGORY_GROUPS: { key: string; label: string; categories: ProductC
   {
     key: "glide",
     label: "Glide",
-    categories: ["base_prep", "hydrocarbon", "synthetic", "liquid_glider", "paste_glider", "powder", "top_coat"],
+    categories: ["base_prep", "hydrocarbon", "synthetic", "liquid_glider", "paste_glider", "powder", "fluorocarbon", "top_coat"],
   },
   // Grip tape is in no rule, so suggestions never pick it: it stays on the ski for many outings (20261239000000).
   { key: "grip", label: "Grip", categories: ["hardwax", "klister", "binder", "grip_spray", "grip_tape"] },
@@ -38,6 +38,7 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   liquid_glider: "Liquid glide",
   paste_glider: "Paste glider",
   powder: "Powder",
+  fluorocarbon: "Fluorocarbon (fluoro wax)",
   top_coat: "Top coat / spray",
   hardwax: "Hardwax",
   klister: "Klister",
@@ -105,7 +106,7 @@ export const FLUORO_LABELS: Record<FluoroStatus, string> = {
   fluoro_free: "Fluoro-free",
   low: "Low fluoro",
   high: "High fluoro",
-  unknown: "Not sure",
+  unknown: "Don't know",
 };
 
 export const AMOUNT_LABELS = {

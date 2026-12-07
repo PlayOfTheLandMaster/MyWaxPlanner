@@ -6,12 +6,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
-import { AMOUNT_LABELS, CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS } from "@/lib/catalogue/labels";
+import { AMOUNT_LABELS, CATEGORY_GROUPS, CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import { cataloguePhotoUrls, loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
 import { rangeText } from "@/lib/wax-box/describe";
 import { WaxBoxNav } from "@/components/wax-box-nav";
 import { shoppingList } from "@/lib/wax-box/shopping";
 import { BoxFold } from "./box-fold";
+import { FluoroBadge } from "@/components/fluoro-badge";
 import { ShopRow } from "./shop-row";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
@@ -163,13 +164,11 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">
               {p.brand.name} {p.name}
+              <FluoroBadge status={p.fluoro_status} />
             </p>
             <p className="text-sm text-muted">{CATEGORY_LABELS[p.category]}</p>
             {range && <p className="text-sm">{range}</p>}
             {row.discontinued && <p className="text-sm text-muted">Discontinued</p>}
-            {p.fluoro_status !== "fluoro_free" && (
-              <p className="text-sm text-muted">{FLUORO_LABELS[p.fluoro_status]}</p>
-            )}
           </div>
           <span className={`shrink-0 rounded-full bg-tile px-2 py-0.5 text-xs font-medium ${low ? "text-danger" : ""}`}>
             {AMOUNT_LABELS[row.amount_left]}

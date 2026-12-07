@@ -11,6 +11,7 @@ export const PRODUCT_CATEGORIES = [
   "liquid_glider",
   "paste_glider",
   "powder",
+  "fluorocarbon",
   "top_coat",
   // grip
   "hardwax",
