@@ -6,15 +6,15 @@ test("each temperature lands in its tin", () => {
   assert.equal(tinFor(-15).tin, "green");
   assert.equal(tinFor(-5).tin, "blue");
   assert.equal(tinFor(-0.2).tin, "violet");
-  assert.equal(tinFor(1).tin, "red");
-  assert.equal(tinFor(6).tin, "yellow");
+  assert.equal(tinFor(1).tin, "yellow");
+  assert.equal(tinFor(6).tin, "red");
 });
 
 test("a join belongs to the warmer tin", () => {
-  assert.equal(tinFor(0).tin, "red");
+  assert.equal(tinFor(0).tin, "yellow");
   assert.equal(tinFor(-3).tin, "violet");
   assert.equal(tinFor(-10).tin, "blue");
-  assert.equal(tinFor(3).tin, "yellow");
+  assert.equal(tinFor(3).tin, "red");
 });
 
 test("the marker sits at the joins and is held at the ends", () => {
