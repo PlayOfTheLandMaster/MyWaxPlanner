@@ -410,6 +410,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   call, `STARTS_FOLDED` in `wax-box/box-fold.tsx`); the other groups open
   unless folded before on that device. A group holding a wax just added
   always opens.
+- **Discontinued is a mark, never a filter** (`user_products.discontinued`,
+  `20261251000000`, the owner's word and choices): a tick on a wax's page,
+  unticked when added, on the box row so it works for shared and typed-in
+  waxes. Suggestions still use the wax while there is some left; the box
+  shows a grey line; the Shopping list keeps a low one with "find a
+  replacement". Ask before letting it change suggestions.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the

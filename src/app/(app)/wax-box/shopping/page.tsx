@@ -103,6 +103,8 @@ function ShopRow({ row, photo }: { row: BoxRow; photo: string | null }) {
             {CATEGORY_LABELS[p.category]}
             {range ? ` · ${range}` : ""}
           </span>
+          {/* Still listed (the owner's call): something for that temperature is still needed. */}
+          {row.discontinued && <span className="block text-sm text-muted">Discontinued: find a replacement</span>}
         </span>
       </Link>
       <form action={setAmount.bind(null, row.id)} className="shrink-0">

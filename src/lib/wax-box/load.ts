@@ -45,6 +45,8 @@ export type Product = {
 export type BoxRow = {
   id: string;
   amount_left: keyof typeof AMOUNT_LABELS;
+  /** The skier's mark that the maker no longer sells it (20261251000000); suggestions ignore it. */
+  discontinued: boolean;
   notes: string | null;
   /** Key in the private wax-photos bucket: <user_id>/<box row id>/<file>, or null. */
   photo_path: string | null;
@@ -88,7 +90,7 @@ export async function loadBox(supabase: SupabaseClient): Promise<BoxRow[]> {
   const [{ data, error }, ranges] = await Promise.all([
     supabase
       .from("user_products")
-      .select(`id, amount_left, notes, photo_path, product:products!inner (${PRODUCT_COLUMNS})`)
+      .select(`id, amount_left, discontinued, notes, photo_path, product:products!inner (${PRODUCT_COLUMNS})`)
       .order("created_at", { ascending: false }),
     loadSnowRanges(supabase),
   ]);
@@ -100,7 +102,7 @@ export async function loadBoxRow(supabase: SupabaseClient, id: string): Promise<
   const [{ data, error }, ranges] = await Promise.all([
     supabase
       .from("user_products")
-      .select(`id, amount_left, notes, photo_path, product:products!inner (${PRODUCT_COLUMNS})`)
+      .select(`id, amount_left, discontinued, notes, photo_path, product:products!inner (${PRODUCT_COLUMNS})`)
       .eq("id", id)
       .maybeSingle(),
     loadSnowRanges(supabase),

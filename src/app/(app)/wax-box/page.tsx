@@ -135,6 +135,7 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
             </p>
             <p className="text-sm text-muted">{CATEGORY_LABELS[p.category]}</p>
             {range && <p className="text-sm">{range}</p>}
+            {row.discontinued && <p className="text-sm text-muted">Discontinued</p>}
             {p.fluoro_status !== "fluoro_free" && (
               <p className="text-sm text-muted">{FLUORO_LABELS[p.fluoro_status]}</p>
             )}

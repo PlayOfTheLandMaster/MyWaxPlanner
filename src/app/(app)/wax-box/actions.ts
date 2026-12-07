@@ -123,6 +123,17 @@ export async function setAmount(boxId: string, formData: FormData) {
   refresh();
 }
 
+// Discontinued: the maker no longer sells it (the owner's word). A mark only:
+// the wax is still suggested while there is some left.
+export async function setDiscontinued(boxId: string, formData: FormData) {
+  const { supabase } = await signedIn();
+  const discontinued = formData.get("discontinued") === "1";
+  const { data, error } = await supabase.from("user_products").update({ discontinued }).eq("id", boxId).select("id");
+  if (error) throw new Error(`Could not save Discontinued: ${error.message}`);
+  if (!data?.length) throw new Error("Could not save Discontinued: that wax is no longer in your wax box.");
+  refresh();
+}
+
 export async function saveNotes(boxId: string, _prev: WaxFormState, formData: FormData): Promise<WaxFormState> {
   const { supabase } = await signedIn();
   const notes = String(formData.get("notes") ?? "").trim() || null;
