@@ -12,6 +12,7 @@ import { decodeDraft } from "@/lib/plan/draft";
 import { CATEGORY_TEXT, ROLE_TEXT, type Conditions, type Pick, type Recommendation } from "@/lib/recommend/engine";
 import { matchedOnText, shortfallText } from "@/lib/recommend/explain";
 import { conditionAdvice } from "@/lib/recommend/advice";
+import { lastChoice, type LastSession } from "@/lib/plan/last";
 import { LocalTime } from "@/components/local-time";
 import { savePlan } from "./actions";
 import { SavePlanButton } from "./save-plan";
@@ -98,6 +99,26 @@ async function Step({
     ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski })
     : null;
 
+  // "Same as last time" (the workflow review, item 21): offered only before
+  // anything is chosen, for the skier the plan is for. A failed read only
+  // leaves the button out.
+  const untouched = !one(p.ski) && !one(p.technique) && !one(p.mode) && !one(p.family) && !one(p.go);
+  let same: ReturnType<typeof lastChoice> = null;
+  if (untouched && owner !== "other") {
+    let q = supabase
+      .from("wax_sessions")
+      .select("ski_id, technique, mode, recommendation:recommendations (family)")
+      .order("occurred_at", { ascending: false })
+      .limit(1);
+    q = owner === "me" ? q.is("skier_id", null) : q.eq("skier_id", owner);
+    const { data } = await q.maybeSingle();
+    const row = data as unknown as (Omit<LastSession, "family"> & { recommendation: { family: string | null } | null }) | null;
+    same = lastChoice(row ? { ...row, family: row.recommendation?.family ?? null } : null, owner, skis, FAMILIES);
+  }
+  const sameHref = same
+    ? `/plan/${id}?${new URLSearchParams([...(draft ? [["c", one(p.c) ?? ""] as [string, string]] : []), ...same.params]).toString()}`
+    : null;
+
   return (
     <>
       <div>
@@ -166,6 +187,16 @@ async function Step({
         </details>
       ) : (
         <div className={fold}>
+        {same && sameHref && (
+          // One tap fills the choices; RECOMMEND is still the next tap, so they can be checked.
+          <Link
+            href={sameHref}
+            className="m-4 mb-0 flex min-h-11 flex-col justify-center rounded-xl border border-accent px-4 py-2 active:bg-tile"
+          >
+            <span className="font-semibold text-link">Same as last time</span>
+            <span className="truncate text-sm text-muted">{same.label}</span>
+          </Link>
+        )}
         <form method="get" className="flex flex-col gap-4 p-4">
           <input type="hidden" name="go" value="1" />
           {draft && <input type="hidden" name="c" value={one(p.c)} />}

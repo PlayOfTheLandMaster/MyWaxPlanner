@@ -63,6 +63,8 @@ export async function savePlan(
       conditions_id: conditions.id,
       technique: req.technique,
       mode: req.mode,
+      // Kept for "Same as last time" (the workflow review, item 21).
+      family: planChoice.family,
       layers: result.layers.map((l) => ({
         layer_role: l.role,
         zone: l.zone,
