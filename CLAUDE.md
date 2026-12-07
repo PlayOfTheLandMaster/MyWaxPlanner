@@ -38,6 +38,11 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   (`WeatherFold`, `lib/weather/tin.ts`). The `--tin-*` colours are for
   temperatures and wax types only, never decoration. The band's bounds are a
   spread across makers, not one maker's; the suggestions never read it.
+  **Its order is the owner's: green, blue, violet, yellow, red**, coldest to
+  warmest (`TINS`; yellow 0 to +3 °C, red +3 and warmer). It shipped with red
+  before yellow and the owner corrected it on 7 December. The how-to guide
+  names the order, in the app and the shareable copy; change all three
+  together.
 - **It stays on a solid card.** The mock-up drew it open on the page, but no
   text may sit on the background photo, so the card stayed.
 - **Headings and big numbers are Barlow** (`layout.tsx`,
@@ -120,6 +125,11 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   That link must keep the `www`: on 6 December 2026 mywaxplanner.com had no
   DNS record, and a friend who typed it without `www` got "server can't be
   found". The fix is the owner's, in Vercel → Settings → Domains.
+  **The sign-up screen names the confirmation email's sender**
+  (`noreply@mywaxplanner.com`, sent through Resend: README, Deploying) and
+  says to look in spam. If the SMTP settings in Supabase change, change that
+  line in `login/actions.ts` with them. An uninvited address has its own
+  message (`NOT_INVITED`); the workflow review once said otherwise, wrongly.
 - **A signed-out visitor is sent to /login by `proxy.ts`, before anything
   renders** (the owner's request). The `(app)` layout's own check is not
   enough on its own: Next renders a layout and its page side by side, so the
