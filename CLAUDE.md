@@ -406,10 +406,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   place to choose the skier waxed for, Today). Its row of skier photos
   (Everyone, then each owner) only filters the list and chart, starting on
   Everyone (the owner's call; it was Today's skier), and never changes who is being waxed for.
-- **Wax box's Glide, Grip and Cleaners and solvents start folded on every visit** (the owner's
-  call, `STARTS_FOLDED` in `wax-box/box-fold.tsx`); the other groups open
-  unless folded before on that device. A group holding a wax just added
-  always opens.
+- **Every Wax box group starts folded on every visit** (the owner's call,
+  `BoxFold` in `wax-box/box-fold.tsx`), and opening one is not remembered.
+  A group holding a wax just added always opens.
 - **Discontinued is a mark, never a filter** (`user_products.discontinued`,
   `20261251000000`, the owner's word and choices): a tick on a wax's page,
   unticked when added, on the box row so it works for shared and typed-in
