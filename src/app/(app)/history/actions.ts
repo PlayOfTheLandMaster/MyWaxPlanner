@@ -274,28 +274,6 @@ export async function deletePhoto(sessionId: string, photoId: string) {
   revalidatePath(`/history/${sessionId}`);
 }
 
-export type FilterFormState = { error?: string; saved?: string };
-
-export async function saveFilter(query: string, _prev: FilterFormState, formData: FormData): Promise<FilterFormState> {
-  const { supabase, userId } = await signedIn();
-  const name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
-  if (!name) return { error: "Give the filter a name." };
-  if (name.length > 80) return { error: "Keep the name under 80 characters." };
-  const q = query.replace(/^\?/, "");
-  const { error } = await supabase
-    .from("saved_filters")
-    .upsert({ user_id: userId, name, query: q }, { onConflict: "user_id,name" });
-  if (error) return { error: `Could not save the filter: ${error.message}` };
-  revalidatePath("/history");
-  return { saved: name };
-}
-
-export async function deleteFilter(id: string) {
-  const { supabase } = await signedIn();
-  await supabase.from("saved_filters").delete().eq("id", id);
-  revalidatePath("/history");
-}
-
 type Forecast = { window: ForecastWindow; error?: undefined; deviceUrl?: undefined } | { window?: undefined; error: string; deviceUrl?: string };
 
 /**

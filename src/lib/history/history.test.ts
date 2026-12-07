@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localToIso, readSession, statusFor } from "./input";
-import { parseFilters, periodRange, seasonLabel, seasonOf, seasonRange, seasonStart, toQuery } from "./filters";
+import { activeCount, parseFilters, periodRange, seasonLabel, seasonOf, seasonRange, seasonStart, toQuery } from "./filters";
 import { DEBRIS, KICK_FEELS, METHODS, SKIES, TRACKS } from "./vocab";
 
 const form = (fields: Record<string, string>) => {
@@ -93,13 +93,25 @@ test("seasons run August to July", () => {
 
 test("filters survive a round trip through the address bar and drop junk", () => {
   const f = parseFilters({ technique: "skate", glide: "4", tmin: "-10", tmax: "−5", ski: "not-an-id", sort: "glide" });
-  assert.equal(f.technique, "skate");
-  assert.equal(f.glide, 4);
+  assert.deepEqual(f.technique, ["skate"]);
+  assert.deepEqual(f.glide, [4]);
   assert.equal(f.tmax, -5);
-  assert.equal(f.ski, undefined);
+  assert.deepEqual(f.ski, []);
   assert.equal(f.period, "season");
   assert.equal(toQuery(f), "?technique=skate&glide=4&tmin=-10&tmax=-5&sort=glide");
-  assert.equal(toQuery(f, { glide: undefined, sort: "date" }), "?technique=skate&tmin=-10&tmax=-5");
+  assert.equal(toQuery(f, { glide: [], sort: "date" }), "?technique=skate&tmin=-10&tmax=-5");
+});
+
+test("a ticked group keeps every value, once, and drops the ones it does not know", () => {
+  const a = "0b7c2c1e-1111-4222-8333-944455556666";
+  const b = "0b7c2c1e-1111-4222-8333-944455556667";
+  const f = parseFilters({ venue: [a, b, a, "junk"], glide: ["5", "4", "9"], technique: ["classic", "skate", "ski-doo"] });
+  assert.deepEqual(f.venue, [a, b]);
+  assert.deepEqual(f.glide, [5, 4]);
+  assert.deepEqual(f.technique, ["classic", "skate"]);
+  assert.equal(toQuery(f), `?technique=classic&technique=skate&venue=${a}&venue=${b}&glide=5&glide=4`);
+  assert.equal(activeCount(f), 3);
+  assert.equal(activeCount(parseFilters({})), 0);
 });
 
 test("history vocabularies match the database", () => {

@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import type { ChartRow } from "@/lib/chart/columns";
+import { HISTORY_SET } from "@/lib/history/chart";
+import type { Sort } from "@/components/data-chart";
+import { DataChart } from "../data-chart";
+import { LocalTime } from "../local-time";
+
+// History's sessions as a chart (the owner's request), drawn as Wax box →
+// Skis → Chart is. A tap on a row opens the session; deleting is on its page,
+// as a row in a table is too easy to hit by mistake.
+export function HistoryChart({ rows, initialSort }: { rows: ChartRow[]; initialSort: Sort }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {/* Only on a phone held upright (narrow and portrait): turned, or on the iPad, it never shows. */}
+      <p className="hidden rounded-lg bg-tile px-3 py-2 text-sm portrait:max-sm:block">
+        <span aria-hidden>⟲ </span>Turn your phone sideways to see more columns.
+      </p>
+      <DataChart
+        set={HISTORY_SET}
+        storeKey="wax.historyChart"
+        rows={rows}
+        initialSort={initialSort}
+        fixedNote="Date stays first."
+        widths={{ date: "w-36 min-w-36", glide: "min-w-20", grip: "min-w-20", snow: "min-w-24", waxes: "min-w-64" }}
+        stickyClass={(key) => (key === "date" ? "sticky left-0 z-10" : "")}
+        renderCell={(key, cell, r) =>
+          key === "date" ? (
+            <Link href={`/history/${r.id}`} className="text-link underline">
+              <LocalTime iso={cell.text} format="date" />
+            </Link>
+          ) : undefined
+        }
+        rowHref={(r) => `/history/${r.id}`}
+      />
+    </div>
+  );
+}

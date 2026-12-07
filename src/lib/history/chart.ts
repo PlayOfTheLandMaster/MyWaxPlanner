@@ -1,0 +1,87 @@
+// History as a chart, the Skis chart's way (the owner's request): a row per
+// rated session, six columns to start (Date, Venue, Skis, Snow °C, Glide,
+// Grip), the rest offered under Columns. Pure, so the columns and the cells
+// are tested; components/history/history-chart.tsx draws them.
+
+import { columnSet, numCell, signed, textCell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
+import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
+import { TECHNIQUE_LABELS } from "@/lib/skis/input";
+import { KICK_FEEL_LABELS, MODE_LABELS } from "./vocab";
+import type { Sort } from "./filters";
+
+export const HISTORY_COLUMNS: ChartColumn[] = [
+  { key: "date", label: "Date", first: true, kind: "date" },
+  { key: "venue", label: "Venue", first: true, kind: "text" },
+  { key: "ski", label: "Skis", first: true, kind: "text" },
+  { key: "snow", label: "Snow °C", first: true, kind: "number" },
+  { key: "glide", label: "Glide", first: true, kind: "number" },
+  { key: "grip", label: "Grip", first: true, kind: "number" },
+  { key: "skier", label: "Skier", first: false, kind: "text" },
+  { key: "technique", label: "Technique", first: false, kind: "text" },
+  { key: "mode", label: "Race or recreational", first: false, kind: "text" },
+  { key: "air", label: "Air °C", first: false, kind: "number" },
+  { key: "snowType", label: "Snow type", first: false, kind: "text" },
+  { key: "humidity", label: "Snow humidity", first: false, kind: "text" },
+  { key: "waxes", label: "Waxes used", first: false, kind: "text" },
+  { key: "kick", label: "Kick", first: false, kind: "text" },
+  { key: "day", label: "Later day", first: false, kind: "number" },
+];
+
+/** Date stays on the left, where it sticks while the rest scrolls. */
+export const HISTORY_SET = columnSet(HISTORY_COLUMNS, ["date"]);
+
+export type HistoryRow = {
+  id: string;
+  occurred_at: string;
+  technique: keyof typeof TECHNIQUE_LABELS;
+  mode: keyof typeof MODE_LABELS;
+  skier_name: string | null;
+  ski_name: string | null;
+  venue_name: string | null;
+  event_name: string | null;
+  glide_rating: number | null;
+  grip_rating: number | null;
+  kick_feel: keyof typeof KICK_FEEL_LABELS | null;
+  snow_temp_c: number | null;
+  air_temp_c: number | null;
+  snow_type: keyof typeof SNOW_TYPE_LABELS | null;
+  snow_humidity_band: keyof typeof HUMIDITY_LABELS | null;
+  waxes: string;
+  /** A later day on an earlier wax job, not re-waxed. */
+  carry_day: number | null;
+};
+
+const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
+const rating = (n: number | null) => numCell(n, n ? `${n}/5` : undefined);
+
+export function historyRow(r: HistoryRow): ChartRow {
+  return {
+    id: r.id,
+    cells: {
+      // The text is filled in on the device (the reader's own date); the ISO sorts.
+      date: { text: r.occurred_at, sort: r.occurred_at },
+      venue: textCell(r.event_name ?? r.venue_name),
+      ski: textCell(r.ski_name),
+      snow: temp(r.snow_temp_c),
+      glide: rating(r.glide_rating),
+      grip: rating(r.grip_rating),
+      skier: textCell(r.skier_name),
+      technique: textCell(TECHNIQUE_LABELS[r.technique]),
+      mode: textCell(MODE_LABELS[r.mode]),
+      air: temp(r.air_temp_c),
+      snowType: textCell(r.snow_type ? SNOW_TYPE_LABELS[r.snow_type] : null),
+      humidity: textCell(r.snow_humidity_band ? HUMIDITY_LABELS[r.snow_humidity_band] : null),
+      waxes: textCell(r.waxes || null),
+      kick: textCell(r.kick_feel ? KICK_FEEL_LABELS[r.kick_feel] : null),
+      day: numCell(r.carry_day, r.carry_day ? `Day ${r.carry_day}` : undefined),
+    },
+  };
+}
+
+/** The chart's first sort, from the address: Days similar to today asks for best glide first. */
+export function initialSort(sort: Sort): { key: string; dir: "asc" | "desc" } {
+  if (sort === "glide") return { key: "glide", dir: "desc" };
+  if (sort === "grip") return { key: "grip", dir: "desc" };
+  if (sort === "snow_temp") return { key: "snow", dir: "asc" };
+  return { key: "date", dir: "desc" };
+}

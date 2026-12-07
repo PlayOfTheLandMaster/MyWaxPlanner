@@ -2,14 +2,9 @@
 // Pure, so the columns, the layer order and the sorting can be tested; the
 // page reads the rows and SkiChart draws them.
 
-export type ChartColumn = {
-  key: string;
-  label: string;
-  /** Ticked the first time (the owner's list); every other column is offered under Columns. */
-  first: boolean;
-  /** How the column sorts: text A–Z, a number, or a date. */
-  kind: "text" | "number" | "date";
-};
+import { columnSet, numCell as num, sortRows, textCell as text, type Cell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
+
+export { sortRows, type Cell, type ChartColumn, type ChartRow };
 
 export const CHART_COLUMNS: ChartColumn[] = [
   { key: "skier", label: "Skier", first: true, kind: "text" },
@@ -33,11 +28,15 @@ export const CHART_COLUMNS: ChartColumn[] = [
   { key: "snow", label: "Snow °C", first: false, kind: "number" },
 ];
 
-export const FIRST_COLUMNS = CHART_COLUMNS.filter((c) => c.first).map((c) => c.key);
-
-/** One cell: what is shown, and (for dates and numbers) what it sorts by. Null is "–". */
-export type Cell = { text: string; sort: string | number } | null;
-export type ChartRow = { id: string; cells: Record<string, Cell> };
+/** Skier and Ski stay on the left, where they stick while the rest scrolls; only the others are reordered. */
+export const FIXED_COLUMNS = ["skier", "ski"];
+export const SKI_COLUMNS = columnSet(CHART_COLUMNS, FIXED_COLUMNS);
+export const FIRST_COLUMNS = SKI_COLUMNS.first;
+export const DEFAULT_ORDER = SKI_COLUMNS.defaultOrder;
+export const readColumns = SKI_COLUMNS.readColumns;
+/** The column order saved on a device (the owner's request: rearranged under Columns), made whole. */
+export const readOrder = SKI_COLUMNS.readOrder;
+export const moveColumn = SKI_COLUMNS.moveColumn;
 
 export type ChartLayer = { zone: "glide" | "grip"; position: number; wax: string | null };
 
@@ -58,9 +57,6 @@ export function layerColumns(layers: ChartLayer[], zone: "glide" | "grip", first
   return out;
 }
 
-const text = (v: string | null | undefined): Cell => (v ? { text: v, sort: v.toLowerCase() } : null);
-const num = (v: number | null | undefined, shown?: string): Cell =>
-  typeof v === "number" && Number.isFinite(v) ? { text: shown ?? String(v), sort: v } : null;
 
 export type ChartInput = {
   ski: { id: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length?: number | null; skin?: boolean };
@@ -110,47 +106,4 @@ export function chartRow({ ski, skier, job }: ChartInput): ChartRow {
       snow: num(snow, typeof snow === "number" ? `${snow > 0 ? "+" : ""}${snow}`.replace("-", "−") : undefined),
     },
   };
-}
-
-/** Rows sorted on one column; empty cells always last, whichever way. */
-export function sortRows(rows: ChartRow[], key: string, dir: "asc" | "desc"): ChartRow[] {
-  const sign = dir === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const x = a.cells[key];
-    const y = b.cells[key];
-    if (!x || !y) return x ? -1 : y ? 1 : 0;
-    return (x.sort < y.sort ? -1 : x.sort > y.sort ? 1 : 0) * sign;
-  });
-}
-
-/** The columns saved on a device, kept only if they still exist; else the first set. */
-export function readColumns(saved: unknown): string[] {
-  if (!Array.isArray(saved)) return FIRST_COLUMNS;
-  const known = new Set(CHART_COLUMNS.map((c) => c.key));
-  const kept = saved.filter((k): k is string => typeof k === "string" && known.has(k));
-  return kept.length > 0 ? CHART_COLUMNS.map((c) => c.key).filter((k) => kept.includes(k)) : FIRST_COLUMNS;
-}
-
-/** Skier and Ski stay on the left, where they stick while the rest scrolls; only the others are reordered. */
-export const FIXED_COLUMNS = ["skier", "ski"];
-export const DEFAULT_ORDER = CHART_COLUMNS.map((c) => c.key);
-
-/**
- * The column order saved on a device (the owner's request: rearranged under
- * Columns), made whole: Skier and Ski first, then the saved keys that still
- * exist in their saved order, then any column added since, in its usual place.
- */
-export function readOrder(saved: unknown): string[] {
-  const movable = DEFAULT_ORDER.filter((k) => !FIXED_COLUMNS.includes(k));
-  const kept = Array.isArray(saved) ? saved.filter((k): k is string => typeof k === "string" && movable.includes(k)) : [];
-  const unique = [...new Set(kept)];
-  return [...FIXED_COLUMNS, ...unique, ...movable.filter((k) => !unique.includes(k))];
-}
-
-/** The order with one movable column put at another's place (`to` is an index in the whole order). */
-export function moveColumn(order: string[], key: string, to: number): string[] {
-  if (FIXED_COLUMNS.includes(key) || !order.includes(key)) return order;
-  const rest = order.filter((k) => k !== key);
-  const at = Math.min(Math.max(to, FIXED_COLUMNS.length), rest.length);
-  return [...rest.slice(0, at), key, ...rest.slice(at)];
 }
