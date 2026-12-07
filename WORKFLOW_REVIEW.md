@@ -439,7 +439,7 @@ broken tool as missing, or the field should go.
     waxes that would fit, marked as not in your box.
 14. **Done (#206).** **Fold the optional parts of Record a wax job** (notes, finish, time) so
     the form opens as the layers and Save.
-15. **"Rate the next one"** after saving a rating when another session is
+15. **Done (#207).** **"Rate the next one"** after saving a rating when another session is
     waiting.
 16. **Done (#206).** **Say which temperature the suggestion matched on** (air, or the snow
     you measured) on the results.

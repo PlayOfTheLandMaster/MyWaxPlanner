@@ -41,3 +41,22 @@ export function waitingForRating(
 ): number {
   return rows.filter((r) => stageOf({ status: "planned", ...r }, now) === "rate").length;
 }
+
+/**
+ * "Rate the next one" after a rating is saved (the workflow review, item 15):
+ * which session waiting for a rating to offer. Those from `day` (the day of
+ * the one just rated, as 2026-12-07) come first, then older days; earliest
+ * first within each. Everyone the account waxes for, as Today's reminder
+ * counts them. `dayOf` turns a moment into a day in the reader's zone.
+ */
+export function nextToRate<T extends { id: string; occurred_at: string; waxed_at?: string | null; done_at?: string | null; awaiting_ski?: boolean | null }>(
+  rows: T[],
+  day: string | null,
+  dayOf: (iso: string) => string,
+  now: Date,
+): T | null {
+  const waiting = rows
+    .filter((r) => stageOf({ status: "planned", ...r }, now) === "rate")
+    .sort((a, b) => Date.parse(a.occurred_at) - Date.parse(b.occurred_at));
+  return (day ? waiting.find((r) => dayOf(r.occurred_at) === day) : undefined) ?? waiting[0] ?? null;
+}

@@ -27,7 +27,9 @@ import { CARRY_WINDOW_DAYS } from "@/lib/history/carry";
 import { dayIn } from "@/lib/venues/today";
 import { DeviceForecast } from "@/components/device-forecast";
 import { todayDate } from "@/lib/today-title";
-import { waitingForRating } from "@/lib/history/stage";
+import { nextToRate, waitingForRating } from "@/lib/history/stage";
+import { dayIn as dayOn } from "@/lib/history/groups";
+import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
 
@@ -502,13 +504,62 @@ async function Conditions({ venue }: { venue: VenueRow }) {
   );
 }
 
-/** After a rating made from Today: where the session is now. */
+/**
+ * After a rating: where the session is now, and "Rate the next one" when
+ * another is waiting (the workflow review, item 15): it opens that session on
+ * How did it go?, two taps fewer than Today, Sessions, then the card. Same day
+ * as the one just rated first, then older days; everyone the account waxes
+ * for, as the reminder counts them. A failed read only drops the button.
+ */
 async function Saved({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  if ((await searchParams).saved !== "rated") return null;
+  const params = await searchParams;
+  if (params.saved !== "rated") return null;
+  const ratedId = typeof params.rated === "string" ? params.rated : null;
+  const supabase = await createClient();
+  const [{ data }, rated, tz, who] = await Promise.all([
+    supabase
+      .from("wax_sessions")
+      .select("id, occurred_at, waxed_at, done_at, awaiting_ski, technique, ski:skis (name), skier:skiers (name)")
+      .eq("status", "planned")
+      .limit(200),
+    ratedId ? supabase.from("wax_sessions").select("occurred_at").eq("id", ratedId).maybeSingle() : Promise.resolve({ data: null }),
+    readerTimeZone(),
+    loadSkierContext(),
+  ]);
+  type Row = {
+    id: string;
+    occurred_at: string;
+    waxed_at: string | null;
+    done_at: string | null;
+    awaiting_ski: boolean;
+    technique: "classic" | "skate";
+    ski: { name: string } | null;
+    skier: { name: string } | null;
+  };
+  const dayOf = (iso: string) => dayOn(iso, tz);
+  const ratedAt = (rated.data as { occurred_at: string } | null)?.occurred_at;
+  const next = nextToRate((data ?? []) as unknown as Row[], ratedAt ? dayOf(ratedAt) : null, dayOf, new Date());
+  // Whose skis, when the account waxes for more than one person.
+  const name = next
+    ? [who.skiers.length > 0 ? (next.skier?.name ?? who.me) : null, TECHNIQUE_LABELS[next.technique], next.ski?.name].filter(Boolean).join(" · ")
+    : "";
   return (
-    <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-      <strong>Rating saved.</strong> The session is in History.
-    </p>
+    <div role="status" className="flex flex-col gap-2 rounded-lg border border-accent bg-tile p-3 text-sm">
+      <p>
+        <strong>Rating saved.</strong> The session is in History.
+      </p>
+      {next && (
+        <Link
+          href={`/session/${next.id}#rate`}
+          className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-accent bg-surface px-4 py-2 font-semibold text-link active:bg-tile"
+        >
+          <span className="min-w-0 truncate">Rate the next one: {name}</span>
+          <span aria-hidden className="shrink-0">
+            →
+          </span>
+        </Link>
+      )}
+    </div>
   );
 }
 

@@ -51,4 +51,6 @@ test("unknown answers to the two questions count as unanswered", () => {
 test("after saving: back to the session, or to Today when opened from there", () => {
   // Wherever the session was opened from, a finished rating goes to Today.
   assert.equal(afterRating(), "/?saved=rated");
+  // The session just rated rides along, for "Rate the next one".
+  assert.equal(afterRating("abc-1"), "/?saved=rated&rated=abc-1");
 });

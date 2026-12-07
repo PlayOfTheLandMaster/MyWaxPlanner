@@ -232,7 +232,7 @@ export async function rateSession(
 
   revalidatePath("/history");
   revalidatePath("/");
-  redirect(afterRating());
+  redirect(afterRating(id));
 }
 
 /** Layers and photo records go with it (on delete cascade); the photo files are removed too. */
