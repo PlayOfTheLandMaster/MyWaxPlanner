@@ -20,6 +20,17 @@ The working rhythm:
 - the owner tests the preview, and merges only on their "Merge it";
 - after a merge, `git pull origin main` into the work branch and push it.
 
+## The frontend-design skill
+
+`.claude/skills/frontend-design/` is Anthropic's skill, copied unchanged from
+`anthropics/claude-plugins-official` (commit 669039194fe2; the `claude-code`
+repository no longer holds it) at the owner's request. **The owner's rules in
+this file win over it.** It calls some of this app's deliberate choices
+generic: the "← Today" back links, lines joined with " · " (a session card's
+technique · pair line), the same rounded card throughout. Those stay. Use it for
+a new screen's look, not to restyle existing ones unasked. To update it, copy
+the new version over both files and note the commit here.
+
 ## Commands
 
 ```bash
