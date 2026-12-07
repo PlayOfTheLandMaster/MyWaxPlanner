@@ -311,8 +311,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and sky are still copied from the forecast, and Edit this record has the
   full set.
   A finished rating always goes to Today (`afterRating`): the session is
-  done, and reviewing it again is History's job. When another session waits
-  for a rating, the "Rating saved" note there offers **Rate the next one**
+  done, and reviewing it again is History's job. For the same reason the
+  Rate stage shows no waxes, Glide Finish or forecast folds and no Copy to
+  other skis (the owner's call): only the photos and How did it go?. The
+  Ski stage drops the same three folds and Copy to other skis too (the
+  owner's call); they show while waxing and once rated. When another
+  session waits for a rating, the "Rating saved" note there offers **Rate the next one**
   (`nextToRate`; the review's item 15, the owner's choices): the rated
   session's day first, earliest first, then older days, everyone the
   account waxes for. `afterRating` carries the rated id for that.
@@ -323,11 +327,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   weight (`durabilityBoost`), and on a classic kick or cover layer the kick
   feel (`kickBoost`, slipped or iced marks down, good lifts). All look at
   snow within 3 °C of today and skip later days. Lasted at 2 or less also
-  advises re-waxing on /carry (`rewaxAdvised`). For the same reason the
-  Rate stage shows no waxes, Glide Finish or forecast folds and no Copy to
-  other skis (the owner's call): only the photos and How did it go?. The
-  Ski stage drops the same three folds and Copy to other skis too (the
-  owner's call); they show while waxing and once rated.
+  advises re-waxing on /carry (`rewaxAdvised`).
+- **Track and sky are advice lines on the plan, never scoring** (review
+  item 19, the owner's call: "advice lines" until they have been seen on
+  real days). `conditionAdvice` in `lib/recommend/advice.ts`: a glazed
+  track suggests a harder glide wax and, on waxable classic, klister; sun
+  with the air from −5 to +2 °C suggests a grip wax about 1 °C warmer. The
+  rules are common practice the owner agreed, not a maker's figures. To make
+  them change picks, ask the owner first.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no

@@ -11,6 +11,7 @@ import { buildRecommendation, draftConditions, loadConditions, loadSkis, type Pl
 import { decodeDraft } from "@/lib/plan/draft";
 import { CATEGORY_TEXT, ROLE_TEXT, type Conditions, type Pick, type Recommendation } from "@/lib/recommend/engine";
 import { matchedOnText, shortfallText } from "@/lib/recommend/explain";
+import { conditionAdvice } from "@/lib/recommend/advice";
 import { LocalTime } from "@/components/local-time";
 import { savePlan } from "./actions";
 import { SavePlanButton } from "./save-plan";
@@ -187,7 +188,7 @@ async function Step({
 
       {built && (
         <>
-          <RecommendationView r={built.result} conditions={built.req.conditions} catalogueSize={built.catalogueSize} mode={mode} expert={isExpert(who.style)} />
+          <RecommendationView r={built.result} conditions={built.req.conditions} advice={conditionAdvice({ technique: built.req.technique, gripType: built.req.gripType, air_temp_c: c.air_temp_c, track: c.track, sky: c.sky })} catalogueSize={built.catalogueSize} mode={mode} expert={isExpert(who.style)} />
           <SavePlanButton
             save={savePlan.bind(null, draft ? { draft: one(p.c) ?? "" } : { id: c.id }, {
               technique: built.req.technique,
@@ -231,11 +232,14 @@ function PickLine({ pick, owned }: { pick: Pick; owned: boolean }) {
 function RecommendationView({
   r,
   conditions,
+  advice,
   catalogueSize,
   mode,
   expert,
 }: {
   r: Recommendation;
+  /** Track and sky advice (the owner's call: lines only, never a change of pick). */
+  advice: string[];
   conditions: Conditions;
   catalogueSize: number;
   mode: string;
@@ -249,6 +253,11 @@ function RecommendationView({
       </h2>
       {/* Which temperature the waxes were matched on, and why (the workflow review): air unless the snow was measured. */}
       {matchedOn && <p className="-mt-2 text-sm">{matchedOn}</p>}
+      {advice.map((a) => (
+        <p key={a} role="note" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+          {a}
+        </p>
+      ))}
       {r.warnings.map((w) => (
         <p key={w} role="note" className="rounded-lg border border-line bg-tile p-3 text-sm">
           {w}

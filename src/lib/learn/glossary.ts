@@ -41,6 +41,10 @@ const WORDS: Term[] = [
     text: "Snow that has thawed and refrozen, been groomed many times, or turned icy, wet, dirty or man-made. Its rounded grains wear wax faster. Some waxes print a second range for it.",
   },
   {
+    term: "Glazed track",
+    text: "A track polished icy by sun, rain or many skiers, then frozen. It wears glide wax off fast, so a harder (colder-rated) glide wax lasts better, and klister grips where hardwax slips.",
+  },
+  {
     term: "Glide zone",
     text: "The parts of the ski in front of and behind the grip zone (on a skate ski, the whole base). It gets glide wax only.",
   },

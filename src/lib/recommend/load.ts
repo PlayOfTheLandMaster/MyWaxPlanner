@@ -7,6 +7,7 @@ import type { SkiCategory, Technique } from "@/lib/skis/input";
 import { loadSnowRanges } from "@/lib/wax-box/load";
 import { applySnowRanges } from "@/lib/wax-box/snow-range";
 import { airHumidityBand, type DraftConditions } from "@/lib/plan/draft";
+import type { Sky, Track } from "@/lib/history/vocab";
 
 // Everything the engine needs, read as the signed-in skier (Row Level
 // Security limits it to their box, tools, skis and history plus the shared
@@ -25,6 +26,9 @@ export type PlanConditions = Conditions & {
   snow_temp_estimated: boolean;
   air_rh_pct: number | null;
   notes: string | null;
+  /** For the track and sky advice lines (lib/recommend/advice.ts); never scored. */
+  sky?: Sky | null;
+  track?: Track | null;
 };
 
 export type PlanSki = {
@@ -41,7 +45,7 @@ export async function loadConditions(supabase: SupabaseClient, id: string): Prom
   const { data, error } = await supabase
     .from("conditions")
     .select(
-      "id, observed_at, venue_id, snow_temp_c, snow_temp_estimated, air_temp_c, air_rh_pct, snow_type, snow_humidity_band, air_humidity_band, new_snow_cm, notes, venue:venues (name)",
+      "id, observed_at, venue_id, snow_temp_c, snow_temp_estimated, air_temp_c, air_rh_pct, snow_type, snow_humidity_band, air_humidity_band, new_snow_cm, sky, track, notes, venue:venues (name)",
     )
     .eq("id", id)
     .maybeSingle();
