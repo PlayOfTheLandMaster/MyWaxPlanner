@@ -58,7 +58,9 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   session and Record a wax job before the conditions are in), not a faded
   blue that cannot be read. It was muted grey text until 7 December, which
   the owner found too faint; the reason line under it is dark too. The grey
-  tile alone says it is not ready. Other faded buttons elsewhere are untouched.
+  tile alone says it is not ready. It has the accent outline of the buttons
+  below it (the owner's request, 7 December): a plain grey block did not read
+  as a button. Other faded buttons elsewhere are untouched.
 - **A list is one panel, a row each, not a stack of cards** (`panel` in
   `components/fold.ts`: a border, a larger corner and a line between rows).
   A new list uses it too. Rows inside carry no border or corner of their own;
