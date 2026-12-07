@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { BackgroundPhoto } from "@/components/background-photo";
 import { NavTrail } from "@/components/nav-trail";
@@ -24,11 +25,23 @@ export const viewport: Viewport = {
   ],
 };
 
-// System fonts on purpose: next/font/google downloads from Google while the
-// build runs, so a build can fail for a reason no code change explains.
+// Body text is the system font. Headings and big numbers are Barlow Semi
+// Condensed (the owner's design pick, step 2), from files in app/fonts (SIL
+// Open Font License, barlow-OFL.txt), never next/font/google: that downloads
+// from Google while the build runs, so a build can fail for a reason no code
+// change explains. Latin only; a letter outside it falls back to the system font.
+const display = localFont({
+  src: [
+    { path: "./fonts/barlow-semi-condensed-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/barlow-semi-condensed-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-barlow",
+  display: "swap",
+});
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${display.variable}`}>
       <body className="flex min-h-full flex-col">
         <Suspense fallback={null}>
           <BackgroundPhoto />
