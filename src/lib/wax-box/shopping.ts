@@ -14,9 +14,3 @@ export function shoppingList<T extends Listed>(rows: T[]): { empty: T[]; low: T[
     low: rows.filter((r) => r.amount_left === "low").sort(byName),
   };
 }
-
-/** The line under Shopping list on Wax box. */
-export function shoppingSummary(count: number): string {
-  if (count === 0) return "Nothing low or empty";
-  return `${count} ${count === 1 ? "wax" : "waxes"} low or empty`;
-}

@@ -1055,8 +1055,9 @@ Where it stands (7 December 2026): 11 to 19 and 21 are done (#204 to
 owner's word**: do not start it, or offer it as next, until they bring it
 back; it needs their or an expert's rules first. **22, the shopping list,
 was built on its own** (#210) after the owner saw a drawing: the box's Low
-and Empty waxes on `/wax-box/shopping` (the last row of Wax box, below the
-groups, the owner's place for it), with Bought it (marks Full); Copy the list
+and Empty waxes in the last fold of Wax box, below the groups and folded
+like them (the owner's place for it; it was a screen of its own,
+`/wax-box/shopping`, for a day, which now redirects to Wax box), with Bought it (marks Full); Copy the list
 was drawn and left out at the owner's word. Nothing from the forecast or the plans' "to buy" waxes: the owner
 chose the box's own marks only. Ask before adding either.
 
