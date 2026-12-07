@@ -1,0 +1,36 @@
+// Today's temperature band (the owner's design pick, step 1 of the redesign):
+// wax tins are coloured by the temperature they are for, coldest to warmest
+// green, blue, violet, red and yellow. Skiers read those colours already, so
+// the band under Today's temperature uses them. The bounds are the usual
+// spread across makers, not any one maker's: the band is a hint at a glance,
+// and the suggestions never read it.
+
+export const TINS = ["green", "blue", "violet", "red", "yellow"] as const;
+export type Tin = (typeof TINS)[number];
+
+/** Each tin's span in °C; the two ends are open, drawn as −20 and +10. */
+const SPANS: Record<Tin, [number, number]> = {
+  green: [-20, -10],
+  blue: [-10, -3],
+  violet: [-3, 0],
+  red: [0, 3],
+  yellow: [3, 10],
+};
+
+/** The marks under the band, at the joins between tins. */
+export const TIN_JOINS = [-10, -3, 0, 3];
+
+/**
+ * Which tin a temperature falls in, and where to put the marker (0–100 % across
+ * the band). Each tin gets an equal fifth of the band, so the narrow ranges
+ * near zero, where the choice matters most, are as wide as the cold ones.
+ * A join belongs to the warmer tin: 0 °C is red, as a tin printed "0 to +3" says.
+ */
+export function tinFor(c: number): { tin: Tin; at: number } {
+  const t = Number.isFinite(c) ? c : 0;
+  const i = TINS.findIndex((k) => t < SPANS[k][1]);
+  const index = i === -1 ? TINS.length - 1 : i;
+  const [lo, hi] = SPANS[TINS[index]];
+  const within = Math.min(Math.max((t - lo) / (hi - lo), 0), 1);
+  return { tin: TINS[index], at: Math.round((index + within) * 20 * 10) / 10 };
+}

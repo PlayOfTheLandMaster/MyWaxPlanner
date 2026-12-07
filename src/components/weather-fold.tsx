@@ -1,28 +1,73 @@
 import type { ForecastWindow } from "@/lib/weather/forecast";
 import { SKY_ICONS, SKY_LABELS } from "@/lib/history/vocab";
+import { TINS, TIN_JOINS, tinFor, type Tin } from "@/lib/weather/tin";
 import { ForecastCard } from "@/components/forecast-card";
 import { fold, foldHead } from "@/components/fold";
 
-const temp = (n: number) => `${n > 0 ? "+" : ""}${n}`.replace("-", "−") + " °C";
+const signed = (n: number) => `${n > 0 ? "+" : ""}${n}`.replace("-", "−");
+
+// Written out in full: Tailwind only builds a class it finds as written.
+const TIN_BG: Record<Tin, string> = {
+  green: "bg-tin-green",
+  blue: "bg-tin-blue",
+  violet: "bg-tin-violet",
+  red: "bg-tin-red",
+  yellow: "bg-tin-yellow",
+};
 
 /**
- * The weather as one folded line, the air temperature and the sky, opening on
- * the full forecast. Today and Plan a wax session both use it, so it looks the same.
+ * The weather as one folded heading, opening on the full forecast. Today and
+ * Plan a wax session both use it, so it looks the same. The air temperature is
+ * the biggest thing on Today (the owner's design pick), with the wax-tin band
+ * under it; the venue's name wraps rather than being cut off.
  */
 export function WeatherFold({ w, compact = false }: { w: ForecastWindow; compact?: boolean }) {
   return (
     <details className={fold}>
-      <summary className={foldHead}>
-        <span aria-hidden className="text-4xl leading-none">
-          {SKY_ICONS[w.sky]}
-        </span>
-        <span className="text-2xl font-bold">{temp(w.air_temp_c)}</span>
-        <span className="min-w-0">
-          <span className="block truncate font-medium">{SKY_LABELS[w.sky]}</span>
-          <span className="block truncate text-sm text-muted">{w.venue.name}</span>
+      <summary className={`${foldHead} py-4`}>
+        <span className="flex min-w-0 flex-1 flex-col gap-4">
+          <span className="flex items-end justify-between gap-3">
+            <span className="whitespace-nowrap text-5xl leading-none font-semibold tracking-tight tabular-nums">
+              {signed(w.air_temp_c)}
+              <span className="ml-1 text-2xl font-medium text-muted">°C</span>
+            </span>
+            <span className="min-w-0 text-right">
+              <span className="block font-semibold">{w.venue.name}</span>
+              <span className="block text-sm text-muted">
+                <span aria-hidden>{SKY_ICONS[w.sky]} </span>
+                Air · {SKY_LABELS[w.sky]}
+              </span>
+            </span>
+          </span>
+          <TinBand c={w.air_temp_c} />
         </span>
       </summary>
       <ForecastCard w={w} compact={compact} bare />
     </details>
+  );
+}
+
+/** The wax-tin colours, coldest to warmest, with a marker at the temperature. A picture of the number above it, so hidden from screen readers. */
+function TinBand({ c }: { c: number }) {
+  const { at } = tinFor(c);
+  return (
+    <span aria-hidden className="relative block pt-1">
+      <span className="flex h-2 overflow-hidden rounded-full">
+        {TINS.map((t) => (
+          <span key={t} className={`flex-1 ${TIN_BG[t]}`} />
+        ))}
+      </span>
+      <span
+        className="absolute top-2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-ink bg-surface"
+        style={{ left: `${at}%` }}
+      />
+      <span className="relative mt-2 block h-4 text-xs text-muted tabular-nums">
+        {TIN_JOINS.map((j, i) => (
+          <span key={j} className="absolute -translate-x-1/2" style={{ left: `${(i + 1) * 20}%` }}>
+            {signed(j)}
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }

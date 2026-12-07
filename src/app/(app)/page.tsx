@@ -43,13 +43,15 @@ export default function TodayPage({ searchParams }: PageProps<"/">) {
       <FoldOnLeave />
       <header className="flex items-center justify-between gap-3">
         {/* The date reads the reader's time-zone cookie, so it waits in its own boundary. */}
-        <h1 className="min-w-0 text-2xl font-bold">
-          Today
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold tracking-tight">Today</h1>
+          {/* The date on its own line under the heading (the owner's design pick, step 1). */}
           <Suspense fallback={null}>
-            {/* One size smaller than "Today". */}
-            <span className="text-xl"> - <TodayDate /></span>
+            <p className="text-muted">
+              <TodayDate />
+            </p>
           </Suspense>
-        </h1>
+        </div>
         <Link
           href="/account"
           aria-label="Account"
@@ -244,7 +246,7 @@ async function Today() {
             <div className="flex flex-col items-center gap-1">
               <span
                 aria-disabled
-                className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
+                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-muted"
               >
                 Record a wax job
               </span>
@@ -267,7 +269,7 @@ async function Today() {
           <div className="flex flex-col items-center gap-1">
             <span
               aria-disabled
-              className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent opacity-50"
+              className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-muted"
             >
               Start a new wax session
             </span>
@@ -409,11 +411,14 @@ async function Conditions({ venue }: { venue: VenueRow }) {
       {/* Checked once here, used by every wax job today at this venue. */}
       <details className={fold}>
         <summary className={foldHead}>
-          <span className="font-semibold">Today&apos;s Skiing Conditions</span>
-          <span className="truncate text-sm text-muted">
-            {check
-              ? `· ${temp(check.snow_temp_c)} · ${HUMIDITY_LABELS[check.snow_humidity_band].toLowerCase()} · ${SNOW_TYPE_LABELS[check.snow_type].toLowerCase()}`
-              : "· Not Entered yet"}
+          {/* The state on its own line, so it is never cut off on a phone. */}
+          <span className="min-w-0">
+            <span className="block font-semibold">Today&apos;s Skiing Conditions</span>
+            <span className="block text-sm text-muted">
+              {check
+                ? `${temp(check.snow_temp_c)} · ${HUMIDITY_LABELS[check.snow_humidity_band].toLowerCase()} · ${SNOW_TYPE_LABELS[check.snow_type].toLowerCase()}`
+                : "Not entered yet"}
+            </span>
           </span>
         </summary>
         <div className="flex flex-col gap-3 px-4 pb-4">

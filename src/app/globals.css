@@ -29,6 +29,13 @@
   --rate-3: #2a78d6;
   --rate-4: #1c5cab;
   --rate-5: #104281;
+  /* Wax-tin colours, coldest to warmest (Today's temperature band, lib/weather/tin.ts).
+     Only on temperatures, never as decoration. */
+  --tin-green: #2f7d4f;
+  --tin-blue: #2a6fc9;
+  --tin-violet: #6b4fa8;
+  --tin-red: #c23b32;
+  --tin-yellow: #d9a21b;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -53,6 +60,11 @@
     --rate-3: #3987e5;
     --rate-4: #6da7ec;
     --rate-5: #9ec5f4;
+    --tin-green: #5fbf86;
+    --tin-blue: #6aa6f0;
+    --tin-violet: #a993e0;
+    --tin-red: #f0786e;
+    --tin-yellow: #f0c75a;
   }
 }
 
@@ -78,6 +90,11 @@
     --rate-3: #2a78d6;
     --rate-4: #1c5cab;
     --rate-5: #104281;
+    --tin-green: #2f7d4f;
+    --tin-blue: #2a6fc9;
+    --tin-violet: #6b4fa8;
+    --tin-red: #c23b32;
+    --tin-yellow: #d9a21b;
   }
 }
 
@@ -96,6 +113,11 @@
   --color-active-edge: var(--active-edge);
   --color-done: var(--done);
   --color-done-edge: var(--done-edge);
+  --color-tin-green: var(--tin-green);
+  --color-tin-blue: var(--tin-blue);
+  --color-tin-violet: var(--tin-violet);
+  --color-tin-red: var(--tin-red);
+  --color-tin-yellow: var(--tin-yellow);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
