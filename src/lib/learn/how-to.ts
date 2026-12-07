@@ -72,7 +72,7 @@ export const GUIDE: GuideSection[] = [
     intro: "Rating is what teaches the app what works for you.",
     steps: [
       "After skiing, tap I'm Done Skiing on the session, or open it from the Sessions tab, where one waiting for a rating is green. The rating page shows its photos and How did it go?.",
-      "Under How did it go?, rate the glide (and grip and kick for classic), and how long the wax lasted, 1 to 5. The app's suggestions use all of them: a wax that lasted well, or a grip wax that held without slipping or icing, is picked more often in similar snow.",
+      "Under How did it go?, rate the glide (and grip and kick for classic), and how long the wax lasted, 1 to 5. Under Glide and Grip you can also say whether it was faster, or gripped best, in the track or out of it; tap again to clear. The app's suggestions use all of them: a wax that lasted well, or a grip wax that held without slipping or icing, is picked more often in similar snow.",
       "If you changed a wax, tap I changed something and pick what went on instead.",
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History. Another pair waiting? Tap Rate the next one there to go straight to it.",

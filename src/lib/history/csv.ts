@@ -4,7 +4,7 @@
 import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
-import { KICK_FEEL_LABELS, MODE_LABELS, STATUS_LABELS, type KickFeel, type Mode, type Status } from "./vocab";
+import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, STATUS_LABELS, type KickFeel, type Mode, type Status, type TrackFeel } from "./vocab";
 
 export type ExportSession = {
   id: string;
@@ -20,6 +20,8 @@ export type ExportSession = {
   grip_rating: number | null;
   durability_rating: number | null;
   kick_feel: KickFeel | null;
+  glide_track?: TrackFeel | null;
+  grip_track?: TrackFeel | null;
   snow_temp_c: number | null;
   air_temp_c: number | null;
   snow_type: SnowType | null;
@@ -60,8 +62,10 @@ export const CSV_HEADERS = [
   "Grip waxes",
   "Glide rating",
   "Grip rating",
-  "Durability rating",
+  "Lasted rating",
   "Kick feel",
+  "Glide in or out of track",
+  "Grip in or out of track",
   "Notes",
   "Finish notes",
 ] as const;
@@ -150,6 +154,8 @@ export function sessionRow(s: ExportSession, d: ExportDetails | undefined, timeZ
     s.grip_rating,
     s.durability_rating,
     s.kick_feel ? KICK_FEEL_LABELS[s.kick_feel] : null,
+    s.glide_track ? GLIDE_TRACK_LABELS[s.glide_track] : null,
+    s.grip_track ? GRIP_TRACK_LABELS[s.grip_track] : null,
     d?.notes ?? null,
     d?.finish_notes ?? null,
   ];

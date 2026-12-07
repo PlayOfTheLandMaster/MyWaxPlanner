@@ -322,6 +322,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   account waxes for. `afterRating` carries the rated id for that.
   The card's last rating row is **Lasted**, 1 to 5 (the owner's call,
   review item 17); km and hours lasted stay on Edit this record.
+  **Under Glide and under Grip, in the track or out of it** (the owner's
+  request, `glide_track`/`grip_track`, `20261249000000`): optional, so a
+  second tap clears the choice (`TrackChoice`; radios alone cannot be
+  unpicked, checked in Chromium with the project's React). Grip is classic
+  only. Shown on the session page, as History chart columns and in the
+  spreadsheet; `save_wax_session()` does not know them, so Edit this record
+  neither shows nor changes them. Nothing in the suggestions reads them yet.
 - **The suggestions learn from four answers, not two** (review items 17
   and 18): glide and grip ratings (`historyBoost`), Lasted at half their
   weight (`durabilityBoost`), and on a classic kick or cover layer the kick

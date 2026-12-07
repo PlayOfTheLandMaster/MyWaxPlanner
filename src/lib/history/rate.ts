@@ -1,7 +1,7 @@
 // The short "How did it go?" card: what it may contain. Pure, so it can be
 // tested; the action that saves it is in app/(app)/history/actions.ts.
 
-import { KICK_FEELS, type KickFeel } from "./vocab";
+import { KICK_FEELS, TRACK_FEELS, type KickFeel, type TrackFeel } from "./vocab";
 
 export type RatingInput = {
   glide_rating: number | null;
@@ -9,6 +9,9 @@ export type RatingInput = {
   /** How well the wax lasted, 1 to 5 (the owner's call: one more row on the card). */
   durability_rating: number | null;
   kick_feel: KickFeel | null;
+  /** Optional: glide faster, or grip best, in the track or out of it. Grip is classic only. */
+  glide_track: TrackFeel | null;
+  grip_track: TrackFeel | null;
   notes: string | null;
   /** "forecast": the forecast becomes the actual conditions. "different": the card's snow questions do. */
   snow: "forecast" | "different" | null;
@@ -33,6 +36,8 @@ export function readRating(form: FormData, classic: boolean): RatingResult {
 
   const kickRaw = classic ? String(form.get("kick_feel") ?? "") : "";
   const kick = (KICK_FEELS as readonly string[]).includes(kickRaw) ? (kickRaw as KickFeel) : null;
+  const where = (v: FormDataEntryValue | null): TrackFeel | null =>
+    (TRACK_FEELS as readonly string[]).includes(String(v ?? "")) ? (String(v) as TrackFeel) : null;
 
   // A rating is what makes the session done, so the card needs at least one.
   if (glide === null && grip === null && kick === null) {
@@ -49,6 +54,8 @@ export function readRating(form: FormData, classic: boolean): RatingResult {
       grip_rating: grip,
       durability_rating: lasted,
       kick_feel: kick,
+      glide_track: where(form.get("glide_track")),
+      grip_track: classic ? where(form.get("grip_track")) : null,
       notes: notes === "" ? null : notes,
       snow: snow === "forecast" || snow === "different" ? snow : null,
       waxed: waxed === "planned" || waxed === "changed" ? waxed : null,

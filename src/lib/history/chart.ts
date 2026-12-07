@@ -6,7 +6,7 @@
 import { columnSet, numCell, signed, textCell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
-import { KICK_FEEL_LABELS, MODE_LABELS } from "./vocab";
+import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, type TrackFeel } from "./vocab";
 import type { Sort } from "./filters";
 
 export const HISTORY_COLUMNS: ChartColumn[] = [
@@ -24,6 +24,9 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "humidity", label: "Snow humidity", first: false, kind: "text" },
   { key: "waxes", label: "Waxes used", first: false, kind: "text" },
   { key: "kick", label: "Kick", first: false, kind: "text" },
+  { key: "lasted", label: "Lasted", first: false, kind: "number" },
+  { key: "glideTrack", label: "Glide in or out of track", first: false, kind: "text" },
+  { key: "gripTrack", label: "Grip in or out of track", first: false, kind: "text" },
   { key: "day", label: "Later day", first: false, kind: "number" },
 ];
 
@@ -42,6 +45,9 @@ export type HistoryRow = {
   glide_rating: number | null;
   grip_rating: number | null;
   kick_feel: keyof typeof KICK_FEEL_LABELS | null;
+  durability_rating?: number | null;
+  glide_track?: TrackFeel | null;
+  grip_track?: TrackFeel | null;
   snow_temp_c: number | null;
   air_temp_c: number | null;
   snow_type: keyof typeof SNOW_TYPE_LABELS | null;
@@ -78,6 +84,9 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       humidity: textCell(r.snow_humidity_band ? HUMIDITY_LABELS[r.snow_humidity_band] : null),
       waxes: textCell(r.waxes || null),
       kick: textCell(r.kick_feel ? KICK_FEEL_LABELS[r.kick_feel] : null),
+      lasted: rating(r.durability_rating ?? null),
+      glideTrack: textCell(r.glide_track ? GLIDE_TRACK_LABELS[r.glide_track] : null),
+      gripTrack: textCell(r.grip_track ? GRIP_TRACK_LABELS[r.grip_track] : null),
       day: numCell(r.carry_day, r.carry_day ? `Day ${r.carry_day}` : undefined),
     },
   };

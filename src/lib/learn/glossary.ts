@@ -45,6 +45,10 @@ const WORDS: Term[] = [
     text: "A track polished icy by sun, rain or many skiers, then frozen. It wears glide wax off fast, so a harder (colder-rated) glide wax lasts better, and klister grips where hardwax slips.",
   },
   {
+    term: "In track or out of track",
+    text: "In track is the machine-set classic track or the groomed skate lane; out of track is the snow beside it, softer or less packed. A wax can run or grip differently in each, which the rating card lets you note.",
+  },
+  {
     term: "Glide zone",
     text: "The parts of the ski in front of and behind the grip zone (on a skate ski, the whole base). It gets glide wax only.",
   },

@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import type { SessionFormState } from "@/app/(app)/history/actions";
-import { KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS } from "@/lib/history/vocab";
+import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS, TRACK_FEELS, type TrackFeel } from "@/lib/history/vocab";
 import { SnowFields, type SnowInitial } from "@/components/snow-check-form";
 
 const choice =
@@ -64,7 +64,9 @@ export function RateForm({
     >
       <section className={section} aria-label="Ratings">
         <Rating name="glide_rating" legend="Glide" />
+        <TrackChoice name="glide_track" legend="Glide in or out of the track" labels={GLIDE_TRACK_LABELS} />
         {classic && <Rating name="grip_rating" legend="Grip" />}
+        {classic && <TrackChoice name="grip_track" legend="Grip in or out of the track" labels={GRIP_TRACK_LABELS} />}
         {classic && (
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-sm font-medium">Kick</legend>
@@ -225,6 +227,38 @@ function Rating({ name, legend, hint }: { name: string; legend: string; hint?: s
           </label>
         ))}
       </div>
+    </fieldset>
+  );
+}
+
+/**
+ * In the track or out of it (the owner's request): optional, so a second tap
+ * on the chosen one clears it. Radios alone cannot be unpicked.
+ */
+function TrackChoice({ name, legend, labels }: { name: string; legend: string; labels: Record<TrackFeel, string> }) {
+  const [picked, setPicked] = useState<TrackFeel | null>(null);
+  return (
+    <fieldset className="-mt-2 flex flex-col gap-1">
+      <legend className="sr-only">{legend}</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {TRACK_FEELS.map((t) => (
+          <label key={t} className={choice}>
+            <input
+              type="radio"
+              name={name}
+              value={t}
+              checked={picked === t}
+              onChange={() => setPicked(t)}
+              onClick={() => {
+                if (picked === t) setPicked(null);
+              }}
+              className="sr-only"
+            />
+            {labels[t]}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted">Optional. Tap again to clear.</p>
     </fieldset>
   );
 }
