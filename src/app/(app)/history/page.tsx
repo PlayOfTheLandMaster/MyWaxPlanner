@@ -53,9 +53,10 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const f = parseFilters(await searchParams);
   const supabase = await createClient();
   const now = new Date();
-  // No skier in the address means the one picked on Today.
+  // No skier in the address means Everyone (the owner's call; it was the
+  // skier picked on Today).
   const who = await loadSkierContext();
-  const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);
+  const skier = f.skier ?? (who.skiers.length > 0 ? "all" : undefined);
 
   const query = historyQuery(
     supabase,
@@ -132,7 +133,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       )}
       {/* Whose sessions, as on Wax box → Skis (the owner's request): a row of
           photos above the filter, Everyone first. With none picked in the
-          address, the skier picked on Today. It only chooses what History
+          address, Everyone (the owner's call). It only chooses what History
           shows; who is being waxed for is still picked on Today. */}
       {who.skiers.length > 0 && (
         <nav aria-label="Whose sessions" className="flex flex-wrap gap-2">

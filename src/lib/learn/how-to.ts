@@ -15,7 +15,7 @@ export const GUIDE: GuideSection[] = [
       "Pick your Home Venue. Its forecast and conditions are on Today.",
       "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
       "Add your skis in Wax box → Skis. A known maker's logo appears beside each pair.",
-      "Tap Chart at the top of Wax box → Skis for a table of every pair: the skier, when it was last waxed, and the glide and grip layers put on. Tick more columns under Columns, and tap a heading to sort. The app remembers List or Chart, and your columns, on this device.",
+      "Tap Chart at the top of Wax box → Skis for a table of every pair (it opens on Everyone; tap a skier's photo for theirs): the skier, when it was last waxed, and the glide and grip layers put on. Tick more columns under Columns, and tap a heading to sort. The app remembers List or Chart, and your columns, on this device.",
       "Add your waxes in Wax box → Add a wax: search the shared list, tick every wax you have (your ticks stay while you search again), then tap Add once. Tick the tools you own in Wax box → Tools.",
       "Put the app on your home screen: in Chrome on an iPad or iPhone, tap Share, then Add to Home Screen; on Android, tap ⋮, then Add to Home screen or Install app. It opens like an app, with the blue folder icon.",
     ],
@@ -131,7 +131,7 @@ export const GUIDE: GuideSection[] = [
     id: "history",
     title: "History",
     steps: [
-      "History lists rated sessions only, as a chart; one under way, or skied and not rated yet, is on the Sessions tab until you rate it. Tap a heading to sort, tap a row to open the session, and choose more columns under Columns. On a phone, turn it sideways to see more. Tap a photo above Filter to see one skier's sessions, or Everyone.",
+      "History lists rated sessions only, as a chart; one under way, or skied and not rated yet, is on the Sessions tab until you rate it. Tap a heading to sort, tap a row to open the session, and choose more columns under Columns. On a phone, turn it sideways to see more. It opens on Everyone; tap a photo above Filter to see one skier's sessions.",
       "Filter is a list of tick boxes: tick two in one group for either of them (two venues, say), and every group you tick must match. Days similar to today, inside Filter, ticks today's snow. Tap Apply Filter.",
       "Open a past session to Share a summary (a picture or PDF, never with names or skis) or Copy to other skis.",
       "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",

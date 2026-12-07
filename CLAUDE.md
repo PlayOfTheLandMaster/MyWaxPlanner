@@ -258,7 +258,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   season / Last 30 days / All time tabs were removed, the owner's call), and
   the fold's own row names the period in use. **Whose sessions is a row of photos
   above Filter**, as on the Skis tab (the owner's request): Everyone, the
-  account holder, then each skier; none in the address means Today's skier.
+  account holder, then each skier; none in the address means Everyone (the owner's call;
+  it was Today's skier).
   It replaced the "Waxing for" banner and Filter's Whose skis, rides through
   Apply Filter and Clear as a hidden `skier`, and is not counted in
   Filter (n) (`activeCount` skips it). A ticked group sends
@@ -371,7 +372,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Wax box → Skis has no "Waxing for" picker** (the owner's call: one
   place to choose the skier waxed for, Today). Its row of skier photos
   (Everyone, then each owner) only filters the list and chart, starting on
-  Today's skier, and never changes who is being waxed for.
+  Everyone (the owner's call; it was Today's skier), and never changes who is being waxed for.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the
