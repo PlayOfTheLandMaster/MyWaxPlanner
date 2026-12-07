@@ -28,7 +28,6 @@ const SCREENS = [
   ["history", "/history"],
   ["wax-box", "/wax-box"],
   ["wax-add", "/wax-box/add"],
-  ["shopping", "/wax-box/shopping"],
   ["learn-notes", "/learn"],
   ["learn-videos", "/learn?tab=videos"],
   ["learn-glossary", "/learn?tab=glossary"],

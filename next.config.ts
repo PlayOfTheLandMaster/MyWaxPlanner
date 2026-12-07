@@ -19,7 +19,11 @@ const nextConfig: NextConfig = {
   // Wax-along was removed (the owner's call: the step-by-step list is enough);
   // an old link or bookmark to it opens the session.
   async redirects() {
-    return [{ source: "/session/:id/wax", destination: "/session/:id", permanent: false }];
+    return [
+      { source: "/session/:id/wax", destination: "/session/:id", permanent: false },
+      // The Shopping list had its own screen for a day; it is a fold on Wax box now.
+      { source: "/wax-box/shopping", destination: "/wax-box", permanent: false },
+    ];
   },
   async headers() {
     return [

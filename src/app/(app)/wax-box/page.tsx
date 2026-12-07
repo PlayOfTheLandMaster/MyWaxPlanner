@@ -10,8 +10,9 @@ import { AMOUNT_LABELS, CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS } from "
 import { cataloguePhotoUrls, loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
 import { rangeText } from "@/lib/wax-box/describe";
 import { WaxBoxNav } from "@/components/wax-box-nav";
-import { shoppingSummary } from "@/lib/wax-box/shopping";
+import { shoppingList } from "@/lib/wax-box/shopping";
 import { BoxFold } from "./box-fold";
+import { ShopRow } from "./shop-row";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
@@ -64,9 +65,11 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const byName = (a: BoxRow, b: BoxRow) =>
     `${a.product.brand.name} ${a.product.name}`.localeCompare(`${b.product.brand.name} ${b.product.name}`);
 
-  // The shopping list (review item 22) replaced the Running low card here: one
-  // row after the last group, the owner's place for it, saying how many are low.
-  const toBuy = rows.filter((r) => r.amount_left === "low" || r.amount_left === "empty").length;
+  // The shopping list (review item 22) replaced the Running low card: the last
+  // fold, below the groups, folded like them (the owner's calls). It had its own
+  // screen for a day; the owner asked for it here instead.
+  const shop = shoppingList(rows);
+  const toBuy = shop.empty.length + shop.low.length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -94,19 +97,48 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
         );
       })}
 
-      <ul className={panel}>
-        <li>
-          <Link href="/wax-box/shopping" className="flex min-h-14 items-center gap-3 px-4 py-2 active:bg-tile">
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Shopping list</span>
-              <span className={`block text-sm ${toBuy ? "text-danger" : "text-muted"}`}>{shoppingSummary(toBuy)}</span>
-            </span>
-            <span aria-hidden className="text-xl text-muted">
-              ›
-            </span>
-          </Link>
-        </li>
-      </ul>
+      <section>
+        <BoxFold
+          forceOpen={false}
+          heading={
+            <h2>
+              Shopping list <span className="font-normal text-muted">({toBuy})</span>
+            </h2>
+          }
+        >
+          {toBuy === 0 ? (
+            <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+              Nothing to buy: no wax in your box is marked Low or Empty.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">
+                Waxes marked Low or Empty. Once you have a new one, tap <strong>Bought it</strong>: it is marked Full and leaves
+                the list.
+              </p>
+              {(
+                [
+                  ["Empty", shop.empty],
+                  ["Low", shop.low],
+                ] as const
+              ).map(([label, part]) =>
+                part.length === 0 ? null : (
+                  <div key={label}>
+                    <h3 className="mb-1 text-sm font-semibold">
+                      {label} <span className="font-normal text-muted">({part.length})</span>
+                    </h3>
+                    <ul className={panel}>
+                      {part.map((r) => (
+                        <ShopRow key={r.id} row={r} photo={photoOf(r)} />
+                      ))}
+                    </ul>
+                  </div>
+                ),
+              )}
+            </div>
+          )}
+        </BoxFold>
+      </section>
     </div>
   );
 }
