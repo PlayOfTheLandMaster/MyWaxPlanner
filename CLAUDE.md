@@ -252,7 +252,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   table is too easy to hit, so delete is on the session's page.
   **Filter is a checklist**: ticks in one group mean any of them (`.in()`,
   brands `.overlaps()`), the groups all apply; the snow range stays two
-  number boxes; Period is one-choice. **Whose sessions is a row of photos
+  number boxes; Period is one-choice, chosen only in the fold (the This
+  season / Last 30 days / All time tabs were removed, the owner's call), and
+  the fold's own row names the period in use. **Whose sessions is a row of photos
   above Filter**, as on the Skis tab (the owner's request): Everyone, the
   account holder, then each skier; none in the address means Today's skier.
   It replaced the "Waxing for" banner and Filter's Whose skis, rides through

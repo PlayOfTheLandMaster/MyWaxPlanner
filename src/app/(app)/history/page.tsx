@@ -153,25 +153,15 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
           ))}
         </nav>
       )}
-      <nav aria-label="Period" className="flex gap-1 overflow-x-auto rounded-xl bg-tile p-1">
-        {["season", "30d", "all"].map((p) => (
-          <Link
-            key={p}
-            href={`/history${toQuery(f, { period: p })}`}
-            aria-current={f.period === p ? "page" : undefined}
-            className={`flex min-h-11 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 text-sm ${f.period === p ? "bg-surface font-semibold shadow-sm" : "text-muted"}`}
-          >
-            {periodLabel(p)}
-          </Link>
-        ))}
-      </nav>
-
       {/* Folded after applying: the chips below show what is active. */}
       <details className="rounded-xl border border-line bg-surface">
         {/* No justify-between: on iPad the fold's triangle is a flex item too,
             and spreading the items pushed "Filter" away from it. */}
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 font-semibold">
+          {/* The period tabs are gone (the owner's call): Period is chosen in the
+              fold, and which one is in use is said here, as it limits the chart. */}
           <span>Filter{n > 0 ? ` (${n})` : ""}</span>
+          <span className="truncate text-sm font-normal text-muted">· {periodLabel(f.period)}</span>
           {/* On the fold itself, so clearing needs no opening first. */}
           {n > 0 && (
             <Link href={`/history${f.skier ? `?skier=${f.skier}` : ""}`} className="ml-auto inline-flex min-h-11 items-center px-1 text-sm font-normal text-link underline">
