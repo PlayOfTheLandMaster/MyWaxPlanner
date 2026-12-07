@@ -2,19 +2,27 @@
 
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { signIn, signUp, type AuthState } from "./actions";
+import { requestReset, signIn, signUp, type AuthState } from "./actions";
 
 export function LoginForm() {
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const linkError = useSearchParams().get("error");
+  // A reset link that failed lands here with error=reset: offer a new one straight away.
+  const [mode, setMode] = useState<"sign-in" | "sign-up" | "reset">(linkError === "reset" ? "reset" : "sign-in");
   const [signInState, signInAction, signingIn] = useActionState<AuthState, FormData>(signIn, {});
   const [signUpState, signUpAction, signingUp] = useActionState<AuthState, FormData>(signUp, {});
-  const linkError = useSearchParams().get("error");
+  const [resetState, resetAction, resetting] = useActionState<AuthState, FormData>(requestReset, {});
 
-  const state = mode === "sign-in" ? signInState : signUpState;
-  const pending = signingIn || signingUp;
+  const state = mode === "sign-in" ? signInState : mode === "sign-up" ? signUpState : resetState;
+  const pending = signingIn || signingUp || resetting;
 
   return (
-    <form action={mode === "sign-in" ? signInAction : signUpAction} className="flex flex-col gap-4">
+    <form action={mode === "sign-in" ? signInAction : mode === "sign-up" ? signUpAction : resetAction} className="flex flex-col gap-4">
+      {mode === "reset" && (
+        <div>
+          <h2 className="text-lg font-semibold">Forgot your password?</h2>
+          <p className="mt-1 text-sm text-muted">Enter the email you sign in with, and you&apos;ll get a link to set a new password.</p>
+        </div>
+      )}
       {mode === "sign-up" && (
         <p className="text-sm text-muted">By invitation: use the email address your invitation was sent to.</p>
       )}
@@ -57,24 +65,41 @@ export function LoginForm() {
           className="min-h-11 rounded-lg border border-line bg-surface px-3 text-base"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Password
-        <input
-          name="password"
-          type="password"
-          autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-          minLength={mode === "sign-up" ? 8 : undefined}
-          required
-          className="min-h-11 rounded-lg border border-line bg-surface px-3 text-base"
-        />
-      </label>
+      {mode !== "reset" && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Password
+          <input
+            name="password"
+            type="password"
+            autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+            minLength={mode === "sign-up" ? 8 : undefined}
+            required
+            className="min-h-11 rounded-lg border border-line bg-surface px-3 text-base"
+          />
+        </label>
+      )}
+      {mode === "sign-in" && (
+        <button
+          type="button"
+          onClick={() => setMode("reset")}
+          className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline active:opacity-70"
+        >
+          Forgot password?
+        </button>
+      )}
 
       {state.error && (
         <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>
       )}
-      {!state.error && linkError && (
+      {!state.error && !state.message && linkError === "reset" && (
+        <p role="alert" className="text-sm text-danger">
+          That link to set a new password did not work: it may have expired, been used already, or been opened in a different browser.
+          Send yourself a new one below, and open it on this device, in this browser.
+        </p>
+      )}
+      {!state.error && linkError && linkError !== "reset" && (
         <p role="alert" className="text-sm text-danger">
           That link did not work: it may have expired, or been used already. Try signing in first; if that doesn&apos;t work, tap
           Create an account and use the same email address, and a new link will be sent.
@@ -91,7 +116,7 @@ export function LoginForm() {
         disabled={pending}
         className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
       >
-        {pending ? "One moment…" : mode === "sign-in" ? "Sign in" : "Create account"}
+        {pending ? "One moment…" : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Create account" : "Send the link"}
       </button>
 
       <button
@@ -99,7 +124,7 @@ export function LoginForm() {
         onClick={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
         className="min-h-11 text-sm text-link underline active:opacity-70"
       >
-        {mode === "sign-in" ? "New here? Create an account" : "Already have an account? Sign in"}
+        {mode === "sign-in" ? "New here? Create an account" : mode === "sign-up" ? "Already have an account? Sign in" : "Remembered it? Sign in"}
       </button>
     </form>
   );

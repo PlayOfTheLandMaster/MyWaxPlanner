@@ -252,7 +252,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   table is too easy to hit, so delete is on the session's page.
   **Filter is a checklist**: ticks in one group mean any of them (`.in()`,
   brands `.overlaps()`), the groups all apply; the snow range stays two
-  number boxes; Period is one-choice. **Whose sessions is a row of photos
+  number boxes; Period is one-choice, chosen only in the fold (the This
+  season / Last 30 days / All time tabs were removed, the owner's call), and
+  the fold's own row names the period in use. **Whose sessions is a row of photos
   above Filter**, as on the Skis tab (the owner's request): Everyone, the
   account holder, then each skier; none in the address means Today's skier.
   It replaced the "Waxing for" banner and Filter's Whose skis, rides through
@@ -599,6 +601,23 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   The admin can also delete a shared venue (Venues page, two taps); a
   security-definer trigger (`keep_venue_name`) first copies its name onto
   every session that named it, other users' included, as `venue_label`.
+
+## Forgot password and adding waxes
+
+- **A reset link lands on `/auth/confirm`, like the sign-up link**, so no new
+  Redirect URL is needed in Supabase. The route sends a reset to the fixed
+  `/account/password` (never a path named by the link): `type=recovery` when
+  the email template sends a token hash, else the session's `amr`
+  (`isRecoverySession`). Supabase's default link is a PKCE code, which only
+  works in the browser that asked for it; hence "open it on this device, in
+  this browser". Switching the Reset Password template to
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+  would lift that; it is the owner's to change in Supabase (ask first).
+  The request says the same thing whether or not an account exists.
+- **Add a wax ticks, then adds once** (`WaxPicker`, `addKnownWaxes`): ticks
+  live in `sessionStorage` (`wax.addPicked`) because every search reloads the
+  page; they are cleared on Add. The per-row Add button is gone, so one wax
+  is a tick and Add. `/wax-box?added=` may repeat, one per wax just added.
 
 ## Venue search (OpenStreetMap)
 

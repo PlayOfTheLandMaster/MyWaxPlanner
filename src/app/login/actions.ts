@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { readName } from "@/lib/profile/name";
 import { NOT_INVITED, isRefusedSignUp } from "@/lib/invites/email";
+import { MIN_PASSWORD } from "@/lib/auth/new-password";
 
 // `email` is handed back so the form can keep it: React empties a form after
 // its action runs, and retyping an address after a wrong password is a chore.
@@ -38,7 +39,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const kept = { email, first_name: String(formData.get("first_name") ?? ""), last_initial: String(formData.get("last_initial") ?? "") };
   const name = readName(formData);
   if ("error" in name) return { error: name.error, ...kept };
-  if (password.length < 8) return { error: "Use a password of at least 8 characters.", ...kept };
+  if (password.length < MIN_PASSWORD) return { error: `Use a password of at least ${MIN_PASSWORD} characters.`, ...kept };
 
   const origin = (await headers()).get("origin") ?? "";
   const supabase = await createClient();
@@ -61,6 +62,28 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     };
   }
   redirect("/");
+}
+
+/**
+ * "Forgot password?": Supabase emails a link that signs the person in and
+ * opens the new-password page (/auth/confirm sends it there). The answer is
+ * the same whether or not the address has an account, so the form cannot be
+ * used to find out who has one.
+ */
+export async function requestReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Enter the email address you sign in with.", email };
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/confirm` });
+  // Sending too often is the one failure worth naming: it says nothing about the address.
+  if (error && (error.status === 429 || /rate limit|security purposes/i.test(error.message))) {
+    return { error: "A link was sent a moment ago. Wait a minute, then try again.", email };
+  }
+  return {
+    message: `If ${email} has an account, a link to set a new password is on its way. It comes from noreply@mywaxplanner.com: if it isn't there in a few minutes, look in spam or junk. Open it on this device, in this browser.`,
+    email,
+  };
 }
 
 export async function signOut() {

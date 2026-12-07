@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { checkWax, ensureBrand, formRecord, isAmount, productColumns, putWaxInBox, sameNamed } from "@/lib/wax-box/create";
 import { readIronTemp, readSnowRange } from "@/lib/wax-box/snow-range";
+import { pickedIds } from "@/lib/wax-box/picked";
 
 export type WaxFormState = { error?: string };
 
@@ -41,27 +42,24 @@ export async function addWax(_prev: WaxFormState, formData: FormData): Promise<W
 }
 
 /**
- * Puts a wax that is already known (found by search) into the box. Used as a
- * plain form action, so it has no error state to return: a wax that is already
- * in the box just shows the box with that wax marked.
+ * Puts every wax ticked on the shared list into the box in one go (the
+ * workflow review: setup was one round trip per wax). A wax already in the
+ * box is left as it is; the box then marks every one that was ticked.
  */
-export async function addKnownWax(productId: string) {
+export async function addKnownWaxes(formData: FormData) {
+  const ids = pickedIds(formData.getAll("product"));
+  if (ids.length === 0) redirect("/wax-box/add");
   const { supabase, userId } = await signedIn();
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from("user_products")
-    .insert({ user_id: userId, product_id: productId, amount_left: "full" })
-    .select("id")
-    .single();
-  if (error?.code === "23505") {
-    const { data: existing } = await supabase
-      .from("user_products")
-      .select("id")
-      .eq("product_id", productId)
-      .maybeSingle();
-    redirect(existing ? `/wax-box?added=${existing.id}` : "/wax-box");
-  }
-  if (error) throw new Error(`Could not add it to your wax box: ${error.message}`);
-  redirect(`/wax-box?added=${data.id}`);
+    .upsert(
+      ids.map((id) => ({ user_id: userId, product_id: id, amount_left: "full" })),
+      { onConflict: "user_id,product_id", ignoreDuplicates: true },
+    );
+  if (error) throw new Error(`Could not add them to your wax box: ${error.message}`);
+  const { data, error: readError } = await supabase.from("user_products").select("id").in("product_id", ids);
+  if (readError || !data?.length) redirect("/wax-box");
+  redirect(`/wax-box?${data.map((r) => `added=${r.id}`).join("&")}`);
 }
 
 /**

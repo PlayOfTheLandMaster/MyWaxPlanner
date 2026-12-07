@@ -39,7 +39,9 @@ export default function WaxBoxPage({ searchParams }: PageProps<"/wax-box">) {
 }
 
 async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["searchParams"] }) {
-  const added = (await searchParams).added;
+  // One wax just added, or several (Add a wax ticks several at once): each is marked.
+  const raw = (await searchParams).added;
+  const added = new Set(Array.isArray(raw) ? raw : raw ? [raw] : []);
   const supabase = await createClient();
   const rows = await loadBox(supabase);
   // The skier's own photo of each wax, else the shared list's picture for everyone.
@@ -76,7 +78,7 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
           <section key={group.key}>
             <BoxFold
               group={group.key}
-              forceOpen={inGroup.some((r) => r.id === added)}
+              forceOpen={inGroup.some((r) => added.has(r.id))}
               heading={
                 <h2>
                   {group.label} <span className="font-normal text-muted">({inGroup.length})</span>
@@ -86,7 +88,7 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
               {/* One panel per group, a row per wax (the owner's redesign, step 3). */}
               <ul className={panel}>
                 {inGroup.map((r) => (
-                  <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
+                  <WaxRow key={r.id} row={r} justAdded={added.has(r.id)} photo={photoOf(r)} />
                 ))}
               </ul>
             </BoxFold>
