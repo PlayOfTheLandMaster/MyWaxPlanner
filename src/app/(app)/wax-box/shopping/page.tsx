@@ -8,9 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import { cataloguePhotoUrls, loadBox, waxPhotoUrls, type BoxRow } from "@/lib/wax-box/load";
 import { rangeText } from "@/lib/wax-box/describe";
-import { shoppingList, shoppingText } from "@/lib/wax-box/shopping";
+import { shoppingList } from "@/lib/wax-box/shopping";
 import { setAmount } from "../actions";
-import { CopyList } from "./copy-list";
 
 export const metadata: Metadata = { title: "Shopping list · My Wax Planner" };
 
@@ -18,7 +17,8 @@ export const metadata: Metadata = { title: "Shopping list · My Wax Planner" };
 const THUMB = 88;
 
 // Review item 22, as the owner chose it from a drawing: the waxes in the box
-// marked Empty or Low, with Bought it to mark one Full. It replaced the
+// marked Empty or Low, with Bought it to mark one Full. A Copy the list button was
+// drawn and left out at the owner's word. It replaced the
 // Running low card at the foot of Wax box.
 export default function ShoppingPage() {
   return (
@@ -79,7 +79,6 @@ async function List() {
           </section>
         ),
       )}
-      <CopyList text={shoppingText(list)} />
     </div>
   );
 }

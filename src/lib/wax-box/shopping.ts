@@ -15,14 +15,6 @@ export function shoppingList<T extends Listed>(rows: T[]): { empty: T[]; low: T[
   };
 }
 
-/** What Copy the list puts on the clipboard: one wax a line, under its heading. */
-export function shoppingText(list: { empty: Listed[]; low: Listed[] }): string {
-  const part = (heading: string, rows: Listed[]) => (rows.length ? [`${heading}:`, ...rows.map((r) => `- ${nameOf(r)}`)] : []);
-  const empty = part("Empty", list.empty);
-  const low = part("Low", list.low);
-  return [...empty, ...(empty.length && low.length ? [""] : []), ...low].join("\n");
-}
-
 /** The line under Shopping list on Wax box. */
 export function shoppingSummary(count: number): string {
   if (count === 0) return "Nothing low or empty";
