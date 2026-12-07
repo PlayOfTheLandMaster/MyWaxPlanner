@@ -76,7 +76,6 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
         return (
           <section key={group.key}>
             <BoxFold
-              group={group.key}
               forceOpen={inGroup.some((r) => added.has(r.id))}
               heading={
                 <h2>
