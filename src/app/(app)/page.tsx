@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { countSessionsAt, forecastable, loadVenues, type VenueRow } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { LocationPicker } from "@/components/location-picker";
-import { fold, foldHead } from "@/components/fold";
+import { foldHead, panel } from "@/components/fold";
 import { WeatherFold } from "@/components/weather-fold";
 import { FoldOnLeave } from "@/components/fold-on-leave";
 import { forecastFor } from "@/lib/weather/window";
@@ -186,55 +186,59 @@ async function Today() {
 
       {/* Sessions under way are on the Sessions tab, not here (the owner's call). */}
       {/* Set once here; Plan a wax session and Record a wax job follow it until the day ends. */}
-      {usable.length > 0 && (
-        // Keyed on the location, so the card folds shut once a new one is picked (the owner's call).
-        <details key={venue?.id ?? "none"} className={fold}>
-          {/* The fold's own arrow opens the list, as on the cards below it. */}
-          <summary className={foldHead}>
-            <span aria-hidden className="text-2xl leading-none">
-              📍
-            </span>
-            <span className="min-w-0 truncate">
-              <span className="text-sm text-muted">Location: </span>
-              <span className="font-semibold">{venue?.name ?? "none set"}</span>
-              {venue && venue.id === home && <span className="text-sm text-muted"> · home</span>}
-            </span>
-          </summary>
-          <div className="flex flex-col gap-2 px-4 pb-4">
-            <p className="text-sm text-muted">
-              Wax jobs today use this location until you change it. Each morning it resets to your home venue.
-            </p>
-            <LocationPicker
-              venues={usable.map((v) => ({ id: v.id, name: v.name, region: v.region, own: v.user_id !== null, sessions: sessionsAt.get(v.id) ?? 0 }))}
-              current={venue?.id ?? null}
-              home={home}
-            />
-            <Link href="/venues/new?back=today" className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-link underline">
-              <span aria-hidden>＋</span> Add a location
-            </Link>
-          </div>
-        </details>
-      )}
-      {venue ? (
-        // The fallback is the two folds' height, so the Plan a wax session button below does not jump when the forecast arrives.
-        <Suspense
-          fallback={
-            <>
-              <p className={`${fold} flex min-h-16 items-center px-4 text-muted`}>Loading the forecast for {venue.name}…</p>
-              <p className={`${fold} min-h-16`} aria-hidden />
-            </>
-          }
-        >
-          <Conditions venue={venue} />
-        </Suspense>
-      ) : (
-        <p className={`${card} text-sm text-muted`}>
-          <Link href="/venues" className="text-link underline">
-            Pick a home venue
-          </Link>{" "}
-          to see its conditions here.
-        </p>
-      )}
+      {/* Location, weather and Skiing Conditions: one panel, a row each (the owner's redesign, step 3). */}
+      <div className={panel}>
+        {usable.length > 0 && (
+          // Keyed on the location, so the card folds shut once a new one is picked (the owner's call).
+          <details key={venue?.id ?? "none"}>
+            {/* The fold's own arrow opens the list, as on the cards below it. */}
+            <summary className={foldHead}>
+              <span aria-hidden className="text-2xl leading-none">
+                📍
+              </span>
+              {/* Wraps rather than cutting a long name off. */}
+              <span className="min-w-0">
+                <span className="text-sm text-muted">Location: </span>
+                <span className="font-semibold">{venue?.name ?? "none set"}</span>
+                {venue && venue.id === home && <span className="text-sm text-muted"> · home</span>}
+              </span>
+            </summary>
+            <div className="flex flex-col gap-2 px-4 pb-4">
+              <p className="text-sm text-muted">
+                Wax jobs today use this location until you change it. Each morning it resets to your home venue.
+              </p>
+              <LocationPicker
+                venues={usable.map((v) => ({ id: v.id, name: v.name, region: v.region, own: v.user_id !== null, sessions: sessionsAt.get(v.id) ?? 0 }))}
+                current={venue?.id ?? null}
+                home={home}
+              />
+              <Link href="/venues/new?back=today" className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-link underline">
+                <span aria-hidden>＋</span> Add a location
+              </Link>
+            </div>
+          </details>
+        )}
+        {venue ? (
+          // The fallback is the two folds' height, so the Plan a wax session button below does not jump when the forecast arrives.
+          <Suspense
+            fallback={
+              <>
+                <p className="flex min-h-16 items-center px-4 text-muted">Loading the forecast for {venue.name}…</p>
+                <p className="min-h-16" aria-hidden />
+              </>
+            }
+          >
+            <Conditions venue={venue} />
+          </Suspense>
+        ) : (
+          <p className="p-4 text-sm text-muted">
+            <Link href="/venues" className="text-link underline">
+              Pick a home venue
+            </Link>{" "}
+            to see its conditions here.
+          </p>
+        )}
+      </div>
 
       {/* At the bottom: location, weather and the snow are set first, then the wax. */}
       {expert ? (
@@ -391,9 +395,9 @@ async function Conditions({ venue }: { venue: VenueRow }) {
   const supabase = await createClient();
   const [result, saved] = await Promise.all([nextTwoHours(venue), loadSnowCheck(supabase)]);
   if (!result.window) {
-    if (result.deviceUrl) return <DeviceForecast url={result.deviceUrl} message={result.error} className={card} />;
+    if (result.deviceUrl) return <DeviceForecast url={result.deviceUrl} message={result.error} className="p-4" />;
     return (
-      <p role="alert" className={`${card} text-sm text-danger`}>
+      <p role="alert" className="p-4 text-sm text-danger">
         {result.error}
       </p>
     );
@@ -406,10 +410,10 @@ async function Conditions({ venue }: { venue: VenueRow }) {
   return (
     <>
       {/* Folded, the weather is one line: the air temperature and the sky. */}
-      <WeatherFold w={w} compact />
+      <WeatherFold w={w} compact className="" venue={false} />
 
       {/* Checked once here, used by every wax job today at this venue. */}
-      <details className={fold}>
+      <details>
         <summary className={foldHead}>
           {/* The state on its own line, so it is never cut off on a phone. */}
           <span className="min-w-0">

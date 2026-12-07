@@ -19,11 +19,23 @@ const TIN_BG: Record<Tin, string> = {
  * The weather as one folded heading, opening on the full forecast. Today and
  * Plan a wax session both use it, so it looks the same. The air temperature is
  * the biggest thing on Today (the owner's design pick), with the wax-tin band
- * under it; the venue's name wraps rather than being cut off.
+ * under it; the venue's name wraps rather than being cut off. In a panel,
+ * `className=""` drops its own frame.
  */
-export function WeatherFold({ w, compact = false }: { w: ForecastWindow; compact?: boolean }) {
+export function WeatherFold({
+  w,
+  compact = false,
+  className = fold,
+  venue = true,
+}: {
+  w: ForecastWindow;
+  compact?: boolean;
+  className?: string;
+  /** False under Today's Location row, which already names it. */
+  venue?: boolean;
+}) {
   return (
-    <details className={fold}>
+    <details className={className}>
       <summary className={`${foldHead} py-4`}>
         <span className="flex min-w-0 flex-1 flex-col gap-4">
           <span className="flex items-end justify-between gap-3">
@@ -31,13 +43,23 @@ export function WeatherFold({ w, compact = false }: { w: ForecastWindow; compact
               {signed(w.air_temp_c)}
               <span className="ml-1 text-2xl font-medium text-muted">°C</span>
             </span>
-            <span className="min-w-0 text-right">
-              <span className="block font-semibold">{w.venue.name}</span>
-              <span className="block text-sm text-muted">
-                <span aria-hidden>{SKY_ICONS[w.sky]} </span>
-                Air · {SKY_LABELS[w.sky]}
+            {venue ? (
+              <span className="min-w-0 text-right">
+                <span className="block font-semibold">{w.venue.name}</span>
+                <span className="block text-sm text-muted">
+                  <span aria-hidden>{SKY_ICONS[w.sky]} </span>
+                  Air · {SKY_LABELS[w.sky]}
+                </span>
               </span>
-            </span>
+            ) : (
+              <span className="min-w-0 text-right">
+                <span className="block font-semibold">
+                  <span aria-hidden>{SKY_ICONS[w.sky]} </span>
+                  {SKY_LABELS[w.sky]}
+                </span>
+                <span className="block text-sm text-muted">Air temperature</span>
+              </span>
+            )}
           </span>
           <TinBand c={w.air_temp_c} />
         </span>
