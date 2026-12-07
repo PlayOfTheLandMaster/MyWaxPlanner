@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { panel } from "@/components/fold";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -81,7 +82,8 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
                 </h2>
               }
             >
-              <ul className="flex flex-col gap-2">
+              {/* One panel per group, a row per wax (the owner's redesign, step 3). */}
+              <ul className={panel}>
                 {inGroup.map((r) => (
                   <WaxRow key={r.id} row={r} justAdded={r.id === added} photo={photoOf(r)} />
                 ))}
@@ -127,7 +129,7 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
       <Link
         href={`/wax-box/${row.id}`}
         aria-current={justAdded ? "true" : undefined}
-        className={`block rounded-xl border bg-surface p-3 active:bg-tile ${justAdded ? "border-accent" : "border-line"}`}
+        className={`block p-3 active:bg-tile ${justAdded ? "bg-active" : ""}`}
       >
         <div className="flex items-start justify-between gap-3">
           {/* The container's photo, when there is one, so the wax can be spotted in the box. */}

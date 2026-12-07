@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { panel } from "@/components/fold";
 import { Suspense } from "react";
 import { SkierBanner } from "@/components/skier-banner";
 import { loadSkierContext } from "@/lib/skiers/current";
@@ -371,7 +372,8 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
               : "No sessions yet. Log each time you wax and ski; after a few, the filters turn this into your own wax chart."}
           </p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          // One panel, a row per session (the owner's redesign, step 3).
+          <ul className={panel}>
             {rows.map((r) => (
               <SessionRow key={r.id} row={r} />
             ))}
@@ -429,8 +431,8 @@ function SessionRow({ row: r }: { row: Row }) {
   ].filter(Boolean);
 
   return (
-    <li className="flex items-center gap-1 rounded-xl border border-line bg-surface pr-1">
-      <Link href={`/history/${r.id}`} className="block min-w-0 flex-1 rounded-l-xl p-3 active:bg-tile">
+    <li className="flex items-center gap-1 pr-1">
+      <Link href={`/history/${r.id}`} className="block min-w-0 flex-1 p-3 active:bg-tile">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm text-muted">
