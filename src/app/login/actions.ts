@@ -53,7 +53,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   // With email confirmation on (Supabase's default for a hosted project) there
   // is no session yet: the person has to click the link first.
   if (!data.session) {
-    return { message: "Check your email for a link to finish creating your account.", email };
+    // Say which address to look for, and where: the first emails from a new
+    // domain can land in spam (README, Deploying; sent through Resend).
+    return {
+      message: `Check your email (${email}) for a link to finish creating your account. It comes from noreply@mywaxplanner.com: if it isn't there in a few minutes, look in spam or junk.`,
+      email,
+    };
   }
   redirect("/");
 }

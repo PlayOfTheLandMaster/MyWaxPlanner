@@ -27,6 +27,7 @@ import { CARRY_WINDOW_DAYS } from "@/lib/history/carry";
 import { dayIn } from "@/lib/venues/today";
 import { DeviceForecast } from "@/components/device-forecast";
 import { todayDate } from "@/lib/today-title";
+import { waitingForRating } from "@/lib/history/stage";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
 
@@ -187,6 +188,10 @@ async function Today() {
         </section>
       )}
 
+      <Suspense fallback={null}>
+        <RatingReminder />
+      </Suspense>
+
 
       {/* Sessions under way are on the Sessions tab, not here (the owner's call). */}
       {/* Set once here; Plan a wax session and Record a wax job follow it until the day ends. */}
@@ -322,6 +327,42 @@ async function Today() {
         </PlanLink>
       )}
     </>
+  );
+}
+
+/**
+ * One line when sessions are skied and not rated (the workflow review): an
+ * unrated session waits on the Sessions tab with nothing reminding anyone,
+ * and the suggestions learn only from ratings. A count and a link, not a
+ * list: Today lists no sessions (the owner's call). Everyone the account
+ * waxes for, as the Sessions tab shows them. A failed read shows nothing; the
+ * line is only a reminder.
+ */
+async function RatingReminder() {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("wax_sessions")
+    .select("occurred_at, waxed_at, done_at, awaiting_ski")
+    .eq("status", "planned")
+    .limit(200);
+  if (error) return null;
+  const n = waitingForRating((data ?? []) as { occurred_at: string; waxed_at: string | null; done_at: string | null; awaiting_ski: boolean }[], new Date());
+  if (n === 0) return null;
+  return (
+    <Link
+      href="/plan"
+      className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line border-l-4 border-l-done-edge bg-done px-4 py-2 text-sm active:opacity-70"
+    >
+      <span>
+        <strong>
+          {n} {n === 1 ? "session is" : "sessions are"} waiting for a rating.
+        </strong>{" "}
+        Open My Sessions and tap a green one. Ratings are how the app learns which waxes work for you.
+      </span>
+      <span aria-hidden className="shrink-0 text-link">
+        →
+      </span>
+    </Link>
   );
 }
 
