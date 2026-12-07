@@ -228,7 +228,7 @@ function SessionFormInner({
   const classic = technique === "classic";
   // Record a wax job (record=1): waxing done before skiing, so no rating here.
   const recording = hidden?.record === "1";
-  // Waxed, not skied yet: the date is the waxing, and there is no venue yet.
+  // Waxed, not skied on yet: the date is the waxing, and there is no venue yet.
   const later = recording && hidden?.later === "1";
   const shownLayers = classic ? layers : layers.filter((l) => l.zone === "glide");
   const skisForTechnique = useMemo(

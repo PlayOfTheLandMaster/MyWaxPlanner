@@ -130,7 +130,7 @@ export type Session = {
   /** A later day skied on an earlier wax job without re-waxing: that job's id, and this day's number (2, 3, …). */
   carried_from: string | null;
   carry_day: number | null;
-  /** Waxed, not skied yet: no venue or forecast until Skied today. */
+  /** Waxed, not skied on yet: no venue or forecast until Skied today. */
   awaiting_ski: boolean;
 };
 

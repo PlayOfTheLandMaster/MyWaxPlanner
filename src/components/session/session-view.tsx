@@ -224,7 +224,7 @@ export async function SessionView({
           owner's call). Not on a later day (carry_day): nothing was waxed that
           day, and its waxed_at is only when the day was made (the owner's
           point); the header already says "not re-waxed". */}
-      {/* Waxed, not skied yet: the waxing date and Skied today, in
+      {/* Waxed, not skied on yet: the waxing date and Skied today, in
           place of Waxed … Undo and I'm Done Skiing until it has a day. */}
       {planned && s.awaiting_ski && s.waxed_at && (
         <Suspense fallback={null}>

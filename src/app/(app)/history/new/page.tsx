@@ -36,7 +36,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
   // "Record today's wax" (the expert's main button on Today): set to now, at
   // the venue Today showed, with its forecast saved alongside.
   const record = sp.record === "1";
-  // Waxed, not skied yet (the owner's request): no venue, forecast or
+  // Waxed, not skied on yet (the owner's request): no venue, forecast or
   // Today's conditions, so none of Record's waiting applies.
   const later = record && sp.later === "1";
   const supabase = await createClient();

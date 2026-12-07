@@ -57,7 +57,7 @@ export async function saveSession(
   // from the page: the person may have changed any of them since it opened.
   // Outside the forecast's range nothing is saved.
   const recorded = !id && formData.get("record") === "1";
-  // Waxed, not skied yet (the owner's request): the date is the waxing, and
+  // Waxed, not skied on yet (the owner's request): the date is the waxing, and
   // there is no venue or forecast until Skied today gives it a day.
   const later = recorded && formData.get("later") === "1";
   let session: typeof payload.session & { forecast_conditions_id?: string } = later
