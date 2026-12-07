@@ -55,7 +55,7 @@ async function Pairs() {
   const since = new Date(Date.parse(`${today.day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
   const list = supabase
     .from("wax_session_list")
-    .select("id, occurred_at, ski_id, ski_name, skier_id, skier_name, waxes, glide_rating, grip_rating, carried_from, carry_day");
+    .select("id, occurred_at, ski_id, ski_name, skier_id, skier_name, waxes, glide_rating, grip_rating, durability_rating, carried_from, carry_day");
   const { data, error } = await (skierId ? list.eq("skier_id", skierId) : list.is("skier_id", null))
     .eq("status", "completed")
     .gte("occurred_at", since)
@@ -265,7 +265,7 @@ async function Pairs() {
                       <LocalTime iso={p.row.occurred_at} format="date" />
                       {p.row.glide_rating ? ` · glide ${p.row.glide_rating}/5` : ""}
                     </span>
-                    {p.rewax && <span className="text-sm text-danger">Re-waxing is recommended: it is past day 5, or the last rating was low.</span>}
+                    {p.rewax && <span className="text-sm text-danger">Re-waxing is recommended: it is past day 5, or the last rating (glide, grip or Lasted) was low.</span>}
                   </SubmitButton>
                 </form>
               </li>

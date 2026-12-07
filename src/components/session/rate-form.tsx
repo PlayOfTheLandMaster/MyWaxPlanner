@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react";
 import type { SessionFormState } from "@/app/(app)/history/actions";
-import { KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS } from "@/lib/history/vocab";
+import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS, TRACK_FEELS, type TrackFeel } from "@/lib/history/vocab";
 import { SnowFields, type SnowInitial } from "@/components/snow-check-form";
 
 const choice =
@@ -18,7 +18,7 @@ export type RateBoxWax = { id: string; group: string; name: string };
  * "How did it go?": the few taps that finish a session, all on this one card.
  * "I changed something" opens each layer's pull-down here and "Different"
  * opens the snow questions here, so one Save at the end saves everything.
- * Bigger corrections (adding a layer, durability, race result) are Edit this
+ * Bigger corrections (adding a layer, km or hours lasted, race result) are Edit this
  * record, from History, once it is rated.
  */
 export function RateForm({
@@ -64,7 +64,9 @@ export function RateForm({
     >
       <section className={section} aria-label="Ratings">
         <Rating name="glide_rating" legend="Glide" />
+        <TrackChoice name="glide_track" legend="Glide in or out of the track" labels={GLIDE_TRACK_LABELS} />
         {classic && <Rating name="grip_rating" legend="Grip" />}
+        {classic && <TrackChoice name="grip_track" legend="Grip in or out of the track" labels={GRIP_TRACK_LABELS} />}
         {classic && (
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-sm font-medium">Kick</legend>
@@ -78,6 +80,9 @@ export function RateForm({
             </div>
           </fieldset>
         )}
+        {/* One more row of 1 to 5 (the owner's call): how well the wax held up,
+            which the suggestions and Insights now use. */}
+        <Rating name="durability_rating" legend="Lasted" hint="How well the wax held up through the ski" />
       </section>
 
       {(hasLayers || askSnow) && (
@@ -208,10 +213,11 @@ export function RateForm({
   );
 }
 
-function Rating({ name, legend }: { name: string; legend: string }) {
+function Rating({ name, legend, hint }: { name: string; legend: string; hint?: string }) {
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
+      {hint && <p className="-mt-1 mb-1 text-xs text-muted">{hint}</p>}
       <div className="grid grid-cols-5 gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={`${choice} flex-col gap-0 leading-tight`}>
@@ -221,6 +227,38 @@ function Rating({ name, legend }: { name: string; legend: string }) {
           </label>
         ))}
       </div>
+    </fieldset>
+  );
+}
+
+/**
+ * In the track or out of it (the owner's request): optional, so a second tap
+ * on the chosen one clears it. Radios alone cannot be unpicked.
+ */
+function TrackChoice({ name, legend, labels }: { name: string; legend: string; labels: Record<TrackFeel, string> }) {
+  const [picked, setPicked] = useState<TrackFeel | null>(null);
+  return (
+    <fieldset className="-mt-2 flex flex-col gap-1">
+      <legend className="sr-only">{legend}</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {TRACK_FEELS.map((t) => (
+          <label key={t} className={choice}>
+            <input
+              type="radio"
+              name={name}
+              value={t}
+              checked={picked === t}
+              onChange={() => setPicked(t)}
+              onClick={() => {
+                if (picked === t) setPicked(null);
+              }}
+              className="sr-only"
+            />
+            {labels[t]}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted">Optional. Tap again to clear.</p>
     </fieldset>
   );
 }

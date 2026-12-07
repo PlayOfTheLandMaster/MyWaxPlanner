@@ -29,6 +29,16 @@ export const KICK_FEEL_LABELS: Record<KickFeel, string> = {
   good: "Good",
   icing: "Icing / sticking",
 };
+/**
+ * Glide and grip, in the track or out of it (the owner's request): optional,
+ * one answer each on the rating card. Out of track is the snow beside the
+ * set track, or a skate lane off the corduroy.
+ */
+export const TRACK_FEELS = ["in_track", "out_of_track"] as const;
+export type TrackFeel = (typeof TRACK_FEELS)[number];
+export const GLIDE_TRACK_LABELS: Record<TrackFeel, string> = { in_track: "Faster in track", out_of_track: "Faster out of track" };
+export const GRIP_TRACK_LABELS: Record<TrackFeel, string> = { in_track: "Best in track", out_of_track: "Best out of track" };
+
 export const METHOD_LABELS: Record<Method, string> = {
   iron: "Ironed",
   rub_on: "Rubbed on",

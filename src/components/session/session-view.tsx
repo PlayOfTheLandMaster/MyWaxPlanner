@@ -22,6 +22,8 @@ import {
   DEBRIS_LABELS,
   TRACKS,
   ZONE_LABELS,
+  GLIDE_TRACK_LABELS,
+  GRIP_TRACK_LABELS,
 } from "@/lib/history/vocab";
 import { STAGES, stageOf, type Stage } from "@/lib/history/stage";
 import { LocalTime } from "@/components/local-time";
@@ -386,7 +388,7 @@ export async function SessionView({
                 [
                   ["Glide", s.glide_rating],
                   ["Grip", classic ? s.grip_rating : null],
-                  ["Durability", s.durability_rating],
+                  ["Lasted", s.durability_rating],
                 ] as const
               ).map(([name, r]) =>
                 r === null && name === "Grip" ? null : (
@@ -399,6 +401,14 @@ export async function SessionView({
               )}
             </dl>
             {s.kick_feel && <p className="text-sm">Kick: {KICK_FEEL_LABELS[s.kick_feel]}</p>}
+            {/* In the track or out of it (the owner's request), when answered. */}
+            {(s.glide_track || (classic && s.grip_track)) && (
+              <p className="text-sm">
+                {[s.glide_track ? `Glide: ${GLIDE_TRACK_LABELS[s.glide_track].toLowerCase()}` : null, classic && s.grip_track ? `Grip: ${GRIP_TRACK_LABELS[s.grip_track].toLowerCase()}` : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
             {(s.durability_km || s.durability_hours) && (
               <p className="text-sm">
                 Lasted {[s.durability_km ? `${s.durability_km} km` : null, s.durability_hours ? `${s.durability_hours} h` : null].filter(Boolean).join(" / ")}

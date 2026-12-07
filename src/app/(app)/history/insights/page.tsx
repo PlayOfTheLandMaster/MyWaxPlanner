@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
-import { ENOUGH, bestByBand, holdUp, rated, spreads, usage, type Zone } from "@/lib/history/insights";
+import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, rated, spreads, usage, type Zone } from "@/lib/history/insights";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { temp } from "@/lib/history/share";
@@ -42,6 +42,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const best = bestByBand(sessions, zone);
   const used = usage(sessions, zone);
   const held = holdUp(sessions, zone);
+  const lasting = lasted(sessions, zone);
+  const kicks = zone === "grip" ? kickFelt(sessions) : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -148,6 +150,62 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
                       {d.sessions > 1 && <span className="text-muted"> ({d.sessions})</span>}
                     </span>
                   ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {lasting.length > 0 && (
+        // The rating card's Lasted row (the workflow review, item 17).
+        <section aria-labelledby="lasted-h" className="flex flex-col gap-3">
+          <div>
+            <h2 id="lasted-h" className="text-lg font-semibold">
+              How long each wax lasted
+            </h2>
+            <p className="text-sm text-muted">The average Lasted score, 1 to 5, from the rating after skiing.</p>
+          </div>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            {lasting.map((l) => (
+              <li key={l.name} className="flex items-baseline justify-between gap-3 p-3">
+                <span className="min-w-0 font-semibold">{l.name}</span>
+                <span className="shrink-0 text-right text-sm">
+                  <span className="font-medium">{l.average}/5</span>
+                  <span className="text-muted">
+                    {" "}
+                    · {l.sessions} {l.sessions === 1 ? "session" : "sessions"}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {kicks.length > 0 && (
+        // Kick feel, which the grip suggestions now weigh (the workflow review, item 18).
+        <section aria-labelledby="kick-h" className="flex flex-col gap-3">
+          <div>
+            <h2 id="kick-h" className="text-lg font-semibold">
+              How the kick felt
+            </h2>
+            <p className="text-sm text-muted">How many times each grip wax held well, slipped or iced. The suggestions mark down one that slipped or iced in similar snow.</p>
+          </div>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            {kicks.map((k) => (
+              <li key={k.name} className="flex flex-col gap-1 p-3">
+                <span className="font-semibold">{k.name}</span>
+                <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <span>
+                    Good: <span className="font-medium">{k.good}</span>
+                  </span>
+                  <span>
+                    Slipped: <span className="font-medium">{k.slipping}</span>
+                  </span>
+                  <span>
+                    Iced: <span className="font-medium">{k.icing}</span>
+                  </span>
                 </span>
               </li>
             ))}

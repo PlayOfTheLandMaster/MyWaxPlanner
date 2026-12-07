@@ -8,6 +8,9 @@ export type InsightSession = {
   snow_temp_c: number | null;
   glide_rating: number | null;
   grip_rating: number | null;
+  /** Lasted, 1 to 5, and (classic) how the kick felt; older sessions may have neither. */
+  durability_rating?: number | null;
+  kick_feel?: "slipping" | "good" | "icing" | null;
   /** The waxes used, cleaning left out, by zone. */
   waxes: { zone: "glide" | "grip"; name: string }[];
   /** A later day on an earlier wax job, not re-waxed: that job's id and this day's number. */
@@ -158,4 +161,46 @@ export function tempDomain(spread: WaxSpread[]): [number, number] {
   if (hi < 2 && hi > -6) hi = 2;
   if (hi - lo < 10) lo = hi - 10;
   return [lo, hi];
+}
+
+export type Lasted = { name: string; average: number; sessions: number };
+
+/**
+ * How long each wax lasted (the workflow review, item 17): its average Lasted
+ * score, 1 to 5, over freshly waxed sessions in this zone that have one.
+ * Best first, then most sessions.
+ */
+export function lasted(sessions: InsightSession[], zone: Zone, limit = 8): Lasted[] {
+  const by = new Map<string, number[]>();
+  for (const s of sessions) {
+    if (s.carry_day || s.durability_rating == null) continue;
+    for (const name of new Set(s.waxes.filter((w) => w.zone === zone).map((w) => w.name))) {
+      by.set(name, [...(by.get(name) ?? []), s.durability_rating]);
+    }
+  }
+  return [...by.entries()]
+    .map(([name, r]) => ({ name, average: round1(r.reduce((a, b) => a + b, 0) / r.length), sessions: r.length }))
+    .sort((a, b) => b.average - a.average || b.sessions - a.sessions || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
+
+export type KickFelt = { name: string; good: number; slipping: number; icing: number };
+
+/**
+ * How the kick felt with each grip wax (the workflow review, item 18): the
+ * count of good, slipping and icing over freshly waxed classic sessions.
+ * Most sessions first.
+ */
+export function kickFelt(sessions: InsightSession[], limit = 8): KickFelt[] {
+  const by = new Map<string, KickFelt>();
+  for (const s of sessions) {
+    if (s.carry_day || !s.kick_feel || s.technique !== "classic") continue;
+    for (const name of new Set(s.waxes.filter((w) => w.zone === "grip").map((w) => w.name))) {
+      const k = by.get(name) ?? { name, good: 0, slipping: 0, icing: 0 };
+      k[s.kick_feel] += 1;
+      by.set(name, k);
+    }
+  }
+  const total = (k: KickFelt) => k.good + k.slipping + k.icing;
+  return [...by.values()].sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name)).slice(0, limit);
 }

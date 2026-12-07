@@ -97,3 +97,12 @@ test("a later day is refused on a wax job the pair was re-waxed after, or with a
   const withToday = [...rows, { id: "d3", occurred_at: "2026-12-06T16:56:00Z", carried_from: "dec4" }];
   assert.deepEqual(carryRefusal("dec4", rows[1].occurred_at, withToday, isToday), { reason: "today", sessionId: "d3" });
 });
+
+test("a wax that lasted poorly is re-waxed sooner", () => {
+  const row: CarryRow = {
+    id: "a", occurred_at: "2026-12-05T10:00:00Z", ski_id: "s", ski_name: "Speedmax", skier_id: null, skier_name: null,
+    waxes: "Green", glide_rating: 4, grip_rating: null, durability_rating: 2, carried_from: null, carry_day: null,
+  };
+  const [g] = carryGroups([row], () => false, new Map(), "Finn P.");
+  assert.equal(g?.pairs[0]?.rewax, true);
+});

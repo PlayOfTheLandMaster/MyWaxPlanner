@@ -726,7 +726,7 @@ function SessionFormInner({
             </div>
           </fieldset>
         )}
-        <Rating name="durability_rating" legend="Durability" initial={initial?.durability_rating} />
+        <Rating name="durability_rating" legend="Lasted" initial={initial?.durability_rating} />
         <div className="grid grid-cols-2 gap-3">
           <label className={label}>
             Lasted, km

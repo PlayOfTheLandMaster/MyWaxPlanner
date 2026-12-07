@@ -7,7 +7,7 @@ import { copyPayload, type CopySource } from "./copy";
 
 /** Past this many days on one wax job, the app suggests re-waxing. */
 export const REWAX_AFTER_DAYS = 5;
-/** A glide (or grip) rating at or under this suggests re-waxing too. */
+/** A glide, grip or Lasted rating at or under this suggests re-waxing too (Lasted: the workflow review, item 17). */
 export const REWAX_AT_RATING = 2;
 /** How far back Record on skis previously waxed looks for a wax job (the owner's call: up to 10 days). */
 export const CARRY_WINDOW_DAYS = 10;
@@ -59,6 +59,8 @@ export type CarryRow = {
   waxes: string;
   glide_rating: number | null;
   grip_rating: number | null;
+  /** Lasted, 1 to 5: a wax that wore out fast is re-waxed sooner. */
+  durability_rating?: number | null;
   carried_from: string | null;
   carry_day: number | null;
 };
@@ -98,7 +100,7 @@ export function carryGroups(
     const next = nextDay(daysOf.get(rootOf(r)) ?? []);
     const key = r.skier_id ?? "me";
     const g = groups.get(key) ?? { skierId: r.skier_id, name: r.skier_id ? (r.skier_name ?? "A skier") : me, pairs: [] };
-    g.pairs.push({ row: r, nextDay: next, rewax: rewaxAdvised(next, [r.glide_rating, r.grip_rating]) });
+    g.pairs.push({ row: r, nextDay: next, rewax: rewaxAdvised(next, [r.glide_rating, r.grip_rating, r.durability_rating ?? null]) });
     groups.set(key, g);
   }
   const byName = (a: CarryPair, b: CarryPair) =>

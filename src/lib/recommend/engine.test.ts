@@ -406,3 +406,31 @@ test("a long-hair wool roto or a roto fleece buffs a liquid glide; the long wool
   assert.ok(longOnly.some((x) => x.startsWith("Load the long-hair wool roto brush")));
   assert.ok(!longOnly.some((x) => x.startsWith("Polish with the long-hair")));
 });
+
+test("Lasted in similar snow moves a wax up or down, half as much as a rating", async () => {
+  const { durabilityBoost } = await import("./engine");
+  const a = wax("A", "hydrocarbon", -10, -2);
+  const row = (t: number, d: number | null) => ({ snow_temp_c: t, product_ids: [a.id], glide_rating: null, grip_rating: null, durability_rating: d });
+  const good = durabilityBoost(a, -5, [row(-5, 5), row(-6, 4)]);
+  assert.ok(Math.abs(good.boost - 0.075) < 1e-9);
+  assert.equal(good.reason, "lasted 4.5/5 in similar snow (2×)");
+  assert.ok(durabilityBoost(a, -5, [row(-5, 1)]).boost < 0);
+  // Not in similar snow, not rated for Lasted, or no temperature: nothing.
+  assert.equal(durabilityBoost(a, -5, [row(-12, 5)]).reason, null);
+  assert.equal(durabilityBoost(a, -5, [row(-5, null)]).reason, null);
+  assert.equal(durabilityBoost(a, null, [row(-5, 5)]).boost, 0);
+});
+
+test("kick feel in similar snow marks a grip wax down when it slipped or iced", async () => {
+  const { kickBoost } = await import("./engine");
+  const k = wax("Kick", "kick_hardwax", -6, -2);
+  const row = (kick: "slipping" | "good" | "icing" | null) => ({ snow_temp_c: -4, product_ids: [k.id], glide_rating: null, grip_rating: null, kick_feel: kick });
+  const slip = kickBoost(k, -4, [row("slipping"), row("slipping"), row("good")]);
+  assert.ok(slip.boost < 0);
+  assert.equal(slip.reason, "slipped 2 of 3 times in similar snow");
+  assert.equal(kickBoost(k, -4, [row("icing")]).reason, "iced last time in similar snow");
+  const held = kickBoost(k, -4, [row("good"), row("good")]);
+  assert.ok(Math.abs(held.boost - 0.15) < 1e-9);
+  assert.equal(held.reason, "good kick 2 of 2 times in similar snow");
+  assert.equal(kickBoost(k, -4, [row(null)]).reason, null);
+});
