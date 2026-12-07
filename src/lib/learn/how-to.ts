@@ -37,7 +37,7 @@ export const GUIDE: GuideSection[] = [
       "On Today, tap Start a new wax session.",
       "You go straight to choosing your skis, with Today's location and snow (save Today's Skiing Conditions first: the button waits for them). ← Change conditions, on the skis screen, lets you adjust where, when and the snow for this session.",
       "Choose the pair of skis (or Classic or Skate, for skis not in your list), Recreational or Race and the glide wax type, then tap RECOMMEND. It stays greyed until every choice is made, and the line under it says what is left.",
-      "Read the plan: the waxes from your box and why. Your choices fold into one line above it; tap Change to adjust them and RECOMMEND again. Tap Use this plan to save it.",
+      "Read the plan: the waxes from your box and why. The line under Your plan says which temperature they were matched on: the air, unless you measured the snow and saved it in Today's Skiing Conditions. When nothing in your box covers today, the plan lists waxes from the shared list that do, with Have it? Add it to your box. Your choices fold into one line above it; tap Change to adjust them and RECOMMEND again. Tap Use this plan to save it.",
       "Wax with the Wax · step by step list (tick each step as you go), then tap the blue I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
       "After skiing, tap I'm Done Skiing. Rate it now or later.",
       "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today. To delete one, tap the X on its row, then Delete.",
@@ -49,11 +49,11 @@ export const GUIDE: GuideSection[] = [
     steps: [
       "Set Today's location and Today's Skiing Conditions first; the button stays greyed until you do.",
       "On Today, tap Record a wax job (or Record a missing wax job, in Guided mode).",
-      "Check the date, time and venue; the forecast card follows them.",
+      "The date, time and venue start as now and Today's location, folded into one line at the top; tap it to change them. The forecast card follows them.",
       "Choose the skis (needed when the skier has a pair of that technique, so the job shows on the pair), then add each layer: its role, the wax (only waxes for that layer are offered), method and temperature.",
       "Skis not listed? Tap + Add a pair of skis to the list, under the Skis list. And if you leave the page before saving, your wax job is kept: it is restored when you come back the same day.",
       "Wax not in your box? Tap + Add a wax to the list, under the layer's wax: search for it and tap Add & use, or add a new one by maker, name and type. It goes into your Wax box too.",
-      "Tap the finish steps in the order you did them, then Save. You're back on Today with the job ready to ski.",
+      "Glide Finish is folded too, as it is optional: tap it, then tap the finish steps in the order you did them. Then Save. You're back on Today with the job ready to ski.",
     ],
   },
   {

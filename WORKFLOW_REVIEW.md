@@ -435,13 +435,13 @@ broken tool as missing, or the field should go.
     password needs the admin and the database.
 12. **Done (#205).** **Add several waxes at once** from the shared list: tick results, then
     one Add button. Turns setup from 15 round trips into one.
-13. **Say what to buy when the box has nothing in range**: suggest shared
+13. **Done (#206).** **Say what to buy when the box has nothing in range**: suggest shared
     waxes that would fit, marked as not in your box.
-14. **Fold the optional parts of Record a wax job** (notes, finish, time) so
+14. **Done (#206).** **Fold the optional parts of Record a wax job** (notes, finish, time) so
     the form opens as the layers and Save.
 15. **"Rate the next one"** after saving a rating when another session is
     waiting.
-16. **Say which temperature the suggestion matched on** (air, or the snow
+16. **Done (#206).** **Say which temperature the suggestion matched on** (air, or the snow
     you measured) on the results.
 
 ### Bigger features (a week or more, and a decision by the owner first)

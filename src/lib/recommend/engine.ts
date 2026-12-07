@@ -77,14 +77,32 @@ export type Request = {
 };
 
 export type Fit = "great" | "good" | "workable";
-export type Pick = { product: Candidate; score: number; fit: Fit; reasons: string[] };
+export type Basis = "air" | "snow" | "snow_estimated";
+export type Pick = {
+  product: Candidate;
+  score: number;
+  fit: Fit;
+  reasons: string[];
+  /** Which temperature the wax was judged on (temperatureBasis); absent with no range or no temperature. */
+  basis?: Basis;
+  /** That temperature, °C. */
+  t?: number;
+  /** True when the temperature sits inside the wax's range (temperatureFit ≥ 0.8). */
+  inRange?: boolean;
+};
 
 export type LayerPlan = {
   role: string;
   zone: "glide" | "grip";
   categories: string[];
   pick: Pick | null;
-  /** Waxes from the catalogue that would beat the pick (or fill the gap). */
+  /**
+   * False when nothing in the box suits today: no pick, or (for a layer that
+   * is chosen by temperature) a pick whose range does not cover it. The plan
+   * then leads with the shared waxes that do (the workflow review).
+   */
+  boxFits: boolean;
+  /** Waxes from the catalogue that would beat the pick (or fill the gap); in range first when the box has none. */
   market: Pick[];
   note: string | null;
 };
@@ -247,7 +265,7 @@ export function scoreProduct(
 
   // Temperature matters most for the temperature wax and the kick wax; base,
   // cleaning and top coats are often all-round.
-  const tempCritical = role === "temperature" || role === "kick" || role === "cover";
+  const tempCritical = TEMP_CRITICAL.includes(role);
   // Air by default, snow when the skier measured it and the wax has a snow range (temperatureBasis).
   const tb = temperatureBasis(p, c);
   const tf = tb ? temperatureFit(tb.range, tb.t) : null;
@@ -292,8 +310,18 @@ export function scoreProduct(
   score = Math.max(0, Math.min(1.2, score));
   const fit: Fit = score >= 0.8 ? "great" : score >= 0.55 ? "good" : "workable";
   if (score < 0.3) return null;
-  return { product: p, score: Math.round(score * 100) / 100, fit, reasons };
+  const basis: Basis | undefined = tb === null || tf === null ? undefined : tb.basis === "air" ? "air" : tb.estimated ? "snow_estimated" : "snow";
+  return {
+    product: p,
+    score: Math.round(score * 100) / 100,
+    fit,
+    reasons,
+    ...(basis ? { basis, t: tb!.t, inRange: tf! >= 0.8 } : {}),
+  };
 }
+
+/** The layers chosen mostly by temperature; base, cleaning and top coats are often all-round. */
+export const TEMP_CRITICAL = ["temperature", "kick", "cover"];
 
 // ---------------------------------------------------------------------------
 // The plan
@@ -324,13 +352,15 @@ export function recommend(
         .sort((a, b) => b.score - a.score || (a.product.id < b.product.id ? -1 : a.product.id > b.product.id ? 1 : 0));
     const pick = rank(box)[0] ?? null;
     const ownedIds = new Set(box.map((b) => b.id));
-    const market = rank(catalogue.filter((p) => !ownedIds.has(p.id)))
-      .filter((m) => !pick || m.score > pick.score + 0.05)
-      .slice(0, 3);
+    const boxFits = pick !== null && (!TEMP_CRITICAL.includes(role) || pick.inRange === true);
+    const better = rank(catalogue.filter((p) => !ownedIds.has(p.id))).filter((m) => !pick || m.score > pick.score + 0.05);
+    // Nothing in the box covers today: offer the shared waxes that do, when there are any.
+    const covering = better.filter((m) => m.inRange === true);
+    const market = (!boxFits && TEMP_CRITICAL.includes(role) && covering.length > 0 ? covering : better).slice(0, 3);
     const zone: "glide" | "grip" = GRIP_ROLES.includes(role) ? "grip" : "glide";
     const categories = [...weights.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     if (!pick) gaps.push({ kind: "wax", text: `${ROLE_TEXT[role] ?? role}: nothing suitable in your box (${categories.map((k) => CATEGORY_TEXT[k] ?? k).join(" or ")}).` });
-    return { role, zone, categories, pick, market, note: notes[0] ?? null };
+    return { role, zone, categories, pick, boxFits, market, note: notes[0] ?? null };
   });
 
   if (!layers.some((l) => l.role === "temperature")) warnings.push("No glide layer matched the rules. Check the rules table.");

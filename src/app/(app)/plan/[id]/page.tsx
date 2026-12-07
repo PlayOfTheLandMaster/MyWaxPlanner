@@ -9,7 +9,8 @@ import { MODE_LABELS } from "@/lib/history/vocab";
 import { fold, foldHead } from "@/components/fold";
 import { buildRecommendation, draftConditions, loadConditions, loadSkis, type PlanChoice } from "@/lib/recommend/load";
 import { decodeDraft } from "@/lib/plan/draft";
-import { CATEGORY_TEXT, ROLE_TEXT, type Pick, type Recommendation } from "@/lib/recommend/engine";
+import { CATEGORY_TEXT, ROLE_TEXT, type Conditions, type Pick, type Recommendation } from "@/lib/recommend/engine";
+import { matchedOnText, shortfallText } from "@/lib/recommend/explain";
 import { LocalTime } from "@/components/local-time";
 import { savePlan } from "./actions";
 import { SavePlanButton } from "./save-plan";
@@ -186,7 +187,7 @@ async function Step({
 
       {built && (
         <>
-          <RecommendationView r={built.result} catalogueSize={built.catalogueSize} mode={mode} expert={isExpert(who.style)} />
+          <RecommendationView r={built.result} conditions={built.req.conditions} catalogueSize={built.catalogueSize} mode={mode} expert={isExpert(who.style)} />
           <SavePlanButton
             save={savePlan.bind(null, draft ? { draft: one(p.c) ?? "" } : { id: c.id }, {
               technique: built.req.technique,
@@ -227,12 +228,27 @@ function PickLine({ pick, owned }: { pick: Pick; owned: boolean }) {
   );
 }
 
-function RecommendationView({ r, catalogueSize, mode, expert }: { r: Recommendation; catalogueSize: number; mode: string; expert: boolean }) {
+function RecommendationView({
+  r,
+  conditions,
+  catalogueSize,
+  mode,
+  expert,
+}: {
+  r: Recommendation;
+  conditions: Conditions;
+  catalogueSize: number;
+  mode: string;
+  expert: boolean;
+}) {
+  const matchedOn = matchedOnText(conditions, r.layers);
   return (
     <section aria-labelledby="rec" className="flex flex-col gap-4">
       <h2 id="rec" className="text-xl font-bold">
         Your plan
       </h2>
+      {/* Which temperature the waxes were matched on, and why (the workflow review): air unless the snow was measured. */}
+      {matchedOn && <p className="-mt-2 text-sm">{matchedOn}</p>}
       {r.warnings.map((w) => (
         <p key={w} role="note" className="rounded-lg border border-line bg-tile p-3 text-sm">
           {w}
@@ -254,12 +270,33 @@ function RecommendationView({ r, catalogueSize, mode, expert }: { r: Recommendat
                       <p className="text-xs text-muted">From your box</p>
                       <PickLine pick={l.pick} owned />
                     </>
-                  ) : (
+                  ) : shortfallText(l) ? null : (
                     <p className="text-sm">
                       Nothing suitable in your box — you need {l.categories.map((k) => CATEGORY_TEXT[k] ?? k).join(" or ")}.
                     </p>
                   )}
-                  {l.market.length > 0 && (
+                  {shortfallText(l) ? (
+                    // Nothing in the box covers today: the shared waxes that do, open, not folded away.
+                    <div className="flex flex-col gap-3 rounded-lg border border-accent bg-tile p-3">
+                      <p className="text-sm font-semibold">{shortfallText(l)}</p>
+                      <ul className="flex flex-col gap-3">
+                        {l.market.map((m) => (
+                          <li key={m.product.id} className="flex flex-col gap-1">
+                            <PickLine pick={m} owned={false} />
+                            <p className="text-sm">
+                              Not in your box.{" "}
+                              <Link
+                                href={`/wax-box/add?q=${encodeURIComponent(`${m.product.brand.name} ${m.product.name}`)}`}
+                                className="text-link underline"
+                              >
+                                Have it? Add it to your box
+                              </Link>
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : l.market.length > 0 && (
                     <details className="rounded-lg bg-tile p-2">
                       <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
                         {l.pick ? "Better options to buy" : "Options to buy"} ({l.market.length})

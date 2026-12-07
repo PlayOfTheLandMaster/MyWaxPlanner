@@ -430,6 +430,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   job's remaining days in date order after any delete.
 - **Once waxed, the waxes are fixed** on the session page (no Change, past
   tense). Corrections after skiing go through I changed something.
+- **Record a wax job folds what is optional** (the workflow review): When
+  and where is one line while recording (open on Edit this record, and when
+  "New venue…" is picked), Glide Finish folds unless it holds something.
+  Folds are `<details>`, never a conditional: a folded field must still be in
+  the form, or Save drops it and the draft loses it.
+- **The plan says which temperature it matched on, and what to buy when
+  nothing in the box covers today** (`lib/recommend/explain.ts`). Each pick
+  carries `basis`, `t` and `inRange`; a temperature-chosen layer (`TEMP_CRITICAL`)
+  whose box pick is out of range has `boxFits` false, and its `market` is
+  then the shared waxes that cover today, shown open with "Have it? Add it to
+  your box". Saved plans from before have none of these fields; nothing reads
+  them from a saved plan.
 - **Record a wax job's forecast is worked out on the server at Save**, for the
   date, time and venue saved, never taken from the page: the person may change
   any of them after the page opened. A recorded wax job counts as waxed.
