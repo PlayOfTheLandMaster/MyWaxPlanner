@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { panel } from "@/components/fold";
 import { SkierAvatar } from "@/components/skier-avatar";
 import { BackLink } from "@/components/nav-trail";
 import Link from "next/link";
@@ -173,10 +174,11 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
 
 function SkiRows({ skis }: { skis: Ski[] }) {
   return (
-    <ul className="flex flex-col gap-2">
+    // One panel, a row per pair (the owner's redesign, step 3).
+    <ul className={panel}>
       {skis.map((s) => (
-        <li key={s.id} className="flex items-center gap-1 rounded-xl border border-line bg-surface pr-2">
-          <Link href={`/wax-box/skis/${s.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-3 active:bg-tile">
+        <li key={s.id} className="flex items-center gap-1 pr-2">
+          <Link href={`/wax-box/skis/${s.id}`} className="flex min-w-0 flex-1 items-center gap-3 p-3 active:bg-tile">
             <BrandLogo brand={s.brand} />
             <span className="min-w-0 flex-1">
             <p className="truncate font-medium">{s.name}</p>

@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { panel } from "@/components/fold";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -161,12 +162,13 @@ async function Notes({ searchParams }: { searchParams: PageProps<"/learn">["sear
 /** Notes as rows to tap; `section` names each one's section, for the shared list that mixes them. */
 function NoteList({ notes, section }: { notes: Note[]; section?: boolean }) {
   return (
-    <ul className="flex flex-col gap-1">
+    // One panel, a row per note (the owner's redesign, step 3).
+    <ul className={panel}>
       {notes.map((n) => (
         <li key={n.id}>
           <Link
             href={`/learn/notes/${n.id}`}
-            className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 active:bg-tile"
+            className="flex min-h-11 items-center justify-between gap-3 p-3 active:bg-tile"
           >
             <span className="min-w-0">
               <span className="block truncate font-medium">
@@ -291,10 +293,10 @@ async function Library({ searchParams }: { searchParams: PageProps<"/learn">["se
                   <h2 className="font-semibold">
                     {TOPIC_LABELS[t]} <span className="font-normal text-muted">({list.length})</span>
                   </h2>
-                  <ul className="flex flex-col gap-1">
+                  <ul className={panel}>
                     {list.map((v) => (
                       <li key={v.id}>
-                        <Link href={`/learn/${v.id}`} className="flex min-h-11 items-center gap-3 rounded-lg border border-line bg-surface p-1.5 active:bg-tile">
+                        <Link href={`/learn/${v.id}`} className="flex min-h-11 items-center gap-3 p-2 active:bg-tile">
                           {/* eslint-disable-next-line @next/next/no-img-element -- YouTube's own thumbnail */}
                           <img src={thumbnailUrl(v.youtube_id)} alt="" className="aspect-video w-20 shrink-0 rounded-md object-cover" loading="lazy" />
                           <span className="min-w-0">

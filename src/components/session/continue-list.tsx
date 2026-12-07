@@ -11,6 +11,7 @@ import { markDone } from "@/app/(app)/session/actions";
 import { splitByDay } from "@/lib/history/groups";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { stillOnSkis } from "@/lib/history/awaiting";
+import { panel } from "@/components/fold";
 
 const NEXT: Record<string, string> = { wax: "Wax it", ski: "Ready to ski", rate: "Rate it" };
 
@@ -100,7 +101,8 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
         </h2>
         <p className="text-sm text-muted">{note}</p>
       </div>
-      <ul className="flex flex-col gap-2">
+      {/* One panel per group, a row per session (the owner's redesign, step 3). */}
+      <ul className={panel}>
         {rows.map((r) => {
           const stage = stageOf({ status: "planned", occurred_at: r.occurred_at, waxed_at: r.waxed_at, done_at: r.done_at, awaiting_ski: r.awaiting_ski }, now);
           // A job not skied yet has no venue: the pair names it.
@@ -108,14 +110,15 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
           return (
             <li
               key={r.id}
-              // Coloured as on Today and the session page: blue while waxing or
-              // skiing, green once skied and waiting for its rating. One
-              // background class only (CLAUDE.md, Tailwind).
-              className={`flex items-center gap-1 rounded-xl border border-l-8 border-line pr-2 ${stage === "rate" ? "border-l-done-edge bg-done" : "border-l-active-edge bg-active"}`}
+              // Coloured as on the session page: blue while waxing or skiing,
+              // green once skied and waiting for its rating; a tint and an edge
+              // on each row of the panel. One background class only
+              // (CLAUDE.md, Tailwind).
+              className={`flex items-center gap-1 border-l-4 pr-2 ${stage === "rate" ? "border-l-done-edge bg-done" : "border-l-active-edge bg-active"}`}
             >
               <Link
                 href={`/session/${r.id}${stage === "rate" ? "#rate" : ""}`}
-                className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-l-xl p-3 active:bg-tile"
+                className="flex min-w-0 flex-1 items-center justify-between gap-3 p-3 active:bg-tile"
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{title}</span>
