@@ -23,7 +23,8 @@ export const GUIDE: GuideSection[] = [
     id: "today",
     title: "Today",
     steps: [
-      "Check the Location card. Change it if you're skiing somewhere else today; tomorrow starts at home again.",
+      "The air temperature is the big number. The coloured band under it runs green, blue, violet, red, yellow, coldest to warmest, as wax tins are coloured, and the marker shows where today falls. Tap the temperature for the full forecast.",
+      "Check Location, at the top of the same panel. Change it if you're skiing somewhere else today; tomorrow starts at home again.",
       "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Starting a wax session and recording a wax job both need this first; until then their buttons are greyed. Keep the estimated temperature if you can't measure it; type your reading if you can, and waxes with a snow range are matched on snow. Clear today's conditions goes back to the forecast's estimate.",
       "Sessions under way, and skied ones waiting for a rating, are on the Sessions tab. Tap one to open it.",
     ],
@@ -38,7 +39,7 @@ export const GUIDE: GuideSection[] = [
       "Read the plan: the waxes from your box and why. Your choices fold into one line above it; tap Change to adjust them and RECOMMEND again. Tap Use this plan to save it.",
       "Wax with the Wax · step by step list (tick each step as you go), then tap the blue I'm Done Waxing. A step that uses a waxing technique, such as corking in or a horsehair brush, has How? under it, explaining what it means and how to do it.",
       "After skiing, tap I'm Done Skiing. Rate it now or later.",
-      "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today. To delete one, tap the X on its card, then Delete.",
+      "Sessions under way are on the Sessions tab; tap one to carry on. New sessions always start on Today. To delete one, tap the X on its row, then Delete.",
     ],
   },
   {
@@ -69,7 +70,7 @@ export const GUIDE: GuideSection[] = [
     title: "Rate a session",
     intro: "Rating is what teaches the app what works for you.",
     steps: [
-      "Open the session from Today. What you did (waxes, finish, forecast, photos) is at the top.",
+      "After skiing, tap I'm Done Skiing on the session, or open it from the Sessions tab, where one waiting for a rating is green. The rating page shows its photos and How did it go?.",
       "Under How did it go?, rate the glide (and grip and kick for classic).",
       "If you changed a wax, tap I changed something and pick what went on instead.",
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
@@ -133,7 +134,7 @@ export const GUIDE: GuideSection[] = [
       "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",
       "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures, and how each wax held up over days skied without re-waxing.",
       "Download as spreadsheet gives you every session as a CSV file.",
-      "To delete a session, tap the X on its card, then Delete. Keep changes your mind.",
+      "To delete a session, tap the X on its row, then Delete. Keep changes your mind.",
     ],
   },
 ];
