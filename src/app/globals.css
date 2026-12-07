@@ -130,7 +130,7 @@
   h2 {
     font-family: var(--font-display);
   }
-  /* The narrow face reads a size smaller than the body text beside it, so a
+  /* The heading face reads a size smaller than the body text beside it, so a
      card heading with no size of its own goes up one step. */
   h2 {
     font-size: var(--text-lg);

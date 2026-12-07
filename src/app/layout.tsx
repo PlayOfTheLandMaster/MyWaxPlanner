@@ -25,15 +25,16 @@ export const viewport: Viewport = {
   ],
 };
 
-// Body text is the system font. Headings and big numbers are Barlow Semi
-// Condensed (the owner's design pick, step 2), from files in app/fonts (SIL
+// Body text is the system font. Headings and big numbers are Barlow (the
+// owner's design pick, step 2; its Semi Condensed cut came first and read as
+// squished, so the owner chose the full width), from files in app/fonts (SIL
 // Open Font License, barlow-OFL.txt), never next/font/google: that downloads
 // from Google while the build runs, so a build can fail for a reason no code
 // change explains. Latin only; a letter outside it falls back to the system font.
 const display = localFont({
   src: [
-    { path: "./fonts/barlow-semi-condensed-latin-600-normal.woff2", weight: "600" },
-    { path: "./fonts/barlow-semi-condensed-latin-700-normal.woff2", weight: "700" },
+    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/barlow-latin-700-normal.woff2", weight: "700" },
   ],
   variable: "--font-barlow",
   display: "swap",

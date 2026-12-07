@@ -32,7 +32,7 @@ a new screen's look, not to restyle existing ones unasked. To update it, copy
 the new version over both files and note the commit here.
 
 **The redesign the owner chose with it** (December 2026, three steps; step 3,
-fewer boxes, not started):
+fewer boxes, done on Today, Sessions, History, Wax box and Learn):
 
 - **One bold element: Today's temperature**, large, over the wax-tin band
   (`WeatherFold`, `lib/weather/tin.ts`). The `--tin-*` colours are for
@@ -40,10 +40,10 @@ fewer boxes, not started):
   spread across makers, not one maker's; the suggestions never read it.
 - **It stays on a solid card.** The mock-up drew it open on the page, but no
   text may sit on the background photo, so the card stayed.
-- **Headings and big numbers are Barlow Semi Condensed** (`layout.tsx`,
+- **Headings and big numbers are Barlow** (`layout.tsx`,
   `next/font/local`, two committed Latin files in `app/fonts`); body text is
   the system font. A base rule in `globals.css` gives every `h1` and `h2` the
-  face, and an `h2` with no size of its own is `text-lg`, as the narrow face
+  face, and an `h2` with no size of its own is `text-lg`, as the face
   reads a size smaller. Use `font-display` for a number meant to stand out.
   Never `next/font/google`: it downloads while the build runs. The files are
   served from `/_next/static`, which `proxy.ts` skips, so the sign-in page gets
@@ -52,6 +52,11 @@ fewer boxes, not started):
 - **A button that waits is tile with muted text** (Today's Start a new wax
   session and Record a wax job before the conditions are in), not a faded
   blue that cannot be read. Other faded buttons elsewhere are untouched.
+- **Barlow at full width, not Semi Condensed.** The narrow cut shipped first
+  and the owner found the headings squished; they picked full-width Barlow
+  from a sheet of five (Overpass, Atkinson Hyperlegible, Bitter and the
+  system font were the others). Show the owner a picture of options before
+  changing a face again.
 
 ## Commands
 
