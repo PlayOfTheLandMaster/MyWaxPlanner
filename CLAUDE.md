@@ -52,6 +52,16 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
 - **A button that waits is tile with muted text** (Today's Start a new wax
   session and Record a wax job before the conditions are in), not a faded
   blue that cannot be read. Other faded buttons elsewhere are untouched.
+- **A list is one panel, a row each, not a stack of cards** (`panel` in
+  `components/fold.ts`: a border, a larger corner and a line between rows).
+  A new list uses it too. Rows inside carry no border or corner of their own;
+  a row that needs to stand out is tinted instead (the Sessions tab keeps its
+  blue and green as a tint and a 4 px left edge; a wax just added is
+  `bg-active`, where its card was outlined). On Today, the weather row sits
+  under Location, so `WeatherFold` takes `venue={false}` there and does not
+  repeat the name; the planner keeps it. Account, Tools, the Glossary and
+  Running low already listed rows inside one card and were left alone;
+  joining Account's Venues and Sign out rows would have moved Invitations.
 - **Barlow at full width, not Semi Condensed.** The narrow cut shipped first
   and the owner found the headings squished; they picked full-width Barlow
   from a sheet of five (Overpass, Atkinson Hyperlegible, Bitter and the
