@@ -231,7 +231,7 @@ async function Pairs() {
                     {r.waxes && <span className="text-sm">{r.waxes}</span>}
                     {r.waxed_at && (
                       <span className="text-sm text-muted">
-                        Waxed <LocalTime iso={r.waxed_at} format="date" />, not skied yet
+                        Waxed <LocalTime iso={r.waxed_at} format="date" />, not skied on yet
                       </span>
                     )}
                   </SubmitButton>
