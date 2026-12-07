@@ -13,7 +13,7 @@ export function stageOf(
   if (s.status === "completed") return "done";
   // Marked "Done" (skied, not rated yet): rating is all that is left.
   if (s.done_at) return "rate";
-  // Waxed, not skied yet: its date is the waxing, so the clock says nothing
+  // Waxed, not skied on yet: its date is the waxing, so the clock says nothing
   // about skiing; it stays at Ski until Skied today gives it a day.
   if (s.awaiting_ski) return "ski";
   const start = Date.parse(s.occurred_at);

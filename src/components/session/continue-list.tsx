@@ -43,7 +43,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
     ski_name: (r.ski as unknown as { name: string } | null)?.name ?? null,
   }));
 
-  // Waxed, not skied yet: listed on their own, and only while that wax is
+  // Waxed, not skied on yet: listed on their own, and only while that wax is
   // still on the skis (a pair waxed again since drops its older job).
   const waiting = rows.filter((r) => r.awaiting_ski);
   let ready = waiting;
@@ -65,7 +65,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
       {ready.length > 0 && (
         <Group
           id="waiting-h"
-          title="Waxed, not skied yet"
+          title="Waxed, not skied on yet"
           note="Wax jobs recorded before the day they're skied. Open a session and tap Skied today on that day."
           rows={ready}
           now={now}
