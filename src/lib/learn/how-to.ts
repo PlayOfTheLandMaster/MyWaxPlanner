@@ -10,12 +10,13 @@ export const GUIDE: GuideSection[] = [
     title: "Getting started",
     intro: "A short checklist on Today walks you through these the first time.",
     steps: [
+      "Forgot your password? On the sign-in screen tap Forgot password?, enter your email and open the link you're sent on the same device and browser. It opens Set a new password. To change it while signed in: Account → Change password.",
       "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or I know what I'm doing (you enter your own).",
       "Pick your Home Venue. Its forecast and conditions are on Today.",
       "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
       "Add your skis in Wax box → Skis. A known maker's logo appears beside each pair.",
       "Tap Chart at the top of Wax box → Skis for a table of every pair: the skier, when it was last waxed, and the glide and grip layers put on. Tick more columns under Columns, and tap a heading to sort. The app remembers List or Chart, and your columns, on this device.",
-      "Add your waxes in Wax box → Add a wax, and tick the tools you own in Wax box → Tools.",
+      "Add your waxes in Wax box → Add a wax: search the shared list, tick every wax you have (your ticks stay while you search again), then tap Add once. Tick the tools you own in Wax box → Tools.",
       "Put the app on your home screen: in Chrome on an iPad or iPhone, tap Share, then Add to Home Screen; on Android, tap ⋮, then Add to Home screen or Install app. It opens like an app, with the blue folder icon.",
     ],
   },
@@ -82,6 +83,7 @@ export const GUIDE: GuideSection[] = [
     id: "box",
     title: "Wax box",
     steps: [
+      "Add a wax: search the shared list, tick each wax you have, and tap Add to put them all in your box at once. Type one in below the list only if it isn't there.",
       "Tap a wax to set how much is left; anything low or empty gathers under Running low, at the bottom of the list.",
       "Add a photo of the container so you can spot it on the list: Take a photo opens the camera, Choose a photo your library. You can add one while adding the wax, too. On the wax's page it saves as soon as you pick it; Save and return to my wax box, at the bottom of the wax's page, saves your notes and takes you back.",
       "Grip waxes (and some glide waxes) have a second range for old or transformed snow. Suggestions use it on old snow.",

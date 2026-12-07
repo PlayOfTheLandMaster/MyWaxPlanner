@@ -430,10 +430,10 @@ broken tool as missing, or the field should go.
 
 ### Medium (a few days each)
 
-11. **Forgot password.** A "Forgot password?" link on sign-in, Supabase's
+11. **Done (#205).** **Forgot password.** A "Forgot password?" link on sign-in, Supabase's
     reset email, and a page to set a new one. Without it, a forgotten
     password needs the admin and the database.
-12. **Add several waxes at once** from the shared list: tick results, then
+12. **Done (#205).** **Add several waxes at once** from the shared list: tick results, then
     one Add button. Turns setup from 15 round trips into one.
 13. **Say what to buy when the box has nothing in range**: suggest shared
     waxes that would fit, marked as not in your box.

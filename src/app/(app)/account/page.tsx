@@ -179,6 +179,11 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         <span aria-hidden className="text-muted">→</span>
       </Link>
 
+      <Link href="/account/password" className="flex min-h-11 items-center justify-between rounded-xl border border-line bg-surface px-4 active:bg-tile">
+        <span>Change password</span>
+        <span aria-hidden className="text-muted">→</span>
+      </Link>
+
       <Invitations />
 
       <section className="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
