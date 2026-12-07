@@ -1,5 +1,6 @@
 "use client";
 
+import { weatherHeading } from "@/lib/weather/label";
 import { DeviceForecast } from "@/components/device-forecast";
 import { useRef, useState } from "react";
 import type { ForecastWindow } from "@/lib/weather/forecast";
@@ -13,7 +14,8 @@ import { recordForecast, type SessionFormState } from "./actions";
 type Card = { window: ForecastWindow | null; error: string | null; loading: boolean; deviceUrl?: string };
 
 /**
- * Record a wax job: the "Forecast at time of session" card above the form,
+ * Record a wax job: the weather card above the form ("Weather at time of
+ * session" for a moment past, "Forecast for the session" for one to come),
  * following the date, time and venue as they are changed. The forecast saved
  * with the session is worked out again on the server when it is saved.
  */
@@ -81,7 +83,7 @@ export function RecordForm({
               {SKY_ICONS[w.sky]}
             </span>
             <span className="min-w-0">
-              <span className="block truncate font-semibold">Forecast at time of session</span>
+              <span className="block truncate font-semibold">{weatherHeading(w.startIso, new Date())}</span>
               <span className="block truncate text-sm text-muted">
                 {card.loading
                   ? "Updating…"

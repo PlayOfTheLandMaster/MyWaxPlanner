@@ -38,6 +38,11 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   (`WeatherFold`, `lib/weather/tin.ts`). The `--tin-*` colours are for
   temperatures and wax types only, never decoration. The band's bounds are a
   spread across makers, not one maker's; the suggestions never read it.
+  **Its order is the owner's: green, blue, violet, yellow, red**, coldest to
+  warmest (`TINS`; yellow 0 to +3 °C, red +3 and warmer). It shipped with red
+  before yellow and the owner corrected it on 7 December. The how-to guide
+  names the order, in the app and the shareable copy; change all three
+  together.
 - **It stays on a solid card.** The mock-up drew it open on the page, but no
   text may sit on the background photo, so the card stayed.
 - **Headings and big numbers are Barlow** (`layout.tsx`,
@@ -120,6 +125,11 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   That link must keep the `www`: on 6 December 2026 mywaxplanner.com had no
   DNS record, and a friend who typed it without `www` got "server can't be
   found". The fix is the owner's, in Vercel → Settings → Domains.
+  **The sign-up screen names the confirmation email's sender**
+  (`noreply@mywaxplanner.com`, sent through Resend: README, Deploying) and
+  says to look in spam. If the SMTP settings in Supabase change, change that
+  line in `login/actions.ts` with them. An uninvited address has its own
+  message (`NOT_INVITED`); the workflow review once said otherwise, wrongly.
 - **A signed-out visitor is sent to /login by `proxy.ts`, before anything
   renders** (the owner's request). The `(app)` layout's own check is not
   enough on its own: Next renders a layout and its page side by side, so the
@@ -397,6 +407,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   any of them after the page opened. A recorded wax job counts as waxed.
   Its form has no How it went section: rating is the rating step, on the
   session's page after skiing. Edit this record (same form) keeps it.
+  **Its card is "Weather at time of session" for a moment already past** and
+  "Forecast for the session" for one to come (`weatherHeading`, the owner's
+  call; it said "Forecast at time of session" for a wax job from last week).
+  For a past hour Open-Meteo's figures are its own record, not a forecast
+  made beforehand and not a station's reading. The session's page uses the
+  same heading; the column keeps its name (`forecast_conditions_id`).
 - **A wax missing from the box is added from the layer** (+ Add a wax to the list under
   the layer's pull-down, `history/add-layer-wax.tsx`): catalogue search first,
   then a quick add by maker, name and type; it goes into the box and is

@@ -362,7 +362,7 @@ async function forecastAt(supabase: Awaited<ReturnType<typeof createClient>>, ve
 }
 
 /**
- * Record a wax job's "Forecast at time of session" card, asked again each
+ * Record a wax job's weather card, asked again each
  * time the date, time or venue changes. `at` is the moment, as ISO.
  */
 export async function recordForecast(venueId: string, at: string): Promise<Forecast> {
