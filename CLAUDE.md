@@ -826,8 +826,8 @@ each time, so a change to it takes effect once merged.
 
 - **The background photos' strength is the owner's call** (`.background-photo`
   opacity in `globals.css`, light and dark set separately). They asked for
-  10% stronger and got exactly that (0.11 → 0.121, 0.16 → 0.176), not ten
-  points more: change it by the owner's figure and say which reading was
+  10% stronger, twice, and got exactly that each time (0.11 → 0.121 →
+  0.133, 0.16 → 0.176 → 0.194), not ten points more: change it by the owner's figure and say which reading was
   used. Cards stay solid, so no text ever sits on a photo; keep it that way
   at any strength. `public/` is not fingerprinted, so a replaced photo needs
   a new filename or phones keep the old one.
