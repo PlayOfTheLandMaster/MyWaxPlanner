@@ -58,6 +58,7 @@ export function readRating(form: FormData, classic: boolean): RatingResult {
  * different snow are both answered on the rating card itself, so nothing
  * leads on to the full form.
  */
-export function afterRating(): string {
-  return "/?saved=rated";
+export function afterRating(id?: string): string {
+  // The session just rated rides along, so Today can offer the next one from its day.
+  return id ? `/?saved=rated&rated=${encodeURIComponent(id)}` : "/?saved=rated";
 }

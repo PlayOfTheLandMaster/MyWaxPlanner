@@ -311,7 +311,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and sky are still copied from the forecast, and Edit this record has the
   full set.
   A finished rating always goes to Today (`afterRating`): the session is
-  done, and reviewing it again is History's job. For the same reason the
+  done, and reviewing it again is History's job. When another session waits
+  for a rating, the "Rating saved" note there offers **Rate the next one**
+  (`nextToRate`; the review's item 15, the owner's choices): the rated
+  session's day first, earliest first, then older days, everyone the
+  account waxes for. `afterRating` carries the rated id for that. For the same reason the
   Rate stage shows no waxes, Glide Finish or forecast folds and no Copy to
   other skis (the owner's call): only the photos and How did it go?. The
   Ski stage drops the same three folds and Copy to other skis too (the
