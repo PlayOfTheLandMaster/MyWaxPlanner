@@ -13,7 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
+    // Any way round (it was portrait): History's chart asks a phone to be turned sideways.
+    orientation: "any",
     // The page colour (--page in globals.css), so the splash screen and the bars match the app.
     background_color: "#f4f6f9",
     theme_color: "#f4f6f9",

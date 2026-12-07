@@ -54,9 +54,11 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   served from `/_next/static`, which `proxy.ts` skips, so the sign-in page gets
   the face too; a font put in `public/` would be sent to /login instead
   (the matcher skips images, not fonts).
-- **A button that waits is tile with muted text** (Today's Start a new wax
+- **A button that waits is tile with dark text** (Today's Start a new wax
   session and Record a wax job before the conditions are in), not a faded
-  blue that cannot be read. Other faded buttons elsewhere are untouched.
+  blue that cannot be read. It was muted grey text until 7 December, which
+  the owner found too faint; the reason line under it is dark too. The grey
+  tile alone says it is not ready. Other faded buttons elsewhere are untouched.
 - **A list is one panel, a row each, not a stack of cards** (`panel` in
   `components/fold.ts`: a border, a larger corner and a line between rows).
   A new list uses it too. Rows inside carry no border or corner of their own;
@@ -239,6 +241,30 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   filters `status = completed`, which only a rating sets (`statusFor`), so the
   spreadsheet follows. Under way or skied-not-rated is the Sessions tab's
   job; do not bring back a Status filter or an "In Progress" tag in History.
+- **History is a chart, the Skis chart's way** (the owner's request,
+  `lib/history/chart.ts`, `components/history/history-chart.tsx`): a row
+  per session, six columns to start (Date, Venue, Skis, Snow °C, Glide,
+  Grip; the owner's six), the rest under Columns, remembered on the device
+  (`wax.historyChart…`). Date stays put while the rest scrolls; a heading
+  sorts; a tap on a row opens the session. Both charts are `DataChart`
+  (`components/data-chart.tsx`, column rules in `lib/chart/columns.ts`):
+  change the shared part there, not in one chart. Rows have no X: a row in a
+  table is too easy to hit, so delete is on the session's page.
+  **Filter is a checklist**: ticks in one group mean any of them (`.in()`,
+  brands `.overlaps()`), the groups all apply; the snow range stays two
+  number boxes; Period is one-choice. **Whose sessions is a row of photos
+  above Filter**, as on the Skis tab (the owner's request): Everyone, the
+  account holder, then each skier; none in the address means Today's skier.
+  It replaced the "Waxing for" banner and Filter's Whose skis, rides through
+  Apply Filter and Clear as a hidden `skier`, and is not counted in
+  Filter (n) (`activeCount` skips it). A ticked group sends
+  one value each, so read the address with `getAll` (the export route once
+  used `Object.fromEntries`, which keeps only the last).
+  **No saved filters** (the owner's call): the screen and its actions are
+  gone; the `saved_filters` table and its one row were left in place.
+  **A phone held upright is asked to turn sideways** (`portrait:max-sm:`,
+  CSS only, never on the iPad), which is why the manifest no longer locks
+  the installed app to portrait (`orientation: "any"`).
 - **Today names how many sessions wait for a rating, and lists none**
   (`RatingReminder`, `waitingForRating` in `lib/history/stage.ts`): one
   green line linking to My Sessions, for every skier the account waxes for.
@@ -668,8 +694,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   root one, without it. A server action that throws lands on the error
   screen too, so a failed button is never silent.
 - **A list of sessions deletes with an X, not a swipe** (the owner asked for
-  an easier delete and chose between the two). History's cards and the
-  Sessions tab's rows take `ConfirmDelete` with `icon`: an X, then Delete or
+  an easier delete and chose between the two). The Sessions tab's rows take `ConfirmDelete` with `icon`: an X, then Delete or
   Keep in its place. A swipe is invisible until known and fights scrolling on
   the iPad; the X is always in sight. Other lists keep the word Delete.
 - **A deploy while a page is open can freeze it** until it is reloaded; the

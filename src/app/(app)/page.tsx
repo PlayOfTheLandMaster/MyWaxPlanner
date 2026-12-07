@@ -256,14 +256,15 @@ async function Today() {
         <>
           {blocked ? (
             // Shown, but not yet a link: the line under it says what comes first.
+            // Dark text on the tile, not muted grey: the owner found grey too faint to read.
             <div className="flex flex-col items-center gap-1">
               <span
                 aria-disabled
-                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-muted"
+                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-ink"
               >
                 Record a wax job
               </span>
-              <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
+              <span className="text-sm text-ink">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
             </div>
           ) : (
           <Link
@@ -282,11 +283,11 @@ async function Today() {
           <div className="flex flex-col items-center gap-1">
             <span
               aria-disabled
-              className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-muted"
+              className="flex min-h-14 w-full items-center justify-center rounded-xl border border-line bg-tile px-4 text-lg font-bold text-ink"
             >
               Start a new wax session
             </span>
-            <span className="text-sm text-muted">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
+            <span className="text-sm text-ink">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
           </div>
         ) : (
           <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">

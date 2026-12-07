@@ -18,7 +18,9 @@ export async function GET(request: NextRequest) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.redirect(new URL("/login", request.url));
 
-  const params = Object.fromEntries(request.nextUrl.searchParams);
+  // Every value of a name: a ticked filter group sends one each (fromEntries kept only the last).
+  const sp = request.nextUrl.searchParams;
+  const params = Object.fromEntries([...new Set(sp.keys())].map((k) => [k, sp.getAll(k)]));
   const f = parseFilters(params);
   const who = await loadSkierContext();
   const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);

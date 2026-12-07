@@ -2,47 +2,63 @@
 
 import { useRef, useState } from "react";
 
-type Box = HTMLInputElement | HTMLSelectElement;
-
-/** What each box holds with no filter: what a second tap goes back to when the page opened with this already applied. */
+/** What each field holds with no filter: what a second tap goes back to when the page opened with this already applied. */
 const CLEAR: Record<string, string> = { period: "season", sort: "date" };
+
+/** How one form control stood before the first tap, to put it back. */
+type Was = { el: HTMLInputElement; value: string; checked: boolean };
 
 /**
  * "Days similar to today", inside the Filter fold. A tap fills Period, Snow
  * from and to, Snow humidity and the best-glide sort from today's forecast,
  * without applying; a second tap puts back what was there before. Either way
- * Apply Filter is what changes the list.
+ * Apply Filter is what changes the list. The fold is tick boxes: a ticked
+ * group (Snow humidity) gets only today's value ticked, a box its value.
  */
 export function SimilarOption({ fields, detail, initiallyOn }: { fields: Record<string, string>; detail: string; initiallyOn: boolean }) {
   const [on, setOn] = useState(initiallyOn);
   const [touched, setTouched] = useState(false);
-  // The values the first tap replaced, and any hidden box it had to add.
-  const before = useRef<Record<string, string> | null>(null);
+  const before = useRef<Was[] | null>(null);
+  // Any hidden box the first tap had to add (Sort has no box in the fold).
   const added = useRef<HTMLInputElement[]>([]);
 
   const toggle = (form: HTMLFormElement) => {
-    const box = (name: string) => form.elements.namedItem(name) as Box | null;
+    const controls = (name: string) =>
+      [...form.querySelectorAll<HTMLInputElement>("input")].filter((el) => el.name === name);
     if (!on) {
-      const saved: Record<string, string> = {};
+      const was: Was[] = [];
       for (const [name, value] of Object.entries(fields)) {
-        let el = box(name);
-        // Sort has no box in the fold; it rides along as a hidden field.
-        if (!el) {
+        let els = controls(name);
+        if (els.length === 0) {
           const hidden = document.createElement("input");
           hidden.type = "hidden";
           hidden.name = name;
           form.appendChild(hidden);
           added.current.push(hidden);
-          el = hidden;
+          els = [hidden];
         }
-        saved[name] = el.value;
-        el.value = value;
+        for (const el of els) {
+          was.push({ el, value: el.value, checked: el.checked });
+          if (el.type === "checkbox" || el.type === "radio") el.checked = el.value === value;
+          else el.value = value;
+        }
       }
-      before.current = saved;
+      before.current = was;
     } else {
-      for (const name of Object.keys(fields)) {
-        const el = box(name);
-        if (el) el.value = before.current?.[name] ?? CLEAR[name] ?? "";
+      if (before.current) {
+        for (const w of before.current) {
+          w.el.checked = w.checked;
+          w.el.value = w.value;
+        }
+      } else {
+        // Opened already applied: back to no filter.
+        for (const name of Object.keys(fields)) {
+          for (const el of controls(name)) {
+            if (el.type === "checkbox") el.checked = false;
+            else if (el.type === "radio") el.checked = el.value === (CLEAR[name] ?? "");
+            else el.value = CLEAR[name] ?? "";
+          }
+        }
       }
       for (const el of added.current) el.remove();
       added.current = [];

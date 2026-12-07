@@ -1,6 +1,7 @@
-// The History screen's filters live in the address bar (?technique=skate&glide=4),
-// so a filtered view can be bookmarked, shared with yourself, or saved by name.
-// This reads them, describes them as chips, and turns them back into a link.
+// The History screen's filters live in the address bar (?technique=skate&venue=a&venue=b),
+// so a filtered view can be bookmarked or shared with yourself. Filter is a
+// checklist (the owner's request): ticks in one group mean any of them, and
+// the groups must all match. This reads them and turns them back into a link.
 
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES } from "@/lib/skis/input";
@@ -12,28 +13,32 @@ export type Sort = (typeof SORTS)[number];
 export type Filters = {
   /** "season" (this season), "30d", "all", or a season such as "2025-26". */
   period: string;
-  technique?: string;
+  technique: string[];
   /**
    * "me" (the account holder), "all", or one of the account's skiers. Unset
    * means the skier picked on Today.
    */
   skier?: string;
-  ski?: string;
-  venue?: string;
-  mode?: string;
-  snow?: string;
-  snowhum?: string;
-  airhum?: string;
-  brand?: string;
+  ski: string[];
+  venue: string[];
+  mode: string[];
+  snow: string[];
+  snowhum: string[];
+  airhum: string[];
+  brand: string[];
   product?: string;
-  glide?: number;
-  grip?: number;
-  kick?: string;
+  /** The glide ratings ticked (any of them). */
+  glide: number[];
+  grip: number[];
+  kick: string[];
   tmin?: number;
   tmax?: number;
   q?: string;
   sort: Sort;
 };
+
+/** The groups that are tick lists; each holds any number of values. */
+export const LIST_FILTERS = ["technique", "ski", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -41,6 +46,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
 const pick = (list: readonly string[], v: string | undefined) => (v && list.includes(v) ? v : undefined);
 const uuid = (v: string | undefined) => (v && UUID.test(v) ? v : undefined);
+/** Every value given for a name (a ticked group sends one each), kept only when `ok`, without repeats. */
+const all = (v: string | string[] | undefined, ok: (x: string) => boolean) =>
+  [...new Set((Array.isArray(v) ? v : v === undefined ? [] : [v]).map((x) => x.trim()).filter((x) => x && ok(x)))];
 const numberIn = (v: string | undefined, min: number, max: number) => {
   if (v === undefined) return undefined;
   const n = Number(v.replace("−", "-"));
@@ -86,19 +94,19 @@ export function parseFilters(params: Params): Filters {
   const period = p("period");
   return {
     period: period === "30d" || period === "all" || (period && seasonRange(period)) ? period : "season",
-    technique: pick(TECHNIQUES, p("technique")),
+    technique: all(params.technique, (x) => TECHNIQUES.includes(x as never)),
     skier: p("skier") === "me" || p("skier") === "all" ? p("skier") : uuid(p("skier")),
-    ski: uuid(p("ski")),
-    venue: uuid(p("venue")),
-    mode: pick(MODES, p("mode")),
-    snow: pick(SNOW_TYPES, p("snow")),
-    snowhum: pick(HUMIDITY_BANDS, p("snowhum")),
-    airhum: pick(HUMIDITY_BANDS, p("airhum")),
-    brand: p("brand")?.slice(0, 60),
+    ski: all(params.ski, (x) => UUID.test(x)),
+    venue: all(params.venue, (x) => UUID.test(x)),
+    mode: all(params.mode, (x) => MODES.includes(x as never)),
+    snow: all(params.snow, (x) => SNOW_TYPES.includes(x as never)),
+    snowhum: all(params.snowhum, (x) => HUMIDITY_BANDS.includes(x as never)),
+    airhum: all(params.airhum, (x) => HUMIDITY_BANDS.includes(x as never)),
+    brand: all(params.brand, (x) => x.length <= 60),
     product: uuid(p("product")),
-    glide: numberIn(p("glide"), 1, 5),
-    grip: numberIn(p("grip"), 1, 5),
-    kick: pick(KICK_FEELS, p("kick")),
+    glide: all(params.glide, (x) => /^[1-5]$/.test(x)).map(Number),
+    grip: all(params.grip, (x) => /^[1-5]$/.test(x)).map(Number),
+    kick: all(params.kick, (x) => KICK_FEELS.includes(x as never)),
     tmin: numberIn(p("tmin"), -40, 0),
     tmax: numberIn(p("tmax"), -40, 0),
     q: p("q")?.slice(0, 80),
@@ -111,6 +119,10 @@ export function toQuery(f: Filters, change: Partial<Filters> = {}): string {
   const merged = { ...f, ...change };
   const out = new URLSearchParams();
   for (const [k, v] of Object.entries(merged)) {
+    if (Array.isArray(v)) {
+      for (const x of v) out.append(k, String(x));
+      continue;
+    }
     if (v === undefined || v === null || v === "") continue;
     if (k === "period" && v === "season") continue;
     if (k === "sort" && v === "date") continue;
@@ -131,9 +143,11 @@ export function periodRange(
   return seasonRange(period === "season" ? seasonOf(now, startMonth) : period, startMonth);
 }
 
-/** How many filters are set, not counting the period and the sort. */
+/** How many filters are set, not counting the period, the sort, or whose sessions (picked in the photos above Filter). */
 export function activeCount(f: Filters): number {
-  return Object.entries(f).filter(([k, v]) => k !== "period" && k !== "sort" && v !== undefined && v !== "").length;
+  return Object.entries(f).filter(
+    ([k, v]) => k !== "period" && k !== "sort" && k !== "skier" && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
+  ).length;
 }
 
 /** Recent seasons to offer in the period list, newest first. */
