@@ -28,3 +28,16 @@ export const STAGES: { key: Exclude<Stage, "done">; label: string }[] = [
   { key: "ski", label: "Ski" },
   { key: "rate", label: "Rate" },
 ];
+
+/**
+ * How many sessions under way are at Rate: skied (Done Skiing, or past the
+ * clock) and not rated. Today names the count (the workflow review): an
+ * unrated session waits on the Sessions tab for ever, and the suggestions
+ * learn only from ratings. Planned sessions only; the caller reads those.
+ */
+export function waitingForRating(
+  rows: { occurred_at: string; waxed_at?: string | null; done_at?: string | null; awaiting_ski?: boolean | null }[],
+  now: Date,
+): number {
+  return rows.filter((r) => stageOf({ status: "planned", ...r }, now) === "rate").length;
+}

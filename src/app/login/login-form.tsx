@@ -76,10 +76,15 @@ export function LoginForm() {
       )}
       {!state.error && linkError && (
         <p role="alert" className="text-sm text-danger">
-          That link did not work. It may have expired — try signing in, or create the account again.
+          That link did not work: it may have expired, or been used already. Try signing in first; if that doesn&apos;t work, tap
+          Create an account and use the same email address, and a new link will be sent.
         </p>
       )}
-      {state.message && <p className="text-sm">{state.message}</p>}
+      {state.message && (
+        <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+          {state.message}
+        </p>
+      )}
 
       <button
         type="submit"

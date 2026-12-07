@@ -43,3 +43,16 @@ test("marked Done, the next step is rating, whatever the clock says", () => {
   assert.equal(stageOf({ status: "planned", occurred_at: at, done_at: "2026-11-21T08:00:00Z" }, now("2026-11-21T08:00:00Z")), "rate");
   assert.equal(stageOf({ status: "completed", occurred_at: at, done_at: "2026-11-21T08:00:00Z" }, now("2026-11-21T08:00:00Z")), "done");
 });
+
+test("waiting for a rating: skied or past the clock, never one not skied yet", async () => {
+  const { waitingForRating } = await import("./stage");
+  const later = now("2026-11-22T09:00:00Z");
+  const rows = [
+    { occurred_at: at, done_at: "2026-11-21T19:00:00Z" }, // Done Skiing
+    { occurred_at: at }, // yesterday, past the clock
+    { occurred_at: "2026-11-22T16:00:00Z", waxed_at: "2026-11-22T08:00:00Z" }, // today, still to ski
+    { occurred_at: "2026-11-01T10:00:00Z", waxed_at: "2026-11-01T10:00:00Z", awaiting_ski: true }, // waxed for a future ski
+  ];
+  assert.equal(waitingForRating(rows, later), 2);
+  assert.equal(waitingForRating([], later), 0);
+});

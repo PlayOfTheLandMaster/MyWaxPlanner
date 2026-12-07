@@ -229,6 +229,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   filters `status = completed`, which only a rating sets (`statusFor`), so the
   spreadsheet follows. Under way or skied-not-rated is the Sessions tab's
   job; do not bring back a Status filter or an "In Progress" tag in History.
+- **Today names how many sessions wait for a rating, and lists none**
+  (`RatingReminder`, `waitingForRating` in `lib/history/stage.ts`): one
+  green line linking to My Sessions, for every skier the account waxes for.
+  An unrated session otherwise waits there for ever, and suggestions learn
+  only from ratings. It is a count, not a list: Today lists no sessions.
 - **Today's "Waxing for" photo opens the skier picker in place** (the
   owner's request): a `<details>` keyed on the picked skier, as in
   `SkierBanner`, so it folds shut once a pick lands.
@@ -922,9 +927,10 @@ each time, so a change to it takes effect once merged.
 ## The workflow review
 
 `WORKFLOW_REVIEW.md` (7 December 2026) maps the main journeys and ends with a
-prioritised list. Quick wins 1 to 7 are done (#200); the owner picks what
-comes next from the rest (quick wins 8 to 10, the medium changes, the bigger
-features). It describes the app as it was that day: check the code before
+prioritised list. Its quick wins are done (1 to 7 in #200, 8 to 10 in
+#202); the owner picks what comes next from the rest (the medium changes,
+then the bigger features). One finding was wrong (an uninvited address
+already had its own message); it is marked as a correction there. It describes the app as it was that day: check the code before
 quoting a finding, and mark an item done there when it ships.
 
 ## Tables

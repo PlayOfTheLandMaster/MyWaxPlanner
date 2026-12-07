@@ -53,6 +53,14 @@ async function List() {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* With none of your own and none shared (or all hidden), the page was
+          just the Add button (the workflow review). */}
+      {venues.length === 0 && (
+        <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
+          No venues yet. A venue is where you ski: the app uses its position and height for the forecast that its suggestions are
+          based on. Tap Add a venue above{hidden.length > 0 ? ", or show a hidden one again below" : ""}.
+        </p>
+      )}
       {sections.map((s) =>
         s.rows.length === 0 ? null : (
           <section key={s.title}>

@@ -2,7 +2,7 @@
 
 A review of the app's main journeys from a user's point of view. Written on
 7 December 2026 from the code on `main` (after the redesign, PR #198). No code
-was changed for it. Quick wins 1 to 7 have since been done (#200); the
+was changed for it. Quick wins 1 to 7 have since been done (#200), and 8 to 10 (#202); the
 findings below describe the app as it was before them.
 
 Each journey lists:
@@ -83,14 +83,16 @@ These come up on every journey, so they are listed once here.
   or sets a new password. A skier who forgets theirs has to ask the admin,
   and the admin has no screen for it either. This is the biggest gap in the
   sign-up journey.
-- **An address not on the invitation list gets a database refusal**, worded
-  by the sign-in form's one general error. It does not say "this address has
-  not been invited; ask the person who invited you."
-- **The confirmation email comes from Supabase**, with its own wording and
-  sender. A first-time user may not connect it to the app, or may find it in
-  spam. The sign-up screen should say an email is on its way and from whom.
-- **A link that has expired or already been used** says only "That link did
-  not work", with no next step (such as "sign in, or ask for a new link").
+- ~~An address not on the invitation list gets a general error.~~
+  *Correction:* it already got a plain "not on the list" message
+  (`NOT_INVITED`, `lib/invites/email.ts`); this finding was wrong.
+- **The confirmation email's sender was not named.** It comes from
+  `noreply@mywaxplanner.com` (through Resend), and the first emails from a
+  new domain can land in spam. The sign-up screen should say an email is on
+  its way, from which address, and where else to look. *(Done, #202.)*
+- **A link that has expired or already been used** already suggested signing
+  in or creating the account again; it now also says why it may have failed
+  and that the same address gets a new link. *(Done, #202.)*
 - **The setup checklist asks for a lot before the first useful screen.**
   Guided or expert, then a venue, skis, waxes and tools. The waxes step
   alone is one form per wax (see journey 5). Nothing says how long setup
@@ -419,12 +421,12 @@ broken tool as missing, or the field should go.
    or remove the condition field.
 7. **Done (#200).** **Explain birth year, month and weight** on the skier form ("for your own
    records; not used in suggestions"), or make them clearly optional.
-8. **An empty message on Venues** when there are none.
-9. **Sign-up wording:** say an email is on its way and from whom; say an
-   uninvited address is not invited; give "That link did not work" a next
-   step.
-10. **"Waiting for a rating" line on Today** when sessions are skied and
-    unrated, linking to the Sessions tab.
+8. **Done (#202).** **An empty message on Venues** when there are none.
+9. **Done (#202).** **Sign-up wording:** say an email is on its way and from
+   whom; give "That link did not work" a clearer next step. (The uninvited
+   address already had its own message.)
+10. **Done (#202).** **"Waiting for a rating" line on Today** when sessions
+    are skied and unrated, linking to the Sessions tab.
 
 ### Medium (a few days each)
 
