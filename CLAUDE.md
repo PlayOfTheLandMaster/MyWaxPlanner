@@ -430,6 +430,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   starts on Don't know, never Fluoro-free, which race plans trust; choosing
   Fluorocarbon sets High. `FluoroBadge` shows the mark in the box and on
   the plan, nothing for Don't know.
+  **Does not apply** (`not_applicable`, `20261261000000`, the owner's
+  request) is for cleaners, removers and wipes: Wax details does not count
+  it as missing, the suggestions and race plans treat it as fluoro-free
+  (only Low and High are refused, only Don't know is flagged), and
+  `wax_session_list` counts it as fluoro-free (`20261262000000`), so a
+  cleaner no longer makes a wax job read as fluoro in History. A later
+  migration may use the value only once `20261261000000` is live: an enum
+  value cannot be used in the transaction that adds it.
 - **Discontinued is a mark, never a filter** (`user_products.discontinued`,
   `20261251000000`, the owner's word and choices): a tick on a wax's page,
   unticked when added, on the box row so it works for shared and typed-in

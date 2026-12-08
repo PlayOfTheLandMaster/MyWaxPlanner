@@ -602,7 +602,7 @@ function Layers({
                   <li key={l.id} className="text-sm">
                     <p className="font-medium">
                       {l.position}. {l.product ? `${l.product.brand.name} ${l.product.name}` : l.custom_product}
-                      {l.product && l.product.fluoro_status !== "fluoro_free" && l.product.fluoro_status !== "unknown" && (
+                      {l.product && (l.product.fluoro_status === "low" || l.product.fluoro_status === "high") && (
                         <span className="ml-2 rounded-full bg-tile px-2 text-xs text-danger">fluoro</span>
                       )}
                       {!plannedName && why?.fit && <span className="ml-2 rounded-full bg-tile px-2 text-xs">{FIT_LABELS[why.fit] ?? why.fit}</span>}
