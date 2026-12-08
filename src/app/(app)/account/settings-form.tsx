@@ -70,7 +70,10 @@ export function SettingsForm({
       </div>
       <BodyFields initial={me} years={years} />
       <label className={label}>
-        Home Venue
+        {/* The owner's words beside the label. */}
+        <span>
+          Home Venue <span className="font-normal text-muted">· Where you ski most</span>
+        </span>
         <select name="home_venue_id" defaultValue={home ?? ""} className={field}>
           <option value="">None</option>
           {venues.map((v) => (
@@ -79,6 +82,7 @@ export function SettingsForm({
             </option>
           ))}
         </select>
+        <span className="font-normal text-muted">Today starts here each morning, until you pick another location.</span>
       </label>
       <label className={label}>
         Ski season starts in
