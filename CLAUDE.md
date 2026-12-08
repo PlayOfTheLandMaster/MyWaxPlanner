@@ -726,6 +726,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   GM Boost Solid, Speed and Xcelerate Pro lines printed none when the
   catalogue was built and do now. Its shop handles do not follow the names
   (Xcelerate Pro 1 is `/products/xcelerate-pro-3`): match a page by its title.
+- **The yearly catalogue refresh is a skill** (`.claude/skills/catalogue-refresh/`,
+  the owner's request, 8 December 2026): where each maker prints its figures,
+  how to read each site, the words-to-snow-types readings, and what to report.
+  Update its maker table when a site changes, so next year starts from it.
+  **HWK is not Holmenkol**: its catalogue is from its own shop, skiwax.tirol.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo
