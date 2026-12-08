@@ -11,7 +11,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, undoable, type CarryRow } from "@/lib/history/carry";
 import { LocalTime } from "@/components/local-time";
-import { SkierAvatar } from "@/components/skier-avatar";
+import { SkierPicker } from "@/components/skier-picker";
 import { carryOver, skiOnItToday, undoPick } from "../history/actions";
 import { stillOnSkis } from "@/lib/history/awaiting";
 
@@ -20,7 +20,10 @@ export const metadata: Metadata = { title: "Record on skis previously waxed · M
 /**
  * Record on skis previously waxed (the owner's idea, opened from Today): the
  * pairs waxed in the last 10 days of the skier picked on Today, and only
- * theirs (the owner's call: the list once showed every skier's pairs). Tapping a pair
+ * theirs (the owner's call: the list once showed every skier's pairs). The
+ * skier photos at the top pick who that is, here and on Today alike (the
+ * owner's request: with the account holder picked, Anna's skis were missing
+ * and the way to her was a small link back to Today). Tapping a pair
  * makes today's session on that wax, not re-waxed, with today's conditions,
  * to ski and rate (carryOver).
  */
@@ -51,6 +54,12 @@ async function Pairs() {
   // Only the skier picked on Today ("me" is the account holder's own skis, skier_id null).
   const skierId = who.current?.id ?? null;
   const whose = who.current ? who.current.name : null;
+  // Whose skis: the same picker as Today's, so a squad of 15 is the account
+  // holder, four recent picks and a search, not three rows of photos.
+  const picker =
+    who.skiers.length > 0 ? (
+      <SkierPicker skiers={who.skiers} current={who.key} me={who.me} mePhoto={who.mePhoto} returnTo="/carry" />
+    ) : null;
   // Ten days back from Today's date (the reader's), a day spare for time zones.
   const since = new Date(Date.parse(`${today.day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
   const list = supabase
@@ -150,35 +159,32 @@ async function Pairs() {
     const skiedToday = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me).length > 0;
     if (skiedToday) {
       return (
-        <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-          Every pair {whose ? `of ${whose}'s` : "of yours"} waxed in the last {CARRY_WINDOW_DAYS} days already has a session today. They&apos;re on the{" "}
+        <div className="flex flex-col gap-5">
+          {picker}
+          <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+            Every pair {whose ? `of ${whose}'s` : "of yours"} waxed in the last {CARRY_WINDOW_DAYS} days already has a session today. They&apos;re on the{" "}
           <Link href="/plan" className="text-link underline">
             Sessions
           </Link>{" "}
           tab, to ski and rate.
-        </p>
+          </p>
+        </div>
       );
     }
     return (
-      <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-        {whose ? `None of ${whose}'s skis were` : "None of your skis were"} waxed in the last {CARRY_WINDOW_DAYS} days, apart from today&apos;s. A
-        wax job shows here from the day after it is rated. To see another skier&apos;s, pick them on{" "}
-        <Link href="/" className="text-link underline">
-          Today
-        </Link>
-        .
-      </p>
+      <div className="flex flex-col gap-5">
+        {picker}
+        <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+          {whose ? `None of ${whose}'s skis were` : "None of your skis were"} waxed in the last {CARRY_WINDOW_DAYS} days, apart from today&apos;s. A
+          wax job shows here from the day after it is rated.{picker ? " To see another skier's, pick them above." : ""}
+        </p>
+      </div>
     );
   }
   return (
     <div className="flex flex-col gap-5">
       {/* Whose skis these are: the skier picked on Today, the only one listed. */}
-      <div className="flex items-center gap-3">
-        <SkierAvatar name={who.current ? who.current.name : who.me} photo={who.current ? who.current.photo_url : who.mePhoto} size="sm" />
-        <Link href="/" className="inline-flex min-h-11 items-center text-sm text-link underline">
-          Another skier? Pick them on Today
-        </Link>
-      </div>
+      {picker}
       {blocked && (
         <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-sm">
           {RECORD_BLOCKED[blocked]} Today&apos;s session needs today&apos;s conditions.{" "}
