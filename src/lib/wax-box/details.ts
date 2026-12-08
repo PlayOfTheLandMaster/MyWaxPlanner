@@ -26,7 +26,7 @@ export function missing(r: SheetRow): { iron: boolean; snow: boolean; humidity: 
     iron: isIroned(r.category, r.form) && r.iron_temp_c === null,
     snow: r.snow_types.length === 0,
     humidity: r.humidity_bands.length === 0,
-    fluoro: r.fluoro_status === "unknown",
+    fluoro: r.fluoro_status === "unknown", // "Does not apply" is an answer, not a gap
   };
 }
 

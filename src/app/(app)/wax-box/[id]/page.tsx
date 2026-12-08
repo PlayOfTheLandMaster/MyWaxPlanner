@@ -29,6 +29,7 @@ import { NotesForm } from "./notes-form";
 import { SnowRangeForm } from "./snow-range-form";
 import { IronTempForm } from "./iron-temp-form";
 import { isIroned } from "@/lib/catalogue/ironed";
+import { ALL_SNOW_LABEL, allSnow } from "@/lib/catalogue/all-snow";
 
 export const metadata: Metadata = { title: "Wax · My Wax Planner" };
 
@@ -66,7 +67,7 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
     ["Form", p.form ? FORM_LABELS[p.form as ProductForm] : null],
     // The printed range is named air or snow in this one line, so it is not repeated as "As printed".
     ["Temperature range", rangeText(p)],
-    ["Snow types", p.snow_types.map((s) => SNOW_TYPE_LABELS[s as SnowType]).join(", ") || null],
+    ["Snow types", allSnow(p.snow_types) ? ALL_SNOW_LABEL : p.snow_types.map((s) => SNOW_TYPE_LABELS[s as SnowType]).join(", ") || null],
     ["Snow humidity", p.humidity_bands.map((h) => HUMIDITY_LABELS[h as HumidityBand]).join(", ") || null],
     ["Used as", p.layer_roles.map((r) => LAYER_ROLE_LABELS[r as LayerRole]).join(", ") || null],
     ["Fluoro", FLUORO_LABELS[p.fluoro_status]],

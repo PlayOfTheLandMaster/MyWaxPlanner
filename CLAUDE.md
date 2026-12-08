@@ -430,6 +430,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   starts on Don't know, never Fluoro-free, which race plans trust; choosing
   Fluorocarbon sets High. `FluoroBadge` shows the mark in the box and on
   the plan, nothing for Don't know.
+  **Does not apply** (`not_applicable`, `20261261000000`, the owner's
+  request) is for cleaners, removers and wipes: Wax details does not count
+  it as missing, the suggestions and race plans treat it as fluoro-free
+  (only Low and High are refused, only Don't know is flagged), and
+  `wax_session_list` counts it as fluoro-free (`20261262000000`), so a
+  cleaner no longer makes a wax job read as fluoro in History. A later
+  migration may use the value only once `20261261000000` is live: an enum
+  value cannot be used in the transaction that adds it.
 - **Discontinued is a mark, never a filter** (`user_products.discontinued`,
   `20261251000000`, the owner's word and choices): a tick on a wax's page,
   unticked when added, on the box row so it works for shared and typed-in
@@ -678,9 +686,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "refrozen" → transformed; "icy", "hard", "glazed" → icy; "wet", "moist",
   "slush", "corn" → wet; "dirty", "pollen" → dirty; "artificial",
   "machine-made", "man-made" → man_made; "abrasive" alone → man_made only
-  when the maker names artificial snow. "All snow types" is an empty list,
-  which the engine reads as any snow. Words that describe temperature
+  when the maker names artificial snow. Words that describe temperature
   ("cold snow", "mild conditions") are not a snow type.
+  **"All snow types" is all eight ticked, not an empty list** (the owner's
+  call, 8 December, on HWK A1 Allround; `20261260000000`): empty means
+  nobody has said, and Wax details shows it as "Choose…" and "missing". The
+  suggestions read all eight exactly like empty (`narrows` in
+  `lib/catalogue/all-snow.ts`): no lift and no penalty, or an all-rounder
+  would be "made for this snow type" every day and tie a specialist. The
+  same holds for all three humidity bands. Wax details and Add a wax have an
+  **All snow types** box that ticks or clears the eight; the wax's page and
+  the sheet say "All snow types" rather than listing them. A maker's "all
+  snow types, best for X" keeps X alone.
 - **A chatbot's wax list is a to-do, never a source** (the owner tested
   ChatGPT on 8 December): its figures matched the catalogue where the
   catalogue had them, and it mixed air and snow ranges without saying which.
@@ -701,6 +718,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   grip waxes ("Temperature Low/High Transformed Snow (°C)" in the page's
   data); 14 were added as old printed ranges in the same migration. Its
   klisters give one range only.
+- **Rex's ranges are on its importer's site, not its US one**
+  (`20261259000000`): rexwax-usa.com prints none, www.rexwax.cz prints the
+  range in each product's name, and the US SKUs are Rex's article numbers
+  (115 is Blue), which is how they match. rexwax.com is not on the allowed
+  hosts. **Maplus added ranges to its pages after 6 December**: the GM Block,
+  GM Boost Solid, Speed and Xcelerate Pro lines printed none when the
+  catalogue was built and do now. Its shop handles do not follow the names
+  (Xcelerate Pro 1 is `/products/xcelerate-pro-3`): match a page by its title.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo

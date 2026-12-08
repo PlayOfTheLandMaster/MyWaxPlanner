@@ -17,6 +17,8 @@
 import type { Product } from "@/lib/wax-box/load";
 import type { HumidityBand, SnowType } from "@/lib/catalogue/vocab";
 import { rangeFor } from "@/lib/wax-box/old-snow";
+import { narrows } from "@/lib/catalogue/all-snow";
+import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 
 export type Mode = "recreational" | "race";
 export type GripType = "waxable" | "skin" | "zero" | "hairies" | null;
@@ -431,13 +433,14 @@ export function scoreProduct(
     if (!tempCritical) score = 0.5 + score / 2;
   }
 
-  if (c.snow_type && p.snow_types.length) {
+  // All eight ticked says "any snow", like an empty list: no lift, no penalty.
+  if (c.snow_type && narrows(p.snow_types, SNOW_TYPES)) {
     if (p.snow_types.includes(c.snow_type)) {
       score += 0.1;
       reasons.push("made for this snow type");
     } else score -= 0.1;
   }
-  if (c.snow_humidity_band && p.humidity_bands.length) {
+  if (c.snow_humidity_band && narrows(p.humidity_bands, HUMIDITY_BANDS)) {
     if (p.humidity_bands.includes(c.snow_humidity_band)) {
       score += 0.05;
       reasons.push(`${c.snow_humidity_band} snow`);

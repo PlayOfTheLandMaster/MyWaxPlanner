@@ -117,6 +117,10 @@ const WORDS: Term[] = [
     text: "Fluorinated wax (low- or high-fluoro) glides well on wet snow, but its chemicals persist in nature. It is banned in FIS and most national races, so the app never suggests it for a race. A fluoro glide wax has its own type, Fluorocarbon; any other wax shows its fluoro mark as a small label: Fluoro-free, Low fluoro or High fluoro.",
   },
   {
+    term: "Cold-applied wax",
+    text: "A glide wax made to go on without an iron. The block is pressed against a wool roto brush, which picks the wax up, and the brush is run from tip to tail along the base, usually six to nine times; a clean wool brush polishes it after. No scraping. Not every block is cold-applied: some look the same and still need an iron, so the app goes by what the maker says. When a wax is cold-applied, the plan's steps say so and name the wool roto brush.",
+  },
+  {
     term: "Iron temperature",
     text: "The heat to iron a block wax in at. Too hot can burn the base; too cool and the wax doesn't soak in. The app uses the maker's figure, or your own where the maker gives none.",
   },

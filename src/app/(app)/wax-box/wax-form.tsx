@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { WaxFormState } from "./actions";
 import { AddPhoto } from "./add-photo";
+import { ALL_SNOW_LABEL } from "@/lib/catalogue/all-snow";
 import {
   CATEGORY_GROUPS,
   CATEGORY_LABELS,
@@ -344,6 +345,7 @@ export function WaxForm({
         values={SNOW_TYPES}
         labels={SNOW_TYPE_LABELS}
         checked={initial?.snow_types}
+        allLabel={ALL_SNOW_LABEL}
       />
       <CheckGroup
         legend="Snow humidity (optional)"
@@ -443,6 +445,7 @@ function CheckGroup<T extends string>({
   labels,
   checked = [],
   columns = false,
+  allLabel,
 }: {
   legend: string;
   name: string;
@@ -450,10 +453,32 @@ function CheckGroup<T extends string>({
   labels: Record<T, string>;
   checked?: string[];
   columns?: boolean;
+  /** Adds a first box that ticks or clears every value at once. */
+  allLabel?: string;
 }) {
+  // The boxes stay uncontrolled (defaultChecked, read by FormData), so the
+  // "all" box sets them directly and follows them through the fieldset's change event.
+  const set = useRef<HTMLFieldSetElement>(null);
+  const [all, setAll] = useState(values.every((v) => checked.includes(v)));
+  const boxes = () => Array.from(set.current?.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`) ?? []);
   return (
-    <fieldset className="flex flex-col gap-1">
+    <fieldset ref={set} className="flex flex-col gap-1" onChange={() => allLabel && setAll(boxes().every((b) => b.checked))}>
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
+      {allLabel && (
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={all}
+            onChange={(e) => {
+              const on = e.target.checked;
+              for (const b of boxes()) b.checked = on;
+              setAll(on);
+            }}
+            className="size-5 shrink-0"
+          />
+          {allLabel}
+        </label>
+      )}
       <div className={columns ? "grid grid-cols-3 gap-2" : "flex flex-col"}>
         {values.map((v) => (
           <label key={v} className="flex min-h-11 items-center gap-3 text-sm">

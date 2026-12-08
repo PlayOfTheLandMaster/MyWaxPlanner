@@ -73,7 +73,8 @@ export const LAYER_ROLES = [
 ] as const;
 
 export const HUMIDITY_BANDS = ["dry", "mid", "wet"] as const;
-export const FLUORO_STATUSES = ["fluoro_free", "low", "high", "unknown"] as const;
+// not_applicable: a cleaner, remover or wipe, where fluoro is not a question (the owner's, 8 December 2026).
+export const FLUORO_STATUSES = ["fluoro_free", "low", "high", "unknown", "not_applicable"] as const;
 export const TEMPERATURE_BASES = ["air", "snow"] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];

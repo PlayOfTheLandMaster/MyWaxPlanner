@@ -124,6 +124,7 @@ export const FLUORO_LABELS: Record<FluoroStatus, string> = {
   low: "Low fluoro",
   high: "High fluoro",
   unknown: "Don't know",
+  not_applicable: "Does not apply",
 };
 
 export const AMOUNT_LABELS = {

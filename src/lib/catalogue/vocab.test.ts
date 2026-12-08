@@ -66,6 +66,12 @@ test("layer roles match the database", () => {
 
 test("enums match the database", () => {
   assert.deepEqual(quotedAfter("create type public.humidity_band as enum (", ")"), [...HUMIDITY_BANDS]);
-  assert.deepEqual(quotedAfter("create type public.fluoro_status as enum (", ")"), [...FLUORO_STATUSES]);
+  // Later migrations add to fluoro_status with "alter type ... add value" (not_applicable, 20261261000000).
+  const added = readdirSync(join(process.cwd(), "supabase/migrations"))
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .flatMap((f) => [...readFileSync(join(process.cwd(), "supabase/migrations", f), "utf8").matchAll(/alter type public\.fluoro_status add value(?: if not exists)? '([a-z_]+)'/g)])
+    .map((m) => m[1]);
+  assert.deepEqual([...quotedAfter("create type public.fluoro_status as enum (", ")"), ...added], [...FLUORO_STATUSES]);
   assert.deepEqual(quotedAfter("create type public.temperature_basis as enum (", ")"), [...TEMPERATURE_BASES]);
 });

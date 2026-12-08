@@ -1,5 +1,6 @@
 "use client";
 
+import { ALL_SNOW_LABEL, allSnow } from "@/lib/catalogue/all-snow";
 import { useMemo, useState, useTransition } from "react";
 import { CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS, HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { FLUORO_STATUSES, HUMIDITY_BANDS, SNOW_TYPES, type FluoroStatus, type HumidityBand, type SnowType } from "@/lib/catalogue/vocab";
@@ -171,9 +172,19 @@ function Row({ row }: { row: SheetRow }) {
       <td className={`px-3 py-2 ${gaps.snow ? gap : ""}`}>
         <details>
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-link underline">
-            {d.snow_types.length ? d.snow_types.map(short).join(", ") : "Choose…"}
+            {allSnow(d.snow_types) ? ALL_SNOW_LABEL : d.snow_types.length ? d.snow_types.map(short).join(", ") : "Choose…"}
           </summary>
           <div className="flex flex-col">
+            {/* One tap for a wax its maker says suits any snow; a second clears all eight. */}
+            <label className="flex min-h-11 items-center gap-2 font-medium">
+              <input
+                type="checkbox"
+                checked={allSnow(d.snow_types)}
+                onChange={() => save({ ...d, snow_types: allSnow(d.snow_types) ? [] : [...SNOW_TYPES] })}
+                className="size-5 shrink-0"
+              />
+              {ALL_SNOW_LABEL}
+            </label>
             {SNOW_TYPES.map((s) => (
               <label key={s} className="flex min-h-11 items-center gap-2">
                 <input

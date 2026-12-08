@@ -177,6 +177,7 @@ function readFluoro(raw: string): FluoroStatus | "invalid" {
   const v = normalizeWord(raw);
   if (v === "") return "unknown";
   if (["fluoro_free", "ff", "pfas_free", "none", "no"].includes(v)) return "fluoro_free";
+  if (["not_applicable", "n/a", "n_a", "na", "does_not_apply"].includes(v)) return "not_applicable";
   if ((FLUORO_STATUSES as readonly string[]).includes(v)) return v as FluoroStatus;
   return "invalid";
 }
@@ -320,7 +321,7 @@ export function readProduct(
 
   const fluoro = readFluoro(get("fluoro_status"));
   if (fluoro === "invalid") {
-    errors.push(`fluoro_status "${get("fluoro_status")}" is not one of fluoro_free, low, high, unknown`);
+    errors.push(`fluoro_status "${get("fluoro_status")}" is not one of fluoro_free, low, high, unknown, not_applicable`);
   }
 
   const active = readActive(get("active"));
