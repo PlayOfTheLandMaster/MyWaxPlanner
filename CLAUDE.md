@@ -687,8 +687,20 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Check each figure on the maker's page before a migration. Rode's site
   (rode.it, now on the allowed hosts) could not be read from here: its https
   certificate is its web host's (`*.one.com`) and it redirects to plain
-  http, which the network refuses, so the RX22 to RX62 glide waxes still have
-  no range or iron temperature. A photo of the label would do.
+  http, which the network refuses. The RX22 to RX62 glide waxes now have
+  skiwax.ca's ranges (below) but still no iron temperature; a photo of the
+  label would do.
+- **skiwax.ca may fill gaps, never add waxes or overrule a maker** (the
+  owner's rule, 8 December; `20261258000000`). A Canadian shop whose titles
+  print a range ("(-8C/-20C)") and whose descriptions name snow types. It
+  filled 23 missing ranges and the snow types of 33 waxes, each read by hand,
+  every update guarded by "is null" or an empty list. Shop ranges that differ
+  from a maker's (Toko Jet, HWK HX, Skigo FFR and others) were left alone.
+  Its product feed is `skiwax.ca/products.json?limit=250&page=N`.
+- **Swix's product pages print a new-snow and an old-snow range** for hard
+  grip waxes ("Temperature Low/High Transformed Snow (°C)" in the page's
+  data); 14 were added as old printed ranges in the same migration. Its
+  klisters give one range only.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo
