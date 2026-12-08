@@ -2,12 +2,16 @@
 //
 // Two sources, so they cannot drift apart:
 //   * every How? explanation under a waxing step (lib/recommend/how.ts), as is;
+//   * each snow type's explanation (SNOW_TYPE_HELP), filed as "Snow type: …",
+//     the same words the Snow type pull-downs show;
 //   * the words below, which the app's screens use and a newcomer may not
 //     know. The owner asked for terms to be added "as they arise": when a word
 //     confuses someone, or a new screen or step brings one in, add it here.
 // Plain text only, never HTML. Pure, so it can be tested.
 
 import { HOWS } from "@/lib/recommend/how";
+import { SNOW_TYPE_HELP, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
+import { SNOW_TYPES } from "@/lib/catalogue/vocab";
 
 export type Term = { term: string; text: string };
 
@@ -142,7 +146,8 @@ const FILED_AS: Record<string, string> = {
 export function glossary(): Term[] {
   const seen = new Set<string>();
   const all: Term[] = [];
-  for (const t of [...WORDS, ...HOWS.map((h) => ({ term: FILED_AS[h.term] ?? h.term, text: h.text }))]) {
+  const snow = SNOW_TYPES.map((t) => ({ term: `Snow type: ${SNOW_TYPE_LABELS[t]}`, text: SNOW_TYPE_HELP[t] }));
+  for (const t of [...WORDS, ...snow, ...HOWS.map((h) => ({ term: FILED_AS[h.term] ?? h.term, text: h.text }))]) {
     const key = t.term.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
