@@ -1,13 +1,13 @@
 <!doctype html><html><head><meta charset="utf-8"><title>My Wax Planner: Security Summary</title><link rel="stylesheet" href="style.css"></head><body>
 <h1>My Wax Planner: Security Summary</h1>
-<p class="sub">How your data is protected, and what the December 2026 security review found · Reviewed 5 December 2026</p>
+<p class="sub">How your data is protected, and what the December 2026 security reviews found · Reviewed 8 December 2026 (first review 5 December)</p>
 
-<div class="box"><b>In short:</b> your skis, waxes, wax sessions, notes and photos can be seen only by you. That rule is enforced by the database itself, not only by the app's screens. The review found no way for one account to see or change another's data. It found two small gaps, and both are now closed.</div>
+<div class="box"><b>In short:</b> your skis, waxes, wax sessions, notes and photos can be seen only by you. That rule is enforced by the database itself, not only by the app's screens. The review found no way for one account to see or change another's data. The first review found two small gaps, both closed on 5 December. The second, after wax boxes and the suggestion settings were added, found none in the app; it updated some development tools.</div>
 
 <h2>Who can see what</h2>
 <table>
 <tr><th style="width:34%">Information</th><th>Who can see it</th></tr>
-<tr><td>Your skiers, skis, wax box, tools, wax sessions, ratings, conditions, saved filters and private notes</td><td>Only you</td></tr>
+<tr><td>Your skiers, skis, wax box and named wax boxes, tools, wax sessions, ratings, conditions, suggestion settings, saved filters and private notes</td><td>Only you</td></tr>
 <tr><td>Your photos (sessions, waxes, skiers)</td><td>Only you. They are stored in private folders and shown through short-lived signed links.</td></tr>
 <tr><td>Waxes and venues you add yourself</td><td>Only you</td></tr>
 <tr><td>The shared wax catalogue, shared venues, the video library, published notes and the waxing rules</td><td>Everyone signed in can read them. Only the admin can add to them.</td></tr>
@@ -17,7 +17,7 @@
 
 <h2>How it is protected</h2>
 <h3>1. The database enforces privacy</h3>
-<p>Every one of the 22 tables has Row Level Security: rules inside the database that check who is asking before any row is read or changed. Even if a screen had a mistake, the database would still refuse to hand over another account's rows. The app uses no key that can bypass these rules.</p>
+<p>Every one of the 24 tables has Row Level Security: rules inside the database that check who is asking before any row is read or changed. Even if a screen had a mistake, the database would still refuse to hand over another account's rows. The app uses no key that can bypass these rules.</p>
 <h3>2. Invitation-only accounts</h3>
 <p>A new account can be created only for an email address the admin has invited. This is checked inside the database at the moment of sign-up, so it cannot be skipped by going around the sign-up screen.</p>
 <h3>3. Signed-out visitors see nothing</h3>
@@ -35,15 +35,15 @@
 <h3>7. No tracking</h3>
 <p>There is no advertising or analytics, and nothing is sold or shared. Outside services get only what they need: a venue's position for weather, a search term for venues, and a maker's web address for a ski logo.</p>
 
-<h2>The December 2026 review</h2>
-<p>What was checked: every database privacy rule, the storage rules, the database functions that run with extra rights, every page that sends data to the browser, the sign-in flow, the code's packages for known weaknesses, and the instructions the site sends to browsers.</p>
+<h2>The December 2026 reviews</h2>
+<p>Reviewed on 5 December 2026 and again on 8 December, after named wax boxes, the suggestion settings and the wax details spreadsheet were added. What was checked: every database privacy rule, the storage rules, the database functions that run with extra rights, every page that sends data to the browser, the sign-in flow, the code's packages for known weaknesses, and the instructions the site sends to browsers.</p>
 <table>
-<tr><th style="width:38%">Check</th><th style="width:14%">Result</th><th>Notes</th></tr>
-<tr><td>Privacy rules on all 22 tables</td><td class="ok">Passed</td><td>Each table limits rows to their owner, or to read-only shared rows that only the admin can change.</td></tr>
+<thead><tr><th style="width:38%">Check</th><th style="width:14%">Result</th><th>Notes</th></tr></thead>
+<tr><td>Privacy rules on all 24 tables</td><td class="ok">Passed</td><td>Each table limits rows to their owner, or to read-only shared rows that only the admin can change. The two new tables (named wax boxes and what is in them) are each account's own, and a box can only hold that account's own waxes. Signed-out visitors have no access to any table.</td></tr>
 <tr><td>Photo storage rules</td><td class="ok">Passed</td><td>Every bucket is private, and every user is kept to their own folder.</td></tr>
-<tr><td>Database functions with extra rights</td><td class="ok">Passed</td><td>Each one checks who is calling, and each is locked to a fixed search path. The one function a signed-in user may call (setting a catalogue picture) refuses anyone but the admin.</td></tr>
-<tr><td>Supabase security advisor</td><td class="ok">Passed</td><td>Its one notice is the catalogue-picture function above, which is intended.</td></tr>
-<tr><td>Known weaknesses in the code's packages</td><td class="ok">Passed</td><td>None found.</td></tr>
+<tr><td>Database functions with extra rights</td><td class="ok">Passed</td><td>Each one checks who is calling, and each is locked to a fixed search path. Two may be called by a signed-in user: setting a catalogue picture, and saving a wax's details (iron temperature, snow types, humidity, fluoro). Both refuse anyone but the admin for a shared wax, and change nothing else.</td></tr>
+<tr><td>Supabase security advisor</td><td class="ok">Passed</td><td>Its two notices are the two functions above, which are intended.</td></tr>
+<tr><td>Known weaknesses in the code's packages</td><td class="ok">Passed</td><td>None in anything the app runs. On 8 December the code-checking tools used while building it (never sent to your device) had newly reported weaknesses; they were updated, and none remain.</td></tr>
 <tr><td>Secret keys in the code</td><td class="ok">Passed</td><td>None. The app runs with the public key only.</td></tr>
 <tr><td>Sign-in link and return-to-page links</td><td class="ok">Passed</td><td>They always lead to a page of this app.</td></tr>
 <tr><td>Signed-out access to two tables</td><td class="fixed">Fixed</td><td>Two newer tables still held the hosting service's default permissions for signed-out visitors. The privacy rules already blocked every row, so nothing was exposed. The permissions have now been removed.</td></tr>
@@ -53,8 +53,8 @@
 <h2>Planned improvements</h2>
 <ul>
 <li><span class="rec">Planned:</span> a stricter rule about which scripts a page may run. It needs a change to how pages are built, so it is planned as its own piece of work.</li>
-<li><span class="rec">Planned:</span> stronger password rules: a longer minimum, and refusing passwords known from public leaks.</li>
+<li><span class="rec">Planned:</span> stronger password rules: a longer minimum, and refusing passwords known from public leaks. This is a setting in the sign-in service that the review cannot read, so it stays listed until it is confirmed.</li>
 </ul>
 
-<p class="foot">My Wax Planner · Security summary · Reviewed 5 December 2026. This summary describes the app as it stood on that date.</p>
+<p class="foot">My Wax Planner · Security summary · Reviewed 8 December 2026. This summary describes the app as it stood on that date.</p>
 </body></html>

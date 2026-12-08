@@ -216,7 +216,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
             </a>
           </li>
           <li>
-            <a href="/docs/security-summary-2026-12.pdf" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-link underline">
+            <a href="/docs/security-summary-2026-12-08.pdf" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-link underline">
               Security summary (PDF)
             </a>
           </li>
