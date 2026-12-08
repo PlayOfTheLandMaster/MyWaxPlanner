@@ -155,6 +155,15 @@ test("race plans never use fluoro wax, and empty waxes are skipped", () => {
   assert.equal(r.layers.find((l) => l.role === "temperature")!.pick?.product.name, "FF Blue");
 });
 
+test("Fluoro-free only keeps fluoro wax out of a recreational plan too", () => {
+  const fluoro = wax("HF Blue", "hydrocarbon", -10, -3, { fluoro_status: "high" });
+  const ok = wax("FF Blue", "hydrocarbon", -16, -7);
+  const plain = recommend(req({}), rules, [fluoro, ok], [], [], allTools).layers.find((l) => l.role === "temperature")!;
+  assert.equal(plain.pick?.product.name, "HF Blue");
+  const strict = recommend({ ...req({}), fluoroFreeOnly: true }, rules, [fluoro, ok], [], [], allTools).layers.find((l) => l.role === "temperature")!;
+  assert.equal(strict.pick?.product.name, "FF Blue");
+});
+
 test("past ratings in similar snow move a wax up", () => {
   const a = wax("A", "hydrocarbon", -10, -2);
   const b = wax("B", "hydrocarbon", -10, -2);

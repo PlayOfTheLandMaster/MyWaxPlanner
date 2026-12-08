@@ -24,6 +24,7 @@ export function SettingsForm({
   me,
   years,
   seasonStart,
+  settings,
 }: {
   venues: { id: string; name: string }[];
   home: string | null;
@@ -34,6 +35,8 @@ export function SettingsForm({
   years: number[];
   /** Month 1–12 the season starts in. */
   seasonStart: number;
+  /** The three suggestion settings (the enhancement batch, item 5). */
+  settings: { hideDiscontinued: boolean; fluoroFreeOnly: boolean; otherBrands: boolean };
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, {});
   return (
@@ -104,6 +107,29 @@ export function SettingsForm({
             </label>
           ))}
         </div>
+      </fieldset>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">Suggestions</legend>
+        {(
+          [
+            ["hide_discontinued", settings.hideDiscontinued, "Hide discontinued waxes", "Waxes you marked Discontinued are not suggested."],
+            ["fluoro_free_only", settings.fluoroFreeOnly, "Fluoro-free only", "No fluoro wax is suggested, in any plan, as in a race plan."],
+            [
+              "other_brands",
+              settings.otherBrands,
+              "Suggest waxes from brands I don't own",
+              "Off, waxes to buy come only from brands already in your wax box.",
+            ],
+          ] as const
+        ).map(([name, on, title, note]) => (
+          <label key={name} className="flex min-h-11 items-start gap-3 rounded-lg border border-line bg-surface px-3 py-2">
+            <input type="checkbox" name={name} defaultChecked={on} className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" />
+            <span>
+              <span className="block text-sm font-medium">{title}</span>
+              <span className="block text-sm text-muted">{note}</span>
+            </span>
+          </label>
+        ))}
       </fieldset>
       {state.error && (
         <p role="alert" className="text-sm text-danger">

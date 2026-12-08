@@ -7,6 +7,7 @@ import type { SkiCategory, Technique } from "@/lib/skis/input";
 import { loadSnowRanges } from "@/lib/wax-box/load";
 import { applySnowRanges } from "@/lib/wax-box/snow-range";
 import type { WaxBox } from "@/lib/wax-box/boxes";
+import { readSettings } from "./settings";
 import { airHumidityBand, type DraftConditions } from "@/lib/plan/draft";
 import type { Sky, Track } from "@/lib/history/vocab";
 
@@ -14,7 +15,7 @@ import type { Sky, Track } from "@/lib/history/vocab";
 // Security limits it to their box, tools, skis and history plus the shared
 // catalogue and rules).
 
-const PRODUCT = `id, created_by, name, category, category_group, form, published_temp_min_c,
+const PRODUCT = `id, created_by, brand_id, name, category, category_group, form, published_temp_min_c,
   published_temp_max_c, temp_min_c, temp_max_c, old_published_temp_min_c, old_published_temp_max_c,
   old_temp_min_c, old_temp_max_c, snow_types, humidity_bands, layer_roles,
   fluoro_status, iron_temp_c, roto_wool, price, currency, buy_url, brand:brands!inner (name, temperature_basis)`;
@@ -121,7 +122,7 @@ export type PlanChoice = {
 
 /** Load the data and run the engine. Used both to show a plan and to save it, so a saved plan is the one shown. */
 export async function buildRecommendation(supabase: SupabaseClient, conditions: PlanConditions, choice: PlanChoice) {
-  const [rules, box, catalogue, tools, history, snowRanges] = await Promise.all([
+  const [rules, box, catalogue, tools, history, snowRanges, profile] = await Promise.all([
     supabase
       .from("rules")
       .select("technique, mode, layer_role, snow_temp_min_c, snow_temp_max_c, snow_types, snow_humidity_bands, product_category, weight, notes")
@@ -140,13 +141,18 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
     // The skier's own snow ranges: the only way an air-rated wax (every
     // shared-catalogue wax) gets a snow range the engine can compare.
     loadSnowRanges(supabase),
+    supabase.from("profiles").select("hide_discontinued, fluoro_free_only, other_brands").maybeSingle(),
   ]);
-  const failed = rules.error ?? box.error ?? catalogue.error ?? tools.error ?? history.error;
+  const failed = rules.error ?? box.error ?? catalogue.error ?? tools.error ?? history.error ?? profile.error;
   if (failed) throw new Error(`Could not read the data for a plan: ${failed.message}`);
 
+  const settings = readSettings(profile.data);
   // A named box narrows the skier's own waxes; the shared list is unchanged, so what to buy still shows.
   const boxCandidates: Candidate[] = applySnowRanges(
-    (box.data ?? []).filter((r) => !choice.box || choice.box.items.includes(r.id as string)).map((r) => ({
+    (box.data ?? [])
+      .filter((r) => !choice.box || choice.box.items.includes(r.id as string))
+      .filter((r) => !(settings.hideDiscontinued && r.discontinued === true))
+      .map((r) => ({
       ...normalise(r.product as unknown as Record<string, unknown>),
       user_product_id: r.id as string,
       amount_left: r.amount_left as Candidate["amount_left"],
@@ -156,8 +162,13 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
   );
   // Waxes the skier owns but left out of the picked box are not offered to buy.
   const ownedProducts = new Set((box.data ?? []).map((r) => (r.product as unknown as { id: string }).id));
+  // Suggest waxes from brands I don't own, off: only brands already in the wax box (any box) are offered to buy.
+  const ownedBrands = new Set((box.data ?? []).map((r) => (r.product as unknown as { brand_id: string }).brand_id));
   const catalogueCandidates: Candidate[] = applySnowRanges(
-    (catalogue.data ?? []).filter((p) => !choice.box || !ownedProducts.has(p.id as string)).map((p) => ({
+    (catalogue.data ?? [])
+      .filter((p) => !choice.box || !ownedProducts.has(p.id as string))
+      .filter((p) => settings.otherBrands || ownedBrands.has(p.brand_id as string))
+      .map((p) => ({
       ...normalise(p as unknown as Record<string, unknown>),
       user_product_id: null,
       amount_left: null,
@@ -186,6 +197,8 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
     family: choice.family,
     conditions,
     ski: choice.ski,
+    fluoroFreeOnly: settings.fluoroFreeOnly,
   };
-  return { req, result: recommend(req, ruleRows, boxCandidates, catalogueCandidates, historyRows, owned), catalogueSize: catalogueCandidates.length };
+  return { settings, req, result: recommend(req, ruleRows, boxCandidates, catalogueCandidates, historyRows, owned), catalogueSize: catalogueCandidates.length };
 }
+

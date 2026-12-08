@@ -88,6 +88,8 @@ export type Request = {
   family: string;
   conditions: Conditions;
   ski: Ski;
+  /** Account → Your Preferences, Fluoro-free only: every plan treats fluoro as a race plan does. */
+  fluoroFreeOnly?: boolean;
 };
 
 export type Fit = "great" | "good" | "workable";
@@ -348,7 +350,9 @@ export function scoreProduct(
   if (weight === undefined) return null;
   if (p.amount_left === "empty") return null;
   // Race-legal only: FIS and most national federations ban fluorinated wax.
-  if (req.mode === "race" && (p.fluoro_status === "low" || p.fluoro_status === "high")) return null;
+  // The skier's Fluoro-free only setting holds every plan to the same rule.
+  const fluoroFree = req.mode === "race" || req.fluoroFreeOnly === true;
+  if (fluoroFree && (p.fluoro_status === "low" || p.fluoro_status === "high")) return null;
 
   const reasons: string[] = [];
   const zone: "glide" | "grip" = GRIP_ROLES.includes(role) ? "grip" : "glide";
@@ -404,9 +408,9 @@ export function scoreProduct(
   if (p.layer_roles.length && p.layer_roles.includes(role)) score += 0.03;
   // The category the rules prefer gets a small lead (e.g. synthetic for race).
   score -= 0.1 * (1 - weight / maxWeight);
-  if (req.mode === "race" && p.fluoro_status === "unknown") {
+  if (fluoroFree && p.fluoro_status === "unknown") {
     score -= 0.05;
-    reasons.push("fluoro status not recorded — check it's race-legal");
+    reasons.push(req.mode === "race" ? "fluoro status not recorded — check it's race-legal" : "fluoro status not recorded — check it's fluoro-free");
   }
   if (p.amount_left === "low") reasons.push("running low");
 
