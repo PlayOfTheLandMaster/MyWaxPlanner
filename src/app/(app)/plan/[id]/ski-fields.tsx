@@ -40,6 +40,8 @@ export function SkiFields({
   initialMode,
   initialFamily,
   families,
+  boxes = [],
+  initialBox = "",
 }: {
   skis: PlanSki[];
   skiers: { id: string; name: string }[];
@@ -55,6 +57,10 @@ export function SkiFields({
   initialFamily: string;
   /** Glide wax types: [value, label]. */
   families: [string, string][];
+  /** The skier's named wax boxes; none means no picker (All my waxes). */
+  boxes?: { id: string; name: string }[];
+  /** "" for All my waxes. */
+  initialBox?: string;
 }) {
   const [grip, setGrip] = useState(initialGrip);
   const [mode, setMode] = useState(initialMode);
@@ -215,6 +221,20 @@ export function SkiFields({
           ))}
         </select>
       </label>
+      {/* Named wax boxes (the enhancement batch, item 4): optional, All my waxes unless one is picked. */}
+      {boxes.length > 0 && (
+        <label className={label}>
+          Wax box
+          <select name="box" defaultValue={initialBox} className={field}>
+            <option value="">All my waxes</option>
+            {boxes.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <button
         type="submit"
         disabled={missing.length > 0}

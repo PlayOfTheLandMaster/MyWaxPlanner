@@ -15,6 +15,7 @@ import { CATEGORY_TEXT, ROLE_TEXT, TEMP_CRITICAL, type Conditions, type Pick, ty
 import { matchedOnText, shortfallText } from "@/lib/recommend/explain";
 import { conditionAdvice } from "@/lib/recommend/advice";
 import { lastChoice, type LastSession } from "@/lib/plan/last";
+import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { LocalTime } from "@/components/local-time";
 import { savePlan } from "./actions";
 import { SavePlanButton } from "./save-plan";
@@ -63,11 +64,14 @@ async function Step({
   // "draft": conditions not saved yet, carried in the address (?c=) until
   // "Use this plan". Any other id is a plan saved before drafts existed.
   const draft = id === "draft" ? decodeDraft(one(p.c)) : null;
-  const [c, skis, who] = await Promise.all([
+  const [c, skis, who, boxes] = await Promise.all([
     id === "draft" ? (draft ? draftConditions(supabase, draft) : Promise.resolve(null)) : loadConditions(supabase, id),
     loadSkis(supabase),
     loadSkierContext(),
+    loadWaxBoxes(supabase),
   ]);
+  // A named wax box, or All my waxes (none in the address, or one deleted since).
+  const box = boxes.find((b) => b.id === one(p.box)) ?? null;
   const skiers = who.skiers;
   if (!c) notFound();
 
@@ -100,24 +104,32 @@ async function Step({
   const go = one(p.go) === "1" && ready;
 
   const built = go
-    ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski })
+    ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski, box })
     : null;
 
   // "Same as last time" (the workflow review, item 21): offered only before
   // anything is chosen, for the skier the plan is for. A failed read only
   // leaves the button out.
-  const untouched = !one(p.ski) && !one(p.technique) && !one(p.mode) && !one(p.family) && !one(p.go);
+  const untouched = !one(p.ski) && !one(p.technique) && !one(p.mode) && !one(p.family) && !one(p.box) && !one(p.go);
   let same: ReturnType<typeof lastChoice> = null;
   if (untouched && owner !== "other") {
     let q = supabase
       .from("wax_sessions")
-      .select("ski_id, technique, mode, recommendation:recommendations (family)")
+      .select("ski_id, technique, mode, recommendation:recommendations (family, wax_box_id)")
       .order("occurred_at", { ascending: false })
       .limit(1);
     q = owner === "me" ? q.is("skier_id", null) : q.eq("skier_id", owner);
     const { data } = await q.maybeSingle();
-    const row = data as unknown as (Omit<LastSession, "family"> & { recommendation: { family: string | null } | null }) | null;
-    same = lastChoice(row ? { ...row, family: row.recommendation?.family ?? null } : null, owner, skis, FAMILIES);
+    const row = data as unknown as
+      | (Omit<LastSession, "family" | "box_id"> & { recommendation: { family: string | null; wax_box_id: string | null } | null })
+      | null;
+    same = lastChoice(
+      row ? { ...row, family: row.recommendation?.family ?? null, box_id: row.recommendation?.wax_box_id ?? null } : null,
+      owner,
+      skis,
+      FAMILIES,
+      boxes,
+    );
   }
   const sameHref = same
     ? `/plan/${id}?${new URLSearchParams([...(draft ? [["c", one(p.c) ?? ""] as [string, string]] : []), ...same.params]).toString()}`
@@ -164,6 +176,7 @@ async function Step({
                 ski ? TECHNIQUE_LABELS[ski.technique] : built.req.gripType ? SKI_CATEGORY_LABELS[built.req.gripType] : null,
                 MODE_LABELS[mode],
                 `glide wax: ${(FAMILIES.find(([k]) => k === family)?.[1] ?? "").toLowerCase()}`,
+                box ? box.name : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -185,6 +198,8 @@ async function Step({
               initialMode={modeParam ?? ""}
               initialFamily={familyParam ?? ""}
               families={FAMILIES}
+              boxes={boxes}
+              initialBox={box?.id ?? ""}
             />
             {one(p.go) === "1" && !ready && <p className="text-sm text-danger">Choose everything above, then RECOMMEND.</p>}
           </form>
@@ -215,6 +230,8 @@ async function Step({
             initialMode={modeParam ?? ""}
             initialFamily={familyParam ?? ""}
             families={FAMILIES}
+            boxes={boxes}
+            initialBox={box?.id ?? ""}
           />
           {one(p.go) === "1" && !ready && <p className="text-sm text-danger">Choose everything above, then RECOMMEND.</p>}
         </form>
@@ -232,6 +249,7 @@ async function Step({
               family,
               skiId: ski?.id ?? null,
               owner,
+              boxId: box?.id ?? null,
             })}
           />
         </>

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { buildRecommendation, loadConditions, loadSkis, type PlanChoice } from "@/lib/recommend/load";
 import { decodeDraft } from "@/lib/plan/draft";
+import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { CATEGORY_TEXT, ROLE_TEXT } from "@/lib/recommend/engine";
 
 export type SavePlanState = { error?: string };
@@ -18,7 +19,7 @@ export type SavePlanState = { error?: string };
 export async function savePlan(
   /** Unsaved conditions from the address, or (for older plans) saved ones. */
   from: { draft: string } | { id: string },
-  choice: { technique: string; gripType: string | null; mode: string; family: string; skiId: string | null; owner: string },
+  choice: { technique: string; gripType: string | null; mode: string; family: string; skiId: string | null; owner: string; boxId?: string | null },
   prev: SavePlanState,
 ): Promise<SavePlanState> {
   void prev; // useActionState passes the last result; a save starts fresh
@@ -44,14 +45,16 @@ export async function savePlan(
   }
   const conditions = await loadConditions(supabase, conditionsId);
   if (!conditions) return { error: "Those conditions are no longer saved. Start the plan again." };
-  const skis = await loadSkis(supabase);
+  const [skis, boxes] = await Promise.all([loadSkis(supabase), loadWaxBoxes(supabase)]);
   const ski = skis.find((k) => k.id === choice.skiId) ?? null;
+  const box = boxes.find((b) => b.id === choice.boxId) ?? null;
   const planChoice: PlanChoice = {
     technique: choice.technique === "classic" ? "classic" : "skate",
     gripType: (choice.gripType as PlanChoice["gripType"]) ?? null,
     mode: choice.mode === "race" ? "race" : "recreational",
     family: choice.family || "any",
     ski,
+    box,
   };
   const { req, result } = await buildRecommendation(supabase, conditions, planChoice);
 
@@ -65,6 +68,8 @@ export async function savePlan(
       mode: req.mode,
       // Kept for "Same as last time" (the workflow review, item 21).
       family: planChoice.family,
+      // Kept for "Same as last time" too; null is All my waxes.
+      wax_box_id: box?.id ?? null,
       layers: result.layers.map((l) => ({
         layer_role: l.role,
         zone: l.zone,

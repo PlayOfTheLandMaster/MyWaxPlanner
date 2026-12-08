@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { checkWax, ensureBrand, formRecord, isAmount, productColumns, putWaxInBox, sameNamed } from "@/lib/wax-box/create";
 import { readIronTemp, readSnowRange } from "@/lib/wax-box/snow-range";
 import { pickedIds } from "@/lib/wax-box/picked";
+import { readBoxName } from "@/lib/wax-box/boxes";
 
 export type WaxFormState = { error?: string };
 
@@ -255,4 +256,53 @@ export async function saveIronTemp(productId: string, _prev: WaxFormState, formD
   if (iron === null) await removeEmptyRange(supabase, productId);
   refresh();
   return {};
+}
+
+// Named wax boxes (the enhancement batch, item 4). A box holds no waxes of its
+// own: wax_box_items points at rows of the wax box, so a wax taken out of the
+// box leaves every named box with it (on delete cascade).
+
+export type BoxNameState = { error?: string; done?: number };
+
+export async function createWaxBox(_prev: BoxNameState, formData: FormData): Promise<BoxNameState> {
+  const { supabase } = await signedIn();
+  const read = readBoxName(formData.get("name"));
+  if ("error" in read) return { error: read.error };
+  const { error } = await supabase.from("wax_boxes").insert({ name: read.name });
+  if (error) return { error: error.code === "23505" ? "You already have a box with that name." : `Could not add the box: ${error.message}` };
+  refresh();
+  return { done: Date.now() };
+}
+
+export async function renameWaxBox(id: string, _prev: BoxNameState, formData: FormData): Promise<BoxNameState> {
+  const { supabase } = await signedIn();
+  const read = readBoxName(formData.get("name"));
+  if ("error" in read) return { error: read.error };
+  const { data, error } = await supabase.from("wax_boxes").update({ name: read.name }).eq("id", id).select("id");
+  if (error) return { error: error.code === "23505" ? "You already have a box with that name." : `Could not rename the box: ${error.message}` };
+  if (!data?.length) return { error: "That box is no longer there." };
+  refresh();
+  return { done: Date.now() };
+}
+
+/** Deletes a named box. Its waxes stay in the wax box; saved plans keep their waxes and lose only the box's name. */
+export async function deleteWaxBox(id: string) {
+  const { supabase } = await signedIn();
+  const { data, error } = await supabase.from("wax_boxes").delete().eq("id", id).select("id");
+  if (error) throw new Error(`Could not delete the box: ${error.message}`);
+  if (!data?.length) throw new Error("Could not delete the box: it is no longer there.");
+  refresh();
+}
+
+/** One "In boxes" tick on a wax's page: puts the wax in that named box, or takes it out. */
+export async function toggleWaxBox(waxId: string, boxId: string, formData: FormData) {
+  const { supabase } = await signedIn();
+  const put = formData.get("in") === "1";
+  const { data, error } = put
+    ? await supabase.from("wax_box_items").insert({ box_id: boxId, user_product_id: waxId }).select("box_id")
+    : await supabase.from("wax_box_items").delete().eq("box_id", boxId).eq("user_product_id", waxId).select("box_id");
+  // A second tap that arrives after the first (already in) is not a failure.
+  if (error && error.code !== "23505") throw new Error(`Could not save the box: ${error.message}`);
+  if (!error && put && !data?.length) throw new Error("Could not save the box: it is no longer there.");
+  refresh();
 }
