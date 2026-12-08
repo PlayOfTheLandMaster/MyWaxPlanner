@@ -337,11 +337,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   unpicked, checked in Chromium with the project's React). Grip is classic
   only. Shown on the session page, as History chart columns and in the
   spreadsheet; `save_wax_session()` does not know them, so Edit this record
-  neither shows nor changes them. Nothing in the suggestions reads them yet.
-- **The suggestions learn from four answers, not two** (review items 17
+  neither shows nor changes them. The suggestions read them (`trackBoost`, below).
+- **The suggestions learn from five answers, not two** (review items 17
   and 18): glide and grip ratings (`historyBoost`), Lasted at half their
-  weight (`durabilityBoost`), and on a classic kick or cover layer the kick
-  feel (`kickBoost`, slipped or iced marks down, good lifts). All look at
+  weight (`durabilityBoost`), on a classic kick or cover layer the kick
+  feel (`kickBoost`, slipped or iced marks down, good lifts), and in or out
+  of the track (`trackBoost`, the owner's choice A, 8 December): the planner
+  never asks where the skier will ski, so the technique stands in (classic
+  in the track, skate out of it), at most 0.05, half of Lasted; grip on
+  classic only. Do not add a "where will you ski" question to the skis
+  screen without asking: that was option B, turned down. All look at
   snow within 3 °C of today and skip later days. Lasted at 2 or less also
   advises re-waxing on /carry (`rewaxAdvised`).
 - **Track and sky are advice lines on the plan, never scoring** (review

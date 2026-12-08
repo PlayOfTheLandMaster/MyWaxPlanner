@@ -132,7 +132,7 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
     supabase.from("user_tools").select("condition, tool:tools!inner (type, sub_type)"),
     supabase
       .from("wax_session_list")
-      .select("snow_temp_c, product_ids, glide_rating, grip_rating, durability_rating, kick_feel")
+      .select("snow_temp_c, product_ids, glide_rating, grip_rating, durability_rating, kick_feel, glide_track, grip_track")
       .eq("status", "completed")
       .not("snow_temp_c", "is", null)
       // Freshly waxed days only: a later day on an old wax job is rated on a
