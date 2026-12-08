@@ -69,7 +69,7 @@ They must not edit the repository or the database.
 | Maker | Source | How to read it | Notes from December 2026 |
 |---|---|---|---|
 | Swix | swixsport.com/us | `sitemap.xml` for product pages | Snow words are in the description. V and VP hard waxes print a new-snow and an old-snow range in their data ("Temperature Low/High Transformed Snow"). The liquids are one product per colour (HS7L, PS10L…), not one per line, so a catalogue row for a whole line ("HSL High Speed Liquid") matches no page. VR40 has no page. |
-| Toko | www.toko.ch | sitemap / site search | *(see the December 2026 run below)* |
+| Toko | www.toko.ch | No sitemap. The full wax list (`/wachs-tools/alle-skiwachse/`, grip waxes under `/alle-steigwachse-skincare/`), then `/product/show/<slug>/` | Read the German pages: the English ones start serving an anti-robot page after a few requests. An unknown slug quietly shows the list, not a 404. "Für alle Schneearten" = all snow types; "kalte und aggressive Schneeverhältnisse" and "mittlerer Schneetemperaturbereich" are temperature. High Performance Powder and Natural Speed have no page any more. |
 | Vauhti | vauhti.fi | product sitemaps | The UP line shares one blurb, "in all snow types and weather conditions". Some products have a Swedish page and an English one that say different things; read both. |
 | Maplus | www.maplus.it | `products.json?limit=250&page=N` (Shopify), then each product page | The page's "Dettagli tecnici" box: TEMPERATURA NEVE or ARIA, TIPO DI NEVE, Umidità, Applicazione (the iron temperature). Shop handles do not follow names (Xcelerate Pro 1 is `/products/xcelerate-pro-3`): match by title. When TIPO DI NEVE reads "TIPO DI SCIOLINA", it describes the wax, not the snow. |
 | Skigo | shopen.skigo.se | `products.json?limit=250&page=N` (Shopify) | Swedish descriptions. "alla/samtliga snötyper" = all snow types; "alla fören"/"alla förhållanden" = all conditions. www.skigo.se holds no product pages. Some waxes appear only in a bulk pack (XC Glider). |
@@ -140,7 +140,10 @@ In plain words, naming the application first for any step they take:
 
 ## December 2026, for comparison
 
-304 of 581 shared items had no snow types before the pass. Maplus's pages
-filled 32 and the rest of the makers were read in one sitting with six
-helpers. The scratchpad notes of that run are not kept; the migrations
-(`20261264000000` onwards) carry every quote.
+Before the pass, 278 shared waxes (304 items with the cleaners) had no snow
+types. Maplus's pages filled 32 (`20261265000000`) and six helpers read the
+other makers in one sitting, filling 74 more (`20261266000000`): 172 waxes
+were left blank, every one for a reason the migration lists. Most of the
+blanks are pages that name only temperatures, Rex (no snow types printed),
+HWK (shop unreachable), Masterwax's cold waxes, Rode and Start. The
+scratchpad notes of that run are not kept; the migrations carry every quote.
