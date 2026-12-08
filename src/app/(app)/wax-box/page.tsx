@@ -106,11 +106,12 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
           forceOpen={false}
           heading={
             <h2>
-              My wax boxes <span className="font-normal text-muted">({boxes.length})</span>
+              My wax boxes <span className="font-normal text-muted">({boxes.length + 1})</span>
             </h2>
           }
         >
           <NamedBoxes
+            total={rows.length}
             boxes={boxes.map((b) => ({ id: b.id, name: b.name, count: b.items.filter((i) => rows.some((r) => r.id === i)).length }))}
             create={createWaxBox}
             rename={Object.fromEntries(boxes.map((b) => [b.id, renameWaxBox.bind(null, b.id)]))}

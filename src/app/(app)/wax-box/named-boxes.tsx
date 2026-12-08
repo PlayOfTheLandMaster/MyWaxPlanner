@@ -17,11 +17,14 @@ type Save = (prev: BoxNameState, data: FormData) => Promise<BoxNameState>;
  * wax's own page ("In boxes"); a plan picks a box on the skis screen.
  */
 export function NamedBoxes({
+  total,
   boxes,
   create,
   rename,
   remove,
 }: {
+  /** Every wax owned: "All my waxes", the fixed first row (the owner's request). */
+  total: number;
   boxes: Box[];
   create: Save;
   rename: Record<string, Save>;
@@ -30,16 +33,20 @@ export function NamedBoxes({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">
-        A named box is a set of your waxes, such as a race box or a travel kit. Put a wax in a box from its own page (tap the wax).
-        When you plan a wax session, pick the box under <strong>Wax box</strong> and the app suggests only from it.
+        A named box is a set of your waxes, such as a race box or a travel kit. Put a wax in a box from its own page (tap the wax). When you
+        plan a wax session, pick the box under <strong>Wax box</strong> and the app suggests only from it.
       </p>
-      {boxes.length > 0 && (
-        <ul className={panel}>
-          {boxes.map((b) => (
-            <BoxRow key={b.id} box={b} rename={rename[b.id]} remove={remove[b.id]} />
-          ))}
-        </ul>
-      )}
+      {/* All my waxes is not a row in wax_boxes: every wax is in it, so it has no
+          Rename, Delete or tick, and it always comes first. */}
+      <ul className={panel}>
+        <li className="flex min-h-11 flex-col justify-center px-3 py-2">
+          <span className="block font-medium">All my waxes</span>
+          <span className="block text-sm text-muted">{waxCount(total)} · every wax you own, always</span>
+        </li>
+        {boxes.map((b) => (
+          <BoxRow key={b.id} box={b} rename={rename[b.id]} remove={remove[b.id]} />
+        ))}
+      </ul>
       <NameForm save={create} label="Add a box" placeholder="Name, such as Race box" />
     </div>
   );
@@ -52,9 +59,7 @@ function BoxRow({ box, rename, remove }: { box: Box; rename: Save; remove: () =>
       <div className="flex items-center gap-2">
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{box.name}</span>
-          <span className="block text-sm text-muted">
-            {box.count === 1 ? "1 wax" : `${box.count} waxes`}
-          </span>
+          <span className="block text-sm text-muted">{waxCount(box.count)}</span>
         </span>
         <button
           type="button"
@@ -106,7 +111,13 @@ function NameForm({
           {pending ? "Saving…" : label}
         </button>
       </div>
-      {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
+      {state.error && (
+        <p role="alert" className="text-sm text-danger">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }
+
+const waxCount = (n: number) => (n === 1 ? "1 wax" : `${n} waxes`);
