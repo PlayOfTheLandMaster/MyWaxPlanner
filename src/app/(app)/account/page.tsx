@@ -3,6 +3,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import Link from "next/link";
 import { displayName } from "@/lib/profile/name";
+import { readSettings } from "@/lib/recommend/settings";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
 import { SetupNext } from "@/components/setup-next";
@@ -53,7 +54,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
     loadVenues(supabase),
     // The skiers with their photos signed, and the account holder's photo.
     loadSkierContext(),
-    supabase.from("profiles").select("home_venue_id, default_mode, waxing_style, season_start_month, first_name, last_initial, birth_year, birth_month, weight_kg").maybeSingle(),
+    supabase.from("profiles").select("home_venue_id, default_mode, waxing_style, season_start_month, hide_discontinued, fluoro_free_only, other_brands, first_name, last_initial, birth_year, birth_month, weight_kg").maybeSingle(),
     supabase.from("skis").select("skier_id"),
   ]);
   const skiers = who.skiers;
@@ -171,6 +172,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           me={me}
           years={years}
           seasonStart={seasonStart(profile.data?.season_start_month)}
+          settings={readSettings(profile.data)}
         />
       </section>
 

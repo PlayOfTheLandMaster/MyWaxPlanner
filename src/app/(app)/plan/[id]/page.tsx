@@ -2,6 +2,7 @@ import { FluoroBadge } from "@/components/fluoro-badge";
 import { isIroned } from "@/lib/catalogue/ironed";
 import { Suspense } from "react";
 import Link from "next/link";
+import { settingsText } from "@/lib/recommend/settings";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -240,7 +241,7 @@ async function Step({
 
       {built && (
         <>
-          <RecommendationView r={built.result} conditions={built.req.conditions} advice={conditionAdvice({ technique: built.req.technique, gripType: built.req.gripType, air_temp_c: c.air_temp_c, track: c.track, sky: c.sky })} catalogueSize={built.catalogueSize} mode={mode} expert={isExpert(who.style)} />
+          <RecommendationView r={built.result} conditions={built.req.conditions} advice={conditionAdvice({ technique: built.req.technique, gripType: built.req.gripType, air_temp_c: c.air_temp_c, track: c.track, sky: c.sky })} catalogueSize={built.catalogueSize} settings={settingsText(built.settings)} mode={mode} expert={isExpert(who.style)} />
           <SavePlanButton
             save={savePlan.bind(null, draft ? { draft: one(p.c) ?? "" } : { id: c.id }, {
               technique: built.req.technique,
@@ -300,10 +301,13 @@ function RecommendationView({
   conditions,
   advice,
   catalogueSize,
+  settings,
   mode,
   expert,
 }: {
   r: Recommendation;
+  /** The suggestion settings in force that are not the default, in words (item 5). */
+  settings: string[];
   /** Track and sky advice (the owner's call: lines only, never a change of pick). */
   advice: string[];
   conditions: Conditions;
@@ -319,6 +323,15 @@ function RecommendationView({
       </h2>
       {/* Which temperature the waxes were matched on, and why (the workflow review): air unless the snow was measured. */}
       {matchedOn && <p className="-mt-2 text-sm">{matchedOn}</p>}
+      {/* Said, so a wax left out by a setting is not a mystery; changed on Account. */}
+      {settings.length > 0 && (
+        <p className="-mt-2 text-sm text-muted">
+          Your settings: {settings.join(" · ")}.{" "}
+          <Link href="/account#prefs" className="inline-flex min-h-11 items-center text-link underline">
+            Change
+          </Link>
+        </p>
+      )}
       {advice.map((a) => (
         <p key={a} role="note" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           {a}

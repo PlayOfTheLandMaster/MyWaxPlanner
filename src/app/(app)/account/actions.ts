@@ -26,7 +26,17 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
   if ("error" in body) return { error: body.error };
   const { error } = await supabase
     .from("profiles")
-    .update({ home_venue_id: UUID.test(home) ? home : null, default_mode: mode, season_start_month, ...name, ...body })
+    .update({
+      home_venue_id: UUID.test(home) ? home : null,
+      default_mode: mode,
+      season_start_month,
+      // A tick box sends "on" when ticked and nothing at all when not.
+      hide_discontinued: form.get("hide_discontinued") === "on",
+      fluoro_free_only: form.get("fluoro_free_only") === "on",
+      other_brands: form.get("other_brands") === "on",
+      ...name,
+      ...body,
+    })
     .eq("id", data.user.id);
   if (error) return { error: `Could not save: ${error.message}` };
   revalidatePath("/", "layout");

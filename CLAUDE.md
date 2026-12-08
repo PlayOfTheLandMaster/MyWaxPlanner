@@ -426,6 +426,19 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   replacement". It changes suggestions only as a tie-break (the owner's
   call, the enhancement batch's item 3): below a wax of the same score,
   labelled "Discontinued — use sparingly". Ask before going further.
+  The one exception is the skier's own choice: **Hide discontinued waxes**
+  on Your Preferences (below) leaves them out of suggestions. The box
+  still lists them.
+- **Three suggestion settings, saved on `profiles`** (`20261255000000`, the
+  enhancement batch's item 5; `lib/recommend/settings.ts`): Hide
+  discontinued waxes (off), Fluoro-free only (off) and Suggest waxes from
+  brands I don't own (on). They change suggestions only, never the box,
+  and are applied in `buildRecommendation` and `scoreProduct`, so a plan
+  shown and the one saved agree. Fluoro-free only holds every plan to the
+  race rule (fluoro refused, Don't know flagged). Brands off limits the
+  waxes to buy to brands in the wax box, whatever box is picked. The plan
+  names any setting away from its default under Your plan, with Change.
+  No grip setting (the owner's call).
 - **Named wax boxes are subsets of the wax box, never a second box**
   (`wax_boxes`, `wax_box_items`, `20261254000000`, the enhancement batch's
   item 4): an item points at a `user_products` row, so amount, notes, photo
