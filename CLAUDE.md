@@ -445,6 +445,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and Discontinued stay on the one row. "All my waxes" is not a row: no box
   picked means every wax. With a box picked, a wax owned but outside it is
   not listed to buy (the skier has it, just not in that box).
+  A box's name is unique whatever its capitals (`20261256000000`): "race
+  box" beside "Race box" read as one box twice in the pull-down.
 - **Best match means the whole session** (the enhancement batch, item 3):
   an air-rated wax is scored on the average, the low and the high of the
   session's air (`air_temp_min_c`/`air_temp_max_c`, the forecast window; four
