@@ -678,9 +678,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "refrozen" → transformed; "icy", "hard", "glazed" → icy; "wet", "moist",
   "slush", "corn" → wet; "dirty", "pollen" → dirty; "artificial",
   "machine-made", "man-made" → man_made; "abrasive" alone → man_made only
-  when the maker names artificial snow. "All snow types" is an empty list,
-  which the engine reads as any snow. Words that describe temperature
+  when the maker names artificial snow. Words that describe temperature
   ("cold snow", "mild conditions") are not a snow type.
+  **"All snow types" is all eight ticked, not an empty list** (the owner's
+  call, 8 December, on HWK A1 Allround; `20261260000000`): empty means
+  nobody has said, and Wax details shows it as "Choose…" and "missing". The
+  suggestions read all eight exactly like empty (`narrows` in
+  `lib/catalogue/all-snow.ts`): no lift and no penalty, or an all-rounder
+  would be "made for this snow type" every day and tie a specialist. The
+  same holds for all three humidity bands. Wax details and Add a wax have an
+  **All snow types** box that ticks or clears the eight; the wax's page and
+  the sheet say "All snow types" rather than listing them. A maker's "all
+  snow types, best for X" keeps X alone.
 - **A chatbot's wax list is a to-do, never a source** (the owner tested
   ChatGPT on 8 December): its figures matched the catalogue where the
   catalogue had them, and it mixed air and snow ranges without saying which.
