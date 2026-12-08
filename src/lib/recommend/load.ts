@@ -45,7 +45,7 @@ export async function loadConditions(supabase: SupabaseClient, id: string): Prom
   const { data, error } = await supabase
     .from("conditions")
     .select(
-      "id, observed_at, venue_id, snow_temp_c, snow_temp_estimated, air_temp_c, air_rh_pct, snow_type, snow_humidity_band, air_humidity_band, new_snow_cm, sky, track, notes, venue:venues (name)",
+      "id, observed_at, venue_id, snow_temp_c, snow_temp_estimated, air_temp_c, air_temp_min_c, air_temp_max_c, air_rh_pct, snow_type, snow_humidity_band, air_humidity_band, new_snow_cm, sky, track, notes, venue:venues (name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -55,7 +55,14 @@ export async function loadConditions(supabase: SupabaseClient, id: string): Prom
   }
   if (!data) return null;
   const c = data as unknown as PlanConditions;
-  return { ...c, snow_temp_c: c.snow_temp_c === null ? null : Number(c.snow_temp_c), air_temp_c: c.air_temp_c === null ? null : Number(c.air_temp_c) };
+  const n = (v: number | null | undefined) => (v === null || v === undefined ? null : Number(v));
+  return {
+    ...c,
+    snow_temp_c: n(c.snow_temp_c),
+    air_temp_c: n(c.air_temp_c),
+    air_temp_min_c: n(c.air_temp_min_c),
+    air_temp_max_c: n(c.air_temp_max_c),
+  };
 }
 
 /**
@@ -116,7 +123,7 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
       .from("rules")
       .select("technique, mode, layer_role, snow_temp_min_c, snow_temp_max_c, snow_types, snow_humidity_bands, product_category, weight, notes")
       .eq("active", true),
-    supabase.from("user_products").select(`id, amount_left, product:products!inner (${PRODUCT})`),
+    supabase.from("user_products").select(`id, amount_left, discontinued, product:products!inner (${PRODUCT})`),
     supabase.from("products").select(PRODUCT).is("created_by", null).eq("active", true),
     supabase.from("user_tools").select("condition, tool:tools!inner (type, sub_type)"),
     supabase
@@ -139,6 +146,7 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
       ...normalise(r.product as unknown as Record<string, unknown>),
       user_product_id: r.id as string,
       amount_left: r.amount_left as Candidate["amount_left"],
+      discontinued: r.discontinued === true,
     })),
     snowRanges,
   );

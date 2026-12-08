@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layersFor, recommend, temperatureBasis, temperatureFit, toolKey, type Candidate, type Request, type Rule } from "./engine";
+import { layersFor, offText, recommend, scoreProduct, temperatureBasis, temperatureFit, toolKey, type Candidate, type Request, type Rule } from "./engine";
 import { howTo } from "./how";
 
 // The rules exactly as the migration seeds them, so the tests check the real defaults.
@@ -433,4 +433,53 @@ test("kick feel in similar snow marks a grip wax down when it slipped or iced", 
   assert.ok(Math.abs(held.boost - 0.15) < 1e-9);
   assert.equal(held.reason, "good kick 2 of 2 times in similar snow");
   assert.equal(kickBoost(k, -4, [row(null)]).reason, null);
+});
+
+// Best match and close fit (the enhancement batch, item 3).
+
+test("over the session's low to high, a wax covering only the warm end is a close fit with a reason", () => {
+  const day = conds({ air_temp_c: -4, air_temp_min_c: -9, air_temp_max_c: -2 });
+  const whole = airWax({ published_temp_min_c: -12, published_temp_max_c: -1 });
+  const warmEnd = airWax({ published_temp_min_c: -6, published_temp_max_c: 0 });
+  const a = scoreProduct(whole, "temperature", new Map([["hydrocarbon", 1]]), { ...req({}), conditions: day }, [])!;
+  const b = scoreProduct(warmEnd, "temperature", new Map([["hydrocarbon", 1]]), { ...req({}), conditions: day }, [])!;
+  assert.equal(a.coversDay, true);
+  assert.equal(a.offNote, undefined);
+  assert.equal(b.coversDay, false);
+  assert.equal(b.inRange, true);
+  assert.equal(b.offNote, "too warm for today's low of −9 °C");
+  assert.ok(a.score > b.score);
+});
+
+test("with no low and high, a wax is judged on the one temperature as before", () => {
+  const p = scoreProduct(airWax(), "temperature", new Map([["hydrocarbon", 1]]), { ...req({}), conditions: conds() }, [])!;
+  assert.equal(p.coversDay, undefined);
+  assert.equal(p.offNote, undefined);
+});
+
+test("a plan names its best match, or calls the pick a close fit and lists two more from the box", () => {
+  const day = conds({ air_temp_c: -4, air_temp_min_c: -9, air_temp_max_c: -2 });
+  const r1 = airWax({ name: "Warm end", published_temp_min_c: -6, published_temp_max_c: 0 });
+  const r2 = airWax({ name: "Cold end", published_temp_min_c: -15, published_temp_max_c: -5 });
+  const r3 = airWax({ name: "Narrow", published_temp_min_c: -5, published_temp_max_c: -3 });
+  const temp = recommend({ ...req({}), conditions: day }, rules, [r1, r2, r3], [], [], allTools).layers.find((l) => l.role === "temperature")!;
+  assert.equal(temp.bestMatch, false);
+  assert.equal(temp.others?.length, 2);
+  const all = airWax({ name: "All day", published_temp_min_c: -12, published_temp_max_c: -1 });
+  const best = recommend({ ...req({}), conditions: day }, rules, [r1, all], [], [], allTools).layers.find((l) => l.role === "temperature")!;
+  assert.equal(best.pick?.product.name, "All day");
+  assert.equal(best.bestMatch, true);
+});
+
+test("a discontinued wax gives way to another with the same score", () => {
+  const old = wax("Old", "hydrocarbon", -10, -3, { id: "a-first", discontinued: true });
+  const current = wax("Current", "hydrocarbon", -10, -3, { id: "z-last" });
+  const temp = recommend(req({}), rules, [old, current], [], [], allTools).layers.find((l) => l.role === "temperature")!;
+  assert.equal(temp.pick?.product.name, "Current");
+});
+
+test("offText says which way a range misses", () => {
+  assert.equal(offText({ temp_min_c: -6, temp_max_c: 0 }, -7, "today's low"), "a bit warm for today's low of −7 °C");
+  assert.equal(offText({ temp_min_c: -15, temp_max_c: -5 }, -2, "today's high"), "too cold for today's high of −2 °C");
+  assert.equal(offText({ temp_min_c: -15, temp_max_c: -5 }, -8, "today"), null);
 });

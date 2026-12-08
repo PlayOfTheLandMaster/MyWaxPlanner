@@ -411,6 +411,10 @@ async function CarryLink({ day, skierId }: { day: string; skierId: string | null
 
 // One forecast request per venue per page.
 const nextTwoHours = cache((venue: VenueRow) => forecastFor(venue, { hours: 2 }));
+// A plan looks four hours ahead (the owner's call, the enhancement batch's
+// item 3): its waxes are judged over that window's low and high air.
+const PLAN_HOURS = 4;
+const planWindow = cache((venue: VenueRow) => forecastFor(venue, { hours: PLAN_HOURS }));
 
 /**
  * Start a new wax session (or What would the app suggest?). With Today's Skiing
@@ -436,7 +440,7 @@ function PlanLink({ venue, className, children }: { venue: VenueRow | null; clas
 
 async function PlanHref({ venue, plain, link }: { venue: VenueRow; plain: string; link: (href: string) => React.ReactNode }) {
   const supabase = await createClient();
-  const [result, saved] = await Promise.all([nextTwoHours(venue), loadSnowCheck(supabase)]);
+  const [result, saved] = await Promise.all([planWindow(venue), loadSnowCheck(supabase)]);
   const w = result.window;
   const check = w ? checkFor(saved, venue.id, w.start.slice(0, 10)) : null;
   return <>{link(w && check ? `/plan/draft?c=${encodeDraft(draftFromWindow(w, check))}` : plain)}</>;

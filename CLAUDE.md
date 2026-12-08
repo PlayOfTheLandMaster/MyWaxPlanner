@@ -232,7 +232,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   hidden until then, and so is a guided waxer's Record a missing wax job
   (the line under Start already says what comes first).
   Today's buttons (`PlanLink`) link straight to the skis screen with
-  `draftFromWindow` (Today's check over the next two hours' forecast). A
+  `draftFromWindow` (Today's check over the next four hours' forecast, `PLAN_HOURS`;
+  the owner's call, 8 December: it was two, which made the low-to-high spread
+  a degree or two). Today's weather card still shows the next two hours. A
   redirect on `/plan/start` was tried first and, on the owner's iPad, the
   screen still drew (the redirect came from inside a streamed Suspense
   boundary): build the link where the button is. "← Change conditions" on the
@@ -421,7 +423,17 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   unticked when added, on the box row so it works for shared and typed-in
   waxes. Suggestions still use the wax while there is some left; the box
   shows a grey line; the Shopping list keeps a low one with "find a
-  replacement". Ask before letting it change suggestions.
+  replacement". It changes suggestions only as a tie-break (the owner's
+  call, the enhancement batch's item 3): below a wax of the same score,
+  labelled "Discontinued — use sparingly". Ask before going further.
+- **Best match means the whole session** (the enhancement batch, item 3):
+  an air-rated wax is scored on the average, the low and the high of the
+  session's air (`air_temp_min_c`/`air_temp_max_c`, the forecast window; four
+  hours from Today's buttons and by default on the planner's first screen), equally. `inRange` still means the average
+  alone and drives the shared-list shortfall; `coversDay` is both ends too
+  and decides Best match against Close fit. With no low and high (old saved
+  conditions) nothing changes. Saved plans from before have no `bestMatch`
+  or `others`; the page falls back to `boxFits` and shows none.
 - **Saving or deleting a pair returns to the list as it was left**
   (`BackField` in `ski-form.tsx` and the delete form, `safeBack` in
   `wax-box/skis/actions.ts`): the Skis page's skier filter lives only in the

@@ -55,3 +55,8 @@ test("a box with nothing in range leads with the shared waxes that cover today",
   assert.equal(shortfallText(layer()), null);
   assert.equal(shortfallText(layer({ pick: off, boxFits: false, market: [] })), null);
 });
+
+test("the matched-on line names the session's low and high when known", () => {
+  const t = matchedOnText(c({ snow_temp_c: null, air_temp_c: -4, air_temp_min_c: -9, air_temp_max_c: -2 }), [layer()]);
+  assert.equal(t, "Matched on the air temperature, −4 °C (−9 °C to −2 °C over the session), against the range printed on each wax.");
+});

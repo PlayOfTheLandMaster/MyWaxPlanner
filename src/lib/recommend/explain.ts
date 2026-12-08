@@ -23,19 +23,23 @@ export function matchedOnText(c: Conditions, layers: LayerPlan[]): string | null
   const measured = c.snow_temp_c !== null && c.snow_temp_estimated === false;
   const air = c.air_temp_c;
   const snow = c.snow_temp_c;
+  // The session's spread, when known: waxes are judged over it (scoreProduct).
+  const lo = c.air_temp_min_c ?? null;
+  const hi = c.air_temp_max_c ?? null;
+  const airText = (a: number) => (lo !== null && hi !== null && hi > lo ? `${deg(a)} (${deg(lo)} to ${deg(hi)} over the session)` : deg(a));
 
   if (measured && snow !== null) {
     if (bases.length > 0 && bases.every((b) => b === "snow")) return `Matched on the snow temperature you measured, ${deg(snow)}.`;
     if (bases.includes("snow")) {
-      return `Matched on the snow temperature you measured, ${deg(snow)}, for waxes with a snow range; the others on the air, ${air === null ? "from the forecast" : deg(air)}, against the range printed on the wax.`;
+      return `Matched on the snow temperature you measured, ${deg(snow)}, for waxes with a snow range; the others on the air, ${air === null ? "from the forecast" : airText(air)}, against the range printed on the wax.`;
     }
     if (air !== null) {
-      return `Matched on the air temperature, ${deg(air)}, against the range printed on each wax. You measured the snow (${deg(snow)}), but none of these waxes has a snow range to compare it with; add one on a wax's page to use it.`;
+      return `Matched on the air temperature, ${airText(air)}, against the range printed on each wax. You measured the snow (${deg(snow)}), but none of these waxes has a snow range to compare it with; add one on a wax's page to use it.`;
     }
   }
   if (air !== null) {
     const estimate = snow === null ? "" : ` The snow temperature (${deg(snow)}) is the forecast's estimate, so it isn't used: measure the snow and save it in Today's Skiing Conditions to match on snow.`;
-    return `Matched on the air temperature, ${deg(air)}, against the range printed on each wax.${estimate}`;
+    return `Matched on the air temperature, ${airText(air)}, against the range printed on each wax.${estimate}`;
   }
   if (snow !== null) return `Matched on the estimated snow temperature, ${deg(snow)}: the forecast has no air temperature.`;
   return null;

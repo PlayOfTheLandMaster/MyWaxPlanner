@@ -80,7 +80,7 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan/start">["
   const usable = venues.filter(forecastable);
   const venueId = one(p.venue) ?? home ?? undefined;
   const venue = usable.find((v) => v.id === venueId);
-  const hours = Number(one(p.hours) ?? 2) || 2;
+  const hours = Number(one(p.hours) ?? 4) || 4;
   const result = venue ? await forecastFor(venue, { date: one(p.date), time: one(p.time), hours }) : null;
   // With Today's Skiing Conditions saved, Today's button skips this screen
   // and opens the skis directly (PlanLink on Today); this screen is then

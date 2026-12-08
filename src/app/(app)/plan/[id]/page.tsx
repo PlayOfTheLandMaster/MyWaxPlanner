@@ -11,7 +11,7 @@ import { MODE_LABELS } from "@/lib/history/vocab";
 import { fold, foldHead } from "@/components/fold";
 import { buildRecommendation, draftConditions, loadConditions, loadSkis, type PlanChoice } from "@/lib/recommend/load";
 import { decodeDraft } from "@/lib/plan/draft";
-import { CATEGORY_TEXT, ROLE_TEXT, type Conditions, type Pick, type Recommendation } from "@/lib/recommend/engine";
+import { CATEGORY_TEXT, ROLE_TEXT, TEMP_CRITICAL, type Conditions, type Pick, type Recommendation } from "@/lib/recommend/engine";
 import { matchedOnText, shortfallText } from "@/lib/recommend/explain";
 import { conditionAdvice } from "@/lib/recommend/advice";
 import { lastChoice, type LastSession } from "@/lib/plan/last";
@@ -242,15 +242,25 @@ async function Step({
 
 const FIT_TEXT = { great: "Great fit", good: "Good fit", workable: "Workable" } as const;
 
-function PickLine({ pick, owned }: { pick: Pick; owned: boolean }) {
+/** A box wax on a layer chosen by temperature: Best match when it covers today (the whole day where known), else Close fit. */
+const covers = (pick: Pick) => pick.inRange === true && pick.coversDay !== false;
+
+function PickLine({ pick, owned, label }: { pick: Pick; owned: boolean; label?: "Best match" | "Close fit" | "Also fits" }) {
   const p = pick.product;
   return (
     <div className="flex flex-col gap-0.5">
       <p className="font-medium">
         {p.brand.name} {p.name}
-        <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${pick.fit === "great" ? "bg-accent text-on-accent" : "bg-tile"}`}>{FIT_TEXT[pick.fit]}</span>
+        {label ? (
+          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${label === "Best match" ? "bg-accent text-on-accent" : "bg-tile"}`}>{label}</span>
+        ) : (
+          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${pick.fit === "great" ? "bg-accent text-on-accent" : "bg-tile"}`}>{FIT_TEXT[pick.fit]}</span>
+        )}
         <FluoroBadge status={p.fluoro_status} />
       </p>
+      {/* The one line on where it falls short today (the enhancement batch, item 3). */}
+      {pick.offNote && <p className="text-sm">{pick.offNote[0].toUpperCase() + pick.offNote.slice(1)}.</p>}
+      {owned && p.discontinued && <p className="text-sm text-muted">Discontinued — use sparingly</p>}
       {pick.reasons.length > 0 && <p className="text-sm text-muted">{pick.reasons.join(" · ")}</p>}
       {/* The skier's own figure where the maker gives none (applySnowRanges), else the maker's. */}
       {isIroned(p.category, p.form) && p.iron_temp_c !== null && <p className="text-sm text-muted">Iron at {p.iron_temp_c} °C</p>}
@@ -315,7 +325,21 @@ function RecommendationView({
                   {l.pick ? (
                     <>
                       <p className="text-xs text-muted">From your box</p>
-                      <PickLine pick={l.pick} owned />
+                      {TEMP_CRITICAL.includes(l.role) ? (
+                        <PickLine pick={l.pick} owned label={(l.bestMatch ?? l.boxFits) ? "Best match" : "Close fit"} />
+                      ) : (
+                        <PickLine pick={l.pick} owned />
+                      )}
+                      {/* The next two from the box, for a layer chosen by temperature (saved plans from before have none). */}
+                      {(l.others ?? []).length > 0 && (
+                        <ul className="flex flex-col gap-2 border-t border-line pt-2">
+                          {(l.others ?? []).map((o) => (
+                            <li key={o.product.id}>
+                              <PickLine pick={o} owned label={covers(o) ? "Also fits" : "Close fit"} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </>
                   ) : shortfallText(l) ? null : (
                     <p className="text-sm">
