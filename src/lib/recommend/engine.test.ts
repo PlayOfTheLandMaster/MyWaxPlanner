@@ -164,6 +164,14 @@ test("Fluoro-free only keeps fluoro wax out of a recreational plan too", () => {
   assert.equal(strict.pick?.product.name, "FF Blue");
 });
 
+test("Fluoro-free only does not name the fluoro type as missing", () => {
+  const base = rules.find((r) => r.layer_role === "temperature" && r.product_category === "hydrocarbon" && r.mode !== "race")!;
+  const withFluoro = [...rules, { ...base, product_category: "fluorocarbon" }];
+  const gap = (ff: boolean) => recommend({ ...req({}), fluoroFreeOnly: ff }, withFluoro, [], [], [], allTools).gaps.find((g) => g.kind === "wax")!.text;
+  assert.match(gap(false), /fluoro wax/);
+  assert.doesNotMatch(gap(true), /fluoro wax/);
+});
+
 test("past ratings in similar snow move a wax up", () => {
   const a = wax("A", "hydrocarbon", -10, -2);
   const b = wax("B", "hydrocarbon", -10, -2);

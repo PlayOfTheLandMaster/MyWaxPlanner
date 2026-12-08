@@ -489,7 +489,11 @@ export function recommend(
     const covering = better.filter((m) => m.inRange === true);
     const market = (!boxFits && TEMP_CRITICAL.includes(role) && covering.length > 0 ? covering : better).slice(0, 3);
     const zone: "glide" | "grip" = GRIP_ROLES.includes(role) ? "grip" : "glide";
-    const categories = [...weights.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    // Fluoro-free only: the fluoro type cannot be picked, so it is not named as one to look for.
+    const categories = [...weights.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([k]) => k)
+      .filter((k) => !(req.fluoroFreeOnly && k === "fluorocarbon"));
     if (!pick) gaps.push({ kind: "wax", text: `${ROLE_TEXT[role] ?? role}: nothing suitable in your box (${categories.map((k) => CATEGORY_TEXT[k] ?? k).join(" or ")}).` });
     return { role, zone, categories, pick, boxFits, market, bestMatch, others, note: notes[0] ?? null };
   });
