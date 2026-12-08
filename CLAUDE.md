@@ -701,6 +701,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   grip waxes ("Temperature Low/High Transformed Snow (°C)" in the page's
   data); 14 were added as old printed ranges in the same migration. Its
   klisters give one range only.
+- **Rex's ranges are on its importer's site, not its US one**
+  (`20261259000000`): rexwax-usa.com prints none, www.rexwax.cz prints the
+  range in each product's name, and the US SKUs are Rex's article numbers
+  (115 is Blue), which is how they match. rexwax.com is not on the allowed
+  hosts. **Maplus added ranges to its pages after 6 December**: the GM Block,
+  GM Boost Solid, Speed and Xcelerate Pro lines printed none when the
+  catalogue was built and do now. Its shop handles do not follow the names
+  (Xcelerate Pro 1 is `/products/xcelerate-pro-3`): match a page by its title.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo
