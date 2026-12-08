@@ -2,8 +2,8 @@
 
 import { useActionState, useRef, useState, useTransition } from "react";
 import { clearSnowCheck, saveSnowCheck, type SnowCheckState } from "@/app/(app)/snow-actions";
-import { SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
-import { HUMIDITY_BANDS, SNOW_TYPES, type HumidityBand, type SnowType } from "@/lib/catalogue/vocab";
+import { SnowTypeField } from "./snow-type-field";
+import { HUMIDITY_BANDS, type HumidityBand, type SnowType } from "@/lib/catalogue/vocab";
 import { TRACKS, TRACK_LABELS, type Track } from "@/lib/history/vocab";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -134,16 +134,7 @@ export function SnowFields({
           </label>
         ))}
       </fieldset>
-      <label className={label}>
-        Snow type
-        <select name="snow_type" defaultValue={initial.snow_type} className={field}>
-          {SNOW_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {SNOW_TYPE_LABELS[t]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SnowTypeField defaultValue={initial.snow_type} labelClass={label} fieldClass={field} />
       <label className={label}>
         Track
         <select name="track" defaultValue={initial.track ?? ""} className={field}>

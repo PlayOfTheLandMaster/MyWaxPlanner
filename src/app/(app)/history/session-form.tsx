@@ -1,6 +1,7 @@
 "use client";
 
 import { AddLayerWax } from "./add-layer-wax";
+import { SnowTypeField } from "@/components/snow-type-field";
 import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
 import { ironForWax } from "@/lib/history/iron";
@@ -10,8 +11,8 @@ import { BackLink } from "@/components/nav-trail";
 import { useIsClient } from "@/components/use-is-client";
 import type { SessionFormState } from "./actions";
 import type { FormOptions, WaxOption } from "@/lib/history/load";
-import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
-import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
+import { HUMIDITY_LABELS, LAYER_ROLE_LABELS } from "@/lib/catalogue/labels";
+import { HUMIDITY_BANDS, type SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUES, TECHNIQUE_LABELS, type Technique } from "@/lib/skis/input";
 import {
   KICK_FEELS,
@@ -651,17 +652,7 @@ function SessionFormInner({
             ))}
           </div>
         </fieldset>
-        <label className={label}>
-          Snow type
-          <select name="snow_type" defaultValue={s(a.snow_type)} className={field}>
-            <option value="">Not set</option>
-            {SNOW_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {SNOW_TYPE_LABELS[t]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SnowTypeField defaultValue={s(a.snow_type) as SnowType | ""} allowBlank labelClass={label} fieldClass={field} />
         <div className="grid grid-cols-2 gap-3">
           <label className={label}>
             Sky

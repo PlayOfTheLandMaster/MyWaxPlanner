@@ -83,6 +83,23 @@ export const SNOW_TYPE_LABELS: Record<SnowType, string> = {
   man_made: "Man-made",
 };
 
+/**
+ * One line on what each snow type looks and feels like, so every skier picks
+ * the same one for the same snow (the owner's request, 8 December). Shown
+ * under the Snow type pull-down and in Learn → Glossary as "Snow type: …".
+ * Plain words, no maker names; a test checks there is one for every type.
+ */
+export const SNOW_TYPE_HELP: Record<SnowType, string> = {
+  falling: "Snow falling now, or fallen since the track was set: sharp, fresh crystals that wear a soft wax quickly.",
+  fresh_set: "New snow from the last day or two, groomed and settled. The crystals are still sharp but the track is firm.",
+  fine_grained: "Older snow, packed into small, fine grains, that has not thawed and refrozen. Typical mid-winter grooming.",
+  transformed: "Old snow that has thawed and refrozen: coarse, round grains, often crusty or sugary in the morning.",
+  icy: "Hard, polished or frozen track. A pole tip skids rather than sinks in.",
+  wet: "Snow with water in it, or spring corn: soft, heavy or slushy, and it packs into a wet ball.",
+  dirty: "Snow with dirt, pollen, needles or soot in it, usually late in the season. It dulls glide fast.",
+  man_made: "Machine-made snow: small, hard, icy grains that are abrasive and wear wax fast.",
+};
+
 export const HUMIDITY_LABELS: Record<HumidityBand, string> = {
   dry: "Dry",
   mid: "Mid",

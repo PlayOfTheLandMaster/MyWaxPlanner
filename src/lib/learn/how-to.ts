@@ -26,7 +26,7 @@ export const GUIDE: GuideSection[] = [
     steps: [
       "The air temperature is the big number. The coloured band under it runs green, blue, violet, yellow, red, coldest to warmest, as wax tins are coloured, and the marker shows where today falls. Tap the temperature for the full forecast.",
       "Check Location, at the top of the same panel. Change it if you're skiing somewhere else today; tomorrow starts at home again.",
-      "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Starting a wax session and recording a wax job both need this first; until then their buttons are greyed. Keep the estimated temperature if you can't measure it; type your reading if you can, and waxes with a snow range are matched on snow. Clear today's conditions goes back to the forecast's estimate.",
+      "Open Today's Skiing Conditions, check the snow (temperature, snowball test, type, track) and save. Starting a wax session and recording a wax job both need this first; until then their buttons are greyed. Keep the estimated temperature if you can't measure it; type your reading if you can, and waxes with a snow range are matched on snow. Not sure which snow type? The line under the pull-down describes the one picked, and Learn → Glossary lists all eight. Clear today's conditions goes back to the forecast's estimate.",
       "Sessions under way, and skied ones waiting for a rating, are on the Sessions tab. Tap one to open it.",
     ],
   },

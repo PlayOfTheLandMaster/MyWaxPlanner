@@ -16,3 +16,13 @@ test("the glossary is A to Z, each term once, with every How? explanation in it"
   assert.equal(names[names.indexOf("Klister") + 1], "Klister: how to apply");
   assert.ok(terms.every((t) => t.text.length > 20 && !/[<>]/.test(t.text)));
 });
+
+test("every snow type has its explanation, in the glossary too", async () => {
+  const { SNOW_TYPES } = await import("@/lib/catalogue/vocab");
+  const { SNOW_TYPE_HELP } = await import("@/lib/catalogue/labels");
+  const texts = new Set(glossary().map((t) => t.text));
+  for (const t of SNOW_TYPES) {
+    assert.ok(SNOW_TYPE_HELP[t]?.length > 20, `no explanation for ${t}`);
+    assert.ok(texts.has(SNOW_TYPE_HELP[t]), `${t} missing from the glossary`);
+  }
+});

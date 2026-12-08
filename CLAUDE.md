@@ -666,6 +666,29 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   The brand stays 'air'; a glide wax's range goes in `temp_*` (its snow
   range) with `published_temp_*` empty, and a grip wax's in `published_temp_*`.
   Do the same for any later brand that labels a range as snow.
+- **Snow types are the eight in `SNOW_TYPES`, fixed in code and in the
+  database's check (`is_snow_type`), never a table** (the owner asked for a
+  reference list on 8 December; this is it). Waxes, rules, Today's check and
+  History's filter all use them, so a type added in one place would match
+  nothing in the others. What each looks like is `SNOW_TYPE_HELP`, shown
+  under every Snow type pull-down (`SnowTypeField`) and in the glossary.
+  **Tagging a maker's wax, map its words onto the eight** and say so in the
+  migration comment: "new", "falling" → falling, fresh_set; "fine", "old
+  winter snow" → fine_grained; "old", "coarse", "granular", "transformed",
+  "refrozen" → transformed; "icy", "hard", "glazed" → icy; "wet", "moist",
+  "slush", "corn" → wet; "dirty", "pollen" → dirty; "artificial",
+  "machine-made", "man-made" → man_made; "abrasive" alone → man_made only
+  when the maker names artificial snow. "All snow types" is an empty list,
+  which the engine reads as any snow. Words that describe temperature
+  ("cold snow", "mild conditions") are not a snow type.
+- **A chatbot's wax list is a to-do, never a source** (the owner tested
+  ChatGPT on 8 December): its figures matched the catalogue where the
+  catalogue had them, and it mixed air and snow ranges without saying which.
+  Check each figure on the maker's page before a migration. Rode's site
+  (rode.it, now on the allowed hosts) could not be read from here: its https
+  certificate is its web host's (`*.one.com`) and it redirects to plain
+  http, which the network refuses, so the RX22 to RX62 glide waxes still have
+  no range or iron temperature. A photo of the label would do.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in
   `catalogue-photos` as `<products.id>/<file>`; a skier's own photo
