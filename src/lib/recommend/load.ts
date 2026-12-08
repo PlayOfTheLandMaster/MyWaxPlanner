@@ -6,6 +6,7 @@ import { recommend, toolKey } from "./engine";
 import type { SkiCategory, Technique } from "@/lib/skis/input";
 import { loadSnowRanges } from "@/lib/wax-box/load";
 import { applySnowRanges } from "@/lib/wax-box/snow-range";
+import type { WaxBox } from "@/lib/wax-box/boxes";
 import { airHumidityBand, type DraftConditions } from "@/lib/plan/draft";
 import type { Sky, Track } from "@/lib/history/vocab";
 
@@ -114,6 +115,8 @@ export type PlanChoice = {
   mode: Mode;
   family: string;
   ski: PlanSki | null;
+  /** A named wax box to plan from (the enhancement batch, item 4); absent or null is All my waxes. */
+  box?: WaxBox | null;
 };
 
 /** Load the data and run the engine. Used both to show a plan and to save it, so a saved plan is the one shown. */
@@ -141,8 +144,9 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
   const failed = rules.error ?? box.error ?? catalogue.error ?? tools.error ?? history.error;
   if (failed) throw new Error(`Could not read the data for a plan: ${failed.message}`);
 
+  // A named box narrows the skier's own waxes; the shared list is unchanged, so what to buy still shows.
   const boxCandidates: Candidate[] = applySnowRanges(
-    (box.data ?? []).map((r) => ({
+    (box.data ?? []).filter((r) => !choice.box || choice.box.items.includes(r.id as string)).map((r) => ({
       ...normalise(r.product as unknown as Record<string, unknown>),
       user_product_id: r.id as string,
       amount_left: r.amount_left as Candidate["amount_left"],
@@ -150,8 +154,10 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
     })),
     snowRanges,
   );
+  // Waxes the skier owns but left out of the picked box are not offered to buy.
+  const ownedProducts = new Set((box.data ?? []).map((r) => (r.product as unknown as { id: string }).id));
   const catalogueCandidates: Candidate[] = applySnowRanges(
-    (catalogue.data ?? []).map((p) => ({
+    (catalogue.data ?? []).filter((p) => !choice.box || !ownedProducts.has(p.id as string)).map((p) => ({
       ...normalise(p as unknown as Record<string, unknown>),
       user_product_id: null,
       amount_left: null,

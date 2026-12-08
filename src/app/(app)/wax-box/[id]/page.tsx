@@ -22,7 +22,9 @@ import { isAdmin } from "@/lib/learn/load";
 import { WaxPhoto } from "./wax-photo";
 import { CataloguePhoto } from "./catalogue-photo";
 import { rangeText } from "@/lib/wax-box/describe";
-import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, setAmount, setDiscontinued } from "../actions";
+import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, setAmount, setDiscontinued, toggleWaxBox } from "../actions";
+import { loadWaxBoxes } from "@/lib/wax-box/boxes";
+import { panel } from "@/components/fold";
 import { NotesForm } from "./notes-form";
 import { SnowRangeForm } from "./snow-range-form";
 import { IronTempForm } from "./iron-temp-form";
@@ -46,10 +48,11 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
   const supabase = await createClient();
   const [row, user] = await Promise.all([loadBoxRow(supabase, id), currentUser()]);
   if (!row || !user) notFound();
-  const [photoUrls, sharedUrls, admin] = await Promise.all([
+  const [photoUrls, sharedUrls, admin, boxes] = await Promise.all([
     waxPhotoUrls(supabase, [row.photo_path]),
     cataloguePhotoUrls(supabase, [row.product.photo_path]),
     isAdmin(supabase),
+    loadWaxBoxes(supabase),
   ]);
   const photoUrl = row.photo_path ? (photoUrls.get(row.photo_path) ?? null) : null;
   const sharedUrl = row.product.photo_path ? (sharedUrls.get(row.product.photo_path) ?? null) : null;
@@ -127,6 +130,41 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
           </span>
         </SubmitButton>
       </form>
+
+      {/* Named boxes (item 4): shown only once the skier has one. A tick puts the
+          wax in that box; the plan's Wax box pull-down then suggests from it. */}
+      {boxes.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2>In boxes</h2>
+          <ul className={panel}>
+            {boxes.map((b) => {
+              const isIn = b.items.includes(row.id);
+              return (
+                <li key={b.id}>
+                  <form action={toggleWaxBox.bind(null, row.id, b.id)}>
+                    <input type="hidden" name="in" value={isIn ? "0" : "1"} />
+                    <SubmitButton
+                      pendingNote="Saving…"
+                      aria-pressed={isIn}
+                      className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left active:bg-tile"
+                    >
+                      <span
+                        aria-hidden
+                        className={`flex size-5 shrink-0 items-center justify-center rounded border text-xs ${
+                          isIn ? "border-accent bg-accent text-on-accent" : "border-muted"
+                        }`}
+                      >
+                        {isIn ? "✓" : ""}
+                      </span>
+                      <span className="font-medium">{b.name}</span>
+                    </SubmitButton>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <dl className="divide-y divide-line rounded-xl border border-line bg-surface">
         {details

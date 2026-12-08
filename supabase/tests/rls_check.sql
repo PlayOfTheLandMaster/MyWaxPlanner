@@ -219,6 +219,12 @@ select pg_temp.expect_error(
 insert into public.device_forecasts (place, past_days, data) values ('50.36,-119.06,1600', 14, '{"hourly": {}}');
 select pg_temp.expect((select user_id from public.device_forecasts where place = '50.36,-119.06,1600')
   = '00000000-0000-0000-0000-00000000000a', 'A can keep a forecast their device fetched, and it is theirs');
+-- Named wax boxes (20261254000000).
+insert into public.wax_boxes (id, name) values ('00000000-0000-0000-0000-0000000000e1', 'Race box');
+insert into public.wax_box_items (box_id, user_product_id)
+  values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000a1');
+select pg_temp.expect((select count(*) from public.wax_box_items where box_id = '00000000-0000-0000-0000-0000000000e1') = 1,
+  'A can make a wax box and put their own wax in it');
 
 -- ---------------------------------------------------------------- user B
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
@@ -230,6 +236,16 @@ select pg_temp.expect((select count(*) from public.conditions) = 0, 'B cannot se
 select pg_temp.expect((select count(*) from public.user_products) = 0, 'B cannot see A''s wax box');
 select pg_temp.expect((select count(*) from public.user_tools) = 0, 'B cannot see A''s tools');
 select pg_temp.expect((select count(*) from public.user_snow_ranges) = 0, 'B cannot see A''s snow ranges');
+select pg_temp.expect((select count(*) from public.wax_boxes) = 0, 'B cannot see A''s wax boxes');
+select pg_temp.expect((select count(*) from public.wax_box_items) = 0, 'B cannot see what is in A''s wax boxes');
+insert into public.wax_boxes (id, name) values ('00000000-0000-0000-0000-0000000000e2', 'B box');
+select pg_temp.expect((select count(*) from public.wax_boxes) = 1, 'B can make a wax box of their own');
+select pg_temp.expect_error($$insert into public.wax_box_items (box_id, user_product_id)
+  values ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-0000000000a1')$$,
+  'B cannot put A''s wax in their own box');
+select pg_temp.expect_error($$insert into public.wax_box_items (box_id, user_product_id)
+  values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000a1')$$,
+  'B cannot add to A''s box');
 with t as (update public.user_snow_ranges set temp_min_c = -20 returning 1)
 select pg_temp.expect((select count(*) from t) = 0, 'B cannot change A''s snow range');
 select pg_temp.expect_error(
@@ -449,5 +465,9 @@ select pg_temp.expect_error($$select 1 from public.learn_notes limit 1$$,
   'a signed-out visitor cannot read waxing notes');
 select pg_temp.expect_error($$select 1 from public.device_forecasts limit 1$$,
   'a signed-out visitor cannot read device forecasts');
+select pg_temp.expect_error($$select 1 from public.wax_boxes limit 1$$,
+  'a signed-out visitor cannot read wax boxes');
+select pg_temp.expect_error($$select 1 from public.wax_box_items limit 1$$,
+  'a signed-out visitor cannot read what is in a wax box');
 
 rollback;

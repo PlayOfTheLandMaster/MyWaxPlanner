@@ -426,6 +426,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   replacement". It changes suggestions only as a tie-break (the owner's
   call, the enhancement batch's item 3): below a wax of the same score,
   labelled "Discontinued — use sparingly". Ask before going further.
+- **Named wax boxes are subsets of the wax box, never a second box**
+  (`wax_boxes`, `wax_box_items`, `20261254000000`, the enhancement batch's
+  item 4): an item points at a `user_products` row, so amount, notes, photo
+  and Discontinued stay on the one row. "All my waxes" is not a row: no box
+  picked means every wax. With a box picked, a wax owned but outside it is
+  not listed to buy (the skier has it, just not in that box).
 - **Best match means the whole session** (the enhancement batch, item 3):
   an air-rated wax is scored on the average, the low and the high of the
   session's air (`air_temp_min_c`/`air_temp_max_c`, the forecast window; four

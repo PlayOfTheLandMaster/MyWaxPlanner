@@ -14,6 +14,9 @@ import { shoppingList } from "@/lib/wax-box/shopping";
 import { BoxFold } from "./box-fold";
 import { FluoroBadge } from "@/components/fluoro-badge";
 import { ShopRow } from "./shop-row";
+import { NamedBoxes } from "./named-boxes";
+import { loadWaxBoxes } from "@/lib/wax-box/boxes";
+import { createWaxBox, deleteWaxBox, renameWaxBox } from "./actions";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
@@ -46,7 +49,7 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const raw = (await searchParams).added;
   const added = new Set(Array.isArray(raw) ? raw : raw ? [raw] : []);
   const supabase = await createClient();
-  const rows = await loadBox(supabase);
+  const [rows, boxes] = await Promise.all([loadBox(supabase), loadWaxBoxes(supabase)]);
   // The skier's own photo of each wax, else the shared list's picture for everyone.
   const [photos, shared] = await Promise.all([
     waxPhotoUrls(supabase, rows.map((r) => r.photo_path), THUMB),
@@ -97,6 +100,24 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
           </section>
         );
       })}
+
+      <section>
+        <BoxFold
+          forceOpen={false}
+          heading={
+            <h2>
+              My wax boxes <span className="font-normal text-muted">({boxes.length})</span>
+            </h2>
+          }
+        >
+          <NamedBoxes
+            boxes={boxes.map((b) => ({ id: b.id, name: b.name, count: b.items.filter((i) => rows.some((r) => r.id === i)).length }))}
+            create={createWaxBox}
+            rename={Object.fromEntries(boxes.map((b) => [b.id, renameWaxBox.bind(null, b.id)]))}
+            remove={Object.fromEntries(boxes.map((b) => [b.id, deleteWaxBox.bind(null, b.id)]))}
+          />
+        </BoxFold>
+      </section>
 
       <section>
         <BoxFold

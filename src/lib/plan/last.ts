@@ -12,6 +12,8 @@ export type LastSession = {
   technique: "classic" | "skate";
   mode: "recreational" | "race";
   family: string | null;
+  /** The named wax box the plan was made from (enhancement batch, item 4); null for All my waxes. */
+  box_id?: string | null;
 };
 
 export type LastChoice = {
@@ -26,6 +28,7 @@ export function lastChoice(
   owner: string,
   skis: { id: string; name: string; skier_id: string | null }[],
   families: [string, string][],
+  boxes: { id: string; name: string }[] = [],
 ): LastChoice | null {
   if (!last || owner === "other") return null;
   const ski = skis.find((k) => k.id === last.ski_id && (k.skier_id ?? "me") === owner) ?? null;
@@ -37,10 +40,14 @@ export function lastChoice(
   else params.push(["technique", last.technique]);
   params.push(["mode", last.mode]);
   if (family) params.push(["family", family[0]]);
+  // A box deleted since is left out: the plan then uses All my waxes.
+  const box = boxes.find((b) => b.id === last.box_id) ?? null;
+  if (box) params.push(["box", box.id]);
   const label = [
     ski ? ski.name : TECHNIQUE_LABELS[last.technique],
     MODE_LABELS[last.mode],
     family ? `glide wax: ${family[1].toLowerCase()}` : null,
+    box ? box.name : null,
   ]
     .filter(Boolean)
     .join(" · ");
