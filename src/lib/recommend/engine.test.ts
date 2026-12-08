@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layersFor, offText, recommend, scoreProduct, temperatureBasis, temperatureFit, toolKey, type Candidate, type Request, type Rule } from "./engine";
+import { layersFor, offText, recommend, scoreProduct, temperatureBasis, temperatureFit, toolKey, trackBoost, type Candidate, type Request, type Rule } from "./engine";
 import { howTo } from "./how";
 
 // The rules exactly as the migration seeds them, so the tests check the real defaults.
@@ -499,4 +499,22 @@ test("offText says which way a range misses", () => {
   assert.equal(offText({ temp_min_c: -6, temp_max_c: 0 }, -7, "today's low"), "a bit warm for today's low of −7 °C");
   assert.equal(offText({ temp_min_c: -15, temp_max_c: -5 }, -2, "today's high"), "too cold for today's high of −2 °C");
   assert.equal(offText({ temp_min_c: -15, temp_max_c: -5 }, -8, "today"), null);
+});
+
+test("in or out of the track: the technique says where today's skiing is", () => {
+  const w = wax("Blue", "hydrocarbon", -10, -2);
+  const out = [{ snow_temp_c: -5, product_ids: [w.id], glide_rating: null, grip_rating: null, glide_track: "out_of_track" as const }];
+  const skate = trackBoost(w, "glide", "skate", -5, out);
+  assert.ok(skate.boost > 0);
+  assert.match(skate.reason!, /glided better out of the track \(last time\)/);
+  assert.ok(trackBoost(w, "glide", "classic", -5, out).boost < 0);
+  // Grip counts on classic only, and nothing is said with no answers or a tie.
+  const grip = [{ snow_temp_c: -5, product_ids: [w.id], glide_rating: null, grip_rating: null, grip_track: "out_of_track" as const }];
+  assert.ok(trackBoost(w, "grip", "classic", -5, grip).boost < 0);
+  assert.equal(trackBoost(w, "grip", "skate", -5, grip).boost, 0);
+  assert.deepEqual(trackBoost(w, "glide", "skate", -5, []), { boost: 0, reason: null });
+  const tie = [...out, { ...out[0], glide_track: "in_track" as const }];
+  assert.equal(trackBoost(w, "glide", "skate", -5, tie).boost, 0);
+  // Snow more than 3 °C away does not count.
+  assert.equal(trackBoost(w, "glide", "skate", 0, out).boost, 0);
 });

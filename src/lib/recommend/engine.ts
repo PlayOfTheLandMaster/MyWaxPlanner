@@ -76,6 +76,9 @@ export type HistoryRow = {
   durability_rating?: number | null;
   /** Classic only: how the kick felt. */
   kick_feel?: "slipping" | "good" | "icing" | null;
+  /** Where the glide, and on classic the grip, worked better: in the track or out of it (the rating card). */
+  glide_track?: "in_track" | "out_of_track" | null;
+  grip_track?: "in_track" | "out_of_track" | null;
 };
 
 export type Ski = { name: string; grind: string | null; grip_zone_cm: number | null } | null;
@@ -298,6 +301,41 @@ export function durabilityBoost(p: Candidate, t: number | null, history: History
 }
 
 /**
+ * In the track or out of it (the owner's choice A, 8 December 2026). The
+ * planner does not ask where the skier will ski, so the technique stands in:
+ * classic is skied in the track, skate in the skating lane (out of it). A wax
+ * whose glide, or on classic whose grip, worked better where today's skiing
+ * is gets a small lift, and one that worked better elsewhere a small drop:
+ * at most 0.05, half of Lasted, as the place is guessed, not asked.
+ */
+export function trackBoost(
+  p: Candidate,
+  zone: "glide" | "grip",
+  technique: Request["technique"],
+  t: number | null,
+  history: HistoryRow[],
+): { boost: number; reason: string | null } {
+  if (t === null) return { boost: 0, reason: null };
+  if (zone === "grip" && technique !== "classic") return { boost: 0, reason: null };
+  const want = technique === "classic" ? "in_track" : "out_of_track";
+  const said = similar(p, t, history)
+    .map((h) => (zone === "glide" ? h.glide_track : h.grip_track) ?? null)
+    .filter((w): w is "in_track" | "out_of_track" => w !== null);
+  if (!said.length) return { boost: 0, reason: null };
+  const n = said.length;
+  const here = said.filter((w) => w === want).length;
+  const net = here - (n - here);
+  if (net === 0) return { boost: 0, reason: null };
+  const better = net > 0 ? want : want === "in_track" ? "out_of_track" : "in_track";
+  const k = net > 0 ? here : n - here;
+  const verb = zone === "glide" ? "glided" : "gripped";
+  return {
+    boost: (0.05 * net) / n,
+    reason: `${verb} better ${better === "in_track" ? "in the track" : "out of the track"} (${n === 1 ? "last time" : `${k} of ${n} times`})`,
+  };
+}
+
+/**
  * How the kick felt in similar snow with this grip wax on (the workflow
  * review, item 18): a wax that slipped or iced there is marked down, one
  * that held well is lifted, by the share of sessions each way. Kick and
@@ -420,6 +458,9 @@ export function scoreProduct(
   const d = durabilityBoost(p, c.snow_temp_c, history);
   score += d.boost;
   if (d.reason) reasons.push(d.reason);
+  const tr = trackBoost(p, zone, req.technique, c.snow_temp_c, history);
+  score += tr.boost;
+  if (tr.reason) reasons.push(tr.reason);
   if (req.technique === "classic" && (role === "kick" || role === "cover")) {
     const k = kickBoost(p, c.snow_temp_c, history);
     score += k.boost;
