@@ -166,6 +166,10 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   Chromium (`page.pdf`). A new edition gets a new filename (`public/` is not
   fingerprinted) and the links on Account change with it. Rewrite the
   security summary after a later audit; it states what was true on its date.
+  The 8 December edition (`security-summary-2026-12-08.pdf`) re-checked the
+  schema after wax boxes and the settings; it is printed by Chromium's
+  `page.pdf({ preferCSSPageSize: true, printBackground: true })`, and a
+  table that crosses a page keeps its heading row in `<thead>`.
 - **The live password policy was not checked by the audit** (no tool here
   reads it). `supabase/config.toml` says 6 characters, but that is the local
   template, not the live project. The owner was given the steps
@@ -364,7 +368,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   skis already waxed", then "Record on skis already waxed")
   to `/carry`, which lists the pairs waxed in the last 10 days of the
   skier picked on Today only (the owner's call; it once listed every
-  skier's, grouped; that skier's photo and name sit once at the top, and
+  skier's, grouped; the skier photos at the top are Today's own picker,
+  `SkierPicker`, so a pick there changes Today's too and a squad of 15
+  is four recent picks and a search: with the owner picked, Anna's skis
+  were missing and the only way to her was a link back to Today; and
   the skied pairs' heading is **Waxed and already skied on**, the owner's
   words, not the name), to pick the pair (`carryGroups`; a pair with a session today in any state is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
@@ -912,9 +919,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 
 ## The weekly Android check
 
-`scripts/android-check.mjs` signs the test account in on an emulated Pixel 7
-at the live site and opens every main screen (sideways scroll, tap targets
-under 44 px, headings, server and script errors). A scheduled task ("Weekly
+`scripts/android-check.mjs` signs the test account in on an emulated Pixel 7,
+then again in an iPad-sized Chrome window (8 December: the owner's device;
+Chromium's engine, not Apple's, so it catches layout and not WebKit quirks),
+at the live site, and opens every main screen (sideways scroll, tap targets
+under 44 px, headings, server and script errors). It also walks the planner
+to a plan (Apply, the skis screen, Skate, RECOMMEND), which saves nothing;
+the test account has no waxes, so a wax's own page is not reached. A scheduled task ("Weekly
 Android check" in claude.ai's Scheduled list) runs it every Monday evening and
 pushes a summary to the owner. Its schedule reads 18:41 America/Vancouver, yet
 the server lists the next run at 17:41 PST: read `next_run_at` (get_trigger)
@@ -935,6 +946,8 @@ each time, so a change to it takes effect once merged.
   Supabase confirmation nobody is there to give, which is why the account is
   reused rather than made and deleted each week.
 - The check reads only. Add a screen to `SCREENS` when one is added to the app.
+  Its last line, "All N screens fine (Pixel 7 and iPad).", counts both
+  devices: 21 screens each on 8 December.
 
 ## iPad and Chrome on iOS (WebKit)
 

@@ -76,7 +76,7 @@ export const GUIDE: GuideSection[] = [
       "If you changed a wax, tap I changed something and pick what went on instead.",
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History. Another pair waiting? Tap Rate the next one there to go straight to it.",
-      "Skiing on the same wax another day, without re-waxing? On Today, tap Record on skis previously waxed and pick the pair: the pairs waxed in the last 10 days for the skier picked on Today are listed (save Today's Skiing Conditions first). Picked the wrong pair? Tap ← Back on its session, or Undo under Picked today on that list. Or tap Skied on this wax again, not re-waxed on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
+      "Skiing on the same wax another day, without re-waxing? On Today, tap Record on skis previously waxed and pick the pair: the pairs waxed in the last 10 days for the skier picked are listed (save Today's Skiing Conditions first). The skier photos at the top switch to another skier, as on Today. Picked the wrong pair? Tap ← Back on its session, or Undo under Picked today on that list. Or tap Skied on this wax again, not re-waxed on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
     ],
   },
   {
