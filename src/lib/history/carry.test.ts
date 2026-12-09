@@ -98,6 +98,19 @@ test("a later day is refused on a wax job the pair was re-waxed after, or with a
   assert.deepEqual(carryRefusal("dec4", rows[1].occurred_at, withToday, isToday), { reason: "today", sessionId: "d3" });
 });
 
+test("a day recorded afterwards ignores a re-wax after it", () => {
+  const rows = [
+    { id: "nov29", occurred_at: "2026-11-29T23:00:00Z", carried_from: null },
+    { id: "dec4", occurred_at: "2026-12-04T15:38:00Z", carried_from: null },
+  ];
+  const onDec2 = (iso: string) => iso.startsWith("2026-12-02");
+  // 2 December, before the 4 December re-wax: the 29 November wax was still on.
+  assert.equal(carryRefusal("nov29", rows[0].occurred_at, rows, onDec2, "2026-12-02T00:00:00Z"), null);
+  // 5 December, after it: refused.
+  const onDec5 = (iso: string) => iso.startsWith("2026-12-05");
+  assert.deepEqual(carryRefusal("nov29", rows[0].occurred_at, rows, onDec5, "2026-12-05T00:00:00Z"), { reason: "rewaxed" });
+});
+
 test("a wax that lasted poorly is re-waxed sooner", () => {
   const row: CarryRow = {
     id: "a", occurred_at: "2026-12-05T10:00:00Z", ski_id: "s", ski_name: "Speedmax", skier_id: null, skier_name: null,

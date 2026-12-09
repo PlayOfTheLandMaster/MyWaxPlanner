@@ -5,6 +5,9 @@ import { loadSnowCheck } from "@/lib/snow/load";
 import { recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { skiOnItToday } from "@/app/(app)/history/actions";
 import { LocalTime } from "@/components/local-time";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { dayIn } from "@/lib/venues/today";
+import { PAST_DAYS, pastDays } from "@/lib/history/past-day";
 
 /**
  * A wax job recorded as not skied yet (the owner's request): when it was
@@ -13,8 +16,11 @@ import { LocalTime } from "@/components/local-time";
  */
 export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; waxedAt: string }) {
   const supabase = await createClient();
-  const [today, snowCheck] = await Promise.all([loadTodayVenue(supabase), loadSnowCheck(supabase)]);
+  const [today, snowCheck, tz] = await Promise.all([loadTodayVenue(supabase), loadSnowCheck(supabase), readerTimeZone()]);
   const blocked = recordBlocker(today.id, snowCheck, today.day);
+  // Skied on another day (the owner's request, 9 December): only for skis waxed before today, within the window.
+  const waxedDay = dayIn(new Date(waxedAt), tz);
+  const days = pastDays(today.day).filter((d) => d >= waxedDay);
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4" aria-label="Not skied yet">
       <p>
@@ -49,6 +55,17 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
             Skied today
           </button>
         </form>
+      )}
+      {days.length > 0 && (
+        <Link
+          href={`/carry/day?pick=${sessionId}&first=1&day=${days[0]}`}
+          className="flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 font-semibold text-link active:bg-tile"
+        >
+          Skied on another day
+        </Link>
+      )}
+      {days.length > 0 && (
+        <p className="-mt-1 text-sm text-muted">Skied on it already and didn&apos;t record it? Pick the day, up to {PAST_DAYS} days back, and rate it.</p>
       )}
     </section>
   );

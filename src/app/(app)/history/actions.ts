@@ -21,6 +21,7 @@ import { dayIn } from "@/lib/venues/today";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { recordBlocker } from "@/lib/snow/check";
 import { afterRating, readRating } from "@/lib/history/rate";
+import { PARTS, PAST_DAYS, dayNumberOn, localToIso, readPart, readPastDay } from "@/lib/history/past-day";
 
 export type SessionFormState = { error?: string };
 
@@ -383,6 +384,123 @@ export async function skiOnItToday(sessionId: string, from: "carry" | "session" 
     .eq("id", sessionId);
   revalidatePath("/plan");
   redirect(`/session/${sessionId}${from === "carry" ? "?saved=picked" : ""}`);
+}
+
+export type PastDayState = { error?: string };
+
+/**
+ * "Skied on another day" (the owner's request, 9 December 2026): a day
+ * skied on waxed skis, recorded afterwards, up to PAST_DAYS back. The skier
+ * picks the pair on Record on skis previously waxed, then the day, morning or
+ * afternoon, where, and that day's snow. The weather is Open-Meteo's own
+ * record for that date, hour and venue, looked up now. Two kinds of pick:
+ * a later day on a rated wax job (as carryOver), or the first day of a wax
+ * job waxed for a future ski (`first`, as skiOnItToday). Skiing is over, so
+ * the session is marked done and opens on How did it go?. Today's location
+ * and Skiing Conditions are not needed: the conditions are that day's.
+ */
+export async function recordPastDay(_prev: PastDayState, form: FormData): Promise<PastDayState> {
+  const { supabase, userId } = await signedIn();
+  const [today, tz] = await Promise.all([loadTodayVenue(supabase), readerTimeZone()]);
+  const day = readPastDay(form.get("day"), today.day);
+  if (!day) return { error: `Pick a day in the last ${PAST_DAYS} days, before today.` };
+  const time = PARTS[readPart(form.get("part"))];
+  const venue = (await loadVenues(supabase, { includeHidden: true })).find((v) => v.id === String(form.get("venue_id") ?? ""));
+  if (!venue) return { error: "Pick where you skied." };
+  const read = readSnowForm(form, { day, venue_id: venue.id }, new Date());
+  if ("error" in read) return { error: read.error };
+  const pick = String(form.get("pick") ?? "");
+  const first = form.get("first") === "1";
+  const isOn = (iso: string) => dayIn(new Date(iso), tz) === day;
+  const dayStart = localToIso(day, "00:00", tz);
+  const busy = "That pair already has a session on that day. Find it on the Sessions tab, or in History once rated.";
+  const rewaxed = "Those skis were waxed again before that day, so this wax was no longer on them.";
+
+  // The pick, checked before anything is written.
+  type Pair = { id: string; occurred_at: string; carried_from: string | null; ski_id: string | null; skier_id: string | null };
+  let carrySource: Awaited<ReturnType<typeof loadCopy>>["source"] = null;
+  if (first) {
+    const { data: s } = await supabase.from("wax_sessions").select("id, awaiting_ski, waxed_at, ski_id, skier_id").eq("id", pick).maybeSingle();
+    if (!s || !s.awaiting_ski || !s.waxed_at) return { error: "That wax job is no longer waiting to be skied." };
+    if (dayIn(new Date(s.waxed_at as string), tz) > day) return { error: "Those skis were waxed after that day. Pick a later day." };
+    const pair: Pair = { id: s.id as string, occurred_at: s.waxed_at as string, carried_from: null, ski_id: s.ski_id as string | null, skier_id: s.skier_id as string | null };
+    const refusal = await loadCarryRefusal(supabase, pair, isOn, dayStart);
+    if (refusal?.reason === "today" && refusal.sessionId !== s.id) return { error: busy };
+    if (refusal?.reason === "rewaxed") return { error: rewaxed };
+  } else {
+    const { source } = await loadCopy(supabase, pick);
+    if (!source || source.status !== "completed") return { error: "That wax job could not be found, or is not rated yet." };
+    if (dayIn(new Date(source.occurred_at as string), tz) >= day) return { error: "That wax job is from that day or later. Pick a later day." };
+    const pair: Pair = {
+      id: pick,
+      occurred_at: source.occurred_at as string,
+      carried_from: source.carried_from,
+      ski_id: source.ski_id,
+      skier_id: source.skier_id,
+    };
+    const refusal = await loadCarryRefusal(supabase, pair, isOn, dayStart);
+    if (refusal?.reason === "today") return { error: busy };
+    if (refusal) return { error: rewaxed };
+    carrySource = source;
+  }
+
+  // That day's weather, at the venue's own morning or afternoon hour.
+  const r = forecastable(venue) ? await forecastFor(venue, { date: day, time, hours: 2 }) : null;
+  const w = r?.window;
+  // With no weather (no position, or the service down) the reader's clock stands in for the venue's.
+  const occurred = w ? w.startIso : localToIso(day, time, tz);
+  const c = read.check;
+  const { data: row, error: condError } = await supabase
+    .from("conditions")
+    .insert(
+      w
+        ? { ...draftFromWindow(w, c), observed_at: occurred, user_id: userId, source: "forecast" }
+        : {
+            venue_id: venue.id,
+            observed_at: occurred,
+            user_id: userId,
+            source: "observed",
+            snow_temp_c: c.snow_temp_c,
+            snow_temp_estimated: !c.measured,
+            snow_humidity_band: c.snow_humidity_band,
+            snow_type: c.snow_type,
+            track: c.track,
+          },
+    )
+    .select("id")
+    .single();
+  if (condError || !row) return { error: `Could not save that day's conditions: ${condError?.message ?? "no reply"}` };
+  const now = new Date().toISOString();
+
+  if (first) {
+    const { error } = await supabase
+      .from("wax_sessions")
+      .update({ occurred_at: occurred, venue_id: venue.id, forecast_conditions_id: row.id as string, awaiting_ski: false, done_at: now })
+      .eq("id", pick)
+      .select("id")
+      .single();
+    if (error) return { error: `Could not save the day: ${error.message}` };
+    revalidatePath("/plan");
+    redirect(`/session/${pick}`);
+  }
+
+  const src = carrySource as NonNullable<typeof carrySource>;
+  const root = rootOf(src);
+  const { data: days } = await supabase.from("wax_sessions").select("occurred_at").eq("carried_from", root);
+  const n = dayNumberOn(((days ?? []) as { occurred_at: string }[]).map((d) => dayIn(new Date(d.occurred_at), tz)), day);
+  const p = carryPayload(src, venue.id, new Date(occurred));
+  p.session.forecast_conditions_id = row.id as string;
+  const { data: id, error } = await supabase.rpc("save_wax_session", { p_id: null, p_session: p.session, p_actual: null, p_layers: p.layers });
+  if (error || !id) return { error: `Could not save the day: ${error?.message ?? "no reply"}` };
+  // The wax was on the skis already; skiing is over, so it waits only for a rating.
+  // The database numbers the days in date order (renumber_carry_days).
+  await supabase
+    .from("wax_sessions")
+    .update({ waxed_at: occurred, done_at: now, carried_from: root, carry_day: n, ...(src.ski_id ? {} : { skier_id: src.skier_id }) })
+    .eq("id", id as string);
+  revalidatePath("/plan");
+  revalidatePath("/history");
+  redirect(`/session/${id as string}`);
 }
 
 /**

@@ -28,7 +28,9 @@ export async function forecastFor(venue: VenueRow, req: WindowRequest): Promise<
   }
   const at = req.at ? Date.parse(req.at) : NaN;
   // A moment days back (a wax job recorded afterwards) needs more of the past.
-  const daysBack = Number.isNaN(at) ? 2 : (Date.now() - at) / 86_400_000 + 2;
+  // A date given without a moment (a day recorded afterwards, morning or afternoon) reaches back the same way.
+  const asked = !Number.isNaN(at) ? at : req.date && /^\d{4}-\d{2}-\d{2}$/.test(req.date) ? Date.parse(`${req.date}T00:00:00Z`) : NaN;
+  const daysBack = Number.isNaN(asked) ? 2 : Math.max(2, (Date.now() - asked) / 86_400_000 + 2);
   try {
     const place = { ...venue, latitude: venue.latitude, longitude: venue.longitude };
     // A copy this account's device fetched (after the server was refused) comes first.

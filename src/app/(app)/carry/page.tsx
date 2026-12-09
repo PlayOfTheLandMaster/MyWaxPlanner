@@ -14,6 +14,8 @@ import { LocalTime } from "@/components/local-time";
 import { SkierPicker } from "@/components/skier-picker";
 import { carryOver, skiOnItToday, undoPick } from "../history/actions";
 import { stillOnSkis } from "@/lib/history/awaiting";
+import { addDays, dayLabel, pastDays, readPastDay, PAST_DAYS } from "@/lib/history/past-day";
+import { NavSelect } from "./nav-select";
 
 export const metadata: Metadata = { title: "Record on skis previously waxed · My Wax Planner" };
 
@@ -27,7 +29,7 @@ export const metadata: Metadata = { title: "Record on skis previously waxed · M
  * makes today's session on that wax, not re-waxed, with today's conditions,
  * to ski and rate (carryOver).
  */
-export default function CarryPage() {
+export default function CarryPage({ searchParams }: PageProps<"/carry">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
       <Link href="/" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline">
@@ -35,22 +37,48 @@ export default function CarryPage() {
       </Link>
       <div>
         <h1 className="text-2xl font-bold">Record on skis previously waxed</h1>
-        <p className="text-sm text-muted">
-          {/* The owner's wording. */}
-          Pick the pair you&apos;re skiing on today. The app applies today&apos;s conditions.
-        </p>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
-        <Pairs />
+        <Pairs searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Pairs() {
+async function Pairs({ searchParams }: { searchParams: PageProps<"/carry">["searchParams"] }) {
   const supabase = await createClient();
-  const [who, today, snowCheck, tz] = await Promise.all([loadSkierContext(), loadTodayVenue(supabase), loadSnowCheck(supabase), readerTimeZone()]);
-  const blocked = recordBlocker(today.id, snowCheck, today.day);
+  const [sp, who, today, snowCheck, tz] = await Promise.all([
+    searchParams,
+    loadSkierContext(),
+    loadTodayVenue(supabase),
+    loadSnowCheck(supabase),
+    readerTimeZone(),
+  ]);
+  // "Skied on another day" (the owner's request, 9 December): a day up to
+  // PAST_DAYS back, recorded afterwards. Null is today, as before. A past
+  // day needs none of Today's conditions: the next screen asks that day's.
+  const past = readPastDay(sp.day, today.day);
+  const onDay = past ?? today.day;
+  const isOn = (iso: string) => dayIn(new Date(iso), tz) === onDay;
+  const blocked = past ? null : recordBlocker(today.id, snowCheck, today.day);
+  const when = (
+    <div className="flex flex-col gap-1">
+      <NavSelect
+        label="When did you ski?"
+        name="day"
+        value={past ?? ""}
+        options={[{ value: "", label: "Today" }, ...pastDays(today.day).map((d) => ({ value: d, label: dayLabel(d) }))]}
+      />
+      <p className="text-sm text-muted">
+        {past
+          ? `Pick the pair you skied on ${dayLabel(past)}. Next you say morning or afternoon, where, and the snow that day; the app looks up that day's weather.`
+          : `Pick the pair you're skiing on today. The app applies today's conditions. Skied earlier and didn't record it? Pick the day, up to ${PAST_DAYS} days back.`}
+      </p>
+    </div>
+  );
+  // Where a past day's card leads: that day's conditions, then the rating.
+  const dayHref = (id: string, first: boolean) => `/carry/day?pick=${id}&day=${past}${first ? "&first=1" : ""}`;
+  const chip = past ? dayLabel(past) : "Today";
   // Only the skier picked on Today ("me" is the account holder's own skis, skier_id null).
   const skierId = who.current?.id ?? null;
   const whose = who.current ? who.current.name : null;
@@ -60,44 +88,49 @@ async function Pairs() {
     who.skiers.length > 0 ? (
       <SkierPicker skiers={who.skiers} current={who.key} me={who.me} mePhoto={who.mePhoto} returnTo="/carry" />
     ) : null;
-  // Ten days back from Today's date (the reader's), a day spare for time zones.
-  const since = new Date(Date.parse(`${today.day}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
+  // Ten days back from the day skied (the reader's), a day spare for time zones.
+  const since = new Date(Date.parse(`${onDay}T00:00:00Z`) - (CARRY_WINDOW_DAYS + 1) * 86_400_000).toISOString();
+  // Only what came before the day skied: the wax on the skis that day.
+  const upTo = `${addDays(onDay, 2)}T00:00:00Z`;
   const list = supabase
     .from("wax_session_list")
     .select("id, occurred_at, ski_id, ski_name, skier_id, skier_name, waxes, glide_rating, grip_rating, durability_rating, carried_from, carry_day");
   const { data, error } = await (skierId ? list.eq("skier_id", skierId) : list.is("skier_id", null))
     .eq("status", "completed")
     .gte("occurred_at", since)
+    .lt("occurred_at", upTo)
     .neq("waxes", "")
     .order("occurred_at", { ascending: false })
     .limit(200);
 
   if (error) return <p className="text-danger">Could not read your sessions: {error.message}</p>;
-  const rows = (data ?? []) as CarryRow[];
+  const rows = ((data ?? []) as CarryRow[]).filter((r) => !past || dayIn(new Date(r.occurred_at), tz) < past);
   const roots = [...new Set(rows.map(rootOf))];
   const daysOf = new Map<string, (number | null)[]>();
   if (roots.length) {
-    const { data: days, error: daysError } = await supabase.from("wax_sessions").select("carried_from, carry_day").in("carried_from", roots);
+    const { data: days, error: daysError } = await supabase.from("wax_sessions").select("carried_from, carry_day, occurred_at").in("carried_from", roots);
     if (daysError) throw new Error(`Could not read the later days: ${daysError.message}`);
-    for (const d of days ?? []) {
+    // For a past day, only the days before it count: it takes the next number, and the database renumbers those after.
+    for (const d of (days ?? []).filter((d) => !past || dayIn(new Date(d.occurred_at as string), tz) < past)) {
       const k = d.carried_from as string;
       daysOf.set(k, [...(daysOf.get(k) ?? []), d.carry_day as number | null]);
     }
   }
-  // Pairs with a session today in any state (an unrated day 3 included): not offered again.
+  // Pairs with a session that day in any state (an unrated day 3 included): not offered again.
   const { data: recent, error: recentError } = await supabase
     .from("wax_session_list")
     .select("occurred_at, ski_id, skier_id")
-    .gte("occurred_at", new Date(Date.parse(`${today.day}T00:00:00Z`) - 86_400_000).toISOString());
+    .gte("occurred_at", new Date(Date.parse(`${onDay}T00:00:00Z`) - 86_400_000).toISOString())
+    .lt("occurred_at", upTo);
   // Each of these reads decides what is offered: a failed one would quietly
   // drop a section and leave "No skis waxed lately", so it is said instead.
   if (recentError) throw new Error(`Could not read today's sessions: ${recentError.message}`);
   const busy = new Set(
     ((recent ?? []) as { occurred_at: string; ski_id: string | null; skier_id: string | null }[])
-      .filter((r) => dayIn(new Date(r.occurred_at), tz) === today.day)
+      .filter((r) => isOn(r.occurred_at))
       .map(pairKey),
   );
-  const groups = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me, busy);
+  const groups = carryGroups(rows, isOn, daysOf, who.me, busy);
 
   // Pairs waxed for a future ski and not skied yet (the owner looked for them
   // here): today is their first day, made by Skied today, not by a
@@ -106,7 +139,9 @@ async function Pairs() {
   const waitingQ = supabase.from("wax_sessions").select("id, ski_id, waxed_at").eq("awaiting_ski", true).eq("status", "planned");
   const { data: waiting, error: waitingError } = await (skierId ? waitingQ.eq("skier_id", skierId) : waitingQ.is("skier_id", null));
   if (waitingError) throw new Error(`Could not read the wax jobs waiting to be skied: ${waitingError.message}`);
-  let future: { id: string; ski_id: string | null; waxed_at: string | null }[] = (waiting ?? []) as typeof future;
+  let future: { id: string; ski_id: string | null; waxed_at: string | null }[] = ((waiting ?? []) as { id: string; ski_id: string | null; waxed_at: string | null }[])
+    // For a past day, only skis waxed by then.
+    .filter((f) => !past || (f.waxed_at !== null && dayIn(new Date(f.waxed_at), tz) <= past));
   const futurePairs = [...new Set(future.map((f) => f.ski_id).filter((x): x is string => !!x))];
   if (futurePairs.length) {
     const { data: waxings, error: waxingsError } = await supabase.from("wax_sessions").select("id, ski_id, waxed_at").in("ski_id", futurePairs).not("waxed_at", "is", null);
@@ -150,19 +185,21 @@ async function Pairs() {
       occurred_at: string;
       ski: { name: string } | null;
     }[]
-  ).filter((r) => dayIn(new Date(r.occurred_at), tz) === today.day && undoable(r));
+  ).filter((r) => !past && dayIn(new Date(r.occurred_at), tz) === today.day && undoable(r));
 
   if (shownGroups.length === 0 && firstDays.length === 0 && started.length === 0) {
     // Pairs waxed lately that are left out only because they already have a
     // session today: say where they went, not "no skis" (the owner thought
     // they had been deleted).
-    const skiedToday = carryGroups(rows, (iso) => dayIn(new Date(iso), tz) === today.day, daysOf, who.me).length > 0;
+    const skiedToday = carryGroups(rows, isOn, daysOf, who.me).length > 0;
     if (skiedToday) {
       return (
         <div className="flex flex-col gap-5">
           {picker}
+          {when}
           <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-            Every pair {whose ? `of ${whose}'s` : "of yours"} waxed in the last {CARRY_WINDOW_DAYS} days already has a session today. They&apos;re on the{" "}
+            Every pair {whose ? `of ${whose}'s` : "of yours"} waxed in the {CARRY_WINDOW_DAYS} days before {past ? dayLabel(past) : "today"} already has a session{" "}
+            {past ? "that day" : "today"}. They&apos;re on the{" "}
           <Link href="/plan" className="text-link underline">
             Sessions
           </Link>{" "}
@@ -174,9 +211,11 @@ async function Pairs() {
     return (
       <div className="flex flex-col gap-5">
         {picker}
+        {when}
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-          {whose ? `None of ${whose}'s skis were` : "None of your skis were"} waxed in the last {CARRY_WINDOW_DAYS} days, apart from today&apos;s. A
-          wax job shows here from the day after it is rated.{picker ? " To see another skier's, pick them above." : ""}
+          {whose ? `None of ${whose}'s skis were` : "None of your skis were"} waxed in the {CARRY_WINDOW_DAYS} days before{" "}
+          {past ? dayLabel(past) : "today, apart from today's"}. A wax job shows here from the day after it is rated.
+          {picker ? " To see another skier's, pick them above." : ""}
         </p>
       </div>
     );
@@ -185,6 +224,7 @@ async function Pairs() {
     <div className="flex flex-col gap-5">
       {/* Whose skis these are: the skier picked on Today, the only one listed. */}
       {picker}
+      {when}
       {blocked && (
         <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-sm">
           {RECORD_BLOCKED[blocked]} Today&apos;s session needs today&apos;s conditions.{" "}
@@ -222,12 +262,12 @@ async function Pairs() {
           <ul className="flex flex-col gap-2">
             {firstDays.map((r) => (
               <li key={r.id}>
-                <PairCard blocked={blocked} action={skiOnItToday.bind(null, r.id, "carry")}>
+                <PairCard blocked={blocked} href={past ? dayHref(r.id, true) : undefined} action={skiOnItToday.bind(null, r.id, "carry")}>
                   <span className="flex w-full items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate font-medium">
                       {r.ski_name ?? "Skis not chosen"}
                     </span>
-                    <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day 1</span>
+                    <span className="shrink-0 rounded-full bg-tile px-2 text-xs">{chip}: day 1</span>
                   </span>
                   {r.waxes && <span className="text-sm">{r.waxes}</span>}
                   {r.waxed_at && (
@@ -249,10 +289,12 @@ async function Pairs() {
           <ul className="flex flex-col gap-2">
             {g.pairs.map((p) => (
               <li key={p.row.id}>
-                <PairCard blocked={blocked} action={carryOver.bind(null, p.row.id, "carry")}>
+                <PairCard blocked={blocked} href={past ? dayHref(p.row.id, false) : undefined} action={carryOver.bind(null, p.row.id, "carry")}>
                   <span className="flex w-full items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate font-medium">{p.row.ski_name ?? "Skis not chosen"}</span>
-                    <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day {p.nextDay}</span>
+                    <span className="shrink-0 rounded-full bg-tile px-2 text-xs">
+                      {chip}: day {p.nextDay}
+                    </span>
                   </span>
                   <span className="text-sm">{p.row.waxes}</span>
                   <span className="text-sm text-muted">
@@ -281,13 +323,23 @@ async function Pairs() {
  */
 function PairCard({
   blocked,
+  href,
   action,
   children,
 }: {
   blocked: keyof typeof RECORD_BLOCKED | null;
+  /** A past day: the card opens that day's conditions instead of saving at once. */
+  href?: string;
   action: (formData: FormData) => void | Promise<void>;
   children: ReactNode;
 }) {
+  if (href) {
+    return (
+      <Link href={href} className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-line bg-surface p-3 text-left active:bg-tile">
+        {children}
+      </Link>
+    );
+  }
   if (blocked) {
     return (
       <Link href="/" className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-accent bg-tile p-3 text-left active:opacity-70">

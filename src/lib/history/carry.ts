@@ -118,17 +118,21 @@ export type CarryRefusal = { reason: "rewaxed" } | { reason: "today"; sessionId:
  * Refused when the pair was waxed afresh after it (that wax is no longer on
  * the skis: the owner made a "Day 2" of a 29 November wax on skis re-waxed on
  * 4 December), or when the pair already has a session today (returned, to
- * open instead). Null means allowed.
+ * open instead). Null means allowed. For a day recorded afterwards, `isToday`
+ * means that day and `until` is its start: a re-wax after it does not count,
+ * as the old wax was still on the skis that day.
  */
 export function carryRefusal(
   rootId: string,
   rootAt: string,
   pairRows: { id: string; occurred_at: string; carried_from: string | null }[],
   isToday: (iso: string) => boolean,
+  until?: string,
 ): CarryRefusal | null {
   const today = pairRows.find((r) => isToday(r.occurred_at));
   if (today) return { reason: "today", sessionId: today.id };
-  if (pairRows.some((r) => r.id !== rootId && r.carried_from === null && r.occurred_at > rootAt)) return { reason: "rewaxed" };
+  const before = (iso: string) => until === undefined || Date.parse(iso) < Date.parse(until);
+  if (pairRows.some((r) => r.id !== rootId && r.carried_from === null && r.occurred_at > rootAt && before(r.occurred_at))) return { reason: "rewaxed" };
   return null;
 }
 
