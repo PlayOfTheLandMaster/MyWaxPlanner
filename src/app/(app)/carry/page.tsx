@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { SubmitButton } from "@/components/submit-button";
 import type { Metadata } from "next";
@@ -222,26 +222,20 @@ async function Pairs() {
           <ul className="flex flex-col gap-2">
             {firstDays.map((r) => (
               <li key={r.id}>
-                <form action={skiOnItToday.bind(null, r.id, "carry")}>
-                  <SubmitButton
-                    disabled={blocked !== null}
-                    pendingNote="Starting today's session…"
-                    className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-line bg-surface p-3 text-left active:bg-tile disabled:opacity-50 aria-busy:opacity-100"
-                  >
-                    <span className="flex w-full items-baseline justify-between gap-3">
-                      <span className="min-w-0 truncate font-medium">
-                        {r.ski_name ?? "Skis not chosen"}
-                      </span>
-                      <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day 1</span>
+                <PairCard blocked={blocked} action={skiOnItToday.bind(null, r.id, "carry")}>
+                  <span className="flex w-full items-baseline justify-between gap-3">
+                    <span className="min-w-0 truncate font-medium">
+                      {r.ski_name ?? "Skis not chosen"}
                     </span>
-                    {r.waxes && <span className="text-sm">{r.waxes}</span>}
-                    {r.waxed_at && (
-                      <span className="text-sm text-muted">
-                        Waxed <LocalTime iso={r.waxed_at} format="date" />, not skied on yet
-                      </span>
-                    )}
-                  </SubmitButton>
-                </form>
+                    <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day 1</span>
+                  </span>
+                  {r.waxes && <span className="text-sm">{r.waxes}</span>}
+                  {r.waxed_at && (
+                    <span className="text-sm text-muted">
+                      Waxed <LocalTime iso={r.waxed_at} format="date" />, not skied on yet
+                    </span>
+                  )}
+                </PairCard>
               </li>
             ))}
           </ul>
@@ -255,30 +249,61 @@ async function Pairs() {
           <ul className="flex flex-col gap-2">
             {g.pairs.map((p) => (
               <li key={p.row.id}>
-                <form action={carryOver.bind(null, p.row.id, "carry")}>
-                  <SubmitButton
-                    disabled={blocked !== null}
-                    pendingNote="Starting today's session…"
-                    className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-line bg-surface p-3 text-left active:bg-tile disabled:opacity-50 aria-busy:opacity-100"
-                  >
-                    <span className="flex w-full items-baseline justify-between gap-3">
-                      <span className="min-w-0 truncate font-medium">{p.row.ski_name ?? "Skis not chosen"}</span>
-                      <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day {p.nextDay}</span>
-                    </span>
-                    <span className="text-sm">{p.row.waxes}</span>
-                    <span className="text-sm text-muted">
-                      {p.row.carry_day ? `Last skied on it (day ${p.row.carry_day}) ` : "Waxed "}
-                      <LocalTime iso={p.row.occurred_at} format="date" />
-                      {p.row.glide_rating ? ` · glide ${p.row.glide_rating}/5` : ""}
-                    </span>
-                    {p.rewax && <span className="text-sm text-danger">Re-waxing is recommended: it is past day 5, or the last rating (glide, grip or Lasted) was low.</span>}
-                  </SubmitButton>
-                </form>
+                <PairCard blocked={blocked} action={carryOver.bind(null, p.row.id, "carry")}>
+                  <span className="flex w-full items-baseline justify-between gap-3">
+                    <span className="min-w-0 truncate font-medium">{p.row.ski_name ?? "Skis not chosen"}</span>
+                    <span className="shrink-0 rounded-full bg-tile px-2 text-xs">Today: day {p.nextDay}</span>
+                  </span>
+                  <span className="text-sm">{p.row.waxes}</span>
+                  <span className="text-sm text-muted">
+                    {p.row.carry_day ? `Last skied on it (day ${p.row.carry_day}) ` : "Waxed "}
+                    <LocalTime iso={p.row.occurred_at} format="date" />
+                    {p.row.glide_rating ? ` · glide ${p.row.glide_rating}/5` : ""}
+                  </span>
+                  {p.rewax && <span className="text-sm text-danger">Re-waxing is recommended: it is past day 5, or the last rating (glide, grip or Lasted) was low.</span>}
+                </PairCard>
               </li>
             ))}
           </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+/**
+ * One pair to pick. While today's location or Skiing Conditions are missing
+ * the card was a disabled button, and on the owner's iPhone a tap on it did
+ * nothing at all (9 December: the conditions were from two days before; the
+ * note saying so sat at the top of the page, out of sight). Now a waiting card
+ * says why on the card itself and takes the tap to Today, where the fix is,
+ * drawn like Today's own waiting buttons: tile, dark text, accent outline.
+ */
+function PairCard({
+  blocked,
+  action,
+  children,
+}: {
+  blocked: keyof typeof RECORD_BLOCKED | null;
+  action: (formData: FormData) => void | Promise<void>;
+  children: ReactNode;
+}) {
+  if (blocked) {
+    return (
+      <Link href="/" className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-accent bg-tile p-3 text-left active:opacity-70">
+        {children}
+        <span className="text-sm font-semibold">{RECORD_BLOCKED[blocked]} Tap to go to Today.</span>
+      </Link>
+    );
+  }
+  return (
+    <form action={action}>
+      <SubmitButton
+        pendingNote="Starting today's session…"
+        className="flex w-full flex-col items-start gap-0.5 rounded-xl border border-line bg-surface p-3 text-left active:bg-tile disabled:opacity-50 aria-busy:opacity-100"
+      >
+        {children}
+      </SubmitButton>
+    </form>
   );
 }
