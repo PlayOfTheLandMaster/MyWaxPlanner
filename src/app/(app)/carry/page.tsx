@@ -72,7 +72,8 @@ async function Pairs({ searchParams }: { searchParams: PageProps<"/carry">["sear
       <p className="text-sm text-muted">
         {past
           ? `Pick the pair you skied on ${dayLabel(past)}. Next you say morning or afternoon, where, and the snow that day; the app looks up that day's weather.`
-          : `Pick the pair you're skiing on today. The app applies today's conditions. Skied earlier and didn't record it? Pick the day, up to ${PAST_DAYS} days back.`}
+          : // The owner's wording (9 December).
+            `Pick the pair you used on the day you skied on them. The app applies the selected day's conditions. Pick the day, up to ${PAST_DAYS} days back.`}
       </p>
     </div>
   );
