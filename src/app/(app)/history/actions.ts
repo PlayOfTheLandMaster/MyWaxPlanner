@@ -106,6 +106,22 @@ export async function saveSession(
     revalidatePath("/plan");
     redirect("/plan?saved=later");
   }
+  // A day skied earlier, recorded afterwards (the owner's request, 9
+  // December 2026): waxed then, and skiing is over, so it opens on How did
+  // it go?. Only when the date saved really is before today; a past day
+  // changed back to today in the form is an ordinary record.
+  if (recorded && formData.get("past") === "1" && payload.session.status === "planned") {
+    const tz = await readerTimeZone();
+    const at = String(payload.session.occurred_at);
+    if (dayIn(new Date(at), tz) < dayIn(new Date(), tz)) {
+      await supabase
+        .from("wax_sessions")
+        .update({ waxed_at: at, done_at: new Date().toISOString() })
+        .eq("id", data as string);
+      revalidatePath("/plan");
+      redirect(`/session/${data as string}`);
+    }
+  }
   if (recorded && payload.session.status === "planned") {
     await supabase.from("wax_sessions").update({ waxed_at: new Date().toISOString() }).eq("id", data as string);
     revalidatePath("/plan");

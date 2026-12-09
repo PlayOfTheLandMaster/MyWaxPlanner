@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
@@ -17,6 +17,9 @@ import { loadSnowCheck } from "@/lib/snow/load";
 import { recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { forecastFor } from "@/lib/weather/window";
 import type { FormOptions } from "@/lib/history/load";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { dayLabel, localToIso, pastDays, PARTS, PART_LABELS, PAST_DAYS, readPart, readPastDay, type Part } from "@/lib/history/past-day";
+import { NavSelect } from "@/app/(app)/carry/nav-select";
 
 export const metadata: Metadata = { title: "Record a wax job · My Wax Planner" };
 
@@ -40,14 +43,20 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
   // Today's conditions, so none of Record's waiting applies.
   const later = record && sp.later === "1";
   const supabase = await createClient();
-  const [allOptions, source, who, venues, today, snowCheck] = await Promise.all([
+  const [allOptions, source, who, venues, today, snowCheck, tz] = await Promise.all([
     loadFormOptions(supabase),
     typeof from === "string" ? loadSession(supabase, from) : Promise.resolve(null),
     loadSkierContext(),
     record ? loadVenues(supabase) : Promise.resolve([]),
     record ? loadTodayVenue(supabase) : Promise.resolve(null),
     record ? loadSnowCheck(supabase) : Promise.resolve(null),
+    readerTimeZone(),
   ]);
+  // A wax job skied on an earlier day, recorded afterwards (the owner's
+  // request, 9 December 2026), up to PAST_DAYS back: that day's weather, no
+  // wait for Today's Skiing Conditions, and it opens on How did it go?.
+  const past = record && !later && today ? readPastDay(sp.day, today.day) : null;
+  const part = readPart(sp.part);
   const home = today?.id ?? null;
   // Only the skis of the person this session is for: the skier picked on
   // Today, or for "Repeat this prep" whoever the copied session was for.
@@ -131,7 +140,8 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
       </>
     );
 
-  const blocked = record ? recordBlocker(recordVenue?.id ?? null, snowCheck, today?.day ?? "") : null;
+  const blocked = record && !past ? recordBlocker(recordVenue?.id ?? null, snowCheck, today?.day ?? "") : null;
+  const when = record && today ? <WhenSkied today={today.day} past={past} part={part} /> : null;
   if (blocked)
     return (
       <>
@@ -139,6 +149,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
           <BackLink fallback="/" />
           <h1 className="text-2xl font-bold">Record a wax job</h1>
         </div>
+        {when}
         <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
           <p>{RECORD_BLOCKED[blocked]}</p>
           <p className="text-sm text-muted">Every wax job today uses Today&apos;s location and its skiing conditions, so they come first.</p>
@@ -167,6 +178,8 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         expert={isExpert(who.style)}
         owner={owner}
         ownerName={ownerName}
+        when={when}
+        past={past ? { day: past, part, tz } : null}
       />
     );
 
@@ -207,6 +220,8 @@ async function Record({
   expert,
   owner,
   ownerName,
+  when,
+  past,
 }: {
   options: FormOptions;
   initial: SessionInitial | undefined;
@@ -218,20 +233,30 @@ async function Record({
   /** Whose skis the form lists. */
   owner: string | null;
   ownerName: string;
+  /** The "When did you ski?" choice. */
+  when: ReactNode;
+  /** A day recorded afterwards, and morning or afternoon; null for today. */
+  past: { day: string; part: Part; tz: string } | null;
 }) {
-  // For the moment the form opens on, as the forecast saved with it will be.
-  const forecast = venue ? await forecastFor(venue, { at: new Date().toISOString(), hours: 2 }) : null;
+  // For the moment the form opens on, as the forecast saved with it will be:
+  // now, or the past day's morning or afternoon at the venue.
+  const forecast = venue
+    ? await forecastFor(venue, past ? { date: past.day, time: PARTS[past.part], hours: 2 } : { at: new Date().toISOString(), hours: 2 })
+    : null;
+  const at = past ? (forecast?.window?.startIso ?? localToIso(past.day, PARTS[past.part], past.tz)) : new Date().toISOString();
 
   // A copy keeps its skis, layers and finish, but is for now and here.
   const start: SessionInitial | undefined = initial
     ? {
         ...initial,
-        occurred_at: new Date().toISOString(),
+        occurred_at: at,
         venue_id: venue?.id ?? initial.venue_id,
       }
     : venue
-      ? blankAt(venue.id)
-      : undefined;
+      ? { ...blankAt(venue.id), occurred_at: at }
+      : past
+        ? { ...blankAt(null), occurred_at: at }
+        : undefined;
 
   return (
     <>
@@ -241,9 +266,12 @@ async function Record({
         <p className="text-sm text-muted">
           {source
             ? "Copied from an earlier session. Change anything before saving."
-            : "Enter the waxes you applied. Rate the job after skiing. The app doesn't suggest waxes here."}
+            : past
+              ? `Enter the waxes you skied on ${dayLabel(past.day)}. After Save you rate it. Add the snow you found under Actual Conditions on the day.`
+              : "Enter the waxes you applied. Rate the job after skiing. The app doesn't suggest waxes here."}
         </p>
       </div>
+      {when}
       {/* Under the title and its note: who this wax job is for. */}
       <SkierBanner />
       <Link href="/history/new?record=1&later=1" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
@@ -270,7 +298,11 @@ async function Record({
         deviceUrl={forecast?.deviceUrl}
         skiOwner={owner}
         skiOwnerName={ownerName}
-        draftName={`record:${owner ?? "me"}:${source?.id ?? "blank"}`}
+        // A past day keeps its own draft, so today's half-done job is not mixed into it.
+        draftName={`record:${owner ?? "me"}:${source?.id ?? "blank"}${past ? `:${past.day}:${past.part}` : ""}`}
+        extraHidden={past ? { past: "1" } : undefined}
+        // A new day or part: the form starts again from it.
+        key={past ? `${past.day}|${past.part}` : "today"}
       />
     </>
   );
@@ -300,4 +332,43 @@ function blankAt(venueId: string | null): SessionInitial {
     actual: null,
     layers: [],
   };
+}
+
+const choice = "flex min-h-11 flex-1 items-center justify-center rounded-lg border px-3 text-sm";
+
+/**
+ * "When did you ski?" on Record a wax job: today (the default, as before)
+ * or a day up to PAST_DAYS back, and for a past day morning or afternoon.
+ * Each choice changes the address, so the page draws that day's weather.
+ */
+function WhenSkied({ today, past, part }: { today: string; past: string | null; part: Part }) {
+  const href = (p: Part) => `/history/new?record=1&day=${past}&part=${p}`;
+  return (
+    <section aria-label="When did you ski?" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+      <NavSelect
+        label="When did you ski?"
+        name="day"
+        value={past ?? ""}
+        options={[{ value: "", label: "Today" }, ...pastDays(today).map((d) => ({ value: d, label: dayLabel(d) }))]}
+      />
+      {past ? (
+        <div className="flex gap-2">
+          {(Object.keys(PARTS) as Part[]).map((p) => (
+            <Link
+              key={p}
+              href={href(p)}
+              replace
+              scroll={false}
+              aria-current={p === part ? "true" : undefined}
+              className={`${choice} ${p === part ? "border-accent bg-tile font-semibold" : "border-line bg-surface active:bg-tile"}`}
+            >
+              {PART_LABELS[p]} ({PARTS[p]})
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted">Skied earlier and didn&apos;t record it? Pick the day, up to {PAST_DAYS} days back.</p>
+      )}
+    </section>
+  );
 }

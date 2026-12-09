@@ -523,8 +523,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   A wax job waxed for a future ski has the same, as Skied on another day
   under Skied today. Days are numbered in date order on insert too
   (`wax_sessions_number_carry`, `20261267000000`), so a late day takes its
-  place. Record a wax job has no past-day option yet (the owner's call:
-  this path first).
+  place. **Record a wax job has the same "When did you ski?"** (asked for
+  next, 9 December): a past day (`?day=`, `?part=`) needs no Today's
+  conditions, opens on that day's weather, keeps its own draft, and Save
+  (`past=1`, and a date really before today) marks it waxed then and done,
+  opening How did it go?. Its snow is the form's own Actual Conditions on
+  the day. While Today's buttons are greyed, "Record a wax job from an
+  earlier day" at the foot of Today is the way in.
 - **Skied on this wax again checks the pair, not only the date**
   (`carryRefusal`, `lib/history/carry-check.ts`, on the button and in
   `carryOver`): refused once the pair was waxed afresh after that wax job, and

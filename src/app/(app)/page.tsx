@@ -24,6 +24,7 @@ import { SetupChecklist } from "@/components/setup-checklist";
 import { isExpert } from "@/lib/profile/style";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { CARRY_WINDOW_DAYS } from "@/lib/history/carry";
+import { addDays } from "@/lib/history/past-day";
 import { dayIn } from "@/lib/venues/today";
 import { DeviceForecast } from "@/components/device-forecast";
 import { todayDate } from "@/lib/today-title";
@@ -320,6 +321,17 @@ async function Today() {
           className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
         >
           Record a missing wax job
+        </Link>
+      )}
+      {/* While the buttons above wait for today's conditions, a wax job
+          skied on an earlier day can still be recorded: that day's
+          conditions are asked on the form (the owner's request, 9 December). */}
+      {blocked && (
+        <Link
+          href={`/history/new?record=1&day=${addDays(today.day, -1)}`}
+          className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
+        >
+          Record a wax job from an earlier day
         </Link>
       )}
       {/* An expert's way to the app's suggestion, the last thing on Today
