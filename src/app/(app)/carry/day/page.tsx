@@ -106,7 +106,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/carry/day">["s
                 aria-current={p === part ? "true" : undefined}
                 className={`${choice} ${p === part ? "border-accent bg-tile font-semibold" : "border-line bg-surface active:bg-tile"}`}
               >
-                {PART_LABELS[p]} ({PARTS[p]})
+                {PART_LABELS[p]}
               </Link>
             ))}
           </div>

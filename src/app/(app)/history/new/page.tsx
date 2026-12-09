@@ -362,7 +362,7 @@ function WhenSkied({ today, past, part }: { today: string; past: string | null; 
               aria-current={p === part ? "true" : undefined}
               className={`${choice} ${p === part ? "border-accent bg-tile font-semibold" : "border-line bg-surface active:bg-tile"}`}
             >
-              {PART_LABELS[p]} ({PARTS[p]})
+              {PART_LABELS[p]}
             </Link>
           ))}
         </div>
