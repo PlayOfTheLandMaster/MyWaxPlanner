@@ -29,6 +29,7 @@ export function RecordForm({
   skiOwner,
   skiOwnerName,
   draftName,
+  extraHidden,
 }: {
   options: FormOptions;
   save: (prev: SessionFormState, data: FormData) => Promise<SessionFormState>;
@@ -43,6 +44,8 @@ export function RecordForm({
   skiOwnerName: string;
   /** Where the unsaved draft is kept (lib/history/draft.ts). */
   draftName: string;
+  /** More hidden fields: `past` for a day recorded afterwards. */
+  extraHidden?: Record<string, string>;
 }) {
   const [card, setCard] = useState<Card>({ window: first, error: firstError, loading: false, deviceUrl: firstDeviceUrl });
   // The last date, time and venue asked about, to ask again once this device has fetched the forecast.
@@ -124,7 +127,7 @@ export function RecordForm({
         initial={initial}
         submitLabel="Save"
         cancelHref="/"
-        hidden={{ record: "1" }}
+        hidden={{ record: "1", ...extraHidden }}
         onWhereWhen={follow}
         skiOwner={skiOwner}
         skiOwnerName={skiOwnerName}

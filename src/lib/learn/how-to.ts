@@ -54,6 +54,7 @@ export const GUIDE: GuideSection[] = [
       "Skis not listed? Tap + Add a pair of skis to the list, under the Skis list. And if you leave the page before saving, your wax job is kept: it is restored when you come back the same day.",
       "Wax not in your box? Tap + Add a wax to the list, under the layer's wax: search for it and tap Add & use, or add a new one by maker, name and type. It goes into your Wax box too.",
       "Glide Finish is folded too, as it is optional: tap it, then tap the finish steps in the order you did them. Then Save. You're back on Today with the job ready to ski.",
+      "Skied on an earlier day and didn't record it? Under When did you ski? at the top, pick the day, up to 14 days back, then Morning or Afternoon; the weather card shows that day's. Today's Skiing Conditions aren't needed: add the snow you found under Actual Conditions on the day. While Today's buttons are greyed, Record a wax job from an earlier day, at the bottom of Today, opens it. After Save you rate it straight away.",
     ],
   },
   {
