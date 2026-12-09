@@ -257,11 +257,11 @@ export async function rateSession(
 
 /** Layers and photo records go with it (on delete cascade); the photo files are removed too. */
 /**
- * Deletes a session; `back` is where to land (History by default, or the
- * Session tab's list), or "stay" to keep the page it was deleted from
+ * Deletes a session; `back` is where to land (History by default, Today for
+ * one deleted before it was rated, or the Session tab's list), or "stay" to keep the page it was deleted from
  * (Record a wax job's "Use an earlier session" list).
  */
-export async function deleteSession(id: string, back: "/history" | "/plan" | "stay" = "/history") {
+export async function deleteSession(id: string, back: "/" | "/history" | "/plan" | "stay" = "/history") {
   const { supabase } = await signedIn();
   const { data: photos } = await supabase.from("wax_session_photos").select("storage_path").eq("session_id", id);
   const { data: session } = await supabase
@@ -279,7 +279,8 @@ export async function deleteSession(id: string, back: "/history" | "/plan" | "st
     refresh();
     return;
   }
-  redirect(back === "/plan" ? "/plan" : "/history");
+  revalidatePath("/");
+  redirect(back === "/plan" ? "/plan" : back === "/" ? "/" : "/history");
 }
 
 export async function deletePhoto(sessionId: string, photoId: string) {
