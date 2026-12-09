@@ -508,6 +508,23 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   "Back already? Rate it" (and "Already skied? Rate it" while waxing), a fold
   with the same rating form; the owner removed it as a repeat of I'm Done
   Skiing, which leads to How did it go?. Do not add a second way to rate.
+- **A day skied can be recorded afterwards, up to 14 days back** (the
+  owner's request, 9 December 2026; `lib/history/past-day.ts`,
+  `/carry/day`, `recordPastDay`). Record on skis previously waxed asks
+  "When did you ski?" (Today, the default, as before); a past day lists the
+  pairs as they were that day, and a card opens Skied on another day:
+  morning or afternoon (10:00 or 14:00 at the venue, the owner's two),
+  where, and that day's snow, which starts from Open-Meteo's own record of
+  that hour. **No weather is fetched ahead or stored for it**: the owner
+  first proposed fetching every venue twice a day and keeping two weeks,
+  but Open-Meteo keeps the past itself (`past_days`, up to 92), and the
+  scheduler here runs hours late. Today's Skiing Conditions are not needed
+  for a past day. The session is marked done and opens on How did it go?.
+  A wax job waxed for a future ski has the same, as Skied on another day
+  under Skied today. Days are numbered in date order on insert too
+  (`wax_sessions_number_carry`, `20261267000000`), so a late day takes its
+  place. Record a wax job has no past-day option yet (the owner's call:
+  this path first).
 - **Skied on this wax again checks the pair, not only the date**
   (`carryRefusal`, `lib/history/carry-check.ts`, on the button and in
   `carryOver`): refused once the pair was waxed afresh after that wax job, and

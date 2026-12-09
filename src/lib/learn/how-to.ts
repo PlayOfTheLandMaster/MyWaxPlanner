@@ -64,6 +64,7 @@ export const GUIDE: GuideSection[] = [
       "Enter when you waxed, the skis and what went on, then Save. It waits on the Sessions tab under Waxed, not skied on yet, and the Skis chart shows it as the pair's last waxing.",
       "On the day you ski it, set Today's location and Skiing Conditions, open it on the Sessions tab and tap Skied today. It takes that day's location and forecast; after skiing, tap I'm Done Skiing and rate it.",
       "Waxed the pair again before skiing it? The older job drops off the Sessions tab by itself.",
+      "Skied on it already and didn't record it? Open it and tap Skied on another day, then follow the steps under Rate a session for a day recorded afterwards.",
     ],
   },
   {
@@ -77,6 +78,7 @@ export const GUIDE: GuideSection[] = [
       "If the snow or the weather wasn't as forecast, tap Different: answer the snow questions, and correct the air temperature and wind, which start at the forecast's figures.",
       "Add notes and tap Save, the last thing on the page. You're back on Today; the rated session is in History. Another pair waiting? Tap Rate the next one there to go straight to it.",
       "Skiing on the same wax another day, without re-waxing? On Today, tap Record on skis previously waxed and pick the pair: the pairs waxed in the last 10 days for the skier picked are listed (save Today's Skiing Conditions first). The skier photos at the top switch to another skier, as on Today. Picked the wrong pair? Tap ← Back on its session, or Undo under Picked today on that list. Or tap Skied on this wax again, not re-waxed on a past session. Each day gets its own conditions and rating, and History marks it Day 2, Day 3 and so on.",
+      "Skied a few days ago and didn't record it? On Record on skis previously waxed, pick the day under When did you ski?, up to 14 days back, then the pair. Choose morning or afternoon and where, check the snow that day (it starts from that day's weather), and tap Save and rate it. Today's Skiing Conditions aren't needed. The days on that wax are numbered in date order, so a day recorded late takes its place.",
     ],
   },
   {
