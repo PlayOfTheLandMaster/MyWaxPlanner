@@ -166,8 +166,12 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   Chromium (`page.pdf`). A new edition gets a new filename (`public/` is not
   fingerprinted) and the links on Account change with it. Rewrite the
   security summary after a later audit; it states what was true on its date.
-  The 8 December edition (`security-summary-2026-12-08.pdf`) re-checked the
-  schema after wax boxes and the settings; it is printed by Chromium's
+  The 10 December edition (`security-summary-2026-12-10.pdf`, after Part 3)
+  re-checked the schema with organizations, trips, staff and feedback links:
+  31 tables, all with RLS, no table granted to anon, the logo bucket the
+  one public one, and the three feedback functions the only ones anon may
+  call. The 8 December edition did the same after wax boxes and the
+  settings. Each is printed by Chromium's
   `page.pdf({ preferCSSPageSize: true, printBackground: true })`, and a
   table that crosses a page keeps its heading row in `<thead>`.
 - **The live password policy was not checked by the audit** (no tool here

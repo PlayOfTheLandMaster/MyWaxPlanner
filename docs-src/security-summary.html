@@ -1,29 +1,33 @@
 <!doctype html><html><head><meta charset="utf-8"><title>My Wax Planner: Security Summary</title><link rel="stylesheet" href="style.css"></head><body>
 <h1>My Wax Planner: Security Summary</h1>
-<p class="sub">How your data is protected, and what the December 2026 security reviews found · Reviewed 8 December 2026 (first review 5 December)</p>
+<p class="sub">How your data is protected, and what the December 2026 security reviews found · Reviewed 10 December 2026 (earlier reviews 5 and 8 December)</p>
 
-<div class="box"><b>In short:</b> your skis, waxes, wax sessions, notes and photos can be seen only by you. That rule is enforced by the database itself, not only by the app's screens. The review found no way for one account to see or change another's data. The first review found two small gaps, both closed on 5 December. The second, after wax boxes and the suggestion settings were added, found none in the app; it updated some development tools.</div>
+<div class="box"><b>In short:</b> your skiers, skis, waxes, wax sessions, organizations, trips, notes and photos can be seen only by you. That rule is enforced by the database itself, not only by the app's screens. The review found no way for one account to see or change another's data. The only things open without a sign-in are a skier's feedback page, reached through its own one-time link, and an organization's logo. Both were added on purpose, and each shows a fixed handful of details and nothing more. The first review found two small gaps, both closed on 5 December. The second and third found none in the app.</div>
 
 <h2>Who can see what</h2>
 <table>
-<tr><th style="width:34%">Information</th><th>Who can see it</th></tr>
-<tr><td>Your skiers, skis, wax box and named wax boxes, tools, wax sessions, ratings, conditions, suggestion settings, saved filters and private notes</td><td>Only you</td></tr>
+<thead><tr><th style="width:34%">Information</th><th>Who can see it</th></tr></thead>
+<tr><td>Your skiers and their contact details, skis, wax box and named wax boxes, tools, wax sessions, ratings, conditions, suggestion settings, saved filters and private notes</td><td>Only you</td></tr>
+<tr><td>Your organizations, their members and staff, and your trips and races</td><td>Only you</td></tr>
+<tr><td>Feedback links you make, and the skiers' answers</td><td>Only you</td></tr>
 <tr><td>Your photos (sessions, waxes, skiers)</td><td>Only you. They are stored in private folders and shown through short-lived signed links.</td></tr>
 <tr><td>Waxes and venues you add yourself</td><td>Only you</td></tr>
 <tr><td>The shared wax catalogue, shared venues, the video library, published notes and the waxing rules</td><td>Everyone signed in can read them. Only the admin can add to them.</td></tr>
 <tr><td>The invitation list</td><td>Only the admin</td></tr>
-<tr><td>Anything at all</td><td>Nobody who is signed out. Every page, file and document needs a sign-in.</td></tr>
+<tr><td>A skier's feedback page</td><td>Whoever holds that skier's link, with no sign-in. It shows the skier's first name, the day, the event or venue, and the organization's name and logo. It shows nothing else about you, the skier or the waxes.</td></tr>
+<tr><td>An organization's logo</td><td>Anyone with its address, because it appears on the feedback page. Nothing else is stored with it.</td></tr>
+<tr><td>Anything else</td><td>Nobody who is signed out. Every other page, file and document needs a sign-in.</td></tr>
 </table>
 
 <h2>How it is protected</h2>
 <h3>1. The database enforces privacy</h3>
-<p>Every one of the 24 tables has Row Level Security: rules inside the database that check who is asking before any row is read or changed. Even if a screen had a mistake, the database would still refuse to hand over another account's rows. The app uses no key that can bypass these rules.</p>
+<p>Every one of the 31 tables has Row Level Security: rules inside the database that check who is asking before any row is read or changed. Even if a screen had a mistake, the database would still refuse to hand over another account's rows. The app uses no key that can bypass these rules.</p>
 <h3>2. Invitation-only accounts</h3>
 <p>A new account can be created only for an email address the admin has invited. This is checked inside the database at the moment of sign-up, so it cannot be skipped by going around the sign-up screen.</p>
-<h3>3. Signed-out visitors see nothing</h3>
-<p>A gate in front of every page sends anyone without a valid sign-in to the sign-in page before the page is drawn. Sign-in tokens are checked with the sign-in service on every request, not just trusted from the browser.</p>
+<h3>3. Signed-out visitors see nothing, except a feedback page</h3>
+<p>A gate in front of every page sends anyone without a valid sign-in to the sign-in page before the page is drawn. The one exception is the skier's feedback page, described below. Sign-in tokens are checked with the sign-in service on every request, not just trusted from the browser.</p>
 <h3>4. Private photo storage</h3>
-<p>Photos are kept in private storage, each account in its own folder. Only images are accepted, at most 10 MB each.</p>
+<p>Photos are kept in private storage, each account in its own folder. Only images are accepted, at most 10 MB each. Organization logos are the one exception: they are kept where anyone with the address can see them, because the feedback page needs them. Only PNG, JPG and WebP pictures up to 2 MB are accepted, never SVG, which can carry code. Each account can add or change logos only in its own folder.</p>
 <h3>5. Careful handling of what is typed in</h3>
 <ul>
 <li>Notes are shown as plain text, never run as web code.</li>
@@ -32,18 +36,27 @@
 </ul>
 <h3>6. Encrypted connections, and browser protections</h3>
 <p>Everything travels over HTTPS. The browser is told to use HTTPS only and not to let other websites show these pages inside a frame. It is also told not to guess a file's type, and to give other sites only the app's address when you follow a link.</p>
-<h3>7. No tracking</h3>
+<h3>7. Skier feedback links</h3>
+<ul>
+<li>A link is made only for a skier whose "may be asked for feedback" tick is on. The database refuses any other, and it records the date the tick was given.</li>
+<li>Each link holds a long random code that cannot be guessed. It belongs to one wax job of one skier, works once, and stops working after 14 days.</li>
+<li>The feedback page reads no table. It asks three fixed database functions, which check the code and touch only that one wax job and that one skier. An answer is the only thing it can save.</li>
+<li>The skier can turn off further requests from the page itself, and no new link can then be made for them.</li>
+<li>Nothing is emailed or texted by the app. You choose how to pass each link on.</li>
+</ul>
+<h3>8. No tracking</h3>
 <p>There is no advertising or analytics, and nothing is sold or shared. Outside services get only what they need: a venue's position for weather, a search term for venues, and a maker's web address for a ski logo.</p>
 
 <h2>The December 2026 reviews</h2>
-<p>Reviewed on 5 December 2026 and again on 8 December, after named wax boxes, the suggestion settings and the wax details spreadsheet were added. What was checked: every database privacy rule, the storage rules, the database functions that run with extra rights, every page that sends data to the browser, the sign-in flow, the code's packages for known weaknesses, and the instructions the site sends to browsers.</p>
+<p>Reviewed on 5 December 2026, again on 8 December after named wax boxes and the suggestion settings, and on 10 December after organizations, trips, staff, the wax jobs spreadsheet and skier feedback links were added. What was checked: every database privacy rule, the storage rules, the database functions that run with extra rights, every page that sends data to the browser, the sign-in flow, the code's packages for known weaknesses, and the instructions the site sends to browsers.</p>
 <table>
 <thead><tr><th style="width:38%">Check</th><th style="width:14%">Result</th><th>Notes</th></tr></thead>
-<tr><td>Privacy rules on all 24 tables</td><td class="ok">Passed</td><td>Each table limits rows to their owner, or to read-only shared rows that only the admin can change. The two new tables (named wax boxes and what is in them) are each account's own, and a box can only hold that account's own waxes. Signed-out visitors have no access to any table.</td></tr>
-<tr><td>Photo storage rules</td><td class="ok">Passed</td><td>Every bucket is private, and every user is kept to their own folder.</td></tr>
-<tr><td>Database functions with extra rights</td><td class="ok">Passed</td><td>Each one checks who is calling, and each is locked to a fixed search path. Two may be called by a signed-in user: setting a catalogue picture, and saving a wax's details (iron temperature, snow types, humidity, fluoro). Both refuse anyone but the admin for a shared wax, and change nothing else.</td></tr>
-<tr><td>Supabase security advisor</td><td class="ok">Passed</td><td>Its two notices are the two functions above, which are intended.</td></tr>
-<tr><td>Known weaknesses in the code's packages</td><td class="ok">Passed</td><td>None in anything the app runs. On 8 December the code-checking tools used while building it (never sent to your device) had newly reported weaknesses; they were updated, and none remain.</td></tr>
+<tr><td>Privacy rules on all 31 tables</td><td class="ok">Passed</td><td>Each table limits rows to their owner, or to read-only shared rows that only the admin can change. The seven new tables (organizations, their members and staff, trips and who is on them, feedback links and answers) are each account's own. A skier, trip or wax job can only be joined to the same account's own. Signed-out visitors have no access to any table.</td></tr>
+<tr><td>Feedback links</td><td class="ok">Passed</td><td>Tested on the live database, with test data removed afterwards. A link could not be made without the skier's consent, or by another account. A made-up code showed nothing, a link worked only once, and an answer could not be saved except through the link. Opting out turned the consent off.</td></tr>
+<tr><td>Photo and logo storage rules</td><td class="ok">Passed</td><td>Every photo bucket is private, and every user is kept to their own folder. The logo bucket can be read by address, as intended; only images up to 2 MB, never SVG, and each account writes only to its own folder. A logo's address contains internal reference numbers, which open nothing.</td></tr>
+<tr><td>Database functions with extra rights</td><td class="ok">Passed</td><td>Each one checks who is calling, and each is locked to a fixed search path. Three may be called by a signed-in user: setting a catalogue picture, saving a wax's details, and checking access to an organization, which only answers about your own. Three may be called without a sign-in: the feedback page's view, answer and opt-out. Each needs a valid link code and touches only that link's wax job and skier.</td></tr>
+<tr><td>Supabase security advisor</td><td class="ok">Passed</td><td>Its notices are the six functions above, which are intended.</td></tr>
+<tr><td>Known weaknesses in the code's packages</td><td class="ok">Passed</td><td>None, in the app or in the tools used to build it (10 December). The QR code maker added for feedback links had none either.</td></tr>
 <tr><td>Secret keys in the code</td><td class="ok">Passed</td><td>None. The app runs with the public key only.</td></tr>
 <tr><td>Sign-in link and return-to-page links</td><td class="ok">Passed</td><td>They always lead to a page of this app.</td></tr>
 <tr><td>Signed-out access to two tables</td><td class="fixed">Fixed</td><td>Two newer tables still held the hosting service's default permissions for signed-out visitors. The privacy rules already blocked every row, so nothing was exposed. The permissions have now been removed.</td></tr>
@@ -56,5 +69,5 @@
 <li><span class="rec">Planned:</span> stronger password rules: a longer minimum, and refusing passwords known from public leaks. This is a setting in the sign-in service that the review cannot read, so it stays listed until it is confirmed.</li>
 </ul>
 
-<p class="foot">My Wax Planner · Security summary · Reviewed 8 December 2026. This summary describes the app as it stood on that date.</p>
+<p class="foot">My Wax Planner · Security summary · Reviewed 10 December 2026. This summary describes the app as it stood on that date.</p>
 </body></html>
