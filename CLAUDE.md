@@ -944,6 +944,31 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   is not in the box is saved by name for that job only, `custom_product` (3);
   the security summary PDF is redone once Part 3 ships (4).
 
+## Plans and fees (to come, not built)
+
+The owner's plan for charging, once skiers, clubs and shops work (10
+December 2026). Nothing is built; it is recorded so the code is shaped for
+it. First step when asked: record each account's and organization's plan
+and count what it uses, shown to the admin only, refusing nothing and
+charging nothing, so the owner can study how it is used.
+
+- **The plans:** Individual (yearly, with a free trial), Family (yearly, up
+  to six family members), Club (yearly, one tier up to 100 members, another
+  over 100), Shop (yearly, no limit). Individual and Family belong to an
+  account; Club and Shop belong to an organization (its `kind`), so a club
+  shared between accounts later keeps its plan.
+- **Staff are their own count, not members** (the owner's answer 1). A
+  staff person who also skis gets a skier record as well, which is counted
+  as a skier.
+- **A Club or Shop plan includes its holder's own Individual use** (answer 2).
+- **A skier is counted once in every entity they are added to** (answer 3):
+  in a family and a club, they count in both.
+- **Trials are limits, not only days** (answer 4): an Individual trial is a
+  number of skis and waxes; a Club or Shop trial is a number of skiers,
+  skis and waxes. The numbers are the owner's to choose.
+- Counting goes through one place (as `can_use_organization()` does for
+  access), so a rule changes in one function.
+
 ## Forgot password and adding waxes
 
 - **A reset link lands on `/auth/confirm`, like the sign-up link**, so no new
