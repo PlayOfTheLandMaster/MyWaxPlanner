@@ -992,20 +992,25 @@ owner's answers:
 
 - **No skier's name**, ever: not on the sticker, and not on what a
   stranger sees when scanning one (skiers are often children).
-- **Waterproof vinyl stickers from a print shop**, not a home printer: the
-  app makes a print-ready file (vector QR codes, the logo, the address) for
-  the shop to print.
-- **Stickers are printed blank and claimed by the first scan.** Each sticker
-  carries its own short random code, made in a batch before it belongs to
-  any pair; scanning it on the Add a pair of skis card ties it to that
-  pair. After that, scanning is optional, at the start of a wax job, to
-  pick the pair.
+- **One at a time on a label printer**, on weatherproof poly labels for
+  Dymo-type printers, 1 × 2⅛ in (about 25 × 54 mm; the owner's example is
+  Uline S-24732). The sticker may be at most 3.55 cm wide on the ski, so
+  the 25 mm side goes across it. A thermal label printer prints black
+  only: the logo prints in black and white. (The owner first said vinyl
+  from a print shop; the labeller replaced that.)
+- **The first scan identifies the pair.** Each sticker carries its own
+  short random code; scanning it on the Add a pair of skis card ties it to
+  that pair. After that, scanning is optional, at the start of a wax job,
+  to pick the pair.
+- **A stranger's scan shows the club's or shop's name and logo**, nothing
+  else (an individual's sticker shows only My Wax Planner).
+- **A sold or deleted pair's sticker is switched off**, never handed on.
 
 So a code is its own row (owned by the account, or by the organization
-whose logo it carries), not a column on `skis`, and it is never the pair's
-id. Still to ask: the sticker size, how many in a batch, what a stranger's
-scan shows (nothing, or the club's or shop's name and logo), and what
-happens to a code when its pair is deleted or sold.
+whose logo it carries), not a column on `skis`, and never the pair's id.
+Still to check: how the owner's iPad reaches the label printer (a
+wireless model, or the maker's own app taking a PDF), before choosing what
+file the app makes.
 
 ## Forgot password and adding waxes
 
