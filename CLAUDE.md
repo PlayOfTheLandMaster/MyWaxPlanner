@@ -983,6 +983,19 @@ charging nothing, so the owner can study how it is used.
 - Counting goes through one place (as `can_use_organization()` does for
   access), so a rule changes in one function.
 
+## Ski stickers (an idea for later, not built)
+
+The owner's idea (10 December 2026): a shop, club or individual sticks a
+QR code on a pair of skis to identify it, with the club's or shop's logo
+and the MyWaxPlanner.com address on the sticker. Nothing is built. When it
+is: give each `skis` row its own short random code (never the row's id),
+the QR opening `www.mywaxplanner.com/<path>/<code>`; signed in as the
+pair's account it opens that pair; anyone else sees nothing of the skier
+(often a child). Print as a sheet of labels from the browser, as the
+security summary PDF is printed. Questions for the owner first: what a
+stranger who scans it sees, what label sheet or printer they use, and
+whether a scan should open Record a wax job on that pair.
+
 ## Forgot password and adding waxes
 
 - **A reset link lands on `/auth/confirm`, like the sign-up link**, so no new
