@@ -22,6 +22,8 @@ export type Filters = {
   ski: string[];
   /** Organizations ticked: sessions of any skier in any of them. */
   org: string[];
+  /** Waxed by, as typed on the wax jobs (Quick entry's grid): any of the names ticked. */
+  waxer: string[];
   venue: string[];
   mode: string[];
   snow: string[];
@@ -40,7 +42,7 @@ export type Filters = {
 };
 
 /** The groups that are tick lists; each holds any number of values. */
-export const LIST_FILTERS = ["technique", "ski", "org", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
+export const LIST_FILTERS = ["technique", "ski", "org", "waxer", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -100,6 +102,7 @@ export function parseFilters(params: Params): Filters {
     skier: p("skier") === "me" || p("skier") === "all" ? p("skier") : uuid(p("skier")),
     ski: all(params.ski, (x) => UUID.test(x)),
     org: all(params.org, (x) => UUID.test(x)),
+    waxer: all(params.waxer, (x) => x.length <= 80),
     venue: all(params.venue, (x) => UUID.test(x)),
     mode: all(params.mode, (x) => MODES.includes(x as never)),
     snow: all(params.snow, (x) => SNOW_TYPES.includes(x as never)),

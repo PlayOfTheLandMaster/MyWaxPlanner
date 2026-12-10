@@ -22,6 +22,8 @@ export function historyQuery(
   startMonth?: number,
   /** With organizations ticked: the skiers in them (skiersInOrganizations), read first by the caller. */
   orgSkiers: string[] = [],
+  /** With Waxed by ticked: the sessions waxed by those names (sessionsWaxedBy), read first by the caller. */
+  waxedSessions: string[] = [],
 ) {
   // Only rated sessions (the owner's call): one under way, or skied and not
   // rated yet, is on the Sessions tab until its rating lands it here.
@@ -36,6 +38,8 @@ export function historyQuery(
   if (f.ski.length) query = query.in("ski_id", f.ski);
   // Ticked organizations with nobody in them match nothing, never everything.
   if (f.org.length) query = orgSkiers.length ? query.in("skier_id", orgSkiers) : query.eq("id", NOBODY);
+  // wax_session_list has no waxed_by, so the sessions are found first; none matches nothing.
+  if (f.waxer.length) query = waxedSessions.length ? query.in("id", waxedSessions) : query.eq("id", NOBODY);
   if (f.venue.length) query = query.in("venue_id", f.venue);
   if (f.mode.length) query = query.in("mode", f.mode);
   if (f.snow.length) query = query.in("snow_type", f.snow);

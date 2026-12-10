@@ -901,6 +901,19 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   second Save after a dropped connection makes no copies. A race trip saves
   race mode. A saved row is cleared but keeps its skier, pair and Waxed by,
   for the next day. On a phone the rows are cards with the same Save.
+- **Staff are not skiers** (`organization_staff`, `20261271000000`, the
+  owner's request and choices): wax techs, coaches who do not ski, a shop's
+  employees, volunteers. A skiers row would have put them in every skier
+  list, so they are a list of their own on the organization's page, with a
+  role (`STAFF_ROLES`) and optional email and phone, under
+  `can_use_organization()` like the rest of an organization. A coach who
+  skis stays a skier with the Coach role. Waxed by stays plain text: the
+  grid only suggests staff names first (`waxerNames`), so renaming or
+  removing someone changes no wax job. History's Waxed by filter finds the
+  sessions first (`sessionsWaxedBy`): `wax_session_list` has no waxed_by.
+- **An organization's logo comes with Part 3** (the owner's order): shown
+  on the feedback page skiers open from a link, PNG, JPG or WebP only, never
+  SVG (it can carry script, and the page is open to people not signed in).
 - **The owner's other answers, for Part 2 and 3:** a bulk wax job uses the
   trip's venue and that day's weather and does not wait for Today's
   conditions, as a past day already does (2); a wax typed into the grid that

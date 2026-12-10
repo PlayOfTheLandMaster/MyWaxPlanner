@@ -459,6 +459,11 @@ select pg_temp.expect((select count(*) from public.organizations where id = '000
 insert into public.skier_organizations (skier_id, organization_id, role, group_label)
   values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2', 'athlete', 'U16');
 select pg_temp.expect((select count(*) from public.skier_organizations) >= 1, 'A can put their skier in their organization');
+insert into public.organization_staff (organization_id, name, role)
+  values ('00000000-0000-0000-0000-0000000000f2', 'Wax tech A', 'wax_tech');
+select pg_temp.expect((select count(*) from public.organization_staff) = 1, 'A can add staff to their organization');
+select pg_temp.expect_error($$update public.organization_staff set organization_id = gen_random_uuid()$$,
+  'staff cannot be moved to another organization');
 insert into public.trips (id, name, kind, starts_on, organization_id)
   values ('00000000-0000-0000-0000-0000000000f3', 'Race A', 'race', current_date, '00000000-0000-0000-0000-0000000000f2');
 insert into public.trip_skiers (trip_id, skier_id) values ('00000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000f1');
@@ -487,6 +492,9 @@ select pg_temp.expect((select count(*) from public.organizations) = 0, 'B cannot
 select pg_temp.expect((select count(*) from public.skier_organizations) = 0, 'B cannot see who is in A''s organizations');
 select pg_temp.expect((select count(*) from public.trips) = 0, 'B cannot see A''s trips');
 select pg_temp.expect((select count(*) from public.trip_skiers) = 0, 'B cannot see who is on A''s trips');
+select pg_temp.expect((select count(*) from public.organization_staff) = 0, 'B cannot see A''s staff');
+select pg_temp.expect_error($$insert into public.organization_staff (organization_id, name)
+  values ('00000000-0000-0000-0000-0000000000f2', 'Intruder')$$, 'B cannot add staff to A''s organization');
 select pg_temp.expect((select count(*) from public.skiers where contact_email = 'a@example.com') = 0, 'B cannot read A''s skiers'' contact details');
 insert into public.skiers (id, name) values ('00000000-0000-0000-0000-0000000000f4', 'Org skier B');
 select pg_temp.expect_error($$insert into public.skier_organizations (skier_id, organization_id)
@@ -537,5 +545,7 @@ select pg_temp.expect_error($$select 1 from public.trips limit 1$$,
   'a signed-out visitor cannot read trips');
 select pg_temp.expect_error($$select 1 from public.trip_skiers limit 1$$,
   'a signed-out visitor cannot read who is on a trip');
+select pg_temp.expect_error($$select 1 from public.organization_staff limit 1$$,
+  'a signed-out visitor cannot read staff');
 
 rollback;
