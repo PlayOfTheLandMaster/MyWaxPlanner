@@ -911,14 +911,63 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   grid only suggests staff names first (`waxerNames`), so renaming or
   removing someone changes no wax job. History's Waxed by filter finds the
   sessions first (`sessionsWaxedBy`): `wax_session_list` has no waxed_by.
-- **An organization's logo comes with Part 3** (the owner's order): shown
-  on the feedback page skiers open from a link, PNG, JPG or WebP only, never
-  SVG (it can carry script, and the page is open to people not signed in).
+- **Skier feedback is a token, and the public page reads no table**
+  (`20261272000000`, Part 3). A link is a `feedback_requests` row: 144
+  random bits, one wax job of one skier, 14 days, used once. Only the
+  account that waxed reads its rows. `/feedback/[token]` (outside `(app)`,
+  in `isPublicPath`) calls three security definer functions as anon through
+  `createPublicClient()`: `feedback_view` (first name, day, venue, event,
+  the organization's name and logo, whether to ask Grip; nothing else),
+  `submit_feedback` and `feedback_opt_out`. The advisor flags all three as
+  callable by anon: intended, they are the page. Answers are written only
+  by `submit_feedback`; no role has insert on `feedback_responses`.
+  The owner's choices: a link only with `feedback_consent` (the insert
+  policy checks it); an unrated job takes the skier's Glide and Grip as its
+  rating and is completed; a job the waxer rated keeps theirs. Grip is
+  asked only on a classic job with a grip layer other than skin care
+  (`feedback_has_grip`). Opt-out works on any existing link, used or
+  expired. A new link closes the open ones (`expires_at` is the one column
+  the owner may update). Delivery is Share, Copy link and a QR code drawn
+  on the server (`qrcode`); email (Resend) is to come and would take
+  `FeedbackLink` (`lib/feedback/links.ts`), so nothing assumes how a link
+  travels. The link is built from the request's host, so a link made on a
+  Vercel preview points at the preview, which skiers cannot open (Vercel's
+  sign-in); real links are made on the live site.
+- **An organization's logo is in a public bucket** (`org-logos`, the
+  owner's call: the feedback page has no session): PNG, JPG or WebP, 2 MB,
+  never SVG (it can carry script), written only to the account's own
+  folder, `<user>/<organization>/<file>`, kept as uploaded so a PNG keeps its
+  transparency. `logoUrl` builds the address; nothing else is public.
 - **The owner's other answers, for Part 2 and 3:** a bulk wax job uses the
   trip's venue and that day's weather and does not wait for Today's
   conditions, as a past day already does (2); a wax typed into the grid that
   is not in the box is saved by name for that job only, `custom_product` (3);
   the security summary PDF is redone once Part 3 ships (4).
+
+## Plans and fees (to come, not built)
+
+The owner's plan for charging, once skiers, clubs and shops work (10
+December 2026). Nothing is built; it is recorded so the code is shaped for
+it. First step when asked: record each account's and organization's plan
+and count what it uses, shown to the admin only, refusing nothing and
+charging nothing, so the owner can study how it is used.
+
+- **The plans:** Individual (yearly, with a free trial), Family (yearly, up
+  to six family members), Club (yearly, one tier up to 100 members, another
+  over 100), Shop (yearly, no limit). Individual and Family belong to an
+  account; Club and Shop belong to an organization (its `kind`), so a club
+  shared between accounts later keeps its plan.
+- **Staff are their own count, not members, and unlimited on every plan**
+  (the owner's answer 1, and "Staff unlimited"). A staff person who also
+  skis gets a skier record as well, which is counted as a skier.
+- **A Club or Shop plan includes its holder's own Individual use** (answer 2).
+- **A skier is counted once in every entity they are added to** (answer 3):
+  in a family and a club, they count in both.
+- **Trials are limits, not only days** (answer 4): an Individual trial is a
+  number of skis and waxes; a Club or Shop trial is a number of skiers,
+  skis and waxes. The numbers are the owner's to choose.
+- Counting goes through one place (as `can_use_organization()` does for
+  access), so a rule changes in one function.
 
 ## Forgot password and adding waxes
 

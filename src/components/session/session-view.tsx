@@ -37,6 +37,7 @@ import { undoable } from "@/lib/history/carry";
 import { WaxChecklist } from "./wax-checklist";
 import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
+import { FeedbackCard } from "./feedback-card";
 import { TinBand, TIN_BG } from "@/components/weather-fold";
 import { panel } from "@/components/fold";
 import { tinForRange } from "@/lib/weather/tin";
@@ -341,6 +342,12 @@ export async function SessionView({
             </Link>
           )}
         </div>
+      )}
+
+      {/* Skier feedback by link (Part 3): once the skis have been out, for one of
+          the account's skiers (never the account holder's own skis). */}
+      {s.skier_id && s.waxed_at && !s.awaiting_ski && stage !== "wax" && (
+        <FeedbackCard supabase={supabase} sessionId={s.id} skierId={s.skier_id} timeZone={tz} />
       )}
 
       {/* While skiing and rating, the waxes, Glide Finish and forecast folds are

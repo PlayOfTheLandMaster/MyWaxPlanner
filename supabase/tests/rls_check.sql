@@ -516,6 +516,52 @@ reset role;
 select pg_temp.expect((select name from public.organizations where id = '00000000-0000-0000-0000-0000000000f2') = 'Club A',
   'B cannot rename A''s organization');
 
+-- ------------------------------------------------------ skier feedback
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.wax_sessions (id, user_id, occurred_at, technique, mode, skier_id, waxed_at, status)
+  values ('00000000-0000-0000-0000-0000000000f5', '00000000-0000-0000-0000-00000000000a', now() - interval '1 day', 'skate', 'recreational',
+          '00000000-0000-0000-0000-0000000000f1', now() - interval '1 day', 'planned');
+-- Consent was unticked above: no link.
+select pg_temp.expect_error($$insert into public.feedback_requests (session_id, skier_id)
+  values ('00000000-0000-0000-0000-0000000000f5', '00000000-0000-0000-0000-0000000000f1')$$,
+  'no feedback link for a skier without consent');
+update public.skiers set feedback_consent = true where id = '00000000-0000-0000-0000-0000000000f1';
+insert into public.feedback_requests (id, session_id, skier_id)
+  values ('00000000-0000-0000-0000-0000000000f6', '00000000-0000-0000-0000-0000000000f5', '00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect((select count(*) from public.feedback_requests) = 1, 'A can make a feedback link for a consenting skier');
+select pg_temp.expect_error($$insert into public.feedback_responses (request_id, user_id, session_id, skier_id, glide)
+  select id, user_id, session_id, skier_id, 3 from public.feedback_requests$$,
+  'nobody signed in writes an answer directly');
+select set_config('my.token', (select token from public.feedback_requests), true);
+
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.feedback_requests) = 0, 'B cannot see A''s feedback links');
+select pg_temp.expect_error($$insert into public.feedback_requests (session_id, skier_id)
+  values ('00000000-0000-0000-0000-0000000000f5', '00000000-0000-0000-0000-0000000000f1')$$,
+  'B cannot make a link for A''s wax job');
+
+reset role;
+select set_config('role', 'anon', true);
+select pg_temp.expect((select status from public.feedback_view(current_setting('my.token'))) = 'open',
+  'the link opens with no sign-in');
+select pg_temp.expect((select status from public.feedback_view('not-a-real-token-at-all-xx')) = 'missing',
+  'a made-up token shows nothing');
+select pg_temp.expect(public.submit_feedback(current_setting('my.token'), 4::smallint, null, 'Fast') = 'saved',
+  'the skier can answer through the link');
+select pg_temp.expect(public.submit_feedback(current_setting('my.token'), 5::smallint, null, null) = 'used',
+  'a link works once');
+select pg_temp.expect(public.feedback_opt_out(current_setting('my.token')) = 'stopped', 'the skier can opt out');
+reset role;
+select pg_temp.expect((select glide_rating = 4 and status = 'completed' from public.wax_sessions
+                       where id = '00000000-0000-0000-0000-0000000000f5'),
+  'the answer becomes an unrated job''s rating');
+select pg_temp.expect((select not feedback_consent from public.skiers where id = '00000000-0000-0000-0000-0000000000f1'),
+  'opting out clears consent');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.feedback_responses) = 0, 'B cannot read A''s feedback answers');
+
 -- ---------------------------------------------------------------- anon
 reset role;
 select set_config('role', 'anon', true);
@@ -547,5 +593,9 @@ select pg_temp.expect_error($$select 1 from public.trip_skiers limit 1$$,
   'a signed-out visitor cannot read who is on a trip');
 select pg_temp.expect_error($$select 1 from public.organization_staff limit 1$$,
   'a signed-out visitor cannot read staff');
+select pg_temp.expect_error($$select 1 from public.feedback_requests limit 1$$,
+  'a signed-out visitor cannot read feedback links');
+select pg_temp.expect_error($$select 1 from public.feedback_responses limit 1$$,
+  'a signed-out visitor cannot read feedback answers');
 
 rollback;

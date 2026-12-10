@@ -8,6 +8,9 @@ import { ConfirmDelete } from "@/components/confirm-delete";
 import { SkierAvatar } from "@/components/skier-avatar";
 import { panel } from "@/components/fold";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseUrl } from "@/lib/supabase/env";
+import { logoUrl } from "@/lib/organizations/logo";
+import { OrgLogo } from "@/components/org-logo";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
 import { ORG_KIND_LABELS, STAFF_ROLE_LABELS, describeMembership, groupLabels, inGroup, type OrgKind, type StaffRole } from "@/lib/organizations/vocab";
@@ -46,6 +49,7 @@ async function Organization({
   ]);
   if (staff.error) throw new Error(`Could not read the staff: ${staff.error.message}`);
   if (!org) notFound();
+  const logo = logoUrl(supabaseUrl(), org.logo_path);
   const here = `/account/organizations/${id}`;
   const groups = groupLabels(members);
   const group = typeof q.group === "string" && groups.some((g) => g.toLowerCase() === q.group?.toString().toLowerCase()) ? q.group : null;
@@ -59,11 +63,17 @@ async function Organization({
 
   return (
     <>
-      <div>
+      <div className="flex items-center gap-3">
+        {logo && (
+          // eslint-disable-next-line @next/next/no-img-element -- a public logo the account uploaded
+          <img src={logo} alt="" className="size-14 shrink-0 rounded-lg border border-line bg-white object-contain p-1" />
+        )}
+        <div className="min-w-0">
         <h1 className="text-2xl font-bold">{org.name}</h1>
         <p className="text-muted">
           {[ORG_KIND_LABELS[org.kind as OrgKind] ?? "Other", org.city, org.archived_at ? "Archived" : null].filter(Boolean).join(" · ")}
         </p>
+        </div>
       </div>
 
       {q.saved === "new" && (
@@ -258,6 +268,9 @@ async function Organization({
             <p className="mb-3 text-sm text-muted">{[org.contact_name, org.contact_email, org.contact_phone].filter(Boolean).join(" · ")}</p>
           )}
           <OrgForm save={updateOrganization.bind(null, id)} initial={org} submitLabel="Save" />
+          <div className="mt-4 border-t border-line pt-4">
+            <OrgLogo organizationId={id} userId={org.user_id} url={logo} />
+          </div>
         </div>
       </details>
 

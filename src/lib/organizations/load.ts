@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Organization = {
   id: string;
+  user_id: string;
   name: string;
   kind: string;
   city: string | null;
@@ -11,11 +12,13 @@ export type Organization = {
   contact_phone: string | null;
   notes: string | null;
   archived_at: string | null;
+  /** In the public org-logos bucket: <user>/<organization>/<file>. */
+  logo_path: string | null;
 };
 
 export type Membership = { skier_id: string; organization_id: string; role: string | null; group_label: string | null };
 
-const ORG_COLUMNS = "id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at";
+const ORG_COLUMNS = "id, user_id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at, logo_path";
 
 /** The account's organizations, A–Z, archived ones included (each screen decides whether to show them). */
 export async function loadOrganizations(supabase: SupabaseClient): Promise<Organization[]> {
