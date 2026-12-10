@@ -40,6 +40,7 @@ const SCREENS = [
   ["wax-tools", "/wax-box/tools"],
   ["wax-skis", "/wax-box/skis"],
   ["account", "/account"],
+  ["preferences", "/account/preferences"],
   ["password", "/account/password"],
   ["venues", "/venues"],
   ["venue-new", "/venues/new"],

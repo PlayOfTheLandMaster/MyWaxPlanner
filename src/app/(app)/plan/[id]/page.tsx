@@ -327,7 +327,7 @@ function RecommendationView({
       {settings.length > 0 && (
         <p className="-mt-2 text-sm text-muted">
           Your settings: {settings.join(" · ")}.{" "}
-          <Link href="/account#prefs" className="inline-flex min-h-11 items-center text-link underline">
+          <Link href="/account/preferences" className="inline-flex min-h-11 items-center text-link underline">
             Change
           </Link>
         </p>

@@ -41,7 +41,7 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
   if (error) return { error: `Could not save: ${error.message}` };
   revalidatePath("/", "layout");
   // Back to the page Account was opened from (the owner's request), else Today.
-  redirect(safeBack(form.get("back"), "/"));
+  redirect(safeBack(form.get("back"), "/account"));
 }
 
 /** "How you wax": guided or expert. One tap, saved at once. */

@@ -505,6 +505,15 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   has no wax, Edit to reopen; examples sit under the boxes, not in them;
   Glide Finish and Actual Conditions share one panel; Save is sticky above
   the tab bar. The same form is Edit this record, so it changed too.
+- **Account and Your Preferences follow the owner's chosen drawing** (10
+  December 2026, the "Account redesign" canvas): Account opens with a card
+  of you (photo, name, email, Edit your details), then How you wax as two
+  filled choices, Skiers as one panel of rows (+ Add a skier last; each row
+  keeps a Skis link), Settings, Invitations folded (admin), About this app
+  as rows (How to use moved there) and Sign out. **Your Preferences is its
+  own screen**, `/account/preferences`, grouped You / Skiing / Suggestions
+  with the three settings as switches over real checkboxes and a sticky
+  Save. Links that pointed at `/account#prefs` go there now.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
 - **No wax-along** (the owner's call): the one-step-per-screen mode, with
   its timers, was removed; the **Wax · step by step** list is the way to
@@ -902,7 +911,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   (`BackField`, the same page the "← back" link would open, from the trail)
   and the action redirects there through `safeBack`, which allows only a page
   of this app and never a form. With no trail: a skier to Account, Your
-  Preferences to Today. Adding a skier still stays put, for adding a team.
+  Preferences to Account (it was Today while it was a card on Account). Adding a skier still stays put, for adding a team.
 - **No example numbers inside number boxes.** Grey placeholders such as
   "−8" and "−2" in Your snow range read to the owner as real values; the
   boxes are empty and the example is written underneath ("For example −2 to
