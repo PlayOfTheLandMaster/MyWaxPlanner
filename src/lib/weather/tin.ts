@@ -34,3 +34,24 @@ export function tinFor(c: number): { tin: Tin; at: number } {
   const within = Math.min(Math.max((t - lo) / (hi - lo), 0), 1);
   return { tin: TINS[index], at: Math.round((index + within) * 20 * 10) / 10 };
 }
+
+/**
+ * The tin a wax's own range belongs to, by its middle: the colour drawn beside
+ * a layer on the session page. The printed range first (most makers print the
+ * air), else the snow range; a wax with neither, or with only one end, has no tin.
+ */
+export function tinForRange(r: {
+  published_temp_min_c: number | null;
+  published_temp_max_c: number | null;
+  temp_min_c: number | null;
+  temp_max_c: number | null;
+}): Tin | null {
+  const pair: [number | null, number | null][] = [
+    [r.published_temp_min_c, r.published_temp_max_c],
+    [r.temp_min_c, r.temp_max_c],
+  ];
+  for (const [lo, hi] of pair) {
+    if (lo !== null && hi !== null) return tinFor((lo + hi) / 2).tin;
+  }
+  return null;
+}

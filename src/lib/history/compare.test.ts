@@ -46,7 +46,7 @@ function session(over: Partial<Session>): Session {
 const layer = (zone: "glide" | "grip", position: number, layer_role: string, name: string) => ({
   id: `${zone}${position}`, zone, position, layer_role, product_id: null, user_product_id: null, custom_product: null,
   method: null, iron_temp_c: null, passes: null, scrape_brush_steps: null, notes: null,
-  product: { name, fluoro_status: "fluoro_free", brand: { name: "Swix" } },
+  product: { name, fluoro_status: "fluoro_free", published_temp_min_c: null, published_temp_max_c: null, temp_min_c: null, temp_max_c: null, brand: { name: "Swix" } },
 });
 
 const sections = (list: Session[]) => compareSections(list, (iso) => iso.slice(0, 10));

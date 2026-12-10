@@ -5,9 +5,12 @@ import type { SessionFormState } from "@/app/(app)/history/actions";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS, TRACK_FEELS, type TrackFeel } from "@/lib/history/vocab";
 import { SnowFields, type SnowInitial } from "@/components/snow-check-form";
 
+// A picked answer fills with the accent (the redesign; it was a grey tile), and
+// the word under a number turns with it (group-has).
 const choice =
-  "flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-tile has-[:checked]:font-semibold";
-const section = "flex flex-col gap-4 rounded-xl border border-line bg-surface p-4";
+  "group flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-2 text-center text-sm font-semibold active:bg-tile has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
+// One card for every question, a row each with lines between (the redesign).
+const row = "flex flex-col gap-2 px-4 py-3";
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 
 /** One layer as the card names it, and the box waxes it could be swapped for. */
@@ -60,17 +63,23 @@ export function RateForm({
         const data = new FormData(e.currentTarget);
         startTransition(() => action(data));
       }}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4"
     >
-      <section className={section} aria-label="Ratings">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface divide-y divide-line">
+      <div className="flex flex-col gap-1 px-4 pt-4 pb-3">
+        <h2 id="rate-h" className="text-2xl font-bold">
+          How did it go?
+        </h2>
+        <p className="text-sm text-muted">Every answer is optional. The app learns from what you give it.</p>
+      </div>
         <Rating name="glide_rating" legend="Glide" />
         <TrackChoice name="glide_track" legend="Glide in or out of the track" labels={GLIDE_TRACK_LABELS} />
         {classic && <Rating name="grip_rating" legend="Grip" />}
         {classic && <TrackChoice name="grip_track" legend="Grip in or out of the track" labels={GRIP_TRACK_LABELS} />}
         {classic && (
-          <fieldset className="flex flex-col gap-1">
-            <legend className="mb-1 text-sm font-medium">Kick</legend>
-            <div className="grid grid-cols-3 gap-2">
+          <fieldset className={row}>
+            <legend className="float-left font-semibold">Kick</legend>
+            <div className="clear-both grid grid-cols-3 gap-2">
               {KICK_FEELS.map((k) => (
                 <label key={k} className={choice}>
                   <input type="radio" name="kick_feel" value={k} className="sr-only" />
@@ -83,14 +92,13 @@ export function RateForm({
         {/* One more row of 1 to 5 (the owner's call): how well the wax held up,
             which the suggestions and Insights now use. */}
         <Rating name="durability_rating" legend="Lasted" hint="How well the wax held up through the ski" />
-      </section>
 
       {(hasLayers || askSnow) && (
-        <section className={section} aria-label="Plan and reality">
+        <>
           {hasLayers && (
-            <fieldset className="flex flex-col gap-1">
-              <legend className="mb-1 text-sm font-medium">The wax</legend>
-              <div className="grid grid-cols-2 gap-2">
+            <fieldset className={row}>
+              <legend className="float-left font-semibold">The wax</legend>
+              <div className="clear-both grid grid-cols-2 gap-2">
                 <label className={choice}>
                   <input type="radio" name="waxed" value="planned" defaultChecked onChange={() => setWaxed("planned")} className="sr-only" />
                   Waxed as planned
@@ -106,7 +114,7 @@ export function RateForm({
               removed, so switching back and forth keeps the choices; the
               server reads them only for "changed". */}
           {hasLayers && (
-            <div hidden={waxed !== "changed"} className="flex flex-col gap-3 border-t border-line pt-4">
+            <div hidden={waxed !== "changed"} className="flex flex-col gap-3 bg-tile/40 px-4 py-3">
               <p className="text-sm font-medium">What went on instead?</p>
               {layers.map((l) => (
                 <label key={l.id} className="flex flex-col gap-1 text-sm">
@@ -131,9 +139,9 @@ export function RateForm({
             </div>
           )}
           {askSnow && (
-            <fieldset className="flex flex-col gap-1">
-              <legend className="mb-1 text-sm font-medium">The snow</legend>
-              <div className="grid grid-cols-3 gap-2">
+            <fieldset className={row}>
+              <legend className="float-left font-semibold">The snow</legend>
+              <div className="clear-both grid grid-cols-3 gap-2">
                 <label className={choice}>
                   <input type="radio" name="snow" value="forecast" onChange={() => setSnow("forecast")} className="sr-only" />
                   As forecast
@@ -153,7 +161,7 @@ export function RateForm({
               page. Hidden, not removed, so switching back and forth keeps
               what was entered; the server reads them only for Different. */}
           {askSnow && (
-            <div hidden={snow !== "different"} className="flex flex-col gap-4 border-t border-line pt-4">
+            <div hidden={snow !== "different"} className="flex flex-col gap-4 bg-tile/40 px-4 py-3">
               <p className="text-sm font-medium">What was the snow like?</p>
               <SnowFields initial={snowInitial} />
               {/* The weather too (the owner's request): each box starts at the forecast's figure. */}
@@ -182,19 +190,26 @@ export function RateForm({
               <p className="text-xs text-muted">Filled in from the forecast. Change what was different; leave the rest.</p>
             </div>
           )}
-        </section>
+        </>
       )}
 
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Notes
+      <div className={row}>
+        <label htmlFor="rate-notes" className="font-semibold">
+          Notes
+        </label>
         <textarea
+          id="rate-notes"
           name="notes"
           rows={3}
           defaultValue={initialNotes ?? ""}
-          placeholder="Anything worth remembering next time"
+          aria-describedby="rate-notes-hint"
           className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base"
         />
-      </label>
+        <p id="rate-notes-hint" className="text-sm text-muted">
+          Anything worth remembering next time, such as icy in the shade after 11.
+        </p>
+      </div>
+      </div>
 
       {state.error && (
         <p role="alert" className="text-sm text-danger">
@@ -215,15 +230,16 @@ export function RateForm({
 
 function Rating({ name, legend, hint }: { name: string; legend: string; hint?: string }) {
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      {hint && <p className="-mt-1 mb-1 text-xs text-muted">{hint}</p>}
-      <div className="grid grid-cols-5 gap-1">
+    <fieldset className={row}>
+      <legend className="float-left font-semibold">{legend}</legend>
+      {hint && <p className="clear-both text-sm text-muted">{hint}</p>}
+      <div className="clear-both grid grid-cols-5 gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`${choice} flex-col gap-0 leading-tight`}>
+          // The word under each number at 12 px (the redesign; it was about 10 px, under the smallest size the app uses).
+          <label key={n} className={`${choice} min-h-13 flex-col gap-0 px-0.5 leading-tight`}>
             <input type="radio" name={name} value={n} className="sr-only" />
-            <span className="text-base">{n}</span>
-            <span className="text-[0.65rem] font-normal text-muted">{RATING_WORDS[n]}</span>
+            <span className="text-lg font-bold">{n}</span>
+            <span className="text-xs font-normal text-muted group-has-[:checked]:text-on-accent">{RATING_WORDS[n]}</span>
           </label>
         ))}
       </div>
@@ -238,9 +254,10 @@ function Rating({ name, legend, hint }: { name: string; legend: string; hint?: s
 function TrackChoice({ name, legend, labels }: { name: string; legend: string; labels: Record<TrackFeel, string> }) {
   const [picked, setPicked] = useState<TrackFeel | null>(null);
   return (
-    <fieldset className="-mt-2 flex flex-col gap-1">
-      <legend className="sr-only">{legend}</legend>
-      <div className="grid grid-cols-2 gap-2">
+    <fieldset className={row}>
+      {/* Its own row, named (the redesign); it was an unnamed row under the rating. */}
+      <legend className="float-left font-semibold">{legend}</legend>
+      <div className="clear-both grid grid-cols-2 gap-2">
         {TRACK_FEELS.map((t) => (
           <label key={t} className={choice}>
             <input
@@ -258,7 +275,7 @@ function TrackChoice({ name, legend, labels }: { name: string; legend: string; l
           </label>
         ))}
       </div>
-      <p className="text-xs text-muted">Optional. Tap again to clear.</p>
+      <p className="text-sm text-muted">Optional. Tap again to clear.</p>
     </fieldset>
   );
 }
