@@ -144,6 +144,8 @@ export const GUIDE: GuideSection[] = [
       "Tap Share to send the link from your phone (Messages, WhatsApp, email), Copy link to paste it anywhere, or QR code for a skier beside you to scan with their camera. The app sends nothing itself.",
       "The skier taps 1 to 5 for Glide, and for Grip when the job had grip wax, adds a comment if they like and taps Send. A link works once and for 14 days; Make a new link replaces it.",
       "Their answer shows on the wax job's page. If you had not rated the job, their Glide and Grip become its rating, it moves to History and the suggestions learn from it. If you had, your rating stays and theirs is shown beside it.",
+      "For a whole day of a trip, open the trip and tap Ask the skiers for feedback. Pick the day, and Everyone or one organization, then tap Make links. Each skier gets a row with their own link, Share, Copy link and a QR code; a skier who has answered shows their answer, and one who has not agreed says so.",
+      "The skiers' answers are columns in History's chart (Skier's glide, Skier's grip, Skier's comment, under Columns) and in the spreadsheet download. Filter by Glide or Grip and by Organization as before; an answer that became a job's rating is filtered like any rating.",
       "The skier can tap Don't ask me for feedback again at the foot of their page. That unticks their agreement, and no new link can be made for them.",
       "An organization's logo, added under Details on its page (PNG, JPG or WebP, up to 2 MB), is shown at the top of the skier's page with its name.",
     ],

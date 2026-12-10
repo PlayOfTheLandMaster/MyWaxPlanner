@@ -933,6 +933,20 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   travels. The link is built from the request's host, so a link made on a
   Vercel preview points at the preview, which skiers cannot open (Vercel's
   sign-in); real links are made on the live site.
+- **A day's links from a trip** (`/trips/[id]/feedback`, step 2): the
+  day's waxed jobs of the account's skiers, everyone or one organization
+  (`dayRows` in `lib/feedback/day.ts`, read by the page and by
+  `makeDayLinks` alike). Make links skips a job already answered or with an
+  open link, so a second press makes nothing; it never closes a link, unlike
+  a single job's Make a new link. Only the picked day's job ids are sent in
+  `.in()`, so a long trip does not grow the address.
+- **History shows the answers as columns, not a filter of their own**
+  (Skier's glide, Skier's grip, Skier's comment; the spreadsheet's last
+  three columns, after the old ones so a sheet read by position still
+  lines up). The spec's "filter by rating and by organization" were
+  already there; an answer that filled a job's rating is filtered as a
+  rating. `loadAnswers` reads the whole small table rather than a list of
+  ids, and an error leaves the columns empty rather than History down.
 - **An organization's logo is in a public bucket** (`org-logos`, the
   owner's call: the feedback page has no session): PNG, JPG or WebP, 2 MB,
   never SVG (it can carry script), written only to the account's own

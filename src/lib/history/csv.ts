@@ -4,6 +4,7 @@
 import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
+import type { SkierAnswer } from "@/lib/feedback/answers";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, STATUS_LABELS, type KickFeel, type Mode, type Status, type TrackFeel } from "./vocab";
 
 export type ExportSession = {
@@ -31,6 +32,8 @@ export type ExportSession = {
 
 export type ExportDetails = {
   event_result: string | null;
+  /** The skier's own answer from a feedback link (Part 3), when there is one. */
+  answer?: SkierAnswer | null;
   notes: string | null;
   finish_notes: string | null;
   layers: {
@@ -68,6 +71,10 @@ export const CSV_HEADERS = [
   "Grip in or out of track",
   "Notes",
   "Finish notes",
+  // Last, so columns a spreadsheet already reads by position stay where they were.
+  "Skier's glide",
+  "Skier's grip",
+  "Skier's comment",
 ] as const;
 
 type Cell = string | number | null;
@@ -158,6 +165,9 @@ export function sessionRow(s: ExportSession, d: ExportDetails | undefined, timeZ
     s.grip_track ? GRIP_TRACK_LABELS[s.grip_track] : null,
     d?.notes ?? null,
     d?.finish_notes ?? null,
+    d?.answer?.glide ?? null,
+    d?.answer?.grip ?? null,
+    d?.answer?.comment ?? null,
   ];
 }
 
