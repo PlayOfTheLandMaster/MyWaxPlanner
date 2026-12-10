@@ -957,9 +957,9 @@ charging nothing, so the owner can study how it is used.
   over 100), Shop (yearly, no limit). Individual and Family belong to an
   account; Club and Shop belong to an organization (its `kind`), so a club
   shared between accounts later keeps its plan.
-- **Staff are their own count, not members** (the owner's answer 1). A
-  staff person who also skis gets a skier record as well, which is counted
-  as a skier.
+- **Staff are their own count, not members, and unlimited on every plan**
+  (the owner's answer 1, and "Staff unlimited"). A staff person who also
+  skis gets a skier record as well, which is counted as a skier.
 - **A Club or Shop plan includes its holder's own Individual use** (answer 2).
 - **A skier is counted once in every entity they are added to** (answer 3):
   in a family and a club, they count in both.
