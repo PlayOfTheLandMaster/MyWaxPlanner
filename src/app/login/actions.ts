@@ -9,7 +9,8 @@ import { MIN_PASSWORD } from "@/lib/auth/new-password";
 
 // `email` is handed back so the form can keep it: React empties a form after
 // its action runs, and retyping an address after a wrong password is a chore.
-export type AuthState = { error?: string; message?: string; email?: string; first_name?: string; last_initial?: string };
+// sent: a reset link has been asked for at least once, so the button offers it again.
+export type AuthState = { error?: string; message?: string; email?: string; first_name?: string; last_initial?: string; sent?: boolean };
 
 function readCredentials(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
@@ -78,11 +79,12 @@ export async function requestReset(_prev: AuthState, formData: FormData): Promis
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/confirm` });
   // Sending too often is the one failure worth naming: it says nothing about the address.
   if (error && (error.status === 429 || /rate limit|security purposes/i.test(error.message))) {
-    return { error: "A link was sent a moment ago. Wait a minute, then try again.", email };
+    return { error: "A link was sent a moment ago. Wait a minute, then try again.", email, sent: true };
   }
   return {
     message: `If ${email} has an account, a link to set a new password is on its way. It comes from noreply@mywaxplanner.com: if it isn't there in a few minutes, look in spam or junk. Open it on this device, in this browser.`,
     email,
+    sent: true,
   };
 }
 

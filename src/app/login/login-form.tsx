@@ -116,7 +116,9 @@ export function LoginForm() {
         disabled={pending}
         className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
       >
-        {pending ? "One moment…" : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Create account" : "Send the link"}
+        {pending ? "One moment…" : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Create account" : resetState.sent
+            ? "Resend the link"
+            : "Send the link"}
       </button>
 
       <button
