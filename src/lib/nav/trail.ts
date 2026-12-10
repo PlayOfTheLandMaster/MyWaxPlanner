@@ -53,6 +53,7 @@ export function backLabel(url: string): string {
   const p = pathOf(url);
   if (p === "/") return "Today";
   if (p.startsWith("/account/skiers/")) return "Skier";
+  if (p.startsWith("/account/preferences")) return "Your Preferences";
   if (p.startsWith("/account")) return "Account";
   if (p.startsWith("/wax-box/skis/")) return "Ski";
   if (p.startsWith("/wax-box/skis")) return "Skis";

@@ -3,22 +3,18 @@ import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import Link from "next/link";
 import { displayName } from "@/lib/profile/name";
-import { readSettings } from "@/lib/recommend/settings";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
 import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser } from "@/lib/auth/current-user";
-import { loadVenues } from "@/lib/venues/load";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { SkierAvatar } from "@/components/skier-avatar";
-import { SkierPhoto } from "@/components/skier-photo";
+import { panel } from "@/components/fold";
 import { signOut } from "../../login/actions";
-import { SettingsForm } from "./settings-form";
 import { SkierForm } from "./skier-form";
 import { addSkier } from "./skier-actions";
 import { setWaxingStyle } from "./actions";
-import { seasonStart } from "@/lib/history/filters";
 import { removeInvite } from "./invite-actions";
 import { InviteForm } from "./invite-form";
 import { ConfirmDelete } from "@/components/confirm-delete";
@@ -27,7 +23,7 @@ import { birthYears, describeBody, type Body } from "@/lib/skiers/body";
 
 export const metadata: Metadata = { title: "Account · My Wax Planner" };
 
-const card = "rounded-xl border border-line bg-surface p-4";
+
 
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
@@ -35,9 +31,6 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
       <div>
         <BackLink fallback="/" />
         <h1 className="text-2xl font-bold">Account</h1>
-        <Link href="/learn/how-to" className="inline-flex min-h-11 items-center text-sm text-link underline">
-          How to use My Wax Planner
-        </Link>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Account searchParams={searchParams} />
@@ -49,12 +42,11 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
 async function Account({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
   const start = (await searchParams).start;
   const supabase = await createClient();
-  const [user, venues, who, profile, skis] = await Promise.all([
+  const [user, who, profile, skis] = await Promise.all([
     currentUser(),
-    loadVenues(supabase),
     // The skiers with their photos signed, and the account holder's photo.
     loadSkierContext(),
-    supabase.from("profiles").select("home_venue_id, default_mode, waxing_style, season_start_month, hide_discontinued, fluoro_free_only, other_brands, first_name, last_initial, birth_year, birth_month, weight_kg").maybeSingle(),
+    supabase.from("profiles").select("waxing_style, first_name, last_initial, birth_year, birth_month, weight_kg").maybeSingle(),
     supabase.from("skis").select("skier_id"),
   ]);
   const skiers = who.skiers;
@@ -71,12 +63,26 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
     <>
       {/* Account holds two checklist steps; the link that opened it says which. */}
       <SetupNext step={start === "style" ? "style" : "skiers"} searchParams={searchParams} />
-      <section className={card} aria-labelledby="style">
-        <h2 id="style" className="scroll-mt-4 font-semibold">
+
+      {/* You first (the owner's chosen drawing, 10 December 2026): photo, name, email, and the way to your details. */}
+      <section aria-label="You" className="flex items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3">
+        <SkierAvatar name="" photo={who.mePhoto} size="md" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-display truncate text-xl font-semibold">
+            {displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)}
+          </span>
+          <span className="truncate text-sm text-muted">{user?.email}</span>
+          <Link href="/account/preferences" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-link">
+            Edit your details
+          </Link>
+        </span>
+      </section>
+
+      <section aria-labelledby="style" className="flex flex-col gap-2">
+        <h2 id="style" className="scroll-mt-4 text-xl font-semibold">
           How you wax
         </h2>
-        <p className="text-sm text-muted">Change it any time. It decides what Today&apos;s main button does.</p>
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
           {WAXING_STYLES.map((s) => {
             const on = (readStyle(profile.data?.waxing_style) ?? null) === s;
             return (
@@ -84,145 +90,145 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
                 <SubmitButton
                   pendingNote="Saving…"
                   aria-pressed={on}
-                  className={`flex min-h-11 w-full flex-col items-start rounded-lg border px-4 py-2 text-left active:bg-tile disabled:opacity-60 aria-busy:opacity-100 ${on ? "border-accent bg-tile" : "border-line bg-surface"}`}
+                  className={`flex min-h-14 w-full flex-col items-start rounded-lg border px-4 py-2 text-left disabled:opacity-60 aria-busy:opacity-100 ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-surface active:bg-tile"}`}
                 >
-                  <span className="font-semibold">
-                    {on ? "✓ " : ""}
-                    {STYLE_LABELS[s].title}
-                  </span>
-                  <span className="text-sm text-muted">{STYLE_LABELS[s].detail}</span>
+                  <span className="font-semibold">{STYLE_LABELS[s].title}</span>
+                  <span className={`text-sm ${on ? "text-on-accent" : "text-muted"}`}>{STYLE_LABELS[s].detail}</span>
                 </SubmitButton>
               </form>
             );
           })}
         </div>
+        <p className="text-sm text-muted">Change it any time. It decides what Today&apos;s main button does.</p>
       </section>
-      <section className={card} aria-labelledby="skiers">
-        <h2 id="skiers" className="font-semibold">
-          Skiers
-        </h2>
-        <p className="text-sm text-muted">
-          People whose skis you wax — your athletes or your kids. When you add skis, choose whose they are; plans and history then
-          show each skier&apos;s pairs. Your wax box and tools are shared across them.
-        </p>
-        <ul className="my-3 flex flex-col divide-y divide-line">
-          <li className="flex min-h-11 items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-3">
-              <SkierAvatar name="" photo={who.mePhoto} size="sm" />
-              <span>
-              {displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)}{" "}
-              <span className="text-sm text-muted">· {[plural(pairs(null)), describeBody(me)].filter(Boolean).join(" · ")}</span>
-              </span>
-            </span>
-            <span className="flex shrink-0 gap-4 text-sm">
-              <a href="#prefs" className="inline-flex min-h-11 items-center text-link underline">
-                Edit
-              </a>
-              <Link href="/wax-box/skis?skier=me" className="inline-flex min-h-11 items-center text-link underline">
-                Skis
-              </Link>
-            </span>
-          </li>
+
+      <section aria-labelledby="skiers" className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="skiers" className="scroll-mt-4 text-xl font-semibold">
+            Skiers
+          </h2>
+          <span className="text-sm text-muted">People whose skis you wax</span>
+        </div>
+        <ul className={panel}>
+          <SkierRow
+            href="/account/preferences"
+            skisHref="/wax-box/skis?skier=me"
+            photo={who.mePhoto}
+            name={`${displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)} (you)`}
+            line={[plural(pairs(null)), describeBody(me)].filter(Boolean).join(" · ")}
+          />
           {skiers.map((k) => (
-            <li key={k.id} className="flex min-h-11 items-center justify-between gap-3">
-              <Link href={`/account/skiers/${k.id}`} className="flex min-w-0 items-center gap-3 py-2">
-                <SkierAvatar name="" photo={k.photo_url} size="sm" />
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{k.name}</span>
-                  <span className="block truncate text-sm text-muted">{[plural(pairs(k.id)), describeBody(k), k.notes].filter(Boolean).join(" · ")}</span>
-                </span>
-              </Link>
-              {/* The name opens the editor too; "Edit" says so out loud. */}
-              <span className="flex shrink-0 gap-4 text-sm">
-                <Link href={`/account/skiers/${k.id}`} className="inline-flex min-h-11 items-center text-link underline" aria-label={`Edit ${k.name}`}>
-                  Edit
-                </Link>
-                <Link href={`/wax-box/skis?skier=${k.id}`} className="inline-flex min-h-11 items-center text-link underline">
-                  Skis
-                </Link>
-              </span>
-            </li>
+            <SkierRow
+              key={k.id}
+              href={`/account/skiers/${k.id}`}
+              skisHref={`/wax-box/skis?skier=${k.id}`}
+              photo={k.photo_url ?? null}
+              name={k.name}
+              line={[plural(pairs(k.id)), describeBody(k), k.notes].filter(Boolean).join(" · ")}
+            />
           ))}
+          {/* Opened already when the getting-started checklist sent you here. */}
+          <li>
+            <details open={start === "skiers" && skiers.length === 0} className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
+                + Add a skier
+              </summary>
+              <div className="px-4 pb-4">
+                <SkierForm save={addSkier} submitLabel="Add skier" years={years} />
+              </div>
+            </details>
+          </li>
         </ul>
-        {/* Opened already when the getting-started checklist sent you here. */}
-        <details open={start === "skiers" && skiers.length === 0}>
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium">Add a skier</summary>
-          <div className="pt-2">
-            <SkierForm save={addSkier} submitLabel="Add skier" years={years} />
-          </div>
-        </details>
+        <p className="text-sm text-muted">
+          Your athletes or your kids. When you add skis, choose whose they are. Your wax box and tools are shared across them.
+        </p>
       </section>
 
-      <section className={card} aria-labelledby="prefs">
-        <h2 id="prefs" className="mb-3 scroll-mt-4 font-semibold">
-          Your Preferences
+      <section aria-labelledby="settings-h" className="flex flex-col gap-2">
+        <h2 id="settings-h" className="text-xl font-semibold">
+          Settings
         </h2>
-        {/* Your own photo, shown with your name wherever you pick whose skis. */}
-        {user && (
-          <div className="mb-4">
-            <SkierPhoto who="me" userId={user.id} name={who.me} url={who.mePhoto} />
-          </div>
-        )}
-        <SettingsForm
-          venues={venues.map((v) => ({ id: v.id, name: v.name }))}
-          home={(profile.data?.home_venue_id as string | null) ?? null}
-          mode={(profile.data?.default_mode as string) ?? "recreational"}
-          firstName={(profile.data?.first_name as string | null) ?? null}
-          lastInitial={(profile.data?.last_initial as string | null) ?? null}
-          me={me}
-          years={years}
-          seasonStart={seasonStart(profile.data?.season_start_month)}
-          settings={readSettings(profile.data)}
-        />
+        <div className={panel}>
+          <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
+          <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
+          <Row href="/account/password" title="Change password" />
+          <WaxDetailsLink />
+        </div>
       </section>
-
-      <Link href="/venues" className="flex min-h-11 items-center justify-between rounded-xl border border-line bg-surface px-4 active:bg-tile">
-        <span>Venues</span>
-        <span aria-hidden className="text-muted">→</span>
-      </Link>
-
-      <Link href="/account/password" className="flex min-h-11 items-center justify-between rounded-xl border border-line bg-surface px-4 active:bg-tile">
-        <span>Change password</span>
-        <span aria-hidden className="text-muted">→</span>
-      </Link>
-
-      <WaxDetailsLink />
 
       <Invitations />
-
-      <section className="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4">
-        <p className="min-w-0 truncate text-sm">
-          Signed in as <span className="font-medium">{user?.email}</span>
-        </p>
-        <form action={signOut}>
-          <SubmitButton pendingLabel="Signing out…" className="min-h-11 shrink-0 rounded-lg border border-line px-4 active:bg-tile disabled:opacity-60">
-            Sign out
-          </SubmitButton>
-        </form>
-      </section>
 
       {/* The owner's request: the app's tech stack and security summary, at the
           foot of Account. Files in public/docs, behind sign-in like every page
           (proxy.ts). public/ is not fingerprinted, so a new edition gets a new
           filename; their sources are docs-src/. */}
-      <section className={card} aria-labelledby="about-app">
-        <h2 id="about-app" className="font-semibold">
+      <section aria-labelledby="about-app" className="flex flex-col gap-2">
+        <h2 id="about-app" className="text-xl font-semibold">
           About this app
         </h2>
-        <ul className="mt-1 flex flex-col">
-          <li>
-            <a href="/docs/tech-stack-2026-12.pdf" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-link underline">
-              Tech stack (PDF)
-            </a>
-          </li>
-          <li>
-            <a href="/docs/security-summary-2026-12-08.pdf" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-link underline">
-              Security summary (PDF)
-            </a>
-          </li>
-        </ul>
+        <div className={panel}>
+          <Row href="/learn/how-to" title="How to use My Wax Planner" />
+          <Row href="/docs/tech-stack-2026-12.pdf" title="Tech stack (PDF)" file />
+          <Row href="/docs/security-summary-2026-12-08.pdf" title="Security summary (PDF)" file />
+        </div>
       </section>
+
+      <form action={signOut}>
+        <SubmitButton
+          pendingLabel="Signing out…"
+          className="min-h-13 w-full rounded-xl border border-line bg-surface px-4 font-semibold text-danger active:bg-tile disabled:opacity-60"
+        >
+          Sign out
+        </SubmitButton>
+      </form>
     </>
+  );
+}
+
+const rowClass = "flex min-h-14 items-center gap-3 px-4 py-2 active:bg-tile";
+
+/** One row of a panel: a title, an optional line under it, and an arrow. A PDF opens in a new tab, as a file, not a page of the app. */
+function Row({ href, title, detail, file }: { href: string; title: string; detail?: string; file?: boolean }) {
+  const inner = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">{title}</span>
+        {detail && <span className="truncate text-sm text-muted">{detail}</span>}
+      </span>
+      <span aria-hidden className="text-xl text-muted">
+        ›
+      </span>
+    </>
+  );
+  return file ? (
+    <a href={href} target="_blank" rel="noopener" className={rowClass}>
+      {inner}
+    </a>
+  ) : (
+    <Link href={href} className={rowClass}>
+      {inner}
+    </Link>
+  );
+}
+
+/** A skier's row: the photo and name open their details; Skis opens their pairs in the Wax box. */
+function SkierRow({ href, skisHref, photo, name, line }: { href: string; skisHref: string; photo: string | null; name: string; line: string }) {
+  return (
+    <li className="flex items-center gap-2 pr-2">
+      <Link href={href} className={`${rowClass} min-w-0 flex-1 pr-0`}>
+        <SkierAvatar name="" photo={photo} size="sm" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold">{name}</span>
+          {line && <span className="truncate text-sm text-muted">{line}</span>}
+        </span>
+      </Link>
+      <Link href={skisHref} className="inline-flex min-h-11 shrink-0 items-center px-2 text-sm text-link underline">
+        Skis
+      </Link>
+      <Link href={href} aria-hidden tabIndex={-1} className="inline-flex min-h-11 items-center px-1 text-xl text-muted">
+        ›
+      </Link>
+    </li>
   );
 }
 
@@ -232,10 +238,7 @@ async function WaxDetailsLink() {
   const { data: admin } = await supabase.from("app_admins").select("user_id").maybeSingle();
   if (!admin) return null;
   return (
-    <Link href="/account/waxes" className="flex min-h-11 items-center justify-between rounded-xl border border-line bg-surface px-4 active:bg-tile">
-      <span>Wax details (spreadsheet)</span>
-      <span aria-hidden className="text-muted">→</span>
-    </Link>
+    <Row href="/account/waxes" title="Wax details" detail="Admin · the shared waxes, as a spreadsheet" />
   );
 }
 
@@ -252,8 +255,8 @@ async function Invitations() {
   // A failed read would show an empty list and an open "Invite someone", as if nobody had been invited.
   if (error) {
     return (
-      <section className={card} aria-labelledby="invites">
-        <h2 id="invites" className="font-semibold">
+      <section className="rounded-2xl border border-line bg-surface p-4" aria-labelledby="invites">
+        <h2 id="invites" className="font-display text-lg font-semibold">
           Invitations
         </h2>
         <p role="alert" className="text-sm text-danger">
@@ -263,11 +266,21 @@ async function Invitations() {
     );
   }
   const invites = (data ?? []) as { email: string; note: string | null; created_at: string; used_at: string | null }[];
+  const waiting = invites.filter((i) => !i.used_at).length;
   return (
-    <section className={card} aria-labelledby="invites">
-      <h2 id="invites" className="font-semibold">
-        Invitations
-      </h2>
+    <details className="group rounded-2xl border border-line bg-surface" aria-labelledby="invites">
+      <summary className="flex min-h-16 cursor-pointer items-center px-4 py-2 active:bg-tile">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span id="invites" className="font-display text-lg font-semibold">
+            Invitations
+          </span>
+          <span className="truncate text-sm text-muted">
+            Admin · {invites.length} {invites.length === 1 ? "address" : "addresses"}
+            {waiting > 0 ? `, ${waiting} not joined yet` : ""}
+          </span>
+        </span>
+      </summary>
+      <div className="flex flex-col gap-2 px-4 pb-4">
       <p className="text-sm text-muted">
         Only these email addresses can create an account. Add someone, then send them this link; they tap Create an account and
         use the address you added. Existing accounts are not affected.
@@ -294,6 +307,7 @@ async function Invitations() {
           <InviteForm />
         </div>
       </details>
-    </section>
+      </div>
+    </details>
   );
 }
