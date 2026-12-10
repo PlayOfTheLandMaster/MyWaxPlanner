@@ -33,6 +33,16 @@ export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
           }
         />
       </Suspense>
+      {/* Trips and races (the owner's request, December 2026): reached from here, not from Today. */}
+      <Link href="/trips" className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 active:bg-tile">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-semibold">Trips and races</span>
+          <span className="truncate text-sm text-muted">Dates, venue and the skiers on each</span>
+        </span>
+        <span aria-hidden className="text-xl text-muted">
+          ›
+        </span>
+      </Link>
     </main>
   );
 }

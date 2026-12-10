@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { parseFilters } from "@/lib/history/filters";
 import { historyQuery } from "@/lib/history/query";
+import { skiersInOrganizations } from "@/lib/organizations/load";
 import { csvFilename, historyCsv, safeTimeZone, type ExportDetails, type ExportSession } from "@/lib/history/csv";
 
 // "Download as spreadsheet" on History: the sessions the list shows, with the
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
   const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);
   const timeZone = safeTimeZone(request.nextUrl.searchParams.get("tz"));
   const now = new Date();
+  const orgSkiers = await skiersInOrganizations(supabase, f.org);
 
   const sessions: ExportSession[] = [];
   for (let from = 0; from < MAX_ROWS; from += PAGE) {
@@ -36,6 +38,7 @@ export async function GET(request: NextRequest) {
       skier,
       now,
       who.seasonStart,
+      orgSkiers,
     ).range(from, from + PAGE - 1);
     if (error) return failed(error.message);
     const page = (data ?? []) as unknown as ExportSession[];

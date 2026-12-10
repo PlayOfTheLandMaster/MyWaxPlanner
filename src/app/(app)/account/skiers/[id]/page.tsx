@@ -11,6 +11,12 @@ import { deleteSkier, updateSkier } from "../../skier-actions";
 import { SkierPhoto } from "@/components/skier-photo";
 import { skierPhotoUrls } from "@/lib/skiers/load";
 import { currentUser } from "@/lib/auth/current-user";
+import { panel } from "@/components/fold";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
+import { describeMembership, groupLabels } from "@/lib/organizations/vocab";
+import { MemberFields } from "../../organizations/member-fields";
+import { joinOrganization, removeMember, updateMember } from "../../organizations/actions";
 
 export const metadata: Metadata = { title: "Skier · My Wax Planner" };
 
@@ -28,10 +34,12 @@ export default function SkierPage({ params }: PageProps<"/account/skiers/[id]">)
 async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["params"] }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: skier, error }, skis, user] = await Promise.all([
+  const [{ data: skier, error }, skis, user, orgs, memberships] = await Promise.all([
     supabase.from("skiers").select("id, name, notes, photo_path, birth_year, birth_month, weight_kg").eq("id", id).maybeSingle(),
     supabase.from("skis").select("id, name").eq("skier_id", id).order("name"),
     currentUser(),
+    loadOrganizations(supabase),
+    loadMemberships(supabase),
   ]);
   if (error && error.code !== "22P02") throw new Error(`Could not read the skier: ${error.message}`);
   if (!skier || !user) notFound();
@@ -77,6 +85,12 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
           {skier.name}&apos;s waxing history
         </Link>
       </section>
+      <Organizations
+        skierId={id}
+        name={skier.name}
+        orgs={orgs}
+        memberships={memberships}
+      />
       <details className="rounded-lg border border-line">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove {skier.name}</summary>
         <form action={deleteSkier.bind(null, id)} className="flex flex-col gap-2 p-3 pt-0">
@@ -87,5 +101,103 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
         </form>
       </details>
     </>
+  );
+}
+
+/** The clubs, teams and shops this skier is in: a row each, to change the role and group, and a way to add one more. */
+function Organizations({
+  skierId,
+  name,
+  orgs,
+  memberships,
+}: {
+  skierId: string;
+  name: string;
+  orgs: Awaited<ReturnType<typeof loadOrganizations>>;
+  memberships: Awaited<ReturnType<typeof loadMemberships>>;
+}) {
+  const here = `/account/skiers/${skierId}`;
+  const mine = memberships
+    .filter((m) => m.skier_id === skierId)
+    .map((m) => ({ ...m, org: orgs.find((o) => o.id === m.organization_id) }))
+    .filter((m) => m.org)
+    .sort((a, b) => a.org!.name.localeCompare(b.org!.name));
+  const open = orgs.filter((o) => !o.archived_at && !mine.some((m) => m.organization_id === o.id));
+  const groups = groupLabels(memberships);
+  return (
+    <section aria-labelledby="organizations" className="flex flex-col gap-2">
+      <h2 id="organizations" className="scroll-mt-4 text-xl font-semibold">
+        Organizations
+      </h2>
+      <ul className={panel}>
+        {mine.map((m) => (
+          <li key={m.organization_id}>
+            <details className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 before:hidden active:bg-tile">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-semibold">{m.org!.name}</span>
+                  <span className="truncate text-sm text-muted">
+                    {[describeMembership(m) || "No role or group", m.org!.archived_at ? "Archived" : null].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className="text-sm font-semibold text-link group-open:hidden">Edit</span>
+              </summary>
+              <div className="flex flex-col gap-3 px-4 pb-4">
+                <form action={updateMember.bind(null, m.organization_id, skierId)} noValidate className="flex flex-col gap-2">
+                  <input type="hidden" name="back" value={here} />
+                  <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.organization_id}`} />
+                  <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                    Save
+                  </SubmitButton>
+                </form>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link href={`/account/organizations/${m.organization_id}`} className="inline-flex min-h-11 items-center text-sm text-link underline">
+                    Open {m.org!.name}
+                  </Link>
+                  <ConfirmDelete
+                    action={removeMember.bind(null, m.organization_id, skierId, "skier")}
+                    label={`${name} from ${m.org!.name}`}
+                    verb="Remove"
+                  />
+                </div>
+              </div>
+            </details>
+          </li>
+        ))}
+        {mine.length === 0 && <li className="px-4 py-3 text-sm text-muted">Not in any organization.</li>}
+        <li>
+          {open.length === 0 ? (
+            <Link href="/account/organizations/new" className="flex min-h-14 items-center px-4 font-semibold text-link active:bg-tile">
+              + New organization
+            </Link>
+          ) : (
+            <details className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
+                + Add to an organization
+              </summary>
+              <form action={joinOrganization.bind(null, skierId)} noValidate className="flex flex-col gap-2 px-4 pb-4">
+                <label className="flex flex-col gap-1 text-sm font-medium">
+                  Organization
+                  <select name="organization_id" className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base">
+                    {open.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <MemberFields groups={groups} listId="groups-join" />
+                <SubmitButton pendingLabel="Adding…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                  Add {name}
+                </SubmitButton>
+                <Link href="/account/organizations/new" className="inline-flex min-h-11 items-center self-start text-sm text-link underline">
+                  Or make a new organization
+                </Link>
+              </form>
+            </details>
+          )}
+        </li>
+      </ul>
+    </section>
   );
 }

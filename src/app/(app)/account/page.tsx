@@ -20,6 +20,8 @@ import { InviteForm } from "./invite-form";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { STYLE_LABELS, WAXING_STYLES, readStyle } from "@/lib/profile/style";
 import { birthYears, describeBody, type Body } from "@/lib/skiers/body";
+import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
+import { describeMembership } from "@/lib/organizations/vocab";
 
 export const metadata: Metadata = { title: "Account · My Wax Planner" };
 
@@ -40,16 +42,23 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
 }
 
 async function Account({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
-  const start = (await searchParams).start;
+  const q = await searchParams;
+  const start = q.start;
   const supabase = await createClient();
-  const [user, who, profile, skis] = await Promise.all([
+  const [user, who, profile, skis, orgs, memberships] = await Promise.all([
     currentUser(),
     // The skiers with their photos signed, and the account holder's photo.
     loadSkierContext(),
     supabase.from("profiles").select("waxing_style, first_name, last_initial, birth_year, birth_month, weight_kg").maybeSingle(),
     supabase.from("skis").select("skier_id"),
+    loadOrganizations(supabase),
+    loadMemberships(supabase),
   ]);
-  const skiers = who.skiers;
+  // The organization filter (the owner's request): only its skiers, with their role and group.
+  const activeOrgs = orgs.filter((o) => !o.archived_at);
+  const org = typeof q.org === "string" ? activeOrgs.find((o) => o.id === q.org) : undefined;
+  const memberOf = (skierId: string) => memberships.find((m) => m.skier_id === skierId && m.organization_id === org?.id);
+  const skiers = org ? who.skiers.filter((k) => memberOf(k.id)) : who.skiers;
   const pairs = (id: string | null) => (skis.data ?? []).filter((k) => k.skier_id === id).length;
   const plural = (n: number) => `${n} ${n === 1 ? "pair" : "pairs"}`;
   const me: Body = {
@@ -109,7 +118,25 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           </h2>
           <span className="text-sm text-muted">People whose skis you wax</span>
         </div>
+        {activeOrgs.length > 0 && (
+          <nav aria-label="Organization" className="flex gap-2 overflow-x-auto pb-1">
+            {[{ id: "", name: "Everyone" }, ...activeOrgs].map((o) => {
+              const on = (org?.id ?? "") === o.id;
+              return (
+                <Link
+                  key={o.id || "all"}
+                  href={o.id ? `/account?org=${o.id}#skiers` : "/account#skiers"}
+                  aria-current={on ? "true" : undefined}
+                  className={`inline-flex min-h-11 shrink-0 items-center rounded-lg border px-4 text-sm font-semibold ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-surface active:bg-tile"}`}
+                >
+                  {o.name}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         <ul className={panel}>
+          {!org && (
           <SkierRow
             href="/account/preferences"
             skisHref="/wax-box/skis?skier=me"
@@ -117,6 +144,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
             name={`${displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)} (you)`}
             line={[plural(pairs(null)), describeBody(me)].filter(Boolean).join(" · ")}
           />
+          )}
           {skiers.map((k) => (
             <SkierRow
               key={k.id}
@@ -124,10 +152,21 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
               skisHref={`/wax-box/skis?skier=${k.id}`}
               photo={k.photo_url ?? null}
               name={k.name}
-              line={[plural(pairs(k.id)), describeBody(k), k.notes].filter(Boolean).join(" · ")}
+              line={(org ? [describeMembership(memberOf(k.id)!), plural(pairs(k.id))] : [plural(pairs(k.id)), describeBody(k), k.notes])
+                .filter(Boolean)
+                .join(" · ")}
             />
           ))}
+          {org && skiers.length === 0 && <li className="px-4 py-3 text-sm text-muted">Nobody in {org.name} yet.</li>}
+          {org && (
+            <li>
+              <Link href={`/account/organizations/${org.id}`} className="flex min-h-14 items-center px-4 font-semibold text-link active:bg-tile">
+                Open {org.name}
+              </Link>
+            </li>
+          )}
           {/* Opened already when the getting-started checklist sent you here. */}
+          {!org && (
           <li>
             <details open={start === "skiers" && skiers.length === 0} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
@@ -138,6 +177,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
               </div>
             </details>
           </li>
+          )}
         </ul>
         <p className="text-sm text-muted">
           Your athletes or your kids. When you add skis, choose whose they are. Your wax box and tools are shared across them.
@@ -150,6 +190,11 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </h2>
         <div className={panel}>
           <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
+          <Row
+            href="/account/organizations"
+            title="Organizations"
+            detail={activeOrgs.length > 0 ? `${activeOrgs.length} · clubs, teams and shops` : "Clubs, teams and shops your skiers are in"}
+          />
           <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
           <Row href="/account/password" title="Change password" />
           <WaxDetailsLink />

@@ -448,6 +448,55 @@ select pg_temp.expect((select count(*) from storage.objects
                        where bucket_id = 'catalogue-photos' and name = '00000000-0000-0000-0000-0000000000c1/a.jpg') = 1,
   'everyone signed in can see a picture for everyone');
 
+-- ------------------------------------------- organizations and trips
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.skiers (id, name) values ('00000000-0000-0000-0000-0000000000f1', 'Org skier A')
+  on conflict do nothing;
+insert into public.organizations (id, name, kind) values ('00000000-0000-0000-0000-0000000000f2', 'Club A', 'club');
+select pg_temp.expect((select count(*) from public.organizations where id = '00000000-0000-0000-0000-0000000000f2') = 1,
+  'A can make an organization and read it back');
+insert into public.skier_organizations (skier_id, organization_id, role, group_label)
+  values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2', 'athlete', 'U16');
+select pg_temp.expect((select count(*) from public.skier_organizations) >= 1, 'A can put their skier in their organization');
+insert into public.trips (id, name, kind, starts_on, organization_id)
+  values ('00000000-0000-0000-0000-0000000000f3', 'Race A', 'race', current_date, '00000000-0000-0000-0000-0000000000f2');
+insert into public.trip_skiers (trip_id, skier_id) values ('00000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000f1');
+select pg_temp.expect((select count(*) from public.trip_skiers) >= 1, 'A can put their skier on their trip');
+update public.organizations set archived_at = now() where id = '00000000-0000-0000-0000-0000000000f2';
+select pg_temp.expect((select archived_at is not null from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'),
+  'A can archive their organization');
+select pg_temp.expect_error($$update public.organizations set user_id = '00000000-0000-0000-0000-00000000000b'
+  where id = '00000000-0000-0000-0000-0000000000f2'$$, 'nobody can hand an organization to another account');
+select pg_temp.expect_error($$delete from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'$$,
+  'an organization is archived, never deleted');
+
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.organizations) = 0, 'B cannot see A''s organizations');
+select pg_temp.expect((select count(*) from public.skier_organizations) = 0, 'B cannot see who is in A''s organizations');
+select pg_temp.expect((select count(*) from public.trips) = 0, 'B cannot see A''s trips');
+select pg_temp.expect((select count(*) from public.trip_skiers) = 0, 'B cannot see who is on A''s trips');
+insert into public.skiers (id, name) values ('00000000-0000-0000-0000-0000000000f4', 'Org skier B');
+select pg_temp.expect_error($$insert into public.skier_organizations (skier_id, organization_id)
+  values ('00000000-0000-0000-0000-0000000000f4', '00000000-0000-0000-0000-0000000000f2')$$,
+  'B cannot put their skier in A''s organization');
+select pg_temp.expect_error($$insert into public.skier_organizations (skier_id, organization_id)
+  values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000f2')$$,
+  'B cannot add A''s skier to anything');
+select pg_temp.expect_error($$insert into public.trip_skiers (trip_id, skier_id)
+  values ('00000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000f4')$$,
+  'B cannot put a skier on A''s trip');
+select pg_temp.expect_error($$insert into public.trips (name, starts_on, organization_id)
+  values ('B trip', current_date, '00000000-0000-0000-0000-0000000000f2')$$,
+  'B cannot make a trip for A''s organization');
+insert into public.organizations (name) values ('Club B');
+select pg_temp.expect((select count(*) from public.organizations) = 1, 'B can make an organization of their own');
+update public.organizations set name = 'Taken' where id = '00000000-0000-0000-0000-0000000000f2';
+reset role;
+select pg_temp.expect((select name from public.organizations where id = '00000000-0000-0000-0000-0000000000f2') = 'Club A',
+  'B cannot rename A''s organization');
+
 -- ---------------------------------------------------------------- anon
 reset role;
 select set_config('role', 'anon', true);
@@ -469,5 +518,13 @@ select pg_temp.expect_error($$select 1 from public.wax_boxes limit 1$$,
   'a signed-out visitor cannot read wax boxes');
 select pg_temp.expect_error($$select 1 from public.wax_box_items limit 1$$,
   'a signed-out visitor cannot read what is in a wax box');
+select pg_temp.expect_error($$select 1 from public.organizations limit 1$$,
+  'a signed-out visitor cannot read organizations');
+select pg_temp.expect_error($$select 1 from public.skier_organizations limit 1$$,
+  'a signed-out visitor cannot read organization members');
+select pg_temp.expect_error($$select 1 from public.trips limit 1$$,
+  'a signed-out visitor cannot read trips');
+select pg_temp.expect_error($$select 1 from public.trip_skiers limit 1$$,
+  'a signed-out visitor cannot read who is on a trip');
 
 rollback;

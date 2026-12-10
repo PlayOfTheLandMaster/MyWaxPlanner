@@ -12,6 +12,7 @@ export function ConfirmDelete({
   action,
   label,
   icon = false,
+  verb = "Delete",
 }: {
   action: () => Promise<void>;
   label: string;
@@ -21,6 +22,8 @@ export function ConfirmDelete({
    * always in sight and needs no gesture that a scrolling finger can set off.
    */
   icon?: boolean;
+  /** "Remove" where nothing is deleted, only taken off a list (a skier from an organization). */
+  verb?: string;
 }) {
   const [asking, setAsking] = useState(false);
   if (!asking && icon) {
@@ -42,16 +45,16 @@ export function ConfirmDelete({
       <button
         type="button"
         onClick={() => setAsking(true)}
-        aria-label={`Delete ${label}`}
+        aria-label={`${verb} ${label}`}
         className="inline-flex min-h-11 shrink-0 items-center px-2 text-sm text-danger underline"
       >
-        Delete
+        {verb}
       </button>
     );
   }
   return (
     <form action={action} className="flex shrink-0 items-center gap-1">
-      <Buttons onKeep={() => setAsking(false)} />
+      <Buttons verb={verb} onKeep={() => setAsking(false)} />
     </form>
   );
 }
@@ -61,7 +64,7 @@ export function ConfirmDelete({
  * every session that used it), and a Delete that looked unchanged invited
  * more taps. So while it runs it says "Deleting…" and takes no more.
  */
-function Buttons({ onKeep }: { onKeep: () => void }) {
+function Buttons({ verb, onKeep }: { verb: string; onKeep: () => void }) {
   const { pending } = useFormStatus();
   return (
     <>
@@ -71,7 +74,7 @@ function Buttons({ onKeep }: { onKeep: () => void }) {
         aria-live="polite"
         className="min-h-11 rounded-lg bg-danger px-3 text-sm font-semibold text-on-accent active:opacity-70 disabled:opacity-60"
       >
-        {pending ? "Deleting…" : "Delete"}
+        {pending ? `${verb.replace(/e$/, "")}ing…` : verb}
       </button>
       {!pending && (
         <button type="button" onClick={onKeep} className="min-h-11 px-2 text-sm text-link underline">
