@@ -6,8 +6,9 @@ import { useRef, useState } from "react";
 import type { ForecastWindow } from "@/lib/weather/forecast";
 import type { FormOptions } from "@/lib/history/load";
 import { ForecastCard } from "@/components/forecast-card";
-import { fold, foldHead } from "@/components/fold";
-import { SKY_ICONS, SKY_LABELS } from "@/lib/history/vocab";
+import { fold } from "@/components/fold";
+import { SKY_LABELS } from "@/lib/history/vocab";
+import { TinBand } from "@/components/weather-fold";
 import { SessionForm, type SessionInitial } from "./session-form";
 import { recordForecast, type SessionFormState } from "./actions";
 
@@ -79,23 +80,25 @@ export function RecordForm({
   return (
     <>
       {w ? (
-        // Folded to one line: the sky and air temperature; opens on the forecast saved with the session.
+        // Today's look: the air temperature large over the tin band; opens on the forecast saved with the session.
         <details className={`${fold} ${card.loading ? "opacity-60" : ""}`}>
-          <summary className={foldHead}>
-            <span aria-hidden className="text-2xl leading-none">
-              {SKY_ICONS[w.sky]}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">{weatherHeading(w.startIso, new Date())}</span>
-              <span className="block truncate text-sm text-muted">
-                {card.loading
-                  ? "Updating…"
-                  : `${`${w.air_temp_c > 0 ? "+" : ""}${w.air_temp_c}`.replace("-", "−")} °C · ${SKY_LABELS[w.sky]} · ${w.venue.name}`}
+          <summary className="flex cursor-pointer list-none flex-col gap-3 px-4 py-3 before:hidden active:bg-tile">
+            <span className="flex items-end justify-between gap-3">
+              <span className="font-display whitespace-nowrap text-5xl leading-none font-semibold tabular-nums">
+                {`${w.air_temp_c > 0 ? "+" : ""}${w.air_temp_c}`.replace("-", "−")}
+                <span className="ml-1 text-xl font-medium text-muted">°C</span>
+              </span>
+              <span className="min-w-0 text-right text-sm">
+                <span className="block font-semibold">{weatherHeading(w.startIso, new Date())}</span>
+                <span className="block truncate text-muted">
+                  {card.loading ? "Updating…" : `${w.venue.name} · ${SKY_LABELS[w.sky]}`}
+                </span>
               </span>
             </span>
+            <TinBand c={w.air_temp_c} />
+            <span className="text-xs text-muted">Saved with the session. Record what the snow was really like when you rate it.</span>
           </summary>
           <ForecastCard w={w} compact bare />
-          <p className="px-4 pb-4 text-xs text-muted">Saved with the session. Record what the snow was really like when you rate it.</p>
         </details>
       ) : card.loading ? (
         <p className={`${fold} flex min-h-16 items-center px-4 text-sm text-muted`}>Loading the forecast…</p>

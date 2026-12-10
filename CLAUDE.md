@@ -495,6 +495,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   line per zone of what is on the skis (`OnTheSkis`). How did it go? is one
   card, a row per question, the picked answer filled with the accent and the
   rating words at 12 px; the Notes example is written under the box.
+- **Record a wax job follows the owner's chosen drawing** (10 December
+  2026, the "Record a wax job redesign" canvas): When did you ski? is
+  Today / Yesterday / Earlier… (Earlier opens the day pull-down), under the
+  skier banner; the weather card is Today's temperature over the tin band;
+  Skis and technique and What went on the skis are panels with a heading
+  above; a picked choice is filled with the accent; each layer is a
+  `<details>` row with its wax's tin colour (`WaxOption.tin`), open while it
+  has no wax, Edit to reopen; examples sit under the boxes, not in them;
+  Glide Finish and Actual Conditions share one panel; Save is sticky above
+  the tab bar. The same form is Edit this record, so it changed too.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
 - **No wax-along** (the owner's call): the one-step-per-screen mode, with
   its timers, was removed; the **Wax · step by step** list is the way to

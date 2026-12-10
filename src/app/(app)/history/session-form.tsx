@@ -8,6 +8,8 @@ import { ironForWax } from "@/lib/history/iron";
 import { draftFields, draftKey, readDraft, worthRestoring, type Draft } from "@/lib/history/draft";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackLink } from "@/components/nav-trail";
+import { panel } from "@/components/fold";
+import { TIN_BG } from "@/components/weather-fold";
 import { useIsClient } from "@/components/use-is-client";
 import type { SessionFormState } from "./actions";
 import type { FormOptions, WaxOption } from "@/lib/history/load";
@@ -33,11 +35,18 @@ import {
   type Zone,
 } from "@/lib/history/vocab";
 
+const addLayer = "min-h-11 rounded-lg border border-dashed border-accent bg-surface px-3 text-sm font-semibold text-link active:bg-tile";
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
 const section = "flex flex-col gap-4 rounded-xl border border-line bg-surface p-4";
+// A picked answer is filled with the accent, as on the rating card (the owner's chosen drawing, 10 December 2026).
 const choice =
-  "flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-tile has-[:checked]:font-semibold";
+  "flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-2 text-sm font-semibold active:bg-tile has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent";
+// A section's heading sits above its panel, not inside it.
+const heading = "text-xl font-semibold";
+// A fold inside a panel: no frame of its own.
+const panelFold = "group flex flex-col gap-4 px-4 [&:not([open])]:gap-0";
+const panelFoldHead = "flex min-h-16 cursor-pointer list-none items-center gap-2 py-2 active:bg-tile";
 
 /** Finish steps offered as quick taps; anything else goes in the finish notes. */
 const FINISH_TAGS = [
@@ -444,9 +453,13 @@ function SessionFormInner({
         )}
       </details>
 
-      <section className={section} aria-label="Skis and mode">
-        <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1 text-sm font-medium">Technique</legend>
+      <section aria-labelledby="skis-h" className="flex flex-col gap-2">
+        <h2 id="skis-h" className={heading}>
+          Skis and technique
+        </h2>
+        <div className={panel}>
+        <fieldset className="px-4 py-3">
+          <legend className="sr-only">Technique</legend>
           <div className="grid grid-cols-2 gap-2">
             {TECHNIQUES.map((t) => (
               <label key={t} className={choice}>
@@ -467,6 +480,7 @@ function SessionFormInner({
             ))}
           </div>
         </fieldset>
+        <div className="flex flex-col gap-2 px-4 py-3">
         <label className={label}>
           {skisLabel(skiOwnerName)}
           <select
@@ -489,7 +503,7 @@ function SessionFormInner({
         </label>
         {/* A link under the list, not a choice in it: an Add… choice in a pull-down opened nothing on iPad. */}
         {!addingSki && (
-          <button type="button" onClick={() => setAddingSki(true)} className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
+          <button type="button" onClick={() => setAddingSki(true)} className="-mt-1 inline-flex min-h-11 items-center self-start text-sm text-link underline">
             + Add a pair of skis to the list
           </button>
         )}
@@ -507,14 +521,17 @@ function SessionFormInner({
             onCancel={() => setAddingSki(false)}
           />
         )}
-        <div className="grid grid-cols-2 gap-2">
+        </div>
+        <div className="flex flex-col gap-3 px-4 py-3">
+        <fieldset className="grid grid-cols-2 gap-2">
+          <legend className="sr-only">Recreational or race</legend>
           {MODES.map((m) => (
             <label key={m} className={choice}>
               <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
               {MODE_LABELS[m]}
             </label>
           ))}
-        </div>
+        </fieldset>
         {mode === "race" && (
           <div className="grid grid-cols-2 gap-3">
             <label className={`${label} col-span-2`}>
@@ -531,12 +548,26 @@ function SessionFormInner({
             </label>
           </div>
         )}
+        </div>
+        </div>
       </section>
 
-      <section className={section} aria-label="Layers">
-        <h2 className="font-semibold">What went on the skis</h2>
-        {shownLayers.length === 0 && <p className="text-sm text-muted">No layers yet.</p>}
-        <ol className="flex flex-col gap-3">
+      {/* One panel, a row per layer with its wax's tin colour, as the plan on the session page. */}
+      <section aria-labelledby="layers-h" className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="layers-h" className={heading}>
+            What went on the skis
+          </h2>
+          {shownLayers.length > 0 && (
+            <span className="text-sm text-muted">
+              {shownLayers.length} {shownLayers.length === 1 ? "layer" : "layers"}
+            </span>
+          )}
+        </div>
+        <div className={panel}>
+        {shownLayers.length === 0 && <p className="px-4 py-3 text-sm text-muted">No layers yet.</p>}
+        {shownLayers.length > 0 && (
+        <ol className="divide-y divide-line">
           {shownLayers.map((l, i) => (
             <LayerRow
               key={l.key}
@@ -552,15 +583,17 @@ function SessionFormInner({
             />
           ))}
         </ol>
-        <div className={`grid gap-2 ${classic ? "grid-cols-2" : "grid-cols-1"}`}>
-          <button type="button" onClick={() => setLayers((ls) => [...ls, blankLayer("glide")])} className="min-h-11 rounded-lg border border-line px-3 text-sm active:bg-tile">
+        )}
+        <div className={`grid gap-2 px-4 py-3 ${classic ? "grid-cols-2" : "grid-cols-1"}`}>
+          <button type="button" onClick={() => setLayers((ls) => [...ls, blankLayer("glide")])} className={addLayer}>
             + Glide layer
           </button>
           {classic && (
-            <button type="button" onClick={() => setLayers((ls) => [...ls, blankLayer("grip", "kick")])} className="min-h-11 rounded-lg border border-line px-3 text-sm active:bg-tile">
+            <button type="button" onClick={() => setLayers((ls) => [...ls, blankLayer("grip", "kick")])} className={addLayer}>
               + Grip layer
             </button>
           )}
+        </div>
         </div>
         {allOptions.waxes.length === 0 && (
           <p className="text-sm text-muted">Your wax box is empty: tap + Add a wax to the list under a layer to find a wax and put it in your box as you go.</p>
@@ -568,10 +601,13 @@ function SessionFormInner({
       </section>
 
       {/* Optional, so folded until wanted; open when it already holds something (an edit, a restored draft). */}
-      <details className={section} aria-label="Glide Finish" open={tags.length > 0 || Boolean(initial?.finish_notes) || undefined}>
-        <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-          <span>Glide Finish</span>
-          <span className="min-w-0 truncate text-sm font-normal text-muted">· {tags.length > 0 ? tags.join(" → ") : "optional"}</span>
+      <div className={panel}>
+      <details className={`${panelFold} [&[open]]:pb-4`} aria-label="Glide Finish" open={tags.length > 0 || Boolean(initial?.finish_notes) || undefined}>
+        <summary className={panelFoldHead}>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-lg font-semibold">Glide Finish</span>
+            <span className="truncate text-sm text-muted">{tags.length > 0 ? tags.join(" → ") : "Optional · brushing, structure, polish"}</span>
+          </span>
         </summary>
         <div className="flex flex-wrap gap-2">
           {/* Each tap adds the step to the end of the sequence, so a step can
@@ -620,8 +656,13 @@ function SessionFormInner({
 
       {/* Wax for a future ski: no day yet, so no conditions to describe (the owner's call); they come when it is skied and rated. */}
       {!later && (
-      <details className={section} open={hasActual || undefined}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Actual Conditions on the day</summary>
+      <details className={`${panelFold} [&[open]]:pb-4`} open={hasActual || undefined}>
+        <summary className={panelFoldHead}>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-lg font-semibold">Actual Conditions on the day</span>
+            <span className="truncate text-sm text-muted">Optional · snow, snowball test, track</span>
+          </span>
+        </summary>
         <p className="text-sm text-muted">Describe the actual snow conditions so they can be matched to similar days in your History.</p>
         <div className="grid grid-cols-2 gap-3">
           <label className={label}>
@@ -695,6 +736,7 @@ function SessionFormInner({
         </div>
       </details>
       )}
+      </div>
 
       {/* Recording a wax job is done before skiing: rating comes later, on the
           session's own page (the rating step), so the form asks nothing of it. */}
@@ -740,18 +782,19 @@ function SessionFormInner({
           {state.error}
         </p>
       )}
-      <div className="grid grid-cols-2 gap-2">
+      {/* Stays above the tab bar while the form scrolls, as I'm Done Waxing does on the session page. */}
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 flex gap-2 border-t border-line bg-page px-4 py-3">
         {/* Leaving saves nothing: a repeated prep or a new session only exists once saved. */}
         {/* Cancel throws the draft away too: leaving by Cancel means "not this one". */}
         <span onClickCapture={discardDraft} className="contents">
-          <BackLink fallback={cancelHref} className="flex min-h-11 items-center justify-center rounded-lg border border-line px-4 font-semibold active:bg-tile">
+          <BackLink fallback={cancelHref} className="flex min-h-14 items-center justify-center rounded-xl border border-line bg-surface px-5 font-semibold active:bg-tile">
             Cancel
           </BackLink>
         </span>
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className="font-display min-h-14 flex-1 rounded-xl bg-accent px-4 text-lg font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
         >
           {pending ? "Saving…" : submitLabel}
         </button>
@@ -812,33 +855,50 @@ function LayerRow({
   // Add a wax…: search the catalogue or add a new one, without leaving the job.
   const [adding, setAdding] = useState(false);
   const small = "min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm";
+  // A layer with no wax yet opens to be filled in; a chosen one is a row, opened with Edit.
+  const [open, setOpen] = useState(() => layer.user_product_id === "" && layer.custom_product === "");
+  const wax = options.waxes.find((w) => w.id === layer.user_product_id);
+  const waxName = wax?.label ?? (layer.custom_product || "No wax chosen yet");
+  const role = layer.layer_role ? LAYER_ROLE_LABELS[layer.layer_role as keyof typeof LAYER_ROLE_LABELS] : null;
+  const how = [
+    layer.method ? METHOD_LABELS[layer.method as keyof typeof METHOD_LABELS] : null,
+    layer.method === "iron" && layer.iron_temp_c ? `${layer.iron_temp_c} °C` : null,
+    layer.passes ? `${layer.passes} ${layer.zone === "grip" ? (layer.passes === "1" ? "layer" : "layers") : layer.passes === "1" ? "pass" : "passes"}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-line p-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold">
-          {n}. {ZONE_LABELS[layer.zone]}
-        </p>
-        <div className="flex gap-1">
-          <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`Move layer ${n} up`} className="size-11 rounded-lg border border-line disabled:opacity-30">
-            ↑
-          </button>
-          <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`Move layer ${n} down`} className="size-11 rounded-lg border border-line disabled:opacity-30">
-            ↓
-          </button>
-          <button type="button" onClick={onRemove} aria-label={`Remove layer ${n}`} className="size-11 rounded-lg border border-line text-danger">
-            ✕
-          </button>
-        </div>
-      </div>
-      <select value={layer.layer_role} onChange={(e) => onChange({ layer_role: e.target.value })} aria-label={`Layer ${n} role`} className={small}>
-        <option value="">Role…</option>
+    <li>
+      {/* A <details>, not a conditional: the layer's values live in state either way, and folding loses nothing. */}
+      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 before:hidden active:bg-tile group-open:bg-active">
+          <span aria-hidden className={`w-2.5 shrink-0 self-stretch rounded-full ${wax?.tin ? TIN_BG[wax.tin] : "bg-line"}`} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs text-muted">
+              {n}. {ZONE_LABELS[layer.zone]}
+              {role ? ` · ${role}` : ""}
+            </span>
+            <span className={`truncate font-semibold ${wax || layer.custom_product ? "" : "text-muted"}`}>{waxName}</span>
+            {how && <span className="truncate text-sm text-muted">{how}</span>}
+          </span>
+          <span className="inline-flex min-h-11 min-w-16 shrink-0 items-center justify-center rounded-lg border border-accent bg-surface px-3 text-sm font-semibold text-link">
+            <span className="group-open:hidden">Edit</span>
+            <span className="hidden group-open:inline">Done</span>
+          </span>
+        </summary>
+        <div className="flex flex-col gap-3 bg-active px-4 pb-4">
+      <label className={label}>
+        Role
+      <select value={layer.layer_role} onChange={(e) => onChange({ layer_role: e.target.value })} className={small}>
+        <option value="">Choose…</option>
         {ZONE_ROLES[layer.zone].map((r) => (
           <option key={r} value={r}>
             {LAYER_ROLE_LABELS[r as keyof typeof LAYER_ROLE_LABELS]}
           </option>
         ))}
       </select>
+      </label>
       {adding ? (
         <AddLayerWax
           zone={layer.zone}
@@ -857,23 +917,25 @@ function LayerRow({
           onCancel={() => setAdding(false)}
         />
       ) : typing ? (
+        <label className={label}>
+          Wax, by name
         <div className="flex gap-2">
           <input
             value={layer.custom_product}
             onChange={(e) => onChange({ custom_product: e.target.value, user_product_id: "" })}
-            placeholder="Wax, e.g. Swix TS6"
-            aria-label={`Layer ${n} wax`}
             className={small}
           />
-          <button type="button" onClick={() => setTyping(false)} className="min-h-11 shrink-0 rounded-lg border border-line px-3 text-sm">
+          <button type="button" onClick={() => setTyping(false)} className="min-h-11 shrink-0 rounded-lg border border-line bg-surface px-3 text-sm">
             Pick
           </button>
         </div>
+        </label>
       ) : (
+        <label className={label}>
+          Wax
         <select
           value={layer.user_product_id}
           onChange={(e) => {
-
             const wax = options.waxes.find((w) => w.id === e.target.value);
             onChange({
               user_product_id: e.target.value,
@@ -881,7 +943,6 @@ function LayerRow({
               iron_temp_c: ironForWax(layer.iron_temp_c, options.waxes.find((x) => x.id === layer.user_product_id), wax),
             });
           }}
-          aria-label={`Layer ${n} wax`}
           className={small}
         >
           <option value="">Wax from your box…</option>
@@ -900,47 +961,71 @@ function LayerRow({
             </optgroup>
           )}
         </select>
+        </label>
       )}
       {/* Find or add a wax that is not in the box (a link, as for skis; not a choice in the list). */}
       {!adding && (
-        <button type="button" onClick={() => setAdding(true)} className="-mt-1 inline-flex min-h-11 items-center self-start text-sm text-link underline">
+        <button type="button" onClick={() => setAdding(true)} className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
           + Add a wax to the list
         </button>
       )}
       <div className="grid grid-cols-3 gap-2">
-        <select value={layer.method} onChange={(e) => onChange({ method: e.target.value })} aria-label={`Layer ${n} method`} className={small}>
-          <option value="">Method…</option>
+        <label className={label}>
+          Method
+        <select value={layer.method} onChange={(e) => onChange({ method: e.target.value })} className={small}>
+          <option value="">Choose…</option>
           {METHODS.map((m) => (
             <option key={m} value={m}>
               {METHOD_LABELS[m]}
             </option>
           ))}
         </select>
+        </label>
+        <label className={label}>
+          Iron °C
         <input
           value={layer.iron_temp_c}
           onChange={(e) => onChange({ iron_temp_c: e.target.value })}
           inputMode="numeric"
-          placeholder="Iron °C"
-          aria-label={`Layer ${n} iron temperature`}
           disabled={layer.method !== "iron"}
           className={`${small} disabled:opacity-40`}
         />
+        </label>
+        <label className={label}>
+          {layer.zone === "grip" ? "Layers" : "Passes"}
         <input
           value={layer.passes}
           onChange={(e) => onChange({ passes: e.target.value })}
           inputMode="numeric"
-          placeholder={layer.zone === "grip" ? "Layers" : "Passes"}
-          aria-label={`Layer ${n} passes`}
           className={small}
         />
+        </label>
       </div>
+      <label className={label}>
+        Scraping and brushing
       <input
         value={layer.scrape_brush_steps}
         onChange={(e) => onChange({ scrape_brush_steps: e.target.value })}
-        placeholder={layer.zone === "grip" ? "e.g. corked between layers, 10 min outside" : "e.g. cooled 15 min, scraped, brass + nylon"}
-        aria-label={`Layer ${n} scraping and brushing`}
         className={small}
       />
+      </label>
+      {/* The example under the box, never inside it (the owner's rule). */}
+      <p className="-mt-2 text-xs text-muted">
+        For example: {layer.zone === "grip" ? "corked between layers, 10 min outside" : "cooled 15 min, scraped, brass and nylon"}
+      </p>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`Move layer ${n} up`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
+          ↑
+        </button>
+        <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`Move layer ${n} down`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
+          ↓
+        </button>
+        <button type="button" onClick={onRemove} className="ml-auto min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-danger">
+          Remove layer
+        </button>
+      </div>
+        </div>
+      </details>
     </li>
   );
 }
