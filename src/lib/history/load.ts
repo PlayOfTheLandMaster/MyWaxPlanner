@@ -157,6 +157,8 @@ export type Session = {
   carry_day: number | null;
   /** Waxed, not skied on yet: no venue or forecast until Skied today. */
   awaiting_ski: boolean;
+  /** Who waxed, as typed in Quick entry's grid; null otherwise. */
+  waxed_by: string | null;
 };
 
 export type SessionPlan = {
@@ -178,7 +180,7 @@ export async function loadSession(supabase: SupabaseClient, id: string): Promise
       `id, occurred_at, status, technique, mode, ski_id, venue_id, event_name, event_distance_km,
        event_result, finish_notes, finish_tags, glide_rating, grip_rating, durability_rating,
        durability_km, durability_hours, kick_feel, glide_track, grip_track, notes, actual_conditions_id, forecast_conditions_id,
-       recommendation_id, wax_steps_done, waxed_at, done_at, skier_id, venue_label, carried_from, carry_day, awaiting_ski,
+       recommendation_id, wax_steps_done, waxed_at, done_at, skier_id, venue_label, carried_from, carry_day, awaiting_ski, waxed_by,
        ski:skis (name, category), skier:skiers (name), venue:venues (name),
        layers:wax_session_layers (id, zone, position, layer_role, product_id, user_product_id, custom_product,
          method, iron_temp_c, passes, scrape_brush_steps, notes,

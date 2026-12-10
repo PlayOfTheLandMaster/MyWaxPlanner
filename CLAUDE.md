@@ -886,6 +886,21 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   screen shows and what is unique. Contact details and feedback consent are
   on the skier; `feedback_consent_at` is set and cleared by a trigger
   (`stamp_feedback_consent`), never by the app, so the date cannot be faked.
+- **The wax jobs grid** (`/trips/[id]/jobs/new`, `components/grid/wax-grid.tsx`,
+  `lib/trips/wax-rows.ts`, `trips/grid-actions.ts`): a row per skier on the
+  trip, for one day, morning or afternoon (`PARTS`), at one venue; the owner
+  confirmed one glide wax, one top coat and one grip wax per row, Waxed by
+  (`wax_sessions.waxed_by`, `20261270000000`, plain text: waxers are rarely
+  users) and the trip's skiers listed from the start. A row starts on the
+  skier's only pair, or their only pair of their usual technique
+  (`defaultPair`); a skier with no pair picks classic or skate. That day's
+  weather is looked up once and shared by every job (forecast conditions may
+  be shared). A wax is matched to the box by its full name, else kept as
+  `custom_product`. Each job is waxed (a past day is also done, so it opens on
+  How did it go?); a pair that already has a job that day is refused, so a
+  second Save after a dropped connection makes no copies. A race trip saves
+  race mode. A saved row is cleared but keeps its skier, pair and Waxed by,
+  for the next day. On a phone the rows are cards with the same Save.
 - **The owner's other answers, for Part 2 and 3:** a bulk wax job uses the
   trip's venue and that day's weather and does not wait for Today's
   conditions, as a past day already does (2); a wax typed into the grid that

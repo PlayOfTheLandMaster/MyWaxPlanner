@@ -41,7 +41,7 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
   const [trip, onTrip, jobs, who, orgs, memberships, venues, tz] = await Promise.all([
     supabase.from("trips").select("id, name, kind, starts_on, ends_on, venue_id, organization_id, notes").eq("id", id).maybeSingle(),
     supabase.from("trip_skiers").select("skier_id").eq("trip_id", id),
-    supabase.from("wax_sessions").select("id, occurred_at, technique, skier_id").eq("trip_id", id).order("occurred_at"),
+    supabase.from("wax_sessions").select("id, occurred_at, technique, skier_id, waxed_by").eq("trip_id", id).order("occurred_at"),
     loadSkierContext(),
     loadOrganizations(supabase),
     loadMemberships(supabase),
@@ -182,8 +182,8 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
         )}
       </section>
 
-      {/* Filled by Quick entry (Part 2); listed here once there are any. */}
-      {(jobs.data ?? []).length > 0 && (
+      {/* Filled by Quick entry's grid; the grid needs skiers on the trip. */}
+      {(on.length > 0 || (jobs.data ?? []).length > 0) && (
         <section aria-labelledby="jobs" className="flex flex-col gap-2">
           <h2 id="jobs" className="text-xl font-semibold">
             Wax jobs
@@ -195,7 +195,13 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{(j.skier_id && nameOf.get(j.skier_id as string)) || who.me}</span>
                     <span className="truncate text-sm text-muted">
-                      {[dayIn(new Date(j.occurred_at as string), tz), TECHNIQUE_LABELS[j.technique as "classic"]].filter(Boolean).join(" · ")}
+                      {[
+                        dayIn(new Date(j.occurred_at as string), tz),
+                        TECHNIQUE_LABELS[j.technique as "classic"],
+                        j.waxed_by ? `waxed by ${j.waxed_by as string}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </span>
                   <span aria-hidden className="text-xl text-muted">
@@ -204,6 +210,14 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
                 </Link>
               </li>
             ))}
+            {on.length > 0 && (
+              <li>
+                <Link href={`/trips/${id}/jobs/new`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+                  <span className="font-semibold text-link">+ Record wax jobs as a spreadsheet</span>
+                  <span className="text-sm text-muted">A row for each skier on the trip, for one day</span>
+                </Link>
+              </li>
+            )}
           </ul>
         </section>
       )}

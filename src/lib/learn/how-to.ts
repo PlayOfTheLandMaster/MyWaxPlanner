@@ -128,6 +128,9 @@ export const GUIDE: GuideSection[] = [
       "Archive an organization you no longer wax for: it leaves your lists and filters, and its skiers, trips and wax jobs are kept. Restore it from Archived on the Organizations page.",
       "Trips and races are at the foot of the Sessions tab. Tap + New trip or race, choose Trip or Race, the days, the venue and, if you like, whose trip it is.",
       "On the trip's page, tap + Add from an organization and pick everyone in it or one group, then Add them. + Add skiers one by one adds anyone else.",
+      "To record the wax jobs for a day of the trip, tap + Record wax jobs as a spreadsheet on its page. Pick the day, Morning or Afternoon, and the venue; each skier on the trip has a row, with their pair of skis picked when it is clear. Type the glide wax, a top coat and the grip wax (classic only) and pick them from your Wax box as they are suggested; a name not in your box is kept for that job only. Waxed by and notes are optional.",
+      "To give several skiers the same wax, tick their rows, tap in the box with the wax and tap Copy to ticked rows. Tick Skip, or leave a row empty, for a skier not waxed that day; + Another row for adds a second pair for the same skier.",
+      "Tap Save. That day's weather is added to every job, and Today's conditions are not needed. The jobs are listed on the trip's page and wait on the Sessions tab to be rated; a day already past opens on How did it go?.",
     ],
   },
   {
