@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SkiCategory, Technique } from "@/lib/skis/input";
 import type { PlannedLayer } from "./plan-compare";
 import { loadHiddenVenueIds } from "@/lib/venues/load";
+import { tinForRange, type Tin } from "@/lib/weather/tin";
 
 // The history's reads. All run as the signed-in user, so Row Level Security
 // limits them to that skier's own sessions, skis, venues and wax box.
@@ -16,6 +17,8 @@ export type WaxOption = {
   group: string; // glide | grip | solvent | consumable
   layer_roles: string[];
   iron_temp_c: number | null;
+  /** The wax-tin colour of its range, for the stripe beside a layer (tinForRange); null with no range. */
+  tin: Tin | null;
 };
 
 export type FormOptions = { skis: SkiOption[]; venues: VenueOption[]; waxes: WaxOption[] };
@@ -26,7 +29,7 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
     supabase.from("venues").select("id, name").order("name"),
     supabase
       .from("user_products")
-      .select("id, product_id, product:products!inner (name, category_group, layer_roles, iron_temp_c, brand:brands!inner (name))"),
+      .select("id, product_id, product:products!inner (name, category_group, layer_roles, iron_temp_c, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands!inner (name))"),
     loadHiddenVenueIds(supabase),
     // The skier's own iron temperatures (Your iron temperature), for waxes the maker gives none for.
     supabase.from("user_snow_ranges").select("product_id, iron_temp_c").not("iron_temp_c", "is", null),
@@ -38,7 +41,17 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
   type BoxRow = {
     id: string;
     product_id: string;
-    product: { name: string; category_group: string; layer_roles: string[]; iron_temp_c: number | null; brand: { name: string } };
+    product: {
+      name: string;
+      category_group: string;
+      layer_roles: string[];
+      iron_temp_c: number | null;
+      published_temp_min_c: number | null;
+      published_temp_max_c: number | null;
+      temp_min_c: number | null;
+      temp_max_c: number | null;
+      brand: { name: string };
+    };
   };
   const waxes = ((box.data ?? []) as unknown as BoxRow[])
     .map((r) => ({
@@ -48,6 +61,7 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
       layer_roles: r.product.layer_roles,
       // The maker's figure first; the skier's own fills a gap (as applySnowRanges does).
       iron_temp_c: r.product.iron_temp_c ?? yourIron.get(r.product_id) ?? null,
+      tin: tinForRange(r.product),
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 

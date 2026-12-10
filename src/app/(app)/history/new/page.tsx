@@ -271,9 +271,9 @@ async function Record({
               : "Enter the waxes you applied. Rate the job after skiing. The app doesn't suggest waxes here."}
         </p>
       </div>
-      {when}
-      {/* Under the title and its note: who this wax job is for. */}
+      {/* Under the title and its note: who this wax job is for, then the day. */}
       <SkierBanner />
+      {when}
       <Link href="/history/new?record=1&later=1" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
         Not skiing on it today? Wax for a future ski
       </Link>
@@ -334,38 +334,61 @@ function blankAt(venueId: string | null): SessionInitial {
   };
 }
 
-const choice = "flex min-h-11 flex-1 items-center justify-center rounded-lg border px-3 text-sm";
+// A picked choice is filled with the accent, as on the rating card.
+const choice = "flex min-h-12 flex-1 items-center justify-center rounded-lg border px-2 text-sm font-semibold";
+const picked = "border-accent bg-accent text-on-accent";
+const unpicked = "border-line bg-surface active:bg-tile";
 
 /**
- * "When did you ski?" on Record a wax job: today (the default, as before)
- * or a day up to PAST_DAYS back, and for a past day morning or afternoon.
- * Each choice changes the address, so the page draws that day's weather.
+ * "When did you ski?" on Record a wax job (the owner's chosen drawing, 10
+ * December 2026): Today (the default, as before), Yesterday, or Earlier… for
+ * a day up to PAST_DAYS back, and for a past day morning or afternoon. Each
+ * choice changes the address, so the page draws that day's weather.
  */
 function WhenSkied({ today, past, part }: { today: string; past: string | null; part: Part }) {
+  const days = pastDays(today);
+  const [yesterday, beforeThat] = days;
+  const earlier = past !== null && past !== yesterday;
+  const dayHref = (d: string | null) => (d ? `/history/new?record=1&day=${d}&part=${part}` : "/history/new?record=1");
   const href = (p: Part) => `/history/new?record=1&day=${past}&part=${p}`;
+  const options: { label: string; href: string; on: boolean }[] = [
+    { label: "Today", href: dayHref(null), on: past === null },
+    { label: "Yesterday", href: dayHref(yesterday), on: past === yesterday },
+    { label: "Earlier…", href: dayHref(earlier ? past : beforeThat), on: earlier },
+  ];
   return (
-    <section aria-label="When did you ski?" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
-      <NavSelect
-        label="When did you ski?"
-        name="day"
-        value={past ?? ""}
-        options={[{ value: "", label: "Today" }, ...pastDays(today).map((d) => ({ value: d, label: dayLabel(d) }))]}
-      />
+    <section aria-labelledby="when-h" className="flex flex-col gap-2">
+      <h2 id="when-h" className="text-xl font-semibold">
+        When did you ski?
+      </h2>
+      <div className="flex gap-2">
+        {options.map((o) => (
+          <Link key={o.label} href={o.href} replace scroll={false} aria-current={o.on ? "true" : undefined} className={`${choice} ${o.on ? picked : unpicked}`}>
+            {o.label}
+          </Link>
+        ))}
+      </div>
+      {earlier && (
+        <NavSelect label="Which day" name="day" value={past} options={days.slice(1).map((d) => ({ value: d, label: dayLabel(d) }))} />
+      )}
       {past ? (
-        <div className="flex gap-2">
-          {(Object.keys(PARTS) as Part[]).map((p) => (
-            <Link
-              key={p}
-              href={href(p)}
-              replace
-              scroll={false}
-              aria-current={p === part ? "true" : undefined}
-              className={`${choice} ${p === part ? "border-accent bg-tile font-semibold" : "border-line bg-surface active:bg-tile"}`}
-            >
-              {PART_LABELS[p]}
-            </Link>
-          ))}
-        </div>
+        <>
+          <div className="flex gap-2">
+            {(Object.keys(PARTS) as Part[]).map((p) => (
+              <Link
+                key={p}
+                href={href(p)}
+                replace
+                scroll={false}
+                aria-current={p === part ? "true" : undefined}
+                className={`${choice} ${p === part ? picked : unpicked}`}
+              >
+                {PART_LABELS[p]}
+              </Link>
+            ))}
+          </div>
+          <p className="text-sm text-muted">A past day needs no conditions from Today. Save marks it waxed and done, then opens How did it go?</p>
+        </>
       ) : (
         <p className="text-sm text-muted">Skied earlier and didn&apos;t record it? Pick the day, up to {PAST_DAYS} days back.</p>
       )}

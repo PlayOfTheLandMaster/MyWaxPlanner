@@ -13,6 +13,7 @@ import { searchWaxes } from "@/lib/wax-box/search";
 import { boxRowFor, formRecord, putWaxInBox } from "@/lib/wax-box/create";
 import { CATEGORY_GROUPS, CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import type { WaxOption } from "@/lib/history/load";
+import { tinForRange } from "@/lib/weather/tin";
 
 async function signedIn() {
   const supabase = await createClient();
@@ -48,11 +49,21 @@ async function asOption(boxId: string): Promise<AddedWax> {
   const { supabase } = await signedIn();
   const { data, error } = await supabase
     .from("user_products")
-    .select("id, product_id, product:products!inner (name, category_group, layer_roles, iron_temp_c, brand:brands!inner (name))")
+    .select("id, product_id, product:products!inner (name, category_group, layer_roles, iron_temp_c, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands!inner (name))")
     .eq("id", boxId)
     .maybeSingle();
   if (error || !data) return { error: "It was added, but could not be read back. Reload the page to pick it." };
-  const p = data.product as unknown as { name: string; category_group: string; layer_roles: string[]; iron_temp_c: number | null; brand: { name: string } };
+  const p = data.product as unknown as {
+    name: string;
+    category_group: string;
+    layer_roles: string[];
+    iron_temp_c: number | null;
+    published_temp_min_c: number | null;
+    published_temp_max_c: number | null;
+    temp_min_c: number | null;
+    temp_max_c: number | null;
+    brand: { name: string };
+  };
   // The maker's iron temperature first, else the skier's own (Your iron temperature).
   let iron = p.iron_temp_c;
   if (iron == null) {
@@ -60,7 +71,7 @@ async function asOption(boxId: string): Promise<AddedWax> {
     iron = own?.iron_temp_c != null ? Number(own.iron_temp_c) : null;
   }
   revalidatePath("/wax-box");
-  return { wax: { id: data.id as string, label: `${p.brand.name} ${p.name}`, group: p.category_group, layer_roles: p.layer_roles, iron_temp_c: iron } };
+  return { wax: { id: data.id as string, label: `${p.brand.name} ${p.name}`, group: p.category_group, layer_roles: p.layer_roles, iron_temp_c: iron, tin: tinForRange(p) } };
 }
 
 /** A wax found by the search into the box (or the row it already has there). */
