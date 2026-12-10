@@ -214,7 +214,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         <div className={panel}>
           <Row href="/learn/how-to" title="How to use My Wax Planner" />
           <Row href="/docs/tech-stack-2026-12.pdf" title="Tech stack (PDF)" file />
-          <Row href="/docs/security-summary-2026-12-10.pdf" title="Security summary (PDF)" file />
+          <Row href="/docs/security-summary-2026-12-10b.pdf" title="Security summary (PDF)" file />
         </div>
       </section>
 
