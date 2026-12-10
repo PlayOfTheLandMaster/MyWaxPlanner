@@ -1159,6 +1159,15 @@ file the app makes.
 
 ## The app icon and installing
 
+- **The icon is the owner's choice: a waxing iron on a ski, a snowflake cut
+  into its plate** (10 December 2026, option D of six irons, after a sheet of
+  six snowflakes and a sheet of six "make it ours" ideas). It replaced a wax
+  drop holding a snowflake with an orange dot, which people read as a drop of
+  blood: keep red and orange out of it. It is drawn at 90% so the ski's ends
+  stay inside the maskable safe zone (a circle of 40% of the size); a new
+  drawing must too. Show the owner a sheet of options, at icon, home-screen
+  and tab size, before changing it again. The design system's Logos tile and
+  the how-to guide's Getting started name it; change them with it.
 - **One drawing, every size.** `src/app/icon.svg` is the icon; change it, then
   run `node scripts/make-icons.mjs`, which renders the others in the
   preinstalled Chromium (no image library). iPhone/iPad and Android's
