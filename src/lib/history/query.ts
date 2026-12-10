@@ -3,6 +3,9 @@ import { periodRange, type Filters } from "./filters";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
+/** An id no row has: the filter's way of saying "none match". */
+const NOBODY = "00000000-0000-0000-0000-000000000000";
+
 /**
  * The History list's question, filters and sort included, so the list and the
  * spreadsheet download can never disagree about which sessions match.
@@ -17,6 +20,8 @@ export function historyQuery(
   now: Date,
   /** The account's season start month (1–12), for "this season" and named seasons. */
   startMonth?: number,
+  /** With organizations ticked: the skiers in them (skiersInOrganizations), read first by the caller. */
+  orgSkiers: string[] = [],
 ) {
   // Only rated sessions (the owner's call): one under way, or skied and not
   // rated yet, is on the Sessions tab until its rating lands it here.
@@ -29,6 +34,8 @@ export function historyQuery(
   if (skier === "me") query = query.is("skier_id", null);
   else if (skier && skier !== "all") query = query.eq("skier_id", skier);
   if (f.ski.length) query = query.in("ski_id", f.ski);
+  // Ticked organizations with nobody in them match nothing, never everything.
+  if (f.org.length) query = orgSkiers.length ? query.in("skier_id", orgSkiers) : query.eq("id", NOBODY);
   if (f.venue.length) query = query.in("venue_id", f.venue);
   if (f.mode.length) query = query.in("mode", f.mode);
   if (f.snow.length) query = query.in("snow_type", f.snow);

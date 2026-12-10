@@ -37,7 +37,7 @@ const TABS: Tab[] = [
     // wax session starts on Today, not here (the owner's call). Not "Wax",
     // which would sit beside "Wax box" and invite mix-ups.
     label: "Sessions",
-    match: (p) => p === "/plan" || p.startsWith("/session"),
+    match: (p) => p === "/plan" || p.startsWith("/session") || p.startsWith("/trips"),
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" {...stroke}>
         <rect x="5" y="4" width="14" height="17" rx="2" />

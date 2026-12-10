@@ -843,6 +843,37 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   security-definer trigger (`keep_venue_name`) first copies its name onto
   every session that named it, other users' included, as `venue_label`.
 
+## Organizations, trips and races
+
+The owner's request of 10 December 2026, in three parts built in order and
+tested between: Part 1 Organizations (and trips), Part 2 Quick entry (a
+spreadsheet grid), Part 3 skier feedback by link. Part 1 is
+`20261268000000`.
+
+- **Every rule about an organization goes through `can_use_organization()`.**
+  Today it is "you made it". Sharing a club with another account later adds
+  an `organization_accounts` table and widens that one function (plus a rule
+  letting an account read a skier in an organization it shares); skiers,
+  trips and wax jobs stay owned by whoever made them, so nothing moves. The
+  advisor flags the function as callable by signed-in users: intended, it
+  only answers about the caller's own rows.
+- **An organization is archived, never deleted** (no delete grant; `update`
+  is granted column by column, never `user_id`). Archived ones leave the
+  lists and filters and keep their memberships and trips.
+- **A membership's `user_id` is the skier's owner**, enforced by the
+  composite foreign key to `skiers (id, user_id)`; trips and trip_skiers do
+  the same. The account holder ("me") is not a `skiers` row, so is in no
+  organization and on no trip.
+- **Trips are reached from the Sessions tab** (the owner's answer 1), and
+  light that tab. A trip's skiers come from an organization (everyone, or one
+  group label, matched whatever its capitals: `inGroup`) or one by one.
+  `wax_sessions.trip_id` exists for Part 2; deleting a trip keeps its wax jobs.
+- **The owner's other answers, for Part 2 and 3:** a bulk wax job uses the
+  trip's venue and that day's weather and does not wait for Today's
+  conditions, as a past day already does (2); a wax typed into the grid that
+  is not in the box is saved by name for that job only, `custom_product` (3);
+  the security summary PDF is redone once Part 3 ships (4).
+
 ## Forgot password and adding waxes
 
 - **A reset link lands on `/auth/confirm`, like the sign-up link**, so no new

@@ -114,6 +114,20 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: "organizations",
+    title: "Organizations, trips and races",
+    intro: "For a coach or wax technician with skiers from several clubs, teams or shops.",
+    steps: [
+      "In Account → Organizations, tap + New organization. Give it a name and a type (Club, Team, Shop, School or Other); the city, a contact and notes are optional.",
+      "On the organization's page, tap + Add skiers, tick everyone in it and tap Add the ticked skiers. A role (Athlete, Coach, Parent contact) and a group such as U16 are optional; tap a skier's row and Edit to change them later.",
+      "A skier's own page in Account lists their organizations, with + Add to an organization. A skier can be in several.",
+      "To see one organization's skiers, tap its name above the Skiers list in Account. History's Filter has an Organization group too.",
+      "Archive an organization you no longer wax for: it leaves your lists and filters, and its skiers, trips and wax jobs are kept. Restore it from Archived on the Organizations page.",
+      "Trips and races are at the foot of the Sessions tab. Tap + New trip or race, choose Trip or Race, the days, the venue and, if you like, whose trip it is.",
+      "On the trip's page, tap + Add from an organization and pick everyone in it or one group, then Add them. + Add skiers one by one adds anyone else.",
+    ],
+  },
+  {
     id: "admin",
     title: "For the admin",
     steps: [

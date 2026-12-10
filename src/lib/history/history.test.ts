@@ -176,3 +176,11 @@ test("a season starts in the account's own month", () => {
   assert.equal(seasonStart(null), 8);
   assert.equal(seasonStart(11), 11);
 });
+
+test("organizations are a tick list of ids, counted as one filter", () => {
+  const a = "0b7c2c1e-1111-4222-8333-944455556666";
+  const f = parseFilters({ org: [a, "junk", a] });
+  assert.deepEqual(f.org, [a]);
+  assert.equal(activeCount(f), 1);
+  assert.equal(toQuery(f), `?org=${a}`);
+});

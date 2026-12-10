@@ -54,6 +54,8 @@ export function backLabel(url: string): string {
   if (p === "/") return "Today";
   if (p.startsWith("/account/skiers/")) return "Skier";
   if (p.startsWith("/account/preferences")) return "Your Preferences";
+  if (/^\/account\/organizations\/[^/]+$/.test(p) && p !== "/account/organizations/new") return "Organization";
+  if (p.startsWith("/account/organizations")) return "Organizations";
   if (p.startsWith("/account")) return "Account";
   if (p.startsWith("/wax-box/skis/")) return "Ski";
   if (p.startsWith("/wax-box/skis")) return "Skis";
@@ -77,6 +79,8 @@ export function backLabel(url: string): string {
   if (p === "/learn") return /[?&]tab=videos\b/.test(url) ? "Videos" : "Notes";
   if (p.startsWith("/learn")) return "Learn";
   if (p.startsWith("/venues")) return "Venues";
+  if (/^\/trips\/[^/]+$/.test(p) && p !== "/trips/new") return "Trip";
+  if (p.startsWith("/trips")) return "Trips";
   return "Back";
 }
 

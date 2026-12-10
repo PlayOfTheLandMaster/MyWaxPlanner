@@ -20,6 +20,8 @@ export type Filters = {
    */
   skier?: string;
   ski: string[];
+  /** Organizations ticked: sessions of any skier in any of them. */
+  org: string[];
   venue: string[];
   mode: string[];
   snow: string[];
@@ -38,7 +40,7 @@ export type Filters = {
 };
 
 /** The groups that are tick lists; each holds any number of values. */
-export const LIST_FILTERS = ["technique", "ski", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
+export const LIST_FILTERS = ["technique", "ski", "org", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -97,6 +99,7 @@ export function parseFilters(params: Params): Filters {
     technique: all(params.technique, (x) => TECHNIQUES.includes(x as never)),
     skier: p("skier") === "me" || p("skier") === "all" ? p("skier") : uuid(p("skier")),
     ski: all(params.ski, (x) => UUID.test(x)),
+    org: all(params.org, (x) => UUID.test(x)),
     venue: all(params.venue, (x) => UUID.test(x)),
     mode: all(params.mode, (x) => MODES.includes(x as never)),
     snow: all(params.snow, (x) => SNOW_TYPES.includes(x as never)),

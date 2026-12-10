@@ -1,0 +1,222 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { BackLink } from "@/components/nav-trail";
+import { SubmitButton } from "@/components/submit-button";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { SkierAvatar } from "@/components/skier-avatar";
+import { panel } from "@/components/fold";
+import { createClient } from "@/lib/supabase/server";
+import { loadSkierContext } from "@/lib/skiers/current";
+import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
+import { ORG_KIND_LABELS, describeMembership, groupLabels, inGroup, type OrgKind } from "@/lib/organizations/vocab";
+import { OrgForm } from "../org-form";
+import { MemberFields } from "../member-fields";
+import { addMembers, removeMember, setArchived, updateMember, updateOrganization } from "../actions";
+
+export const metadata: Metadata = { title: "Organization · My Wax Planner" };
+
+export default function OrganizationPage({ params, searchParams }: PageProps<"/account/organizations/[id]">) {
+  return (
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+      <BackLink fallback="/account/organizations" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <Organization params={params} searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Organization({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/account/organizations/[id]">["params"];
+  searchParams: PageProps<"/account/organizations/[id]">["searchParams"];
+}) {
+  const [{ id }, q] = await Promise.all([params, searchParams]);
+  const supabase = await createClient();
+  const [org, members, who] = await Promise.all([loadOrganization(supabase, id), loadMemberships(supabase, id), loadSkierContext()]);
+  if (!org) notFound();
+  const here = `/account/organizations/${id}`;
+  const groups = groupLabels(members);
+  const group = typeof q.group === "string" && groups.some((g) => g.toLowerCase() === q.group?.toString().toLowerCase()) ? q.group : null;
+  const skierById = new Map(who.skiers.map((k) => [k.id, k]));
+  const shown = inGroup(members, group)
+    .map((m) => ({ ...m, skier: skierById.get(m.skier_id) }))
+    .filter((m) => m.skier)
+    .sort((a, b) => a.skier!.name.localeCompare(b.skier!.name));
+  const notIn = who.skiers.filter((k) => !members.some((m) => m.skier_id === k.id));
+  const added = Number(q.added);
+
+  return (
+    <>
+      <div>
+        <h1 className="text-2xl font-bold">{org.name}</h1>
+        <p className="text-muted">
+          {[ORG_KIND_LABELS[org.kind as OrgKind] ?? "Other", org.city, org.archived_at ? "Archived" : null].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+
+      {q.saved === "new" && (
+        <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+          <strong>Organization added.</strong> Now add its skiers under Skiers.
+        </p>
+      )}
+      {Number.isInteger(added) && added > 0 && (
+        <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+          Added {added} {added === 1 ? "skier" : "skiers"}.
+        </p>
+      )}
+      {q.added === "0" && (
+        <p role="alert" className="rounded-lg border border-line bg-surface p-3 text-sm text-danger">
+          Nobody was ticked, so nobody was added.
+        </p>
+      )}
+
+      <section aria-labelledby="members" className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="members" className="text-xl font-semibold">
+            Skiers
+          </h2>
+          <span className="text-sm text-muted">
+            {members.length} {members.length === 1 ? "skier" : "skiers"}
+          </span>
+        </div>
+        {groups.length > 0 && (
+          <nav aria-label="Group" className="flex flex-wrap gap-2">
+            {[null, ...groups].map((g) => {
+              const on = (group ?? null)?.toLowerCase() === g?.toLowerCase() || (!group && !g);
+              return (
+                <Link
+                  key={g ?? "all"}
+                  href={g ? `${here}?group=${encodeURIComponent(g)}` : here}
+                  aria-current={on ? "true" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-semibold ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-surface active:bg-tile"}`}
+                >
+                  {g ?? "All groups"}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+        <ul className={panel}>
+          {shown.map((m) => (
+            <li key={m.skier_id}>
+              <details className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 before:hidden active:bg-tile">
+                  <SkierAvatar name="" photo={m.skier!.photo_url ?? null} size="sm" />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-semibold">{m.skier!.name}</span>
+                    <span className="truncate text-sm text-muted">{describeMembership(m) || "No role or group"}</span>
+                  </span>
+                  <span className="text-sm font-semibold text-link group-open:hidden">Edit</span>
+                </summary>
+                <div className="flex flex-col gap-3 px-4 pb-4">
+                  <form action={updateMember.bind(null, id, m.skier_id)} noValidate className="flex flex-col gap-2">
+                    <input type="hidden" name="back" value={group ? `${here}?group=${encodeURIComponent(group)}` : here} />
+                    <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} />
+                    <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                      Save
+                    </SubmitButton>
+                  </form>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link href={`/account/skiers/${m.skier_id}`} className="inline-flex min-h-11 items-center text-sm text-link underline">
+                      {m.skier!.name}&apos;s page
+                    </Link>
+                    <RemoveButton action={removeMember.bind(null, id, m.skier_id, "organization")} name={m.skier!.name} />
+                  </div>
+                </div>
+              </details>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : "No skiers yet."}</li>}
+          <li>
+            <details open={members.length === 0 && notIn.length > 0} className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
+                + Add skiers
+              </summary>
+              <div className="px-4 pb-4">
+                {notIn.length === 0 ? (
+                  <p className="text-sm text-muted">
+                    Every skier on your account is in it already. New skiers are added on{" "}
+                    <Link href="/account#skiers" className="text-link underline">
+                      Account
+                    </Link>
+                    .
+                  </p>
+                ) : (
+                  <form action={addMembers.bind(null, id)} noValidate className="flex flex-col gap-3">
+                    <fieldset>
+                      <legend className="mb-2 text-sm font-semibold">Tick everyone to add</legend>
+                      <div className="flex flex-col gap-2">
+                        {notIn.map((k) => (
+                          <label
+                            key={k.id}
+                            className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 has-[:checked]:border-accent has-[:checked]:bg-tile"
+                          >
+                            <input type="checkbox" name="skier" value={k.id} className="size-5" />
+                            <SkierAvatar name="" photo={k.photo_url ?? null} size="sm" />
+                            <span className="truncate">{k.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <MemberFields groups={groups} listId="groups-add" group={group} />
+                    <SubmitButton pendingLabel="Adding…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                      Add the ticked skiers
+                    </SubmitButton>
+                  </form>
+                )}
+              </div>
+            </details>
+          </li>
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/history?org=${id}&period=all`}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+          >
+            Waxing history
+          </Link>
+          <Link
+            href={`/trips?org=${id}`}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+          >
+            Trips and races
+          </Link>
+        </div>
+      </section>
+
+      <details className="rounded-2xl border border-line bg-surface" open={q.edit === "1"}>
+        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold">Details</summary>
+        <div className="px-4 pb-4">
+          {(org.contact_name || org.contact_email || org.contact_phone) && (
+            <p className="mb-3 text-sm text-muted">{[org.contact_name, org.contact_email, org.contact_phone].filter(Boolean).join(" · ")}</p>
+          )}
+          <OrgForm save={updateOrganization.bind(null, id)} initial={org} submitLabel="Save" />
+        </div>
+      </details>
+
+      <form action={setArchived.bind(null, id, !org.archived_at)} className="flex flex-col gap-1">
+        <SubmitButton
+          pendingLabel={org.archived_at ? "Restoring…" : "Archiving…"}
+          className="min-h-11 rounded-xl border border-line bg-surface px-4 font-semibold active:bg-tile disabled:opacity-60"
+        >
+          {org.archived_at ? "Restore from the archive" : "Archive this organization"}
+        </SubmitButton>
+        <p className="text-sm text-muted">
+          {org.archived_at
+            ? "It goes back into your lists and filters."
+            : "It leaves your lists and filters. Its skiers, trips and wax jobs are kept, and you can restore it."}
+        </p>
+      </form>
+    </>
+  );
+}
+
+/** Remove from the organization (the skier stays on the account): two taps, as Delete does. */
+function RemoveButton({ action, name }: { action: () => Promise<void>; name: string }) {
+  return <ConfirmDelete action={action} label={`${name} from this organization`} verb="Remove" />;
+}

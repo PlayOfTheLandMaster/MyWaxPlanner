@@ -26,6 +26,7 @@ import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { forecastFor } from "@/lib/weather/window";
 import { similarQuery } from "@/lib/history/similar";
+import { loadOrganizations, skiersInOrganizations } from "@/lib/organizations/load";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
 
@@ -57,6 +58,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   // skier picked on Today).
   const who = await loadSkierContext();
   const skier = f.skier ?? (who.skiers.length > 0 ? "all" : undefined);
+  const orgSkiers = await skiersInOrganizations(supabase, f.org);
 
   const query = historyQuery(
     supabase,
@@ -65,14 +67,18 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     skier,
     now,
     who.seasonStart,
+    orgSkiers,
   ).limit(300);
 
-  const [list, skis, venues, brands] = await Promise.all([
+  const [list, skis, venues, brands, orgs] = await Promise.all([
     query,
     supabase.from("skis").select("id, name").order("name"),
     supabase.from("venues").select("id, name").order("name"),
     supabase.from("wax_session_list").select("brand_names"),
+    // A failed read only leaves the Organization group out of the fold.
+    loadOrganizations(supabase).catch(() => []),
   ]);
+  const orgName = new Map(orgs.map((o) => [o.id, o.name]));
   if (list.error) {
     return (
       <p role="alert" className="text-sm text-danger">
@@ -93,6 +99,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     [
       f.technique.length > 0 && { field: "Technique", label: either(f.technique, (t) => TECHNIQUE_LABELS[t as "classic"]) },
       f.ski.length > 0 && { field: "Skis", label: either(f.ski, (id) => skiName.get(id) ?? "Skis") },
+      f.org.length > 0 && { field: "Organization", label: either(f.org, (id) => orgName.get(id) ?? "Organization") },
       f.venue.length > 0 && { field: "Venue", label: either(f.venue, (id) => venueName.get(id) ?? "Venue") },
       f.mode.length > 0 && { field: "Kind", label: either(f.mode, (m) => MODE_LABELS[m as "race"]) },
       (f.tmin !== undefined || f.tmax !== undefined) && {
@@ -186,6 +193,13 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
           ]} />
           {/* The person picked in the photos above rides along. */}
           {f.skier && <input type="hidden" name="skier" value={f.skier} />}
+          {/* Archived ones only while ticked, so an old link still shows what it filters by. */}
+          <Ticks
+            name="org"
+            legend="Organization"
+            values={f.org}
+            options={orgs.filter((o) => !o.archived_at || f.org.includes(o.id)).map((o) => [o.id, o.name])}
+          />
           <Ticks name="technique" legend="Technique" values={f.technique} options={TECHNIQUES.map((t) => [t, TECHNIQUE_LABELS[t]])} />
           <Ticks name="mode" legend="Race or recreational" values={f.mode} options={MODES.map((m) => [m, MODE_LABELS[m]])} />
           <Ticks name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
