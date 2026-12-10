@@ -987,14 +987,25 @@ charging nothing, so the owner can study how it is used.
 
 The owner's idea (10 December 2026): a shop, club or individual sticks a
 QR code on a pair of skis to identify it, with the club's or shop's logo
-and the MyWaxPlanner.com address on the sticker. Nothing is built. When it
-is: give each `skis` row its own short random code (never the row's id),
-the QR opening `www.mywaxplanner.com/<path>/<code>`; signed in as the
-pair's account it opens that pair; anyone else sees nothing of the skier
-(often a child). Print as a sheet of labels from the browser, as the
-security summary PDF is printed. Questions for the owner first: what a
-stranger who scans it sees, what label sheet or printer they use, and
-whether a scan should open Record a wax job on that pair.
+and the MyWaxPlanner.com address on the sticker. Nothing is built. The
+owner's answers:
+
+- **No skier's name**, ever: not on the sticker, and not on what a
+  stranger sees when scanning one (skiers are often children).
+- **Waterproof vinyl stickers from a print shop**, not a home printer: the
+  app makes a print-ready file (vector QR codes, the logo, the address) for
+  the shop to print.
+- **Stickers are printed blank and claimed by the first scan.** Each sticker
+  carries its own short random code, made in a batch before it belongs to
+  any pair; scanning it on the Add a pair of skis card ties it to that
+  pair. After that, scanning is optional, at the start of a wax job, to
+  pick the pair.
+
+So a code is its own row (owned by the account, or by the organization
+whose logo it carries), not a column on `skis`, and it is never the pair's
+id. Still to ask: the sticker size, how many in a batch, what a stranger's
+scan shows (nothing, or the club's or shop's name and logo), and what
+happens to a code when its pair is deleted or sold.
 
 ## Forgot password and adding waxes
 
