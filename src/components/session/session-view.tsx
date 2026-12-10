@@ -225,6 +225,7 @@ export async function SessionView({
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {s.waxed_by && <p className="text-sm text-muted">Waxed by {s.waxed_by}</p>}
           {s.mode === "race" && (s.event_distance_km || s.event_result) && (
             <p className="text-sm">{[s.event_distance_km ? `${s.event_distance_km} km` : null, s.event_result].filter(Boolean).join(" · ")}</p>
           )}
