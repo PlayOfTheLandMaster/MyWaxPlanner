@@ -119,7 +119,10 @@ export const GUIDE: GuideSection[] = [
     intro: "For a coach or wax technician with skiers from several clubs, teams or shops.",
     steps: [
       "In Account → Organizations, tap + New organization. Give it a name and a type (Club, Team, Shop, School or Other); the city, a contact and notes are optional.",
-      "On the organization's page, tap + Add skiers, tick everyone in it and tap Add the ticked skiers. A role (Athlete, Coach, Parent contact) and a group such as U16 are optional; tap a skier's row and Edit to change them later.",
+      "To add new skiers, open the organization's page and tap + Add new skiers as a spreadsheet. Type a row per skier (Tab moves right, Enter moves down), or copy rows from Excel, Numbers or Google Sheets and paste them into the first box. Then tap Save. Anything wrong is outlined in red with the reason underneath, and stays in the grid while the rest are saved. On a phone it is a form, one skier at a time.",
+      "If a name is already on your account, the row asks which it is: Same person uses that skier and fills in only what was blank; Someone else adds a new skier.",
+      "Skiers already on your account are added with + Add skiers already on your account: tick them and tap Add the ticked skiers. A role (Athlete, Coach, Parent contact) and a group such as U16 are optional; tap a skier's row and Edit to change them later.",
+      "A skier's email, phone, usual technique and whether they may be asked for feedback are under Contact and feedback on their page in Account. The app notes the day they agreed.",
       "A skier's own page in Account lists their organizations, with + Add to an organization. A skier can be in several.",
       "To see one organization's skiers, tap its name above the Skiers list in Account. History's Filter has an Organization group too.",
       "Archive an organization you no longer wax for: it leaves your lists and filters, and its skiers, trips and wax jobs are kept. Restore it from Archived on the Organizations page.",

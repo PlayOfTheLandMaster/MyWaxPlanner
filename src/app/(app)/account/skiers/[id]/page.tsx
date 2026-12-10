@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SkierForm } from "../../skier-form";
+import { readerTimeZone } from "@/lib/reader-zone";
 import { birthYears, describeBody } from "@/lib/skiers/body";
 import { deleteSkier, updateSkier } from "../../skier-actions";
 import { SkierPhoto } from "@/components/skier-photo";
@@ -35,7 +36,7 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
   const { id } = await params;
   const supabase = await createClient();
   const [{ data: skier, error }, skis, user, orgs, memberships] = await Promise.all([
-    supabase.from("skiers").select("id, name, notes, photo_path, birth_year, birth_month, weight_kg").eq("id", id).maybeSingle(),
+    supabase.from("skiers").select("id, name, notes, photo_path, birth_year, birth_month, weight_kg, first_name, last_name, contact_email, contact_phone, usual_technique, feedback_consent, feedback_consent_at").eq("id", id).maybeSingle(),
     supabase.from("skis").select("id, name").eq("skier_id", id).order("name"),
     currentUser(),
     loadOrganizations(supabase),
@@ -43,6 +44,10 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
   ]);
   if (error && error.code !== "22P02") throw new Error(`Could not read the skier: ${error.message}`);
   if (!skier || !user) notFound();
+  const zone = await readerTimeZone();
+  const consentDate = skier.feedback_consent_at
+    ? new Date(skier.feedback_consent_at).toLocaleDateString("en-CA", { timeZone: zone, year: "numeric", month: "short", day: "numeric" })
+    : null;
   const photo = skier.photo_path ? ((await skierPhotoUrls(supabase, [skier.photo_path])).get(skier.photo_path) ?? null) : null;
 
   return (
@@ -58,7 +63,7 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
         <SkierPhoto who={id} userId={user.id} name={skier.name} url={photo} />
       </section>
       <section className="rounded-xl border border-line bg-surface p-4">
-        <SkierForm save={updateSkier.bind(null, id)} initial={skier} submitLabel="Save" years={birthYears()} backTo="/account" />
+        <SkierForm save={updateSkier.bind(null, id)} initial={{ ...skier, consentDate }} submitLabel="Save" years={birthYears()} backTo="/account" />
       </section>
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
         <h2 className="font-semibold">Skis</h2>

@@ -133,9 +133,15 @@ async function Organization({
           ))}
           {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : "No skiers yet."}</li>}
           <li>
+            <Link href={`${here}/add`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+              <span className="font-semibold text-link">+ Add new skiers as a spreadsheet</span>
+              <span className="text-sm text-muted">Type them in, or paste rows from Excel, Numbers or Google Sheets</span>
+            </Link>
+          </li>
+          <li>
             <details open={members.length === 0 && notIn.length > 0} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
-                + Add skiers
+                + Add skiers already on your account
               </summary>
               <div className="px-4 pb-4">
                 {notIn.length === 0 ? (

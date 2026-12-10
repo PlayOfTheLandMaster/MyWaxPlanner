@@ -868,6 +868,24 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   light that tab. A trip's skiers come from an organization (everyone, or one
   group label, matched whatever its capitals: `inGroup`) or one by one.
   `wax_sessions.trip_id` exists for Part 2; deleting a trip keeps its wax jobs.
+- **Quick entry's grid is ours, not a library's** (`components/grid/skier-grid.tsx`,
+  rules in `lib/skiers/rows.ts`). The owner's spec asked for a grid library;
+  RevoGrid was tried in Chromium and typed a whole row into one cell on Tab,
+  pasted a block as one row and never reported new rows. Real text boxes keep
+  the iPad's keyboard, paste and suggestions; Tab, Enter and the arrows are
+  added. A paste with a tab or a line break fills across and down, a first
+  line of headings is matched by name, extra cells go to notes. Saving is
+  never all-or-nothing (`saveSkierRows`): saved rows leave the grid, the
+  rest stay with why. A name already on the account must be answered (use
+  that skier, filling only blanks, or add a new one under `uniqueName`, such
+  as "Anna Sm."), and editing that skier keeps the longer name. The grid's
+  unsaved rows are kept on the device (`wax.skierGrid:<org>`). Under 640 px
+  it is a one-skier form calling the same action.
+- **A skier's whole name is kept beside the shown one** (`first_name`,
+  `last_name`, `20261269000000`); `name` ("Anna S.") is still what every
+  screen shows and what is unique. Contact details and feedback consent are
+  on the skier; `feedback_consent_at` is set and cleared by a trigger
+  (`stamp_feedback_consent`), never by the app, so the date cannot be faked.
 - **The owner's other answers, for Part 2 and 3:** a bulk wax job uses the
   trip's venue and that day's weather and does not wait for Today's
   conditions, as a past day already does (2); a wax typed into the grid that

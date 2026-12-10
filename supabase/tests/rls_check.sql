@@ -466,6 +466,16 @@ select pg_temp.expect((select count(*) from public.trip_skiers) >= 1, 'A can put
 update public.organizations set archived_at = now() where id = '00000000-0000-0000-0000-0000000000f2';
 select pg_temp.expect((select archived_at is not null from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'),
   'A can archive their organization');
+-- Feedback consent: the database stamps the date, and clears it on untick.
+update public.skiers set feedback_consent = true, contact_email = 'a@example.com' where id = '00000000-0000-0000-0000-0000000000f1';
+select pg_temp.expect((select feedback_consent_at is not null from public.skiers where id = '00000000-0000-0000-0000-0000000000f1'),
+  'ticking consent records when');
+update public.skiers set feedback_consent_at = null where id = '00000000-0000-0000-0000-0000000000f1';
+select pg_temp.expect((select feedback_consent_at is not null from public.skiers where id = '00000000-0000-0000-0000-0000000000f1'),
+  'the consent date cannot be cleared while consent stands');
+update public.skiers set feedback_consent = false where id = '00000000-0000-0000-0000-0000000000f1';
+select pg_temp.expect((select feedback_consent_at is null from public.skiers where id = '00000000-0000-0000-0000-0000000000f1'),
+  'unticking consent clears the date');
 select pg_temp.expect_error($$update public.organizations set user_id = '00000000-0000-0000-0000-00000000000b'
   where id = '00000000-0000-0000-0000-0000000000f2'$$, 'nobody can hand an organization to another account');
 select pg_temp.expect_error($$delete from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'$$,
@@ -477,6 +487,7 @@ select pg_temp.expect((select count(*) from public.organizations) = 0, 'B cannot
 select pg_temp.expect((select count(*) from public.skier_organizations) = 0, 'B cannot see who is in A''s organizations');
 select pg_temp.expect((select count(*) from public.trips) = 0, 'B cannot see A''s trips');
 select pg_temp.expect((select count(*) from public.trip_skiers) = 0, 'B cannot see who is on A''s trips');
+select pg_temp.expect((select count(*) from public.skiers where contact_email = 'a@example.com') = 0, 'B cannot read A''s skiers'' contact details');
 insert into public.skiers (id, name) values ('00000000-0000-0000-0000-0000000000f4', 'Org skier B');
 select pg_temp.expect_error($$insert into public.skier_organizations (skier_id, organization_id)
   values ('00000000-0000-0000-0000-0000000000f4', '00000000-0000-0000-0000-0000000000f2')$$,
