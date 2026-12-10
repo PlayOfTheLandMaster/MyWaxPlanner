@@ -933,6 +933,20 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   travels. The link is built from the request's host, so a link made on a
   Vercel preview points at the preview, which skiers cannot open (Vercel's
   sign-in); real links are made on the live site.
+- **A day's links from a trip** (`/trips/[id]/feedback`, step 2): the
+  day's waxed jobs of the account's skiers, everyone or one organization
+  (`dayRows` in `lib/feedback/day.ts`, read by the page and by
+  `makeDayLinks` alike). Make links skips a job already answered or with an
+  open link, so a second press makes nothing; it never closes a link, unlike
+  a single job's Make a new link. Only the picked day's job ids are sent in
+  `.in()`, so a long trip does not grow the address.
+- **History shows the answers as columns, not a filter of their own**
+  (Skier's glide, Skier's grip, Skier's comment; the spreadsheet's last
+  three columns, after the old ones so a sheet read by position still
+  lines up). The spec's "filter by rating and by organization" were
+  already there; an answer that filled a job's rating is filtered as a
+  rating. `loadAnswers` reads the whole small table rather than a list of
+  ids, and an error leaves the columns empty rather than History down.
 - **An organization's logo is in a public bucket** (`org-logos`, the
   owner's call: the feedback page has no session): PNG, JPG or WebP, 2 MB,
   never SVG (it can carry script), written only to the account's own
@@ -968,6 +982,35 @@ charging nothing, so the owner can study how it is used.
   skis and waxes. The numbers are the owner's to choose.
 - Counting goes through one place (as `can_use_organization()` does for
   access), so a rule changes in one function.
+
+## Ski stickers (an idea for later, not built)
+
+The owner's idea (10 December 2026): a shop, club or individual sticks a
+QR code on a pair of skis to identify it, with the club's or shop's logo
+and the MyWaxPlanner.com address on the sticker. Nothing is built. The
+owner's answers:
+
+- **No skier's name**, ever: not on the sticker, and not on what a
+  stranger sees when scanning one (skiers are often children).
+- **One at a time on a label printer**, on weatherproof poly labels for
+  Dymo-type printers, 1 × 2⅛ in (about 25 × 54 mm; the owner's example is
+  Uline S-24732). The sticker may be at most 3.55 cm wide on the ski, so
+  the 25 mm side goes across it. A thermal label printer prints black
+  only: the logo prints in black and white. (The owner first said vinyl
+  from a print shop; the labeller replaced that.)
+- **The first scan identifies the pair.** Each sticker carries its own
+  short random code; scanning it on the Add a pair of skis card ties it to
+  that pair. After that, scanning is optional, at the start of a wax job,
+  to pick the pair.
+- **A stranger's scan shows the club's or shop's name and logo**, nothing
+  else (an individual's sticker shows only My Wax Planner).
+- **A sold or deleted pair's sticker is switched off**, never handed on.
+
+So a code is its own row (owned by the account, or by the organization
+whose logo it carries), not a column on `skis`, and never the pair's id.
+Still to check: how the owner's iPad reaches the label printer (a
+wireless model, or the maker's own app taking a PDF), before choosing what
+file the app makes.
 
 ## Forgot password and adding waxes
 

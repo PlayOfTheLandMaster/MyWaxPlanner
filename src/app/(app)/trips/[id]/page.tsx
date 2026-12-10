@@ -210,6 +210,14 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
                 </Link>
               </li>
             ))}
+            {(jobs.data ?? []).some((j) => j.skier_id) && (
+              <li>
+                <Link href={`/trips/${id}/feedback`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+                  <span className="font-semibold text-link">Ask the skiers for feedback</span>
+                  <span className="text-sm text-muted">Links for a whole day, for everyone or one organization</span>
+                </Link>
+              </li>
+            )}
             {on.length > 0 && (
               <li>
                 <Link href={`/trips/${id}/jobs/new`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">

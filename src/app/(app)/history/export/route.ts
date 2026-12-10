@@ -4,6 +4,7 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { parseFilters } from "@/lib/history/filters";
 import { historyQuery } from "@/lib/history/query";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
+import { loadAnswers } from "@/lib/feedback/load-answers";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { csvFilename, historyCsv, safeTimeZone, type ExportDetails, type ExportSession } from "@/lib/history/csv";
 
@@ -48,6 +49,7 @@ export async function GET(request: NextRequest) {
     if (page.length < PAGE) break;
   }
 
+  const answers = await loadAnswers(supabase);
   const details = new Map<string, ExportDetails>();
   for (let i = 0; i < sessions.length; i += ID_CHUNK) {
     const ids = sessions.slice(i, i + ID_CHUNK).map((s) => s.id);
@@ -58,7 +60,7 @@ export async function GET(request: NextRequest) {
       )
       .in("id", ids);
     if (error) return failed(error.message);
-    for (const row of (data ?? []) as unknown as (ExportDetails & { id: string })[]) details.set(row.id, row);
+    for (const row of (data ?? []) as unknown as (ExportDetails & { id: string })[]) details.set(row.id, { ...row, answer: answers.get(row.id) ?? null });
   }
 
   return new NextResponse(historyCsv(sessions, details, timeZone, who.me), {

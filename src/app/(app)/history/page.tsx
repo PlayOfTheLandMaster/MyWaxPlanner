@@ -28,6 +28,7 @@ import { forecastFor } from "@/lib/weather/window";
 import { similarQuery } from "@/lib/history/similar";
 import { loadOrganizations, skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy, waxedByNames } from "@/lib/history/waxed-by";
+import { loadAnswers } from "@/lib/feedback/load-answers";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
 
@@ -72,7 +73,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     waxedSessions,
   ).limit(300);
 
-  const [list, skis, venues, brands, orgs, waxers] = await Promise.all([
+  const [list, skis, venues, brands, orgs, waxers, answers] = await Promise.all([
     query,
     supabase.from("skis").select("id, name").order("name"),
     supabase.from("venues").select("id, name").order("name"),
@@ -81,6 +82,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     loadOrganizations(supabase).catch(() => []),
     // The same for Waxed by.
     waxedByNames(supabase).catch(() => [] as string[]),
+    loadAnswers(supabase),
   ]);
   const orgName = new Map(orgs.map((o) => [o.id, o.name]));
   if (list.error) {
@@ -134,7 +136,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   // The list itself was read; a failed read of a filter's choices would show
   // empty tick lists, so it is said instead.
   const filtersFailed = [skis, venues, brands].some((r) => r.error);
-  const chartRows = rows.map((r) => historyRow(r, who.me));
+  const chartRows = rows.map((r) => historyRow({ ...r, answer: answers.get(r.id) ?? null }, who.me));
 
   return (
     <div className="flex flex-col gap-4">

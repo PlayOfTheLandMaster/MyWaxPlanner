@@ -8,6 +8,7 @@ import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, type TrackFeel } from "./vocab";
 import type { Sort } from "./filters";
+import type { SkierAnswer } from "@/lib/feedback/answers";
 
 export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "date", label: "Date", first: true, kind: "date" },
@@ -28,6 +29,9 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "glideTrack", label: "Glide in or out of track", first: false, kind: "text" },
   { key: "gripTrack", label: "Grip in or out of track", first: false, kind: "text" },
   { key: "day", label: "Later day", first: false, kind: "number" },
+  { key: "skierGlide", label: "Skier's glide", first: false, kind: "number" },
+  { key: "skierGrip", label: "Skier's grip", first: false, kind: "number" },
+  { key: "skierComment", label: "Skier's comment", first: false, kind: "text" },
 ];
 
 /** Date stays on the left, where it sticks while the rest scrolls. */
@@ -55,6 +59,8 @@ export type HistoryRow = {
   waxes: string;
   /** A later day on an earlier wax job, not re-waxed. */
   carry_day: number | null;
+  /** The skier's own answer from a feedback link (Part 3), when there is one. */
+  answer?: SkierAnswer | null;
 };
 
 const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
@@ -88,6 +94,9 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       glideTrack: textCell(r.glide_track ? GLIDE_TRACK_LABELS[r.glide_track] : null),
       gripTrack: textCell(r.grip_track ? GRIP_TRACK_LABELS[r.grip_track] : null),
       day: numCell(r.carry_day, r.carry_day ? `Day ${r.carry_day}` : undefined),
+      skierGlide: rating(r.answer?.glide ?? null),
+      skierGrip: rating(r.answer?.grip ?? null),
+      skierComment: textCell(r.answer?.comment ?? null),
     },
   };
 }

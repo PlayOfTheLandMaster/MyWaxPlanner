@@ -43,3 +43,11 @@ test("six columns to start, Date fixed first, and the address's sort", () => {
   assert.deepEqual(initialSort("glide"), { key: "glide", dir: "desc" });
   assert.deepEqual(initialSort("date"), { key: "date", dir: "desc" });
 });
+
+test("the skier's own answer has its columns, empty when they gave none", () => {
+  const c = historyRow({ ...row, answer: { glide: 4, grip: 2, comment: "Slow uphill" } }, "Finn P.").cells;
+  assert.equal(c.skierGlide?.text, "4/5");
+  assert.equal(c.skierGrip?.text, "2/5");
+  assert.equal(c.skierComment?.text, "Slow uphill");
+  assert.equal(historyRow(row, "Finn P.").cells.skierGlide, null);
+});

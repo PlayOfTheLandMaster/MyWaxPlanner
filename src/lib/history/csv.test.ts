@@ -105,3 +105,9 @@ test("the file starts with a BOM and uses CRLF", () => {
 test("the file name carries the reader's date", () => {
   assert.equal(csvFilename(new Date("2026-11-16T03:30:00Z"), "Pacific/Honolulu"), "wax-history-2026-11-15.csv");
 });
+
+test("the skier's answer is in the last three columns", () => {
+  const row = sessionRow(session, { ...details, answer: { glide: 5, grip: null, comment: "Fast" } }, "UTC");
+  assert.deepEqual(row.slice(-3), [5, null, "Fast"]);
+  assert.deepEqual(CSV_HEADERS.slice(-3), ["Skier's glide", "Skier's grip", "Skier's comment"]);
+});
