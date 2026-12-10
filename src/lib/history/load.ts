@@ -72,7 +72,16 @@ export type SessionLayer = {
   passes: number | null;
   scrape_brush_steps: string | null;
   notes: string | null;
-  product: { name: string; fluoro_status: string; brand: { name: string } } | null;
+  product: {
+    name: string;
+    fluoro_status: string;
+    /** The printed (air) range and the snow range, for the tin colour beside the layer. */
+    published_temp_min_c: number | null;
+    published_temp_max_c: number | null;
+    temp_min_c: number | null;
+    temp_max_c: number | null;
+    brand: { name: string };
+  } | null;
 };
 
 export type Conditions = {
@@ -159,7 +168,7 @@ export async function loadSession(supabase: SupabaseClient, id: string): Promise
        ski:skis (name, category), skier:skiers (name), venue:venues (name),
        layers:wax_session_layers (id, zone, position, layer_role, product_id, user_product_id, custom_product,
          method, iron_temp_c, passes, scrape_brush_steps, notes,
-         product:products (name, fluoro_status, brand:brands (name))),
+         product:products (name, fluoro_status, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands (name))),
        photos:wax_session_photos (id, storage_path, caption)`,
     )
     .eq("id", id)

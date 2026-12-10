@@ -481,6 +481,20 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   address (`?skier=`), so a fixed redirect to `/wax-box/skis` dropped it and
   showed Today's skier instead (the owner's report). List or Chart is a
   cookie and survived either way.
+- **The session page follows the owner's chosen drawing** (10 December
+  2026, the "Session page redesign" canvas, drawn with the My Wax Planner
+  design system in their Claude account): the header names the stage
+  (Waxing now, Out skiing, Skied) over a thin four-part progress line
+  (`StageStrip`; green at Rate), and holds Marked done … Undo while rating;
+  while waxing, the conditions under it as Today's temperature and tin band
+  (`ConditionsFold`), the plan as one panel with each layer's tin colour
+  (`tinForRange`, the middle of the wax's printed range, else its snow
+  range; grey with neither), and Wax step by step open with a bar, the next
+  step tinted and its How? open; I'm Done Waxing is sticky above the tab
+  bar. Skiing shows Back from skiing? with I'm Done Skiing large, and one
+  line per zone of what is on the skis (`OnTheSkis`). How did it go? is one
+  card, a row per question, the picked answer filled with the accent and the
+  rating words at 12 px; the Notes example is written under the box.
 - **The Glide Finish card starts folded** on every session page (the owner's call).
 - **No wax-along** (the owner's call): the one-step-per-screen mode, with
   its timers, was removed; the **Wax · step by step** list is the way to

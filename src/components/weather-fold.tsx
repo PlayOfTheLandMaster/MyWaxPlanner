@@ -7,7 +7,7 @@ import { fold, foldHead } from "@/components/fold";
 const signed = (n: number) => `${n > 0 ? "+" : ""}${n}`.replace("-", "−");
 
 // Written out in full: Tailwind only builds a class it finds as written.
-const TIN_BG: Record<Tin, string> = {
+export const TIN_BG: Record<Tin, string> = {
   green: "bg-tin-green",
   blue: "bg-tin-blue",
   violet: "bg-tin-violet",
@@ -70,7 +70,7 @@ export function WeatherFold({
 }
 
 /** The wax-tin colours, coldest to warmest, with a marker at the temperature. A picture of the number above it, so hidden from screen readers. */
-function TinBand({ c }: { c: number }) {
+export function TinBand({ c }: { c: number }) {
   const { at } = tinFor(c);
   return (
     <span aria-hidden className="relative block pt-1">

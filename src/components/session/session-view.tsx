@@ -37,6 +37,9 @@ import { undoable } from "@/lib/history/carry";
 import { WaxChecklist } from "./wax-checklist";
 import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
+import { TinBand, TIN_BG } from "@/components/weather-fold";
+import { panel } from "@/components/fold";
+import { tinForRange } from "@/lib/weather/tin";
 import { changeLayer, finishWaxing, markDone, unfinishWaxing, unmarkDone } from "@/app/(app)/session/actions";
 
 // One page for a waxing session, from plan to rating: Plan → Wax → Ski → Rate.
@@ -188,7 +191,16 @@ export async function SessionView({
       <div className={planned ? `flex flex-col gap-3 rounded-xl border border-l-8 border-line p-4 ${tint}` : ""}>
         <div>
           <p className="text-sm text-muted">
-            {s.awaiting_ski ? "Not skied yet · waxed " : stage === "rate" ? "Completed ski · " : planned ? "In Progress · " : ""}
+            {/* What is happening now, in the owner's redesign's words. */}
+            {s.awaiting_ski
+              ? "Not skied yet · waxed "
+              : stage === "rate"
+                ? "Skied · "
+                : stage === "ski"
+                  ? "Out skiing · "
+                  : planned
+                    ? "Waxing now · "
+                    : ""}
             <LocalTime iso={s.occurred_at} />
           </p>
           <h1 className="text-2xl font-bold">
@@ -218,10 +230,15 @@ export async function SessionView({
           )}
         </div>
         {planned && <StageStrip stage={stage} />}
+        {/* Rating: the session's status sits inside its header card (the redesign). */}
+        {stage === "rate" && s.done_at && <div className="border-t border-line pt-1">{doneLine}</div>}
       </div>
 
-      {/* Rating: the session's status sits with its title, not in the middle of the page. */}
-      {stage === "rate" && s.done_at && doneLine}
+      {/* Waxing: the conditions the plan is for, under the header (the redesign),
+          with the wax-tin band, so the waxer sees why these waxes. */}
+      {stage === "wax" && (s.forecast ?? s.actual)?.air_temp_c != null && (
+        <ConditionsFold c={(s.forecast ?? s.actual)!} heading={s.forecast ? weatherHeading(s.occurred_at, new Date()) : "What you recorded on the day"} />
+      )}
 
       {/* When the skis were waxed, with Undo, just above I'm Done Skiing (the
           owner's call). Not on a later day (carry_day): nothing was waxed that
@@ -254,12 +271,19 @@ export async function SessionView({
         stage === "rate" ? null : doneLine
       ) : stage === "ski" && !s.awaiting_ski ? (
         <form action={markDone.bind(null, s.id, "session")} className={card}>
-          <p className="text-sm text-muted">Finished? Mark it done and rate it later; it waits under Unrated sessions.</p>
-          <button type="submit" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
+          <h2>Back from skiing?</h2>
+          <p className="text-muted">Mark it done now and rate it when you&apos;re ready. It waits on the Sessions tab, under Unrated sessions.</p>
+          <button
+            type="submit"
+            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
+          >
             I&apos;m Done Skiing
           </button>
         </form>
       ) : null}
+      {/* Skiing: one quiet line per zone saying what is on the skis (the
+          redesign), so nobody opens History to check. The folds stay off. */}
+      {stage === "ski" && s.layers.length > 0 && <OnTheSkis layers={s.layers} />}
 
 
       {/* The two ways on from a finished session, worded by the one difference
@@ -324,24 +348,24 @@ export async function SessionView({
       {planned ? (
         <>
           {stage === "wax" && (
-          <details open className="rounded-xl border border-line bg-surface">
-            <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-              {/* A recorded wax job has no plan: these are the waxes already on the skis. */}
-              {expert || !s.plan ? (stage === "wax" ? "Your waxes" : "Waxes") : "The plan"}
-              {/* Still waxing: what to apply, and each layer can be swapped or
-                  skipped. Once waxed (Ski, Rate) the waxes are on the skis:
-                  past tense, and fixed. A change made after all is "I changed
-                  something" when rating, which opens the full form. */}
-              {s.layers.length
-                ? stage === "wax"
-                  ? ` - ${s.plan ? "apply " : ""}${s.layers.length} ${s.layers.length === 1 ? "layer" : "layers"}`
-                  : ` - ${s.layers.length} ${s.layers.length === 1 ? "layer" : "layers"} applied`
-                : ""}
-            </summary>
-            <div className="flex flex-col gap-4 px-4 pb-4">
-              <Layers layers={s.layers} plan={s.plan} compare={compare} change={stage === "wax" ? { sessionId: s.id, box } : null} />
-            </div>
-          </details>
+            // One panel, a row per layer with its tin colour (the redesign);
+            // each layer can still be swapped or skipped while waxing.
+            <section aria-labelledby="plan-h" className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-3">
+                {/* A recorded wax job has no plan: these are the waxes already on the skis. */}
+                <h2 id="plan-h" className="text-xl">
+                  {expert || !s.plan ? "Your waxes" : "The plan"}
+                </h2>
+                {s.layers.length > 0 && (
+                  <span className="text-sm text-muted">
+                    {s.layers.length} {s.layers.length === 1 ? "layer" : "layers"} to apply
+                  </span>
+                )}
+              </div>
+              <div className={panel}>
+                <Layers layers={s.layers} plan={s.plan} compare={compare} change={{ sessionId: s.id, box }} />
+              </div>
+            </section>
           )}
 
           {/* The step-by-step list, folded by default. An expert has none.
@@ -349,29 +373,11 @@ export async function SessionView({
           {/* Gone once rating: the waxing is long done, and the page leads to How did it go?. */}
           {/* Only while waxing: once waxed (Ski, Rate, or a later day on the
               same wax) the checklist is done and only took room (the owner's call). */}
-          {!expert && steps.length > 0 && waxing && (
-            <details className="rounded-xl border border-line bg-surface">
-              <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
-                Wax{s.waxed_at || !waxing ? " ✓" : " · step by step"}
-              </summary>
-              <div className="flex flex-col gap-4 px-4 pb-4">
-                <WaxChecklist sessionId={s.id} steps={steps} initialDone={s.wax_steps_done} />
-              </div>
-            </details>
-          )}
+          {/* Open, with a bar and the next step marked (the redesign). */}
+          {!expert && steps.length > 0 && waxing && <WaxChecklist sessionId={s.id} steps={steps} initialDone={s.wax_steps_done} />}
           {/* Outside the fold: it is what moves the session on to Ski (and offers Done). */}
           {/* Waxed … Undo is above I'm Done Skiing, under the header card. */}
-          {stage !== "rate" && !s.waxed_at && waxing ? (
-            <form action={finishWaxing.bind(null, s.id)}>
-              {/* Blue, the page's main button while waxing (the owner's call). */}
-              <button
-                type="submit"
-                className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
-              >
-                I&apos;m Done Waxing
-              </button>
-            </form>
-          ) : null}
+          {/* I'm Done Waxing is further down, held above the tab bar while scrolling. */}
 
 
           {/* No "Back already? Rate it" fold here (the owner's call): it repeated
@@ -423,7 +429,7 @@ export async function SessionView({
               <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
                 Waxes - {s.layers.length} {s.layers.length === 1 ? "layer" : "layers"} applied
               </summary>
-              <div className="flex flex-col gap-4 px-4 pb-4">
+              <div className="border-t border-line">
                 <Layers layers={s.layers} plan={s.plan} compare={compare} change={null} />
               </div>
             </details>
@@ -445,7 +451,7 @@ export async function SessionView({
 
       {/* Folded to one line: the forecast's snow and air temperatures; opens on
           the full forecast and, beside it, what was recorded on the day. */}
-      {stage !== "rate" && stage !== "ski" && (s.actual || s.forecast) && (
+      {stage === "done" && (s.actual || s.forecast) && (
         <details className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2">
             <span className="font-semibold">{s.forecast ? weatherHeading(s.occurred_at, new Date()) : "What you recorded on the day"}</span>
@@ -495,6 +501,23 @@ export async function SessionView({
         </div>
       )}
 
+      {/* The page's main button while waxing (the owner's call), held just
+          above the tab bar while the plan and the steps scroll (the redesign).
+          Sticky, not fixed: it settles in its place at the end of the page. */}
+      {stage === "wax" && !s.waxed_at && (
+        <form
+          action={finishWaxing.bind(null, s.id)}
+          className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 border-t border-line bg-page px-4 py-3"
+        >
+          <button
+            type="submit"
+            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
+          >
+            I&apos;m Done Waxing
+          </button>
+        </form>
+      )}
+
       <Photos
         sessionId={s.id}
         userId={user.id}
@@ -505,9 +528,6 @@ export async function SessionView({
           Save, the last thing on the page. */}
       {stage === "rate" && (
         <section id="rate" aria-labelledby="rate-h" className="flex scroll-mt-4 flex-col gap-3">
-          <h2 id="rate-h" className="text-xl font-bold">
-            How did it go?
-          </h2>
           {rateForm}
         </section>
       )}
@@ -546,23 +566,96 @@ export async function SessionView({
   );
 }
 
-/** Plan ✓ · Wax · Ski · Rate, with the current stage marked. */
+/**
+ * Plan ✓ · Wax · Ski · Rate as a thin line in four parts (the redesign; it was
+ * four boxes): filled up to the current stage, blue while under way and green
+ * at Rate, the session's own colours.
+ */
 export function StageStrip({ stage }: { stage: Stage }) {
   const at = STAGES.findIndex((x) => x.key === stage);
+  const fill = stage === "rate" ? "bg-done-edge" : "bg-active-edge";
+  const parts = [{ key: "plan", label: "Plan" }, ...STAGES];
   return (
-    <ol aria-label="Where this session is" className="grid grid-cols-4 gap-1 text-center text-xs">
-      <li className="rounded-lg bg-tile py-2 text-muted">Plan ✓</li>
-      {STAGES.map((x, i) => (
-        <li
-          key={x.key}
-          aria-current={i === at ? "step" : undefined}
-          className={`rounded-lg py-2 ${i === at ? "bg-accent font-semibold text-on-accent" : i < at ? "bg-tile text-muted" : "border border-line"}`}
-        >
-          {x.label}
-          {i < at ? " ✓" : ""}
-        </li>
-      ))}
+    <ol aria-label="Where this session is" className="grid grid-cols-4 gap-1.5 text-xs">
+      {parts.map((x, i) => {
+        // The plan is part 0, always done; the stages follow it.
+        const now = i === at + 1;
+        const past = i < at + 1;
+        return (
+          <li key={x.key} aria-current={now ? "step" : undefined} className="flex flex-col gap-1.5">
+            <span aria-hidden className={`h-1.5 rounded-full ${past || now ? fill : "bg-line"}`} />
+            <span className={now ? "font-bold text-ink" : "text-muted"}>
+              {x.label}
+              {past ? " ✓" : ""}
+            </span>
+          </li>
+        );
+      })}
     </ol>
+  );
+}
+
+/**
+ * The conditions the plan is for, under the header while waxing (the
+ * redesign): the air temperature large over the wax-tin band, the snow beside
+ * it; opens on the full list. Always on a solid card, never on the photo.
+ */
+function ConditionsFold({ c, heading }: { c: Conditions; heading: string }) {
+  const air = c.air_temp_c!;
+  const snow = [
+    c.snow_temp_c !== null ? `Snow ${t(c.snow_temp_c)} °C${c.snow_temp_estimated ? " (estimated)" : ""}` : null,
+    c.snow_type ? SNOW_TYPE_LABELS[c.snow_type as keyof typeof SNOW_TYPE_LABELS] : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <details className="rounded-xl border border-line bg-surface">
+      <summary className="flex cursor-pointer items-center px-4 py-3 active:bg-tile">
+        <span className="flex min-w-0 flex-1 flex-col gap-3">
+          <span className="flex items-end justify-between gap-3">
+            <span className="font-display whitespace-nowrap text-5xl leading-none font-semibold tabular-nums">
+              {t(Math.round(air * 10) / 10)}
+              <span className="ml-1 text-xl font-medium text-muted">°C</span>
+            </span>
+            <span className="min-w-0 text-right text-sm">
+              <span className="block font-semibold">{heading}</span>
+              {snow && <span className="block text-muted">{snow}</span>}
+            </span>
+          </span>
+          <TinBand c={air} />
+        </span>
+      </summary>
+      <ul className="border-t border-line px-4 py-3 text-sm">
+        {conditionsLines(c).map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Skiing: what is on the skis, a line per zone, with each zone's first tin colour. */
+function OnTheSkis({ layers }: { layers: SessionLayer[] }) {
+  const name = (l: SessionLayer) => (l.product ? l.product.name : (l.custom_product ?? "Unnamed wax"));
+  return (
+    <section aria-labelledby="on-skis" className="flex flex-col gap-2 px-1">
+      <h2 id="on-skis" className="font-sans text-xs font-bold text-muted">
+        On the skis
+      </h2>
+      {(["glide", "grip"] as const).map((zone) => {
+        const inZone = layers.filter((l) => l.zone === zone);
+        if (inZone.length === 0) return null;
+        const tin = inZone.map((l) => (l.product ? tinForRange(l.product) : null)).find(Boolean) ?? null;
+        return (
+          <p key={zone} className="flex items-center gap-2 text-sm">
+            <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${tin ? TIN_BG[tin] : "bg-line"}`} />
+            <span>
+              {ZONE_LABELS[zone]}: {inZone.map(name).join(", ")}
+            </span>
+          </p>
+        );
+      })}
+    </section>
   );
 }
 
@@ -585,87 +678,97 @@ function Layers({
   compare: LayerComparison;
   change: { sessionId: string; box: BoxWax[] } | null;
 }) {
-  if (layers.length === 0 && compare.skipped.length === 0) return <p className="text-sm text-muted">No layers recorded.</p>;
+  if (layers.length === 0 && compare.skipped.length === 0) return <p className="p-4 text-sm text-muted">No layers recorded.</p>;
+  // Rows with lines between them (the redesign): the zone's name, then a row
+  // per layer with its tin colour as a stripe at the left. The caller draws
+  // the frame (a panel while waxing, the fold once rated).
   return (
-    <>
+    <div className="divide-y divide-line">
       {(["glide", "grip"] as const).map((zone) => {
         const inZone = layers.filter((l) => l.zone === zone);
         const skipped = compare.skipped.filter((p) => p.zone === zone);
         if (inZone.length === 0 && skipped.length === 0) return null;
         const options = change?.box.filter((b) => b.group === zone) ?? [];
         return (
-          <div key={zone} className="flex flex-col gap-2">
-            <h3 className="font-semibold">{ZONE_LABELS[zone]}</h3>
-            <ol className="flex flex-col gap-3">
+          <div key={zone}>
+            <h3 className="px-4 pt-3 pb-1 text-xs font-bold text-muted">{ZONE_LABELS[zone]}</h3>
+            <ol className="divide-y divide-line">
               {inZone.map((l) => {
                 const why = plan?.reasons.find((r) => r.zone === zone && r.layer_role === l.layer_role);
                 const plannedName = compare.swapped.get(l.id);
+                const tin = l.product ? tinForRange(l.product) : null;
                 return (
-                  <li key={l.id} className="text-sm">
-                    <p className="font-medium">
-                      {l.position}. {l.product ? `${l.product.brand.name} ${l.product.name}` : l.custom_product}
-                      {l.product && (l.product.fluoro_status === "low" || l.product.fluoro_status === "high") && (
-                        <span className="ml-2 rounded-full bg-tile px-2 text-xs text-danger">fluoro</span>
-                      )}
-                      {!plannedName && why?.fit && <span className="ml-2 rounded-full bg-tile px-2 text-xs">{FIT_LABELS[why.fit] ?? why.fit}</span>}
-                    </p>
-                    {plannedName && <p className="text-link">Planned: {plannedName}</p>}
-                    <p className="text-muted">
-                      {[
-                        l.layer_role ? LAYER_ROLE_LABELS[l.layer_role as keyof typeof LAYER_ROLE_LABELS] : null,
-                        l.method ? METHOD_LABELS[l.method as keyof typeof METHOD_LABELS] : null,
-                        l.method === "iron" && l.iron_temp_c ? `${l.iron_temp_c} °C` : null,
-                        l.passes ? `${l.passes} ${zone === "grip" ? "layers" : "passes"}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    {!plannedName && why?.reason && <p className="text-muted">Why: {why.reason}</p>}
-                    {l.scrape_brush_steps && <p className="text-muted">{l.scrape_brush_steps}</p>}
-                    {change && (
-                      <details className="mt-1">
-                        <summary className="flex min-h-11 cursor-pointer items-center text-link">Change</summary>
-                        <form action={changeLayer.bind(null, change.sessionId, l.id)} className="flex flex-col gap-2 pb-1">
-                          <label className="flex flex-col gap-1 text-sm font-medium">
-                            Use instead
-                            <select
-                              name="wax"
-                              defaultValue={l.user_product_id ?? ""}
-                              required
-                              className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
-                            >
-                              <option value="" disabled>
-                                Choose a wax from your box…
-                              </option>
-                              {options.map((b) => (
-                                <option key={b.id} value={b.id}>
-                                  {b.name}
+                  <li key={l.id} className="flex gap-3 px-4 py-3 text-sm">
+                    {/* The wax's own tin, by the middle of its range; grey when it prints none. */}
+                    <span aria-hidden className={`w-2.5 shrink-0 self-stretch rounded-full ${tin ? TIN_BG[tin] : "bg-line"}`} />
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-base font-semibold">
+                          {l.position}. {l.product ? `${l.product.brand.name} ${l.product.name}` : l.custom_product}
+                        </span>
+                        {l.product && (l.product.fluoro_status === "low" || l.product.fluoro_status === "high") && (
+                          <span className="rounded-full bg-tile px-2 text-xs font-medium text-danger">fluoro</span>
+                        )}
+                        {!plannedName && why?.fit && (
+                          <span className="rounded-full bg-tile px-2 text-xs font-medium">{FIT_LABELS[why.fit] ?? why.fit}</span>
+                        )}
+                      </p>
+                      {plannedName && <p className="text-link">Planned: {plannedName}</p>}
+                      <p className="text-muted">
+                        {[
+                          l.layer_role ? LAYER_ROLE_LABELS[l.layer_role as keyof typeof LAYER_ROLE_LABELS] : null,
+                          l.method ? METHOD_LABELS[l.method as keyof typeof METHOD_LABELS] : null,
+                          l.method === "iron" && l.iron_temp_c ? `${l.iron_temp_c} °C` : null,
+                          l.passes ? `${l.passes} ${zone === "grip" ? "layers" : "passes"}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      {!plannedName && why?.reason && <p className="text-muted">Why: {why.reason}</p>}
+                      {l.scrape_brush_steps && <p className="text-muted">{l.scrape_brush_steps}</p>}
+                      {change && (
+                        <details>
+                          <summary className="flex min-h-11 cursor-pointer items-center text-link">Change</summary>
+                          <form action={changeLayer.bind(null, change.sessionId, l.id)} className="flex flex-col gap-2 pb-1">
+                            <label className="flex flex-col gap-1 text-sm font-medium">
+                              Use instead
+                              <select
+                                name="wax"
+                                defaultValue={l.user_product_id ?? ""}
+                                required
+                                className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+                              >
+                                <option value="" disabled>
+                                  Choose a wax from your box…
                                 </option>
-                              ))}
-                              <option value="skip">Skip this layer</option>
-                            </select>
-                          </label>
-                          <button type="submit" className="min-h-11 rounded-lg border border-line px-4 font-semibold active:bg-tile">
-                            Save
-                          </button>
-                        </form>
-                      </details>
-                    )}
+                                {options.map((b) => (
+                                  <option key={b.id} value={b.id}>
+                                    {b.name}
+                                  </option>
+                                ))}
+                                <option value="skip">Skip this layer</option>
+                              </select>
+                            </label>
+                            <button type="submit" className="min-h-11 rounded-lg border border-line px-4 font-semibold active:bg-tile">
+                              Save
+                            </button>
+                          </form>
+                        </details>
+                      )}
+                    </div>
                   </li>
                 );
               })}
               {skipped.map((p, i) => (
-                <li key={`skipped-${i}`} className="text-sm text-muted">
-                  <p>
-                    Skipped: {p.name} <span className="text-xs">({LAYER_ROLE_LABELS[p.layer_role as keyof typeof LAYER_ROLE_LABELS] ?? p.layer_role})</span>
-                  </p>
+                <li key={`skipped-${i}`} className="px-4 py-3 text-sm text-muted">
+                  Skipped: {p.name} <span className="text-xs">({LAYER_ROLE_LABELS[p.layer_role as keyof typeof LAYER_ROLE_LABELS] ?? p.layer_role})</span>
                 </li>
               ))}
             </ol>
           </div>
         );
       })}
-    </>
+    </div>
   );
 }
 
