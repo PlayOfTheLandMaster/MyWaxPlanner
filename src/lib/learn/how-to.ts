@@ -10,14 +10,14 @@ export const GUIDE: GuideSection[] = [
     title: "Getting started",
     intro: "A short checklist on Today walks you through these the first time.",
     steps: [
-      "Forgot your password? On the sign-in screen tap Forgot password?, enter your email and open the link you're sent on the same device and browser. It opens Set a new password. To change it while signed in: Account → Change password.",
+      "Forgot your password? On the sign-in screen tap Forgot password?, enter your email, tap Send the link and open the link you're sent on the same device and browser (no email after a few minutes? Look in spam, then tap Resend the link). It opens Set a new password. To change it while signed in: Account → Change password.",
       "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or I know what I'm doing (you enter your own).",
       "Pick your Home Venue. Its forecast and conditions are on Today.",
       "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
       "Add your skis in Wax box → Skis. A known maker's logo appears beside each pair.",
       "Tap Chart at the top of Wax box → Skis for a table of every pair (it opens on Everyone; tap a skier's photo for theirs): the skier, when it was last waxed, and the glide and grip layers put on. Tick more columns under Columns, and tap a heading to sort. The app remembers List or Chart, and your columns, on this device.",
       "Add your waxes in Wax box → Add a wax: search the shared list, tick every wax you have (your ticks stay while you search again), then tap Add once. Tick the tools you own in Wax box → Tools.",
-      "Put the app on your home screen: in Chrome on an iPad or iPhone, tap Share, then Add to Home Screen; on Android, tap ⋮, then Add to Home screen or Install app. It opens like an app, with the blue wax-drop icon.",
+      "Put the app on your home screen: in Chrome on an iPad or iPhone, tap Share, then Add to Home Screen; on Android, tap ⋮, then Add to Home screen or Install app. It opens like an app, with the blue wax-iron icon (an iron on a ski, a snowflake on its plate). Added before 11 December? It still shows an older icon: remove it from the home screen and add it again.",
     ],
   },
   {
