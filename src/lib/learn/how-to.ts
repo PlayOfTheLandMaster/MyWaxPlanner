@@ -135,6 +135,20 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: "feedback",
+    title: "Skier feedback",
+    intro: "Ask a skier how their skis went: a link they open on their phone, with no account and no sign-in.",
+    steps: [
+      "First tick May be asked for feedback under Contact and feedback on the skier's page in Account. Links are only for skiers who have agreed.",
+      "Open a wax job of theirs once the skis have been out (the Sessions tab, a trip's page or History) and tap Request feedback.",
+      "Tap Share to send the link from your phone (Messages, WhatsApp, email), Copy link to paste it anywhere, or QR code for a skier beside you to scan with their camera. The app sends nothing itself.",
+      "The skier taps 1 to 5 for Glide, and for Grip when the job had grip wax, adds a comment if they like and taps Send. A link works once and for 14 days; Make a new link replaces it.",
+      "Their answer shows on the wax job's page. If you had not rated the job, their Glide and Grip become its rating, it moves to History and the suggestions learn from it. If you had, your rating stays and theirs is shown beside it.",
+      "The skier can tap Don't ask me for feedback again at the foot of their page. That unticks their agreement, and no new link can be made for them.",
+      "An organization's logo, added under Details on its page (PNG, JPG or WebP, up to 2 MB), is shown at the top of the skier's page with its name.",
+    ],
+  },
+  {
     id: "admin",
     title: "For the admin",
     steps: [

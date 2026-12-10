@@ -39,3 +39,13 @@ export function createServiceClient() {
   if (!key) throw new Error("SUPABASE_SECRET_KEY is not set");
   return createPlainClient(supabaseUrl(), key, { auth: { persistSession: false } });
 }
+
+/**
+ * Supabase client with no session at all, as the `anon` role: for the public
+ * pages a visitor opens from a link with no sign-in (the skier's feedback
+ * page). It reaches only what anon is granted, which is the three feedback
+ * functions; every table refuses it.
+ */
+export function createPublicClient() {
+  return createPlainClient(supabaseUrl(), supabasePublishableKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+}

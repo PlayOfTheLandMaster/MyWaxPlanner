@@ -142,3 +142,23 @@ export async function removeStaff(organizationId: string, staffId: string) {
   revalidatePath(`/account/organizations/${organizationId}`);
   redirect(`/account/organizations/${organizationId}#staff`);
 }
+
+/**
+ * The organization's logo, uploaded by the browser to the public org-logos
+ * bucket under <user>/<organization>/; null removes it. The old file goes once
+ * the new path is saved.
+ */
+export async function setOrganizationLogo(organizationId: string, path: string | null): Promise<string | null> {
+  const supabase = await signedIn();
+  const { data: user } = await supabase.auth.getUser();
+  const userId = user.user!.id;
+  if (path !== null && !path.startsWith(`${userId}/${organizationId}/`)) return "That logo is not in your folder.";
+  const { data: row, error } = await supabase.from("organizations").select("logo_path").eq("id", organizationId).maybeSingle();
+  if (error || !row) return "That organization is no longer on your account.";
+  const { data: saved, error: saveError } = await supabase.from("organizations").update({ logo_path: path }).eq("id", organizationId).select("id");
+  if (saveError) return `Could not save the logo: ${saveError.message}`;
+  if (!saved?.length) return "Could not save the logo. Reload the page and try again.";
+  if (row.logo_path && row.logo_path !== path) await supabase.storage.from("org-logos").remove([row.logo_path as string]);
+  revalidatePath("/account", "layout");
+  return null;
+}

@@ -11,3 +11,8 @@ test("every screen of the app needs a session", () => {
     assert.equal(isPublicPath(p), false, p);
   }
 });
+
+test("a skier's feedback link opens with no session", () => {
+  assert.equal(isPublicPath("/feedback/abc123"), true);
+  assert.equal(isPublicPath("/feedbacks"), false);
+});
