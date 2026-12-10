@@ -10,10 +10,11 @@ import { panel } from "@/components/fold";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
-import { ORG_KIND_LABELS, describeMembership, groupLabels, inGroup, type OrgKind } from "@/lib/organizations/vocab";
+import { ORG_KIND_LABELS, STAFF_ROLE_LABELS, describeMembership, groupLabels, inGroup, type OrgKind, type StaffRole } from "@/lib/organizations/vocab";
 import { OrgForm } from "../org-form";
 import { MemberFields } from "../member-fields";
-import { addMembers, removeMember, setArchived, updateMember, updateOrganization } from "../actions";
+import { StaffForm } from "../staff-form";
+import { addMembers, addStaff, removeMember, removeStaff, setArchived, updateMember, updateOrganization, updateStaff } from "../actions";
 
 export const metadata: Metadata = { title: "Organization · My Wax Planner" };
 
@@ -37,7 +38,13 @@ async function Organization({
 }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
-  const [org, members, who] = await Promise.all([loadOrganization(supabase, id), loadMemberships(supabase, id), loadSkierContext()]);
+  const [org, members, who, staff] = await Promise.all([
+    loadOrganization(supabase, id),
+    loadMemberships(supabase, id),
+    loadSkierContext(),
+    supabase.from("organization_staff").select("id, name, role, email, phone").eq("organization_id", id).order("name"),
+  ]);
+  if (staff.error) throw new Error(`Could not read the staff: ${staff.error.message}`);
   if (!org) notFound();
   const here = `/account/organizations/${id}`;
   const groups = groupLabels(members);
@@ -193,6 +200,55 @@ async function Organization({
             Trips and races
           </Link>
         </div>
+      </section>
+
+      {/* People who wax for it but are not its skiers (the owner's request): kept out of every skier list. */}
+      <section aria-labelledby="staff" className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="staff" className="text-xl font-semibold">
+            Staff
+          </h2>
+          <span className="text-sm text-muted">Wax techs, coaches and others who wax but do not ski here</span>
+        </div>
+        <ul className={panel}>
+          {(staff.data ?? []).map((p) => (
+            <li key={p.id as string}>
+              <details className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 before:hidden active:bg-tile">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-semibold">{p.name as string}</span>
+                    <span className="truncate text-sm text-muted">
+                      {[STAFF_ROLE_LABELS[p.role as StaffRole] ?? "Other", p.email, p.phone].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <span className="text-sm font-semibold text-link group-open:hidden">Edit</span>
+                </summary>
+                <div className="flex flex-col gap-3 px-4 pb-4">
+                  <StaffForm
+                    save={updateStaff.bind(null, id, p.id as string)}
+                    initial={{ name: p.name as string, role: p.role as string, email: p.email as string | null, phone: p.phone as string | null }}
+                    submitLabel="Save"
+                  />
+                  <div className="flex justify-end">
+                    <ConfirmDelete action={removeStaff.bind(null, id, p.id as string)} label={`${p.name as string} from the staff list`} verb="Remove" />
+                  </div>
+                </div>
+              </details>
+            </li>
+          ))}
+          {(staff.data ?? []).length === 0 && <li className="px-4 py-3 text-sm text-muted">No staff yet.</li>}
+          <li>
+            <details className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
+                + Add staff
+              </summary>
+              <div className="px-4 pb-4">
+                <StaffForm save={addStaff.bind(null, id)} submitLabel="Add to staff" />
+                <p className="mt-2 text-sm text-muted">Their names are suggested under Waxed by when you record wax jobs for this organization&apos;s trips.</p>
+              </div>
+            </details>
+          </li>
+        </ul>
       </section>
 
       <details className="rounded-2xl border border-line bg-surface" open={q.edit === "1"}>

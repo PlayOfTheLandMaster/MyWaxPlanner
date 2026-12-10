@@ -9,6 +9,7 @@ import { loadFormOptions } from "@/lib/history/load";
 import { loadVenues } from "@/lib/venues/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
+import { waxerNames } from "@/lib/organizations/vocab";
 import { defaultPair, startDay, tripDays, type Pair } from "@/lib/trips/wax-rows";
 
 export const metadata: Metadata = { title: "Record wax jobs · My Wax Planner" };
@@ -27,7 +28,7 @@ async function WaxJobs({ params }: { params: PageProps<"/trips/[id]/jobs/new">["
   const { id } = await params;
   const supabase = await createClient();
   const [trip, onTrip, options, venues, tz, waxedBy] = await Promise.all([
-    supabase.from("trips").select("id, name, starts_on, ends_on, venue_id").eq("id", id).maybeSingle(),
+    supabase.from("trips").select("id, name, starts_on, ends_on, venue_id, organization_id").eq("id", id).maybeSingle(),
     supabase.from("trip_skiers").select("skier:skiers (id, name, usual_technique)").eq("trip_id", id),
     loadFormOptions(supabase),
     loadVenues(supabase),
@@ -60,7 +61,13 @@ async function WaxJobs({ params }: { params: PageProps<"/trips/[id]/jobs/new">["
         k.usual_technique,
       ),
     }));
-  const waxers = [...new Set((waxedBy.data ?? []).map((r) => r.waxed_by as string))].slice(0, 30);
+  // The trip's organization's staff first, then names typed before.
+  const orgId = trip.data.organization_id as string | null;
+  const staff = orgId ? ((await supabase.from("organization_staff").select("name").eq("organization_id", orgId).order("name")).data ?? []) : [];
+  const waxers = waxerNames(
+    staff.map((r) => r.name as string),
+    (waxedBy.data ?? []).map((r) => r.waxed_by as string),
+  );
 
   return (
     <>

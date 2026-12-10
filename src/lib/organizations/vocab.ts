@@ -87,3 +87,43 @@ export function inGroup<T extends { group_label: string | null }>(members: T[], 
   const g = group.trim().toLowerCase();
   return members.filter((m) => m.group_label?.trim().toLowerCase() === g);
 }
+
+/** Staff: people who wax for an organization but are not its skiers (20261271000000). */
+export const STAFF_ROLES = ["wax_tech", "coach", "employee", "volunteer", "other"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
+  wax_tech: "Wax tech",
+  coach: "Coach",
+  employee: "Employee",
+  volunteer: "Volunteer",
+  other: "Other",
+};
+
+export type StaffInput = { name: string; role: StaffRole; email: string | null; phone: string | null };
+
+/** A staff member as typed: a name is needed, the rest is optional. */
+export function readStaff(form: FormData): StaffInput | { error: string } {
+  const name = String(form.get("name") ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (!name) return { error: "Enter a name." };
+  if (name.length > 80) return { error: "Keep the name under 80 characters." };
+  const r = String(form.get("role") ?? "");
+  const role = (STAFF_ROLES as readonly string[]).includes(r) ? (r as StaffRole) : "wax_tech";
+  const email = text(form, "email", 254);
+  if (email && !looksLikeEmail(email)) return { error: "That email address does not look right." };
+  return { name, role, email, phone: text(form, "phone", 40) };
+}
+
+/** Names offered for Waxed by: the organization's staff first, then names typed before, each once whatever its capitals. */
+export function waxerNames(staff: string[], typedBefore: string[], limit = 40): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const n of [...staff, ...typedBefore]) {
+    const k = n.trim().toLowerCase();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(n.trim());
+  }
+  return out.slice(0, limit);
+}

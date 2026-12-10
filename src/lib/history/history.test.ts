@@ -184,3 +184,10 @@ test("organizations are a tick list of ids, counted as one filter", () => {
   assert.equal(activeCount(f), 1);
   assert.equal(toQuery(f), `?org=${a}`);
 });
+
+test("Waxed by is a tick list of names, counted as one filter", () => {
+  const f = parseFilters({ waxer: ["Kari", "Ola", "x".repeat(81)] });
+  assert.deepEqual(f.waxer, ["Kari", "Ola"]);
+  assert.equal(activeCount(f), 1);
+  assert.equal(toQuery(f), "?waxer=Kari&waxer=Ola");
+});

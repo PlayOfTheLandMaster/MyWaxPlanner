@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { readMembership, readOrganization } from "@/lib/organizations/vocab";
+import { readMembership, readOrganization, readStaff } from "@/lib/organizations/vocab";
 import { safeBack } from "@/lib/nav/trail";
 
 export type OrgFormState = { error?: string; saved?: boolean };
@@ -102,4 +102,43 @@ export async function removeMember(organizationId: string, skierId: string, back
   if (error) throw new Error(`Could not remove: ${error.message}`);
   revalidatePath("/account", "layout");
   redirect(back === "skier" ? `/account/skiers/${skierId}#organizations` : `/account/organizations/${organizationId}`);
+}
+
+// Staff: people who wax for the organization but are not its skiers.
+
+export type StaffFormState = { error?: string; added?: string; saved?: boolean };
+
+const staffError = (code: string | undefined, message: string, name: string) =>
+  code === "23505" ? `${name} is already on the staff list.` : `Could not save: ${message}`;
+
+/** Stays on the page and empties itself, for adding several in a row. */
+export async function addStaff(organizationId: string, _prev: StaffFormState, form: FormData): Promise<StaffFormState> {
+  const supabase = await signedIn();
+  const r = readStaff(form);
+  if ("error" in r) return { error: r.error };
+  const { error } = await supabase.from("organization_staff").insert({ organization_id: organizationId, ...r });
+  if (error) return { error: staffError(error.code, error.message, r.name) };
+  revalidatePath(`/account/organizations/${organizationId}`);
+  return { added: r.name };
+}
+
+export async function updateStaff(organizationId: string, staffId: string, _prev: StaffFormState, form: FormData): Promise<StaffFormState> {
+  const supabase = await signedIn();
+  const r = readStaff(form);
+  if ("error" in r) return { error: r.error };
+  // A refused update is not an error to PostgREST: count the rows.
+  const { data, error } = await supabase.from("organization_staff").update(r).eq("id", staffId).eq("organization_id", organizationId).select("id");
+  if (error) return { error: staffError(error.code, error.message, r.name) };
+  if (!data?.length) return { error: "That person is no longer on the staff list. Reload the page." };
+  revalidatePath(`/account/organizations/${organizationId}`);
+  return { saved: true };
+}
+
+/** Wax jobs that name them keep the name: Waxed by is plain text. */
+export async function removeStaff(organizationId: string, staffId: string) {
+  const supabase = await signedIn();
+  const { error } = await supabase.from("organization_staff").delete().eq("id", staffId).eq("organization_id", organizationId);
+  if (error) throw new Error(`Could not remove: ${error.message}`);
+  revalidatePath(`/account/organizations/${organizationId}`);
+  redirect(`/account/organizations/${organizationId}#staff`);
 }
