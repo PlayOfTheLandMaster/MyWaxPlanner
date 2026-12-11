@@ -106,15 +106,15 @@ They must not edit the repository or the database.
 | Masterwax | The maker's catalogue PDF, hosted on skiwax.ca's Shopify files: `cdn.shopify.com/s/files/1/2247/3993/files/2025_Masterwax_Catalog.pdf` | `pdftotext -layout`; render a page with `pdftoppm` when a table is unclear | Every Masterwax site is blocked here. The owner sent the link (11 December 2026); look for a 2026 file at the same place. Ranges sit beside a thermometer icon, no word for air or snow; only the Eco Powders say "Air temperature". Powders print iron "120/140°" (keep 120). Hot blocks print no iron temperature. The 2025 book added no wax the catalogue lacked. |
 | HWK | www.skiwax.tirol/en (HWK's own shop), Nordic list `/en/product-category/nordic/` | **The owner saves pages from Chrome as PDF** (Share → Print → save) and attaches them | **HWK is not Holmenkol.** The shop answers every request from here with its own 403, whatever the allowed hosts say; do not disguise the request as a browser (the session's safety check refuses it, rightly). The list page prints a Nordic, Alpine or General range per wax: use Nordic. A screenful holds 9 of 206 products. |
 | Rode | The maker's catalogue PDF: `cdn.shopify.com/s/files/1/2247/3993/files/RODE_catolog_2024-2025.pdf` | `pdftotext`, and render every product spread with `pdftoppm` | rode.it is unreadable here. The PDF is 20 two-page spreads (cite both page numbers). It has the RX22–RX62 iron temperatures (160/150/140/130/130) and R20–R50/R100G. Some sticks print a "Middle Europe" and a "North Europe" range: not the app's new/old snow pair; the Middle Europe one is the main range. Misprints: RXL Warm carries RXL Cold's code; R40 "-0°/-5°". |
-| Start | www.startskiwax.com (redirects to /fi) | — | Start Skiwax Oy, Lahti, restarted the brand in 2025. |
+| Start | www.startskiwax.com (redirects to /fi) | The category lists are all empty ("Category is empty"): read the product pages by number, `/en/skiwaxes/<group>/product/<n>/`, n from 1 to about 4500 | Start Skiwax Oy, Lahti, restarted the brand in 2025. Two PDF guides sit among the numbered pages (405, 406). Many lines are fluorinated though the name may not say so (RF = Racing Fluor, BWLF, BM Fluor): read the subtitle. SG Purple and SG Blue's pages have the ranges swapped against Start's guide; the owner chose the guide. |
 | Holmenkol | www.holmenkol.com | No sitemap or feed: the 9 SNOW category pages, then each product page | Each product has a table: iron range (keep the lower end), range, snow type, Alpine/Nordic. Glide ranges are snow temperature, grip and klister ranges air. Text and table disagree on a few waxes. "FF" means fluoro-free. No written guide (videos on YouTube); catalogues on cloud.eimermacher.de, not allowed. |
 | Vola | vola-racing.com (vola.fr redirects; www.vola-racing.com is not allowed) | The French sitemap's wax pages, plus the PDFs the site hosts: Catalogue officiel, Livret Tech' Nordique, Catalogue Technik' | Glide ranges are air, propulsors and grip are snow (the booklet says so). Iron temperatures only in the catalogue PDF's two-column tables: check each one by eye. Much of the range is alpine. |
 | Dominator | dominatorwax.com | Shopify `products.json`; guides and the technical-education PDF on the same host; tech sheets are images | Glide only, no grip wax. The iron figure on a label is a "MAX TEMP.", not a setting. Its guides, labels and pages disagree in places (FFC 2B/2C 135 vs 130 °C). Leans alpine but sells nothing as alpine-only. |
 | Hertel | www.hertelskiwax.com (hertelwax.com redirects) | Shopify; the WAXFAX PDF on cdn.shopify.com | Alpine only ("not in the XC wax business"): left out under the owner's rule. |
 | Fast Wax | not found | — | fastwax.com is now a car-care company. The ski wax's own site is still to find. |
 | Guru | not found | — | A Swedish grip wax sold by shops; no site of its own was found. A tin photo or catalogue from the owner. |
-| Optiwax | www.optiwax.fi | — | Finnish; best known for glide tape, which has no app category. Its catalogue PDF is on cdn.shopify.com. |
-| Red Creek | redcreek.se | — | Swedish; mostly roto brushes and tools, a few glide waxes. |
+| Optiwax | www.optiwax.fi | Product pages, in Finnish (Lämpötila = range, Raudan lämpötila = iron) | Best known for glide tape, which has no app type (the owner left the tapes out). The Fluor Powder and Fluor Block lines are fluoro, though the pages never say "fluoro" in English. A title and its text can differ (OXLN, OXPN): the owner chose the text. |
+| Red Creek | redcreek.se | Product pages have no description: the range is in the title and on the label in the maker's own photo | Swedish; mostly roto brushes and tools. Titles carry the range and size, and a title and its label can differ: the owner chose the label. Names are stored without range or size, except two Grön Racing 90 ml that differ only by range. |
 
 **Sites that throttle.** Toko shows an anti-robot page after two or three
 requests even in German; Vauhti answers "One moment, please…" partway through
@@ -196,6 +196,19 @@ says 0/+10, its 2026–27 catalogue +2/+6. The best application guides were
 Maplus's manual, Swix's wax manual, Vola's Livret Tech' Nordique and
 Dominator's guides; Rex prints almost none and Vauhti's guides were not
 reached.
+
+How it ended (`20261274000000`, `20261275000000`): the owner picked on a
+list page (an Artifact with a database, one row per maker and per
+disagreement), every maker "Add all" but Start's pine Tar. 19 more fluoro
+waxes were caught by name after the readers' filter (Optiwax Fluor, Start
+RF/BM Fluor/BWLF/Skin Glide Fluor, Rode Skin Race "PFOA free": PFOA-free is
+not fluoro-free). The readers' sitemap is the test of "gone from the maker's
+site". The makers' application texts were put into plain English by one
+helper, faithful and without maker names, and stored per wax as
+`products.maker_steps`, shown folded as The maker's steps. Next year: build
+the list page the same way, filter fluoro by name and subtitle as well as by
+the fluoro field, and check new names against the catalogue's (Vauhti's
+"KS Base Klister" was the catalogue's "KS Base").
 
 **First pass, the snow types:**
 

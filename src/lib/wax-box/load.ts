@@ -29,6 +29,8 @@ export type Product = {
   brand: { name: string; temperature_basis: TemperatureBasis };
   /** A shared wax's picture, set by an admin: <products.id>/<file> in the catalogue-photos bucket. */
   photo_path?: string | null;
+  /** The maker's own way to put it on, in plain English (MakerSteps). */
+  maker_steps?: string | null;
   /** Made by its maker to go on with a wool roto brush, no iron (Swix TS Turbo). */
   roto_wool?: boolean;
   /** The second range, for old or transformed snow (see lib/wax-box/old-snow.ts). */
@@ -56,7 +58,7 @@ export type BoxRow = {
 const PRODUCT_COLUMNS = `id, created_by, name, category, category_group, form, published_temp_min_c,
   published_temp_max_c, temp_min_c, temp_max_c, old_published_temp_min_c, old_published_temp_max_c,
   old_temp_min_c, old_temp_max_c, snow_types, humidity_bands, layer_roles,
-  fluoro_status, iron_temp_c, photo_path, brand:brands!inner (name, temperature_basis)`;
+  fluoro_status, iron_temp_c, photo_path, maker_steps, brand:brands!inner (name, temperature_basis)`;
 
 /** The skier's own snow ranges, by wax id. Row Level Security returns only theirs. */
 export async function loadSnowRanges(supabase: SupabaseClient): Promise<Map<string, SnowRange>> {
