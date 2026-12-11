@@ -1,6 +1,6 @@
 ---
 name: catalogue-refresh
-description: The yearly check of the shared wax catalogue against the makers' own pages — temperature ranges, iron temperatures, snow types and how a wax is applied. Load when the owner asks for the annual refresh, asks which waxes are missing a figure, or asks to check a maker's waxes.
+description: The yearly check of the shared wax catalogue against the makers' own pages — new waxes, temperature ranges, iron temperatures, snow types and the makers' application steps. Load when the owner asks for the annual refresh, asks for more waxes or makers, asks which waxes are missing a figure, or asks to check a maker's waxes.
 ---
 
 # Refreshing the shared wax catalogue
@@ -24,7 +24,19 @@ was done, so the next one can repeat it.
   alone. Where a maker's page now *differs* from the catalogue, do not change
   it: list it for the owner, with both figures and the page, and ask.
 - **New waxes need the owner's word.** A refresh fills in what is there; a
-  wax the maker has added since is offered to the owner, not added.
+  wax the maker has added since is offered to the owner, not added. Show the
+  owner a list per maker to pick from (an artifact page works well).
+- **The owner's standing choices (11 December 2026):** leave out every
+  fluoro wax (old stock, banned in racing) and every alpine-only wax. A wax
+  whose fluoro content the maker does not state goes in as Don't know.
+  Where a maker prints a separate Nordic range beside an alpine or general
+  one, the Nordic range is the one to use (HWK's UHX line,
+  `20261273000000`).
+- **Collect the makers' application steps too** (the owner's request, 11
+  December 2026: "do both"): general know-how goes into the How? notes and
+  the Glossary with no maker names; a maker's own steps for one wax are
+  stored with that wax. Where makers disagree on a figure (iron
+  temperature, drying time), put both to the owner; never pick one quietly.
 - **Quote, then decide.** Whoever reads a page copies the maker's words, in
   the page's language, with the address. Turning words into the app's values
   is a separate step, done against the rules below, and each decision is
@@ -52,6 +64,22 @@ asking for an iron temperature: a liquid never has one.
 
 ## Step 2: read the makers' pages
 
+**The makers the owner counts as the main ones** (11 December 2026):
+Dominator, Fast Wax, Guru, Hertel, Holmenkol, HWK, Maplus, Optiwax, Red
+Creek, Rex, Rode, Skigo, Star, Start, Swix, Toko, Vauhti and Vola. Masterwax
+is in the catalogue too. Check each one's site is still on the
+environment's allowed hosts before starting (`get_environment`); a new or
+moved site needs `update_environment` with the exact host, which the owner
+approves. Find a maker's own address with a web search first: guessed
+domains were wrong twice (fastwax.com, hertelwax.com).
+
+**`reader-brief.md`, next to this file, is the brief every reader got in
+2026.** Copy it to the scratchpad, write beside it an `existing.txt` with the
+catalogue's names per maker (the query in Step 1 without the `where` on
+missing figures), and point each reader at both. It asks for
+`new_waxes.json`, `instructions.md` and a report; readers may not be able to
+write the report file and send it as their reply instead.
+
 Spread the makers over a few read-only helpers (the Agent tool, run in the
 background), one or two makers each. Give each one:
 
@@ -75,10 +103,25 @@ They must not edit the repository or the database.
 | Skigo | shopen.skigo.se | `products.json?limit=250&page=N` (Shopify) | Swedish descriptions. "alla/samtliga snötyper" = all snow types; "alla fören"/"alla förhållanden" = all conditions. www.skigo.se holds no product pages. Some waxes appear only in a bulk pack (XC Glider). |
 | Star | www.starskiwax.com | WordPress: `/wp-json/wp/v2/pages` | No product pages: each wax is a paragraph on its line's page, in English and Italian (`/it/`). Line-wide sentences ("especially on dry and cold snow") describe temperature, not type. |
 | Rex | www.rexwax.cz (the importer) and rexwax-usa.com | Match by Rex's article number, which is the US SKU | rexwax.com is blocked here. The Czech site has ranges in product names and no snow types for the common waxes; several US products are not on it. |
-| Masterwax | The owner's 2025 catalogue PDF (`2025_Masterwax_Catalog.pdf`, also on cdn.shopify.com) | `pdftotext -layout` | Every Masterwax site is blocked here. Ask the owner for the new year's catalogue. |
-| HWK | www.skiwax.tirol/en (HWK's own shop) | product pages | **HWK is not Holmenkol**: holmenkol.com has none of these waxes. skiwax.tirol was unreachable in December 2026; check it first, and ask for a network allowance only if it is refused by the proxy. |
-| Rode | rode.it | — | Unreadable here (CLAUDE.md, "A chatbot's wax list"). Label photos from the owner. |
-| Start | — | — | Not on this environment's allowed hosts. Label photos, or ask the owner whether to allow its site. |
+| Masterwax | The maker's catalogue PDF, hosted on skiwax.ca's Shopify files: `cdn.shopify.com/s/files/1/2247/3993/files/2025_Masterwax_Catalog.pdf` | `pdftotext -layout`; render a page with `pdftoppm` when a table is unclear | Every Masterwax site is blocked here. The owner sent the link (11 December 2026); look for a 2026 file at the same place. Ranges sit beside a thermometer icon, no word for air or snow; only the Eco Powders say "Air temperature". Powders print iron "120/140°" (keep 120). Hot blocks print no iron temperature. The 2025 book added no wax the catalogue lacked. |
+| HWK | www.skiwax.tirol/en (HWK's own shop), Nordic list `/en/product-category/nordic/` | **The owner saves pages from Chrome as PDF** (Share → Print → save) and attaches them | **HWK is not Holmenkol.** The shop answers every request from here with its own 403, whatever the allowed hosts say; do not disguise the request as a browser (the session's safety check refuses it, rightly). The list page prints a Nordic, Alpine or General range per wax: use Nordic. A screenful holds 9 of 206 products. |
+| Rode | The maker's catalogue PDF: `cdn.shopify.com/s/files/1/2247/3993/files/RODE_catolog_2024-2025.pdf` | `pdftotext`, and render every product spread with `pdftoppm` | rode.it is unreadable here. The PDF is 20 two-page spreads (cite both page numbers). It has the RX22–RX62 iron temperatures (160/150/140/130/130) and R20–R50/R100G. Some sticks print a "Middle Europe" and a "North Europe" range: not the app's new/old snow pair; the Middle Europe one is the main range. Misprints: RXL Warm carries RXL Cold's code; R40 "-0°/-5°". |
+| Start | www.startskiwax.com (redirects to /fi) | — | Start Skiwax Oy, Lahti, restarted the brand in 2025. |
+| Holmenkol | www.holmenkol.com | No sitemap or feed: the 9 SNOW category pages, then each product page | Each product has a table: iron range (keep the lower end), range, snow type, Alpine/Nordic. Glide ranges are snow temperature, grip and klister ranges air. Text and table disagree on a few waxes. "FF" means fluoro-free. No written guide (videos on YouTube); catalogues on cloud.eimermacher.de, not allowed. |
+| Vola | vola-racing.com (vola.fr redirects; www.vola-racing.com is not allowed) | The French sitemap's wax pages, plus the PDFs the site hosts: Catalogue officiel, Livret Tech' Nordique, Catalogue Technik' | Glide ranges are air, propulsors and grip are snow (the booklet says so). Iron temperatures only in the catalogue PDF's two-column tables: check each one by eye. Much of the range is alpine. |
+| Dominator | dominatorwax.com | Shopify `products.json`; guides and the technical-education PDF on the same host; tech sheets are images | Glide only, no grip wax. The iron figure on a label is a "MAX TEMP.", not a setting. Its guides, labels and pages disagree in places (FFC 2B/2C 135 vs 130 °C). Leans alpine but sells nothing as alpine-only. |
+| Hertel | www.hertelskiwax.com (hertelwax.com redirects) | Shopify; the WAXFAX PDF on cdn.shopify.com | Alpine only ("not in the XC wax business"): left out under the owner's rule. |
+| Fast Wax | not found | — | fastwax.com is now a car-care company. The ski wax's own site is still to find. |
+| Guru | not found | — | A Swedish grip wax sold by shops; no site of its own was found. A tin photo or catalogue from the owner. |
+| Optiwax | www.optiwax.fi | — | Finnish; best known for glide tape, which has no app category. Its catalogue PDF is on cdn.shopify.com. |
+| Red Creek | redcreek.se | — | Swedish; mostly roto brushes and tools, a few glide waxes. |
+
+**Sites that throttle.** Toko shows an anti-robot page after two or three
+requests even in German; Vauhti answers "One moment, please…" partway through
+its product feed. Spread their pages over time (one reader, long pauses) or
+ask the owner to save the pages from Chrome as PDF. Never retry fast or
+disguise the request. Swix, Maplus, Skigo, Star, Rex, Holmenkol, Vola and
+Dominator read without trouble in 2026.
 
 ## Step 3: turn words into values
 
@@ -139,6 +182,22 @@ In plain words, naming the application first for any step they take:
 - what only they can supply (label photos, a new catalogue PDF).
 
 ## December 2026, for comparison
+
+**Second pass, 11 December 2026: new waxes and application steps.** Six
+readers covered 17 makers in about fifteen minutes. Waxes found that the
+catalogue lacked, before the owner's no-fluoro, no-alpine rule: Dominator
+48, Hertel 9 (all alpine), Maplus 10, Skigo 4, Star 6, Rex 76 (24 of them
+old fluoro on the importer's site), Rode 13, Masterwax 0, Vola 98,
+Holmenkol 60, Swix 63, Toko 4 (blocked), Vauhti 91 (throttled), plus
+Optiwax, Red Creek and Start. Four Vauhti waxes in the catalogue had left
+Vauhti's site (HF Mid Quick Glide, LF Polar Liquid, UP Universal, PURE UP
+Cold Liquid): ask before marking them Discontinued. Star K6 Silver's site
+says 0/+10, its 2026–27 catalogue +2/+6. The best application guides were
+Maplus's manual, Swix's wax manual, Vola's Livret Tech' Nordique and
+Dominator's guides; Rex prints almost none and Vauhti's guides were not
+reached.
+
+**First pass, the snow types:**
 
 Before the pass, 278 shared waxes (304 items with the cleaners) had no snow
 types. Maplus's pages filled 32 (`20261265000000`) and six helpers read the
