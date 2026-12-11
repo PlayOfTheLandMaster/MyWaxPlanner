@@ -170,16 +170,20 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   re-checked the schema with organizations, trips, staff and feedback links:
   31 tables, all with RLS, no table granted to anon, the logo bucket the
   one public one, and the three feedback functions the only ones anon may
-  call. The 8 December edition did the same after wax boxes and the
+  call. Its second edition (`security-summary-2026-12-10b.pdf`, the same
+  day) adds the password rules and re-checked the same. The 8 December edition did the same after wax boxes and the
   settings. Each is printed by Chromium's
   `page.pdf({ preferCSSPageSize: true, printBackground: true })`, and a
   table that crosses a page keeps its heading row in `<thead>`.
-- **The live password policy was not checked by the audit** (no tool here
-  reads it). `supabase/config.toml` says 6 characters, but that is the local
-  template, not the live project. The owner was given the steps
-  (**Supabase:** Authentication → Sign In / Providers → Email: 10 or more,
-  leaked-password refusal if the plan has it); the security summary lists it
-  as planned. Ask before assuming it was done.
+- **Passwords: 10 characters and no leaked ones, set live by the owner**
+  (10 December 2026, **Supabase:** Authentication → Sign In / Providers →
+  Email; no tool here reads it, so it rests on the owner's word).
+  `supabase/config.toml` says 6, but that is the local template. The app says
+  the same 10 before Supabase does (`MIN_PASSWORD` in
+  `lib/auth/new-password.ts`, at sign-up and Set a new password), and
+  `passwordRefusal` turns Supabase's leaked-password refusal into plain words.
+  Change the two together. Existing shorter passwords still sign in: Supabase
+  checks the rules only when a password is set.
 
 ## Migrations
 

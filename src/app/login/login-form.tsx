@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { MIN_PASSWORD } from "@/lib/auth/new-password";
 import { requestReset, signIn, signUp, type AuthState } from "./actions";
 
 export function LoginForm() {
@@ -72,7 +73,7 @@ export function LoginForm() {
             name="password"
             type="password"
             autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-            minLength={mode === "sign-up" ? 8 : undefined}
+            minLength={mode === "sign-up" ? MIN_PASSWORD : undefined}
             required
             className="min-h-11 rounded-lg border border-line bg-surface px-3 text-base"
           />

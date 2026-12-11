@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { readNewPassword } from "@/lib/auth/new-password";
+import { passwordRefusal, readNewPassword } from "@/lib/auth/new-password";
 
 export type PasswordState = { error?: string; saved?: boolean };
 
@@ -20,7 +20,7 @@ export async function setPassword(_prev: PasswordState, formData: FormData): Pro
   if (error) {
     // Supabase refuses the old password again in so many words; say it plainly.
     if (/different from the old/i.test(error.message)) return { error: "That is your current password. Choose a new one." };
-    return { error: `The password was not changed: ${error.message}` };
+    return { error: `The password was not changed: ${passwordRefusal(error)}` };
   }
   return { saved: true };
 }

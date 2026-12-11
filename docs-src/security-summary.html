@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><title>My Wax Planner: Security Summary</title><link rel="stylesheet" href="style.css"></head><body>
 <h1>My Wax Planner: Security Summary</h1>
-<p class="sub">How your data is protected, and what the December 2026 security reviews found · Reviewed 10 December 2026 (earlier reviews 5 and 8 December)</p>
+<p class="sub">How your data is protected, and what the December 2026 security reviews found · Reviewed 10 December 2026, second edition (earlier reviews 5, 8 and 10 December)</p>
 
 <div class="box"><b>In short:</b> your skiers, skis, waxes, wax sessions, organizations, trips, notes and photos can be seen only by you. That rule is enforced by the database itself, not only by the app's screens. The review found no way for one account to see or change another's data. The only things open without a sign-in are a skier's feedback page, reached through its own one-time link, and an organization's logo. Both were added on purpose, and each shows a fixed handful of details and nothing more. The first review found two small gaps, both closed on 5 December. The second and third found none in the app.</div>
 
@@ -57,6 +57,7 @@
 <tr><td>Database functions with extra rights</td><td class="ok">Passed</td><td>Each one checks who is calling, and each is locked to a fixed search path. Three may be called by a signed-in user: setting a catalogue picture, saving a wax's details, and checking access to an organization, which only answers about your own. Three may be called without a sign-in: the feedback page's view, answer and opt-out. Each needs a valid link code and touches only that link's wax job and skier.</td></tr>
 <tr><td>Supabase security advisor</td><td class="ok">Passed</td><td>Its notices are the six functions above, which are intended.</td></tr>
 <tr><td>Known weaknesses in the code's packages</td><td class="ok">Passed</td><td>None, in the app or in the tools used to build it (10 December). The QR code maker added for feedback links had none either.</td></tr>
+<tr><td>Password rules</td><td class="fixed">Fixed</td><td>Passwords now need at least 10 characters, and one known from public data leaks is refused. Set in the sign-in service by the owner on 10 December; the app says the same rule on its own screens. Passwords already in use still work until they are next changed.</td></tr>
 <tr><td>Secret keys in the code</td><td class="ok">Passed</td><td>None. The app runs with the public key only.</td></tr>
 <tr><td>Sign-in link and return-to-page links</td><td class="ok">Passed</td><td>They always lead to a page of this app.</td></tr>
 <tr><td>Signed-out access to two tables</td><td class="fixed">Fixed</td><td>Two newer tables still held the hosting service's default permissions for signed-out visitors. The privacy rules already blocked every row, so nothing was exposed. The permissions have now been removed.</td></tr>
@@ -66,8 +67,7 @@
 <h2>Planned improvements</h2>
 <ul>
 <li><span class="rec">Planned:</span> a stricter rule about which scripts a page may run. It needs a change to how pages are built, so it is planned as its own piece of work.</li>
-<li><span class="rec">Planned:</span> stronger password rules: a longer minimum, and refusing passwords known from public leaks. This is a setting in the sign-in service that the review cannot read, so it stays listed until it is confirmed.</li>
 </ul>
 
-<p class="foot">My Wax Planner · Security summary · Reviewed 10 December 2026. This summary describes the app as it stood on that date.</p>
+<p class="foot">My Wax Planner · Security summary · Reviewed 10 December 2026 (second edition, after the password rules were set). This summary describes the app as it stood on that date.</p>
 </body></html>
