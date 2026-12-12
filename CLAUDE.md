@@ -261,9 +261,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   job; do not bring back a Status filter or an "In Progress" tag in History.
 - **History is a chart, the Skis chart's way** (the owner's request,
   `lib/history/chart.ts`, `components/history/history-chart.tsx`): a row
-  per session, seven columns to start (Date, Venue, Skis, Snow °C, Glide,
-  Grip, the owner's six, and Strava, added at the owner's request on 12
-  December 2026), the rest under Columns, remembered on the device
+  per session, eight columns to start (Date, Venue, Skis, Snow °C, Glide,
+  Grip, the owner's six, and Strava and Pace, added at the owner's request
+  on 12 December 2026), the rest under Columns, remembered on the device
   (`wax.historyChart…`). Date stays put while the rest scrolls; a heading
   sorts; a tap on a row opens the session. Both charts are `DataChart`
   (`components/data-chart.tsx`, column rules in `lib/chart/columns.ts`):
@@ -713,8 +713,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   the link is). Insights has **Pace on each wax** (`paceOnWax`, the owner's
   request): average and fastest per wax over freshly waxed days, fastest
   first, with a line saying the course and effort matter too — pace is not
-  a wax rating, and it is not fed to the suggestions. History's chart offers Pace under Columns, never among the first
-  columns (`wax_session_list` gained `pace_s_per_km` at its end,
+  a wax rating, and it is not fed to the suggestions. History's chart has Pace
+  among its starting columns, after Strava (the owner's call, same day; it
+  was under Columns at first) (`wax_session_list` gained `pace_s_per_km` at its end,
   `20261283000000`), shown as min/km and sorted on the seconds. The
   spreadsheet ends with Pace min/km and Pace km/h, after the Strava link,
   so a sheet read by position still lines up.

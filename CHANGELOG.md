@@ -12,6 +12,9 @@ in the pull requests on GitHub.
   liquid, Spray for a spray, Brushed in for a roto-wool wax, Ironed for an
   ironing wax. Every glide layer used to start on Ironed, so a liquid glide
   was saved as ironed unless the pull-down was changed by hand.
+- **History shows Pace from the start**, after Strava, instead of waiting
+  to be ticked under Columns. A device that saved its own columns keeps
+  them until Reset.
 - **Strava activity link.** How did it go? names the box for the Strava
   link "Strava activity link", so it is clear a link goes in it; the Strava
   card on a finished session and Edit this record have the same heading.

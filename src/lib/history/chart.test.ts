@@ -38,7 +38,7 @@ test("cells read as the app writes them, and an empty one is a dash", () => {
 });
 
 test("seven columns to start, Date fixed first, and the address's sort", () => {
-  assert.deepEqual(HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip", "strava"]);
+  assert.deepEqual(HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip", "strava", "pace"]);
   assert.deepEqual(HISTORY_SET.readOrder(["glide", "date", "venue"]).slice(0, 3), ["date", "glide", "venue"]);
   assert.deepEqual(initialSort("glide"), { key: "glide", dir: "desc" });
   assert.deepEqual(initialSort("date"), { key: "date", dir: "desc" });
@@ -57,7 +57,7 @@ test("the Pace column shows min/km and sorts on seconds", () => {
   assert.equal(cell?.text, "4:35 /km");
   assert.equal(cell?.sort, 275);
   assert.equal(historyRow(row, "Finn P.").cells.pace, null);
-  assert.ok(!HISTORY_SET.first.includes("pace"));
+  assert.ok(HISTORY_SET.first.includes("pace"));
 });
 
 test("the Strava column holds the day's link, and only a Strava one", () => {
