@@ -224,7 +224,7 @@ export function RateForm({
       {/* Optional: the activity in Strava, as a link (the owner's request). */}
       <div className={row}>
         <label htmlFor="rate-strava" className="font-semibold">
-          Strava activity
+          Strava activity link
         </label>
         <input
           id="rate-strava"
