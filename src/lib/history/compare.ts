@@ -6,6 +6,7 @@ import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { Session } from "./load";
 import { temp } from "./share";
+import { formatPace } from "./pace";
 import { readStravaLink } from "./strava";
 import { KICK_FEEL_LABELS, MODE_LABELS, SKY_LABELS, TRACK_LABELS, ZONE_ROLES, type Sky, type Track } from "./vocab";
 
@@ -17,6 +18,8 @@ export type CompareRow = {
   differs: boolean;
   /** "link": each value is a checked Strava address, drawn as a link rather than as text. */
   kind?: "link";
+  /** Shown even when every value is empty (Pace, the owner's call), so the skier sees it is asked. */
+  always?: boolean;
 };
 
 export type CompareSection = { title: string; rows: CompareRow[] };
@@ -59,9 +62,24 @@ function layerRows(sessions: Session[], zone: "glide" | "grip"): CompareRow[] {
   );
 }
 
+/** Every grip wax a session used, in prep order (by role, then position), or null. */
+function gripWaxes(s: Session): string | null {
+  const order = ZONE_ROLES.grip;
+  const rank = (role: string | null) => {
+    const i = order.indexOf(role ?? "");
+    return i === -1 ? order.length : i;
+  };
+  const names = s.layers
+    .filter((l) => l.zone === "grip")
+    .sort((a, b) => rank(a.layer_role) - rank(b.layer_role) || a.position - b.position)
+    .map(waxName)
+    .filter(Boolean);
+  return names.length ? names.join(" + ") : null;
+}
+
 const rating = (n: number | null) => (n ? `${n}/5` : null);
 
-export function compareSections(sessions: Session[], dateOf: (iso: string) => string, me = "Me"): CompareSection[] {
+export function compareSections(sessions: Session[], me = "Me"): CompareSection[] {
   const cond = (s: Session) => s.actual ?? s.forecast;
   const forecastOnly = (s: Session) => !s.actual && Boolean(s.forecast);
   const anyClassic = sessions.some((s) => s.technique === "classic");
@@ -80,25 +98,19 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
             ]
           : []),
         row("Lasted", sessions.map((s) => rating(s.durability_rating))),
+        // Strava's own moving pace, typed in while rating; never worked out from km and hours.
+        // Always shown, dashes until paces are entered (the owner's call, 12 December 2026).
+        { ...row("Pace", sessions.map((s) => formatPace(s.pace_s_per_km))), always: true },
         // No Notes row: free text side by side did not compare (the owner's call); each session's page has them.
       ],
     },
     {
-      title: "When and where",
+      // Second, the owner's call (12 December 2026): the glide layers, then one Grip wax row
+      // with every grip wax used, in prep order (classic only).
+      title: "Wax",
       rows: [
-        { ...row("Date", sessions.map((s) => dateOf(s.occurred_at))), differs: false },
-        row("Venue", sessions.map((s) => s.venue?.name ?? null)),
-        row("Skier", sessions.map((s) => s.skier?.name ?? me)),
-        row("Skis", sessions.map((s) => s.ski?.name ?? null)),
-        row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
-        row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),
-        row("Event", sessions.map((s) => [s.event_name, s.event_result].filter(Boolean).join(" · ") || null)),
-        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never shaded.
-        {
-          ...row("Strava", sessions.map((s) => readStravaLink(s.strava_url ?? "").link ?? null)),
-          differs: false,
-          kind: "link",
-        },
+        ...layerRows(sessions, "glide"),
+        ...(anyClassic ? [row("Grip wax", sessions.map((s) => gripWaxes(s)))] : []),
       ],
     },
     {
@@ -140,12 +152,28 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
         })),
       ],
     },
-    { title: "Glide wax", rows: layerRows(sessions, "glide") },
-    ...(anyClassic ? [{ title: "Grip wax", rows: layerRows(sessions, "grip") }] : []),
+    {
+      // Last, and renamed (the owner's call, 12 December 2026). No Date or Venue rows:
+      // each column's heading names the session's place and date.
+      title: "Ski info",
+      rows: [
+        row("Skier", sessions.map((s) => s.skier?.name ?? me)),
+        row("Skis", sessions.map((s) => s.ski?.name ?? null)),
+        row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
+        row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),
+        row("Event", sessions.map((s) => [s.event_name, s.event_result].filter(Boolean).join(" · ") || null)),
+        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never marked as differing.
+        {
+          ...row("Strava", sessions.map((s) => readStravaLink(s.strava_url ?? "").link ?? null)),
+          differs: false,
+          kind: "link",
+        },
+      ],
+    },
   ];
 
-  // A row empty in every column says nothing; a section with no rows goes too.
+  // A row empty in every column says nothing (Pace aside); a section with no rows goes too.
   return sections
-    .map((sec) => ({ ...sec, rows: sec.rows.filter((r) => r.values.some((v) => v !== null)) }))
+    .map((sec) => ({ ...sec, rows: sec.rows.filter((r) => r.always || r.values.some((v) => v !== null)) }))
     .filter((sec) => sec.rows.length > 0);
 }

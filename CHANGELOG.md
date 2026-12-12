@@ -9,10 +9,37 @@ in the pull requests on GitHub.
 
 - **Strava activity link.** How did it go? names the box for the Strava
   link "Strava activity link", so it is clear a link goes in it; the Strava
-  card on a finished session has the same heading.
+  card on a finished session and Edit this record have the same heading.
 - **No extra headings for in or out of the track.** On How did it go?, the
   two choices sit right under the Glide and Grip ratings, which already say
   what they are about, so their own headings were removed.
+- **The Skis chart has a Last pace column** under Columns: the latest
+  pace entered on the pair's last wax job.
+- **Insights shows pace on each wax**: the average and fastest pace
+  entered from Strava, fastest first, on freshly waxed days.
+- **A shared summary shows pace** after the ratings, when one was
+  entered; the Strava link itself is still never shared.
+- **Compare ends with Ski info**, which was When and where: moved to the
+  bottom, without the Date and Venue rows the column headings already give.
+- **Compare always shows Pace** under How it went, with a dash for a
+  session that has none, so it is clear the figure can be entered.
+- **Edit this record shows the Strava link and pace.** Under Notes, the
+  same Strava activity box as the rating card, with Open in Strava, and
+  the Pace box; before, a past session's link could only be changed on its
+  page.
+- **Compare shows Wax second**, straight after How it went: the glide
+  layers, then one Grip wax row with every grip wax used.
+- **Compare's rows are white.** Only the section headings are tinted now;
+  a row that differs is still bold, with an orange bar by its label.
+- **Pace in History and the spreadsheet.** History's chart has a Pace
+  column to tick under Columns, and the download ends with pace in both
+  min/km and km/h.
+- **Pace, distance and moving time on the rating card.** Pasting a Strava
+  link shows Open in Strava right away, so the figures can be read there
+  and typed in. Pace is the skier's, in min/km or km/h, and never worked
+  out from distance and time, because stops make that slower than real.
+- **The spreadsheet download has a Strava link column**, the last one, so
+  a sheet that already reads the columns by position still lines up.
 - **History's dates stay on one line.** The Date column had a fixed width,
   so a longer date such as "Sun, Nov 29, 2026" broke onto two lines; the
   column now widens to fit the longest date shown.

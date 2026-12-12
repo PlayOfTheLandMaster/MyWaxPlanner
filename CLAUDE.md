@@ -407,7 +407,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Wax box → Skis has a List | Chart switch** (the owner's request; List
   the default). "Last waxed" in the chart is the last root wax job with
   `waxed_at` or rated (`chart-load.ts`), never a later day (`carried_from`),
-  which only adds to Days skied and the last ratings: a later day is skiing
+  which only adds to Days skied, the last ratings and Last pace (the
+  latest pace entered on the job's days, the owner's request, 12 December
+  2026): a later day is skiing
   on old wax, not waxing. The chart breaks out of the page's `max-w-xl`
   column to the screen's width and scrolls sideways, Skier and Ski sticky.
   A skin ski's Grip layer 1 always reads **Skin** (the owner's call),
@@ -682,13 +684,40 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   only https on Strava's hosts, so the button cannot open another site; add a
   host to both together. Asked on the rating card and on a finished session
   (`StravaCard`), as the activity is often uploaded after rating.
-  `save_wax_session()` does not know the column, so Edit this record neither
-  shows nor clears it. Kept out of the shared summary. History's chart has a
+  `save_wax_session()` does not know the column, so `saveSession` writes it
+  (and pace) in its own update after the save, and only when the form had
+  the box: Edit this record shows the Strava box and Pace under Notes (the
+  owner's request), Record a wax job does not ask them. Both boxes are one
+  shared component, `components/session/strava-fields.tsx`, so the rating
+  card and Edit this record ask the same way; they are uncontrolled so the
+  record form's draft can restore them. The link is kept out of the shared summary; the pace is in it (after the ratings, the owner's request), as it says nothing about the account. History's chart has a
   Strava column (`wax_session_list` gained `strava_url` at its end,
   `20261281000000`); its **View ↗** is a link inside a row that opens the
   session on a tap, which DataChart already allows (a tap on an `<a>` is not
   the row's). A device that saved its own column choice before this keeps
-  that choice, so Strava shows there only once ticked under Columns.
+  that choice, so Strava shows there only once ticked under Columns. The
+  spreadsheet download has it as its last column, "Strava link", after the
+  skier's answers, so a sheet read by position still lines up.
+- **Pace is typed, never calculated** (the owner's call, 12 December 2026;
+  `pace_s_per_km`, `20261282000000`, `lib/history/pace.ts`). km ÷ hours is
+  elapsed pace, and a skier stops, so it reads slower than the moving pace
+  Strava shows; only a race would match. The rating card's Strava box shows
+  Open in Strava as soon as `readStravaLink` accepts what is typed, and the
+  Distance, Moving time and Pace boxes sit under it. Distance and time are
+  `durability_km` / `durability_hours` (the owner's choice, not new columns),
+  so the rating save now writes them, and the card prefills them, or a
+  re-rating would blank values set in Edit this record. Pace is entered in
+  min/km or km/h at the skier's choice and stored once, as seconds per km
+  (60–3600, the table checks too); switching unit converts what is typed.
+  Edit this record asks pace too (written beside `save_wax_session()`, as
+  the link is). Insights has **Pace on each wax** (`paceOnWax`, the owner's
+  request): average and fastest per wax over freshly waxed days, fastest
+  first, with a line saying the course and effort matter too — pace is not
+  a wax rating, and it is not fed to the suggestions. History's chart offers Pace under Columns, never among the first
+  columns (`wax_session_list` gained `pace_s_per_km` at its end,
+  `20261283000000`), shown as min/km and sorted on the seconds. The
+  spreadsheet ends with Pace min/km and Pace km/h, after the Strava link,
+  so a sheet read by position still lines up.
 - **Waxes are matched on AIR temperature unless both snow sides are real**
   (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
   app began by matching snow temperature only, but most skiers cannot measure
@@ -1519,10 +1548,21 @@ chose the box's own marks only. Ask before adding either.
 - **Compare sessions leads with How it went** (the owner's call, 12
   December 2026; `compareSections`, tested): the ratings are what a
   comparison is for. The column headings name each session's place and
-  date, so the sections below can follow. When and where ends with a
+  date, so the sections below can follow. **Wax** comes second (the
+  owner's call, same day): the glide layers lined up by role, then a single
+  Grip wax row listing every grip wax a classic session used, in prep
+  order; there is no separate Grip wax section. Rows empty for every
+  session are dropped, except Pace (`always`, the owner's call), which
+  shows dashes until paces are entered. Conditions follow, and **Ski info**
+  is last (once "When and where", renamed and moved by the owner, same
+  day): skier, skis, technique, kind, event and Strava, with no Date or
+  Venue rows because each column's heading names them (a race heading names
+  its event, so the venue is a line under it). Ski info ends with a
   Strava row (`kind: "link"`, the owner's request): each value is checked
   by `readStravaLink` and drawn as View on Strava ↗; the row is never
-  shaded as differing, since two links always differ.
+  marked as differing, since two links always differ. Only the section
+  headings are tinted; every row is white (the owner's call, 12 December
+  2026), and a row that differs is bold with an accent bar on its label.
 
 ## Tailwind
 

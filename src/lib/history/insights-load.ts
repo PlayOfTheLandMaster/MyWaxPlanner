@@ -15,7 +15,7 @@ export async function loadInsightSessions(supabase: SupabaseClient, skier: strin
   for (let from = 0; from < MAX; from += PAGE) {
     let q = supabase
       .from("wax_session_list")
-      .select("id, technique, snow_temp_c, glide_rating, grip_rating, durability_rating, kick_feel, carried_from, carry_day")
+      .select("id, technique, snow_temp_c, glide_rating, grip_rating, durability_rating, kick_feel, pace_s_per_km, carried_from, carry_day")
       .eq("status", "completed")
       .order("occurred_at", { ascending: false })
       .order("id")
@@ -49,5 +49,11 @@ export async function loadInsightSessions(supabase: SupabaseClient, skier: strin
       waxes.set(l.session_id, [...(waxes.get(l.session_id) ?? []), { zone: l.zone, name }]);
     }
   }
-  return rows.map((r) => ({ ...r, snow_temp_c: r.snow_temp_c === null ? null : Number(r.snow_temp_c), waxes: waxes.get(r.id) ?? [] }));
+  return rows.map((r) => ({
+    ...r,
+    snow_temp_c: r.snow_temp_c === null ? null : Number(r.snow_temp_c),
+    // A numeric column can arrive as text.
+    pace_s_per_km: r.pace_s_per_km == null ? null : Number(r.pace_s_per_km),
+    waxes: waxes.get(r.id) ?? [],
+  }));
 }

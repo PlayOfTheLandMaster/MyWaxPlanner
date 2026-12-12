@@ -106,8 +106,23 @@ test("the file name carries the reader's date", () => {
   assert.equal(csvFilename(new Date("2026-11-16T03:30:00Z"), "Pacific/Honolulu"), "wax-history-2026-11-15.csv");
 });
 
-test("the skier's answer is in the last three columns", () => {
+test("the skier's answer follows the old columns, then the Strava link", () => {
   const row = sessionRow(session, { ...details, answer: { glide: 5, grip: null, comment: "Fast" } }, "UTC");
-  assert.deepEqual(row.slice(-3), [5, null, "Fast"]);
-  assert.deepEqual(CSV_HEADERS.slice(-3), ["Skier's glide", "Skier's grip", "Skier's comment"]);
+  assert.deepEqual(row.slice(-6, -3), [5, null, "Fast"]);
+  assert.deepEqual(CSV_HEADERS.slice(-6), ["Skier's glide", "Skier's grip", "Skier's comment", "Strava link", "Pace min/km", "Pace km/h"]);
+});
+
+test("the Strava link comes before pace, and only a Strava address", () => {
+  const link = "https://strava.app.link/SodtYdUON8b";
+  assert.equal(sessionRow({ ...session, strava_url: link }, details, "UTC").at(-3), link);
+  assert.equal(sessionRow(session, details, "UTC").at(-3), null);
+  assert.equal(sessionRow({ ...session, strava_url: "https://evil.example/x" }, details, "UTC").at(-3), null);
+});
+
+test("pace is the last two columns, in min/km and km/h", () => {
+  assert.deepEqual(sessionRow({ ...session, pace_s_per_km: 275 }, details, "UTC").slice(-2), ["4:35", 13.1]);
+  // A numeric column can arrive as text.
+  assert.deepEqual(sessionRow({ ...session, pace_s_per_km: "275.0" }, details, "UTC").slice(-2), ["4:35", 13.1]);
+  assert.deepEqual(sessionRow(session, details, "UTC").slice(-2), [null, null]);
+  assert.equal(CSV_HEADERS.length, sessionRow(session, details, "UTC").length);
 });

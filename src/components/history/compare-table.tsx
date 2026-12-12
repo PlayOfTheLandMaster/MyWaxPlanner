@@ -4,7 +4,10 @@ import type { Session } from "@/lib/history/load";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { LocalTime } from "@/components/local-time";
 
-/** The sessions as columns, the rows grouped by section; rows that differ are shaded and bold. */
+/**
+ * The sessions as columns, the rows grouped by section. Only the section headings are tinted (the owner's
+ * call, 12 December 2026); every row is white, and one that differs is bold with an accent bar on its label.
+ */
 export function CompareTable({
   sessions,
   sections,
@@ -27,6 +30,8 @@ export function CompareTable({
                 <Link href={`/history/${s.id}`} className="font-semibold text-link underline">
                   {s.event_name ?? s.venue?.name ?? `${TECHNIQUE_LABELS[s.technique as "classic"]} session`}
                 </Link>
+                {/* A race is headed by its event, so its venue goes underneath: there is no Venue row. */}
+                {s.event_name && s.venue?.name && <span className="block font-normal text-muted">{s.venue.name}</span>}
                 <span className="block font-normal text-muted">
                   <LocalTime iso={s.occurred_at} format="date" />
                 </span>
@@ -42,8 +47,8 @@ export function CompareTable({
               </th>
             </tr>
             {sec.rows.map((r) => (
-              <tr key={r.label} className={`border-t border-line ${r.differs ? "bg-tile/60" : ""}`}>
-                <th scope="row" className={`sticky left-0 p-3 text-left align-top font-medium ${r.differs ? "bg-tile shadow-[inset_4px_0_0_var(--accent)]" : "bg-surface"}`}>
+              <tr key={r.label} className="border-t border-line bg-surface">
+                <th scope="row" className={`sticky left-0 p-3 text-left align-top font-medium bg-surface ${r.differs ? "shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
                   {r.differs && <span className="sr-only">Differs: </span>}
                   {r.label}
                 </th>
@@ -51,8 +56,6 @@ export function CompareTable({
                   <td key={i} className={`p-3 align-top ${r.differs ? "font-semibold" : ""}`}>
                     {v === null ? (
                       <span className="text-muted">—</span>
-                    ) : r.label === "Date" ? (
-                      <LocalTime iso={v} format="datetime" />
                     ) : r.kind === "link" ? (
                       // 44 px to tap, pulled into the cell's padding so the row keeps its height (as History's chart).
                       <a href={v} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center font-normal text-link underline">

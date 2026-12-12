@@ -5,6 +5,7 @@ import { SnowTypeField } from "@/components/snow-type-field";
 import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
 import { ironForWax } from "@/lib/history/iron";
+import { PaceField, StravaLinkField } from "@/components/session/strava-fields";
 import { draftFields, draftKey, readDraft, worthRestoring, type Draft } from "@/lib/history/draft";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackLink } from "@/components/nav-trail";
@@ -98,6 +99,9 @@ export type SessionInitial = {
   durability_hours: number | null;
   kick_feel: string | null;
   notes: string | null;
+  /** The Strava link and Strava's pace (s/km); saved beside save_wax_session(), which knows neither. */
+  strava_url?: string | null;
+  pace_s_per_km?: number | null;
   actual: Record<string, string | number | boolean | null> | null;
   layers: Omit<LayerDraft, "key">[];
 };
@@ -774,6 +778,9 @@ function SessionFormInner({
           Notes
           <textarea name="notes" rows={3} defaultValue={s(initial?.notes)} className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base" />
         </label>
+        {/* The owner's request (12 December 2026): the Strava link and pace can be corrected here too. */}
+        <StravaLinkField id="edit-strava" initial={initial?.strava_url} labelClass="text-sm font-medium" />
+        <PaceField initial={initial?.pace_s_per_km} />
       </section>
       )}
 

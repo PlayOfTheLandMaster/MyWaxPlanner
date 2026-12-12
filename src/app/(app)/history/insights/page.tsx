@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
-import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, rated, spreads, usage, type Zone } from "@/lib/history/insights";
+import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
+import { formatPace, paceInput } from "@/lib/history/pace";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { temp } from "@/lib/history/share";
@@ -43,6 +44,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const used = usage(sessions, zone);
   const held = holdUp(sessions, zone);
   const lasting = lasted(sessions, zone);
+  const paces = paceOnWax(sessions, zone);
   const kicks = zone === "grip" ? kickFelt(sessions) : [];
 
   return (
@@ -175,6 +177,35 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
                   <span className="text-muted">
                     {" "}
                     · {l.sessions} {l.sessions === 1 ? "session" : "sessions"}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {paces.length > 0 && (
+        // The skier's own moving pace from Strava (the owner's request, 12 December 2026).
+        <section aria-labelledby="pace-h" className="flex flex-col gap-3">
+          <div>
+            <h2 id="pace-h" className="text-lg font-semibold">
+              Pace on each wax
+            </h2>
+            <p className="text-sm text-muted">
+              The average moving pace, as entered from Strava, on freshly waxed days; fastest first. Pace also depends on the course and how hard you
+              skied, so compare days that were alike.
+            </p>
+          </div>
+          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+            {paces.map((p) => (
+              <li key={p.name} className="flex items-baseline justify-between gap-3 p-3">
+                <span className="min-w-0 font-semibold">{p.name}</span>
+                <span className="shrink-0 text-right text-sm">
+                  <span className="font-medium">{formatPace(p.average)}</span>
+                  <span className="block text-muted">
+                    {p.sessions > 1 ? `fastest ${paceInput(p.fastest, "min_km")} /km · ` : ""}
+                    {p.sessions} {p.sessions === 1 ? "session" : "sessions"}
                   </span>
                 </span>
               </li>

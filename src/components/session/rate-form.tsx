@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import type { SessionFormState } from "@/app/(app)/history/actions";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS, TRACK_FEELS, type TrackFeel } from "@/lib/history/vocab";
 import { SnowFields, type SnowInitial } from "@/components/snow-check-form";
+import { PaceField, StravaLinkField } from "./strava-fields";
 
 // A picked answer fills with the accent (the redesign; it was a grey tile), and
 // the word under a number turns with it (group-has).
@@ -29,7 +30,7 @@ export function RateForm({
   hasLayers,
   askSnow,
   initialNotes,
-  initialStrava = null,
+  initialStrava = {},
   snowInitial,
   weatherInitial,
   layers = [],
@@ -45,8 +46,8 @@ export function RateForm({
   /** Only when there is a forecast to confirm and no actual conditions yet. */
   askSnow: boolean;
   initialNotes: string | null;
-  /** The session's Strava link, if one is saved already. */
-  initialStrava?: string | null;
+  /** What is saved already: the Strava link, km and hours lasted, pace. */
+  initialStrava?: StravaInitial;
   /** Where the snow questions start when the snow was different: the forecast's guesses. */
   snowInitial: SnowInitial;
   /** The forecast's air temperature and wind, where Different's weather boxes start. */
@@ -221,26 +222,8 @@ export function RateForm({
         </p>
       </div>
 
-      {/* Optional: the activity in Strava, as a link (the owner's request). */}
-      <div className={row}>
-        <label htmlFor="rate-strava" className="font-semibold">
-          Strava activity link
-        </label>
-        <input
-          id="rate-strava"
-          name="strava_url"
-          // Text, not type="url": the share sheet may paste a sentence around the link, which the server reads.
-          type="text"
-          inputMode="url"
-          autoComplete="off"
-          defaultValue={initialStrava ?? ""}
-          aria-describedby="rate-strava-hint"
-          className={field}
-        />
-        <p id="rate-strava-hint" className="text-sm text-muted">
-          Optional. In Strava, open the activity, tap Share, then Copy link, and paste it here. It can be added later too.
-        </p>
-      </div>
+      {/* Optional: the activity in Strava, and what it says (the owner's request). */}
+      <StravaFields initial={initialStrava} />
       </div>
 
       {state.error && (
@@ -309,5 +292,39 @@ function TrackChoice({ name, legend, labels }: { name: string; legend: string; l
       </div>
       <p className="text-sm text-muted">Optional. Tap again to clear.</p>
     </fieldset>
+  );
+}
+
+export type StravaInitial = { url?: string | null; km?: number | null; hours?: number | null; pace?: number | null };
+
+/** Decimal hours back as h:mm, as Strava shows a time. */
+const hm = (h: number | null | undefined) => {
+  if (h === null || h === undefined) return "";
+  const minutes = Math.round(h * 60);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+};
+
+/**
+ * The Strava activity and its figures: the link (Open in Strava shows at
+ * once), then distance and moving time, which are km and hours lasted, then
+ * Strava's own pace.
+ */
+function StravaFields({ initial }: { initial: StravaInitial }) {
+  return (
+    <div className={row}>
+      <StravaLinkField id="rate-strava" initial={initial.url} />
+      <div className="grid grid-cols-2 gap-3 pt-1">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Distance, km
+          <input name="durability_km" type="text" inputMode="decimal" autoComplete="off" defaultValue={initial.km ?? ""} className={field} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Moving time
+          <input name="durability_hours" type="text" autoComplete="off" defaultValue={hm(initial.hours)} className={field} />
+        </label>
+      </div>
+      <p className="text-sm text-muted">Time as hours:minutes, for example 1:25. They are how far and how long the wax lasted.</p>
+      <PaceField initial={initial.pace} />
+    </div>
   );
 }

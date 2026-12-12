@@ -67,3 +67,13 @@ test("moving a column puts it at the place asked, never before Skier and Ski", (
   assert.equal(moveColumn(DEFAULT_ORDER, "waxed", 99).at(-1), "waxed");
   assert.deepEqual(moveColumn(DEFAULT_ORDER, "skier", 5), DEFAULT_ORDER);
 });
+
+test("Last pace is offered under Columns, shown as min/km and sorted on seconds", () => {
+  const ski = { id: "a", name: "Speedmax", technique: "Skate", gripType: null, maker: "Fischer", grind: null };
+  const job = { waxedAt: "2026-12-04T15:38:00Z", venue: null, layers: [], days: 1, glideRating: null, gripRating: null, snowTempC: null };
+  const row = chartRow({ ski, skier: "Finn P.", job: { ...job, pace: 275 } });
+  assert.equal(row.cells.pace?.text, "4:35 /km");
+  assert.equal(row.cells.pace?.sort, 275);
+  assert.equal(chartRow({ ski, skier: "Finn P.", job }).cells.pace, null);
+  assert.ok(!FIRST_COLUMNS.includes("pace"));
+});
