@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **History's dates stay on one line.** The Date column had a fixed width,
+  so a longer date such as "Sun, Nov 29, 2026" broke onto two lines; the
+  column now widens to fit the longest date shown.
 - **Compare sessions has History's filters.** Picking sessions to compare
   now starts with the same skier photos, Filter fold and "Filtered by"
   summary as History, so a long history no longer means a long list to
@@ -29,6 +32,9 @@ in the pull requests on GitHub.
   anywhere else on the row still opens the session. It is one of the
   columns shown from the start; a device that had already chosen its own
   columns shows it once ticked under Columns.
+- **Show or hide a password while typing it** (#256). Every password box
+  (Sign in, Create an account, Change password) has a **Show** button at its
+  right end; it then reads **Hide**. The password starts hidden each time.
 - **A wax session can link to its Strava activity** (#254). Rating a
   session has an optional **Strava activity** box; a finished session shows
   **View on Strava**, with a fold to add, change or remove the link later,
@@ -38,3 +44,10 @@ in the pull requests on GitHub.
   needs a paid subscription and limits a new app to one athlete, and km and
   hours lasted are already typed in by hand. The how-to guide, in the app and
   the shareable copy, says how.
+- **Scan a group of waxes, on trial** (#253). Lay several glide waxes (or
+  several grip waxes) flat, labels up, take one photo, and the app reads
+  each label and finds the wax in the shared list; you tick the ones to
+  add, and may type an iron temperature for a glide wax with none. It shows
+  only to admins, and only once an Anthropic API key is added in Vercel, so
+  it can be switched off by removing the key, or taken out entirely: it
+  added no tables. Not yet tried on real waxes.
