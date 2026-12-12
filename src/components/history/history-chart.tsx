@@ -32,7 +32,8 @@ export function HistoryChart({ rows, initialSort }: { rows: ChartRow[]; initialS
             </Link>
           ) : key === "strava" ? (
             // Opens the day's activity in Strava, in a new tab; the row's own tap (the session) ignores a link.
-            <a href={cell.text} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-link underline">
+            // 44 px to tap, pulled into the cell's padding (-my-2.5) so the row stays one line tall (the owner saw it grow).
+            <a href={cell.text} target="_blank" rel="noopener noreferrer" className="-my-2.5 inline-flex min-h-11 items-center text-link underline">
               View ↗
             </a>
           ) : undefined
