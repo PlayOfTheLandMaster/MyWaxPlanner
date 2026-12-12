@@ -688,7 +688,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   owner's request), Record a wax job does not ask them. Both boxes are one
   shared component, `components/session/strava-fields.tsx`, so the rating
   card and Edit this record ask the same way; they are uncontrolled so the
-  record form's draft can restore them. Kept out of the shared summary. History's chart has a
+  record form's draft can restore them. The link is kept out of the shared summary; the pace is in it (after the ratings, the owner's request), as it says nothing about the account. History's chart has a
   Strava column (`wax_session_list` gained `strava_url` at its end,
   `20261281000000`); its **View ↗** is a link inside a row that opens the
   session on a tap, which DataChart already allows (a tap on an `<a>` is not

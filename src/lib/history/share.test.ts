@@ -90,3 +90,11 @@ test("a classic share names the grip type, never the skis", () => {
   const skate = shareSummary({ ...base, technique: "skate", grip_type: "skin" }, { notes: false, timeZone: tz });
   assert.equal(skate.kicker, "Skate");
 });
+
+test("pace follows the ratings when one was entered, and is never worked out", () => {
+  const tz = "America/Edmonton";
+  const withPace = shareSummary({ ...base, pace_s_per_km: 275 }, { notes: false, timeZone: tz });
+  assert.ok(withPace.ratings.includes("Pace: 4:35 /km · 13.1 km/h"));
+  const none = shareSummary({ ...base, pace_s_per_km: null }, { notes: false, timeZone: tz });
+  assert.ok(!none.ratings.some((r) => r.startsWith("Pace")));
+});

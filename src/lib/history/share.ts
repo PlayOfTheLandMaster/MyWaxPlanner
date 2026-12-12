@@ -11,6 +11,7 @@ import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { DEBRIS_LABELS, KICK_FEEL_LABELS, MODE_LABELS, RATING_WORDS, type Debris } from "./vocab";
 import type { Session } from "./load";
+import { formatPace } from "./pace";
 
 export type ShareInput = {
   occurred_at: string;
@@ -24,6 +25,8 @@ export type ShareInput = {
   glide_rating: number | null;
   grip_rating: number | null;
   durability_rating: number | null;
+  /** Strava's moving pace as typed while rating, seconds per km. Optional so older callers still fit. */
+  pace_s_per_km?: number | null;
   kick_feel: "slipping" | "good" | "icing" | null;
   notes: string | null;
   finish_notes: string | null;
@@ -58,7 +61,7 @@ export type ShareSummary = {
   conditions: string[];
   glide: { role: string; wax: string }[];
   grip: { role: string; wax: string }[];
-  /** "Glide: Good (4/5)" and so on. */
+  /** "Glide: Good (4/5)" and so on, then "Pace: 4:35 /km · 13.1 km/h" when one was entered. */
   ratings: string[];
   notes: string | null;
 };
@@ -130,6 +133,8 @@ export function shareSummary(s: ShareInput, opts: { notes: boolean; timeZone: st
     rating("Glide", s.glide_rating),
     s.technique === "classic" ? rating("Grip", s.grip_rating) : null,
     rating("Lasted", s.durability_rating),
+    // The owner's request (12 December 2026): the skier's own moving pace, never a calculated one.
+    formatPace(s.pace_s_per_km) ? `Pace: ${formatPace(s.pace_s_per_km)}` : null,
     s.technique === "classic" && s.kick_feel ? `Kick: ${KICK_FEEL_LABELS[s.kick_feel].toLowerCase()}` : null,
   ].filter((x): x is string => Boolean(x));
   const notes = opts.notes
@@ -178,6 +183,7 @@ export function toShareInput(s: Session): ShareInput {
     glide_rating: s.glide_rating,
     grip_rating: s.grip_rating,
     durability_rating: s.durability_rating,
+    pace_s_per_km: s.pace_s_per_km,
     kick_feel: s.kick_feel,
     notes: s.notes,
     finish_notes: s.finish_notes,
