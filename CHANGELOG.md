@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Pace in History and the spreadsheet.** History's chart has a Pace
+  column to tick under Columns, and the download ends with pace in both
+  min/km and km/h.
 - **Pace, distance and moving time on the rating card.** Pasting a Strava
   link shows Open in Strava right away, so the figures can be read there
   and typed in. Pace is the skier's, in min/km or km/h, and never worked

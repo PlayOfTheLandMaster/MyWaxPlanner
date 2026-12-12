@@ -52,6 +52,14 @@ test("the skier's own answer has its columns, empty when they gave none", () => 
   assert.equal(historyRow(row, "Finn P.").cells.skierGlide, null);
 });
 
+test("the Pace column shows min/km and sorts on seconds", () => {
+  const cell = historyRow({ ...row, pace_s_per_km: 275 }, "Finn P.").cells.pace;
+  assert.equal(cell?.text, "4:35 /km");
+  assert.equal(cell?.sort, 275);
+  assert.equal(historyRow(row, "Finn P.").cells.pace, null);
+  assert.ok(!HISTORY_SET.first.includes("pace"));
+});
+
 test("the Strava column holds the day's link, and only a Strava one", () => {
   const link = "https://strava.app.link/SodtYdUON8b";
   assert.equal(historyRow({ ...row, strava_url: link }, "Finn P.").cells.strava?.text, link);

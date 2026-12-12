@@ -9,6 +9,7 @@ import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, type TrackFeel } from "./vocab";
 import type { Sort } from "./filters";
 import type { SkierAnswer } from "@/lib/feedback/answers";
+import { paceInput } from "./pace";
 import { readStravaLink } from "./strava";
 
 export const HISTORY_COLUMNS: ChartColumn[] = [
@@ -29,6 +30,8 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "waxes", label: "Waxes used", first: false, kind: "text" },
   { key: "kick", label: "Kick", first: false, kind: "text" },
   { key: "lasted", label: "Lasted", first: false, kind: "number" },
+  // The skier's own moving pace from Strava, never worked out from km and hours (12 December 2026).
+  { key: "pace", label: "Pace", first: false, kind: "number" },
   { key: "glideTrack", label: "Glide in or out of track", first: false, kind: "text" },
   { key: "gripTrack", label: "Grip in or out of track", first: false, kind: "text" },
   { key: "day", label: "Later day", first: false, kind: "number" },
@@ -64,12 +67,20 @@ export type HistoryRow = {
   carry_day: number | null;
   /** The session's Strava activity, when one is linked. */
   strava_url?: string | null;
+  /** Moving pace as typed while rating, in seconds per km. */
+  pace_s_per_km?: number | null;
   /** The skier's own answer from a feedback link (Part 3), when there is one. */
   answer?: SkierAnswer | null;
 };
 
 const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
 const rating = (n: number | null) => numCell(n, n ? `${n}/5` : undefined);
+
+function paceCell(s: number | string | null | undefined): Cell {
+  const seconds = s === null || s === undefined ? null : Number(s);
+  const text = paceInput(seconds, "min_km");
+  return text && seconds ? numCell(seconds, `${text} /km`) : null;
+}
 
 function stravaCell(url: string | null | undefined): Cell {
   const link = readStravaLink(url ?? "").link;
@@ -103,6 +114,8 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       waxes: textCell(r.waxes || null),
       kick: textCell(r.kick_feel ? KICK_FEEL_LABELS[r.kick_feel] : null),
       lasted: rating(r.durability_rating ?? null),
+      // Shown as min/km, sorted on seconds: lowest is fastest.
+      pace: paceCell(r.pace_s_per_km),
       glideTrack: textCell(r.glide_track ? GLIDE_TRACK_LABELS[r.glide_track] : null),
       gripTrack: textCell(r.grip_track ? GRIP_TRACK_LABELS[r.grip_track] : null),
       day: numCell(r.carry_day, r.carry_day ? `Day ${r.carry_day}` : undefined),

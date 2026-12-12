@@ -703,7 +703,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   min/km or km/h at the skier's choice and stored once, as seconds per km
   (60–3600, the table checks too); switching unit converts what is typed.
   `save_wax_session()` does not know pace either, so Edit this record leaves
-  it alone.
+  it alone. History's chart offers Pace under Columns, never among the first
+  columns (`wax_session_list` gained `pace_s_per_km` at its end,
+  `20261283000000`), shown as min/km and sorted on the seconds. The
+  spreadsheet ends with Pace min/km and Pace km/h, after the Strava link,
+  so a sheet read by position still lines up.
 - **Waxes are matched on AIR temperature unless both snow sides are real**
   (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
   app began by matching snow temperature only, but most skiers cannot measure

@@ -5,6 +5,7 @@ import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/cata
 import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { SkierAnswer } from "@/lib/feedback/answers";
+import { paceInput } from "./pace";
 import { readStravaLink } from "./strava";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, STATUS_LABELS, type KickFeel, type Mode, type Status, type TrackFeel } from "./vocab";
 
@@ -31,6 +32,8 @@ export type ExportSession = {
   air_humidity_band: HumidityBand | null;
   /** The session's Strava activity, when one is linked. */
   strava_url?: string | null;
+  /** Moving pace as typed while rating, in seconds per km. */
+  pace_s_per_km?: number | string | null;
 };
 
 export type ExportDetails = {
@@ -80,6 +83,9 @@ export const CSV_HEADERS = [
   "Skier's comment",
   // After the skier's answers, for the same reason (12 December 2026).
   "Strava link",
+  // Pace after it (12 December 2026): both units, as skiers use either.
+  "Pace min/km",
+  "Pace km/h",
 ] as const;
 
 type Cell = string | number | null;
@@ -142,6 +148,12 @@ export function dateAndTime(iso: string, timeZone: string): [string, string] {
   return [`${get("year")}-${get("month")}-${get("day")}`, `${get("hour")}:${get("minute")}`];
 }
 
+/** Seconds per km as a number (a numeric column can arrive as text), or null. */
+const pace = (s: ExportSession): number | null => {
+  const n = s.pace_s_per_km === null || s.pace_s_per_km === undefined ? NaN : Number(s.pace_s_per_km);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
 export function sessionRow(s: ExportSession, d: ExportDetails | undefined, timeZone: string, me = "Me"): Cell[] {
   const [date, time] = dateAndTime(s.occurred_at, timeZone);
   return [
@@ -175,6 +187,8 @@ export function sessionRow(s: ExportSession, d: ExportDetails | undefined, timeZ
     d?.answer?.comment ?? null,
     // Checked again, so the file only ever carries a Strava address.
     readStravaLink(s.strava_url ?? "").link ?? null,
+    paceInput(pace(s), "min_km") || null,
+    pace(s) ? Math.round((3600 / pace(s)!) * 10) / 10 : null,
   ];
 }
 
