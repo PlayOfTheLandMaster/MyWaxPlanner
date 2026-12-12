@@ -13,6 +13,7 @@ type JobRow = {
   venue_label: string | null;
   glide_rating: number | null;
   grip_rating: number | null;
+  pace_s_per_km: number | string | null;
   actual_conditions_id: string | null;
   forecast_conditions_id: string | null;
   venue: { name: string } | null;
@@ -32,7 +33,7 @@ export async function loadChartRows(supabase: SupabaseClient, skis: Ski[], skier
     const { data } = await supabase
       .from("wax_sessions")
       .select(
-        `id, ski_id, occurred_at, waxed_at, status, venue_label, glide_rating, grip_rating, actual_conditions_id, forecast_conditions_id,
+        `id, ski_id, occurred_at, waxed_at, status, venue_label, glide_rating, grip_rating, pace_s_per_km, actual_conditions_id, forecast_conditions_id,
          venue:venues (name),
          layers:wax_session_layers (zone, position, custom_product, product:products (name, brand:brands (name)))`,
       )
@@ -45,15 +46,15 @@ export async function loadChartRows(supabase: SupabaseClient, skis: Ski[], skier
   }
 
   const roots = [...jobs.values()];
-  const later = new Map<string, { occurred_at: string; glide_rating: number | null; grip_rating: number | null }[]>();
+  const later = new Map<string, { occurred_at: string; glide_rating: number | null; grip_rating: number | null; pace_s_per_km: number | string | null }[]>();
   const snow = new Map<string, number | null>();
   if (roots.length) {
     const condIds = roots.flatMap((j) => [j.actual_conditions_id, j.forecast_conditions_id]).filter((x): x is string => !!x);
     const [days, conds] = await Promise.all([
-      supabase.from("wax_sessions").select("carried_from, occurred_at, glide_rating, grip_rating").in("carried_from", roots.map((j) => j.id)),
+      supabase.from("wax_sessions").select("carried_from, occurred_at, glide_rating, grip_rating, pace_s_per_km").in("carried_from", roots.map((j) => j.id)),
       condIds.length ? supabase.from("conditions").select("id, snow_temp_c").in("id", condIds) : Promise.resolve({ data: [] }),
     ]);
-    for (const d of (days.data ?? []) as { carried_from: string; occurred_at: string; glide_rating: number | null; grip_rating: number | null }[]) {
+    for (const d of (days.data ?? []) as { carried_from: string; occurred_at: string; glide_rating: number | null; grip_rating: number | null; pace_s_per_km: number | string | null }[]) {
       later.set(d.carried_from, [...(later.get(d.carried_from) ?? []), d]);
     }
     for (const c of (conds.data ?? []) as { id: string; snow_temp_c: number | null }[]) snow.set(c.id, c.snow_temp_c === null ? null : Number(c.snow_temp_c));
@@ -66,6 +67,8 @@ export async function loadChartRows(supabase: SupabaseClient, skis: Ski[], skier
       const days = [j, ...(later.get(j.id) ?? [])].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
       const lastGlide = days.find((d) => d.glide_rating !== null)?.glide_rating ?? null;
       const lastGrip = days.find((d) => d.grip_rating !== null)?.grip_rating ?? null;
+      // A numeric column can arrive as text.
+      const lastPace = days.find((d) => d.pace_s_per_km !== null)?.pace_s_per_km ?? null;
       const layers: ChartLayer[] = (j.layers ?? []).map((l) => ({
         zone: l.zone,
         position: l.position,
@@ -80,6 +83,7 @@ export async function loadChartRows(supabase: SupabaseClient, skis: Ski[], skier
         days: days.length,
         glideRating: lastGlide,
         gripRating: lastGrip,
+        pace: lastPace === null ? null : Number(lastPace),
         snowTempC: actual ?? forecast ?? null,
       };
     }

@@ -2,6 +2,7 @@
 // Pure, so the columns, the layer order and the sorting can be tested; the
 // page reads the rows and SkiChart draws them.
 
+import { paceInput } from "@/lib/history/pace";
 import { columnSet, numCell as num, sortRows, textCell as text, type Cell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
 
 export { sortRows, type Cell, type ChartColumn, type ChartRow };
@@ -25,6 +26,8 @@ export const CHART_COLUMNS: ChartColumn[] = [
   { key: "days", label: "Days skied on it", first: false, kind: "number" },
   { key: "glideRating", label: "Last glide rating", first: false, kind: "number" },
   { key: "gripRating", label: "Last grip rating", first: false, kind: "number" },
+  // The skier's own moving pace from Strava, latest day on this wax (the owner's request, 12 December 2026).
+  { key: "pace", label: "Last pace", first: false, kind: "number" },
   { key: "snow", label: "Snow °C", first: false, kind: "number" },
 ];
 
@@ -70,6 +73,8 @@ export type ChartInput = {
     days: number;
     glideRating: number | null;
     gripRating: number | null;
+    /** The latest pace entered on this wax job, seconds per km; never calculated. */
+    pace?: number | null;
     snowTempC: number | null;
   } | null;
 };
@@ -103,6 +108,8 @@ export function chartRow({ ski, skier, job }: ChartInput): ChartRow {
       days: num(job?.days),
       glideRating: num(job?.glideRating, job?.glideRating ? `${job.glideRating}/5` : undefined),
       gripRating: num(job?.gripRating, job?.gripRating ? `${job.gripRating}/5` : undefined),
+      // Shown as min/km, sorted on the seconds: lowest is fastest.
+      pace: job?.pace ? num(job.pace, `${paceInput(job.pace, "min_km")} /km`) : null,
       snow: num(snow, typeof snow === "number" ? `${snow > 0 ? "+" : ""}${snow}`.replace("-", "−") : undefined),
     },
   };
