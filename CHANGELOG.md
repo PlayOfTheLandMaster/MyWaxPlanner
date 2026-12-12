@@ -7,6 +7,13 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare sessions has History's filters.** Picking sessions to compare
+  now starts with the same skier photos, Filter fold and "Filtered by"
+  summary as History, so a long history no longer means a long list to
+  scroll. Compare sessions on History brings History's filters along. The
+  list shows rated sessions, Everyone unless a skier is picked, as History
+  does (it used to show the last 60 of Today's skier, planned ones
+  included). A session ticked earlier stays ticked when a filter hides it.
 - **Compare sessions links to Strava.** When and where has a Strava row:
   **View on Strava ↗** under each session that has a link opens its
   activity in a new tab.

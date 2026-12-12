@@ -1502,6 +1502,17 @@ chose the box's own marks only. Ask before adding either.
   widths follow their content, and on iPad Compare sessions gave the first
   session most of the row. Fixed layout plus a minimum width per column
   (`compare-table.tsx`) keeps columns equal and scrolls sideways on a phone.
+- **Compare's picker uses History's filters, not a copy of them** (the
+  owner's request, 12 December 2026: a long history was a long list to
+  scan). `HistoryFilters` is the photo row, the Filter fold and the
+  "Filtered by" summary for both pages; the picker's list is
+  `historyQuery`, so it shows what History's chart would (rated only,
+  Everyone unless a skier is picked; it once showed Today's skier's last 60,
+  planned ones included). The filters and `ids` share the address; a
+  session ticked earlier that the filters now hide is listed first under
+  "Ticked already", so a filter never drops a tick, and `CarryTicks` sends
+  the list's ticks with Apply Filter. Change a filter on one page and the
+  other follows.
 - **Compare sessions leads with How it went** (the owner's call, 12
   December 2026; `compareSections`, tested): the ratings are what a
   comparison is for. The column headings name each session's place and
