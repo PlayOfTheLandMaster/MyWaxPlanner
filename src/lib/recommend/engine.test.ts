@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { layersFor, offText, recommend, scoreProduct, temperatureBasis, temperatureFit, toolKey, trackBoost, type Candidate, type Request, type Rule } from "./engine";
+import { layersFor, noteFor, offText, recommend, scoreProduct, temperatureBasis, temperatureFit, toolKey, trackBoost, type Candidate, type Request, type Rule } from "./engine";
 import { howTo } from "./how";
 
 // The rules exactly as the migration seeds them, so the tests check the real defaults.
@@ -517,4 +517,10 @@ test("in or out of the track: the technique says where today's skiing is", () =>
   assert.equal(trackBoost(w, "glide", "skate", -5, tie).boost, 0);
   // Snow more than 3 °C away does not count.
   assert.equal(trackBoost(w, "glide", "skate", 0, out).boost, 0);
+});
+
+test("a layer's note is the one written for its wax's category", () => {
+  const notes = [{ category: "paste_glider", text: "Quick option without an iron" }];
+  assert.equal(noteFor(notes, "hydrocarbon"), null);
+  assert.equal(noteFor(notes, "paste_glider"), "Quick option without an iron");
 });

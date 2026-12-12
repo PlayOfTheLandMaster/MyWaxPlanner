@@ -837,6 +837,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261228000000` added it to the recreational glide layer (weight 1, like
   synthetic). When a wax "is not suggested", check the `rules` rows for its
   category first; rules are data, live as soon as they are written.
+- **A rule's note is about its own wax category** (`noteFor` in
+  `lib/recommend/engine.ts`): a layer shows the note of the rule whose
+  category matches its pick (or, with no pick, its first category), else
+  none. It once showed the first note of any matching rule, so "Quick option
+  without an iron" (the paste and liquid glide rules') sat under an ironed
+  glide wax, and the owner could not tell what it referred to. Write a note
+  for the wax its rule names, never for the layer.
 - **Skin care is filed under Cleaners and solvents, not Grip** (the owner's
   call, `20261227000000`): beside the skin cleaners. Its category stays
   `skin_care`, so the engine (by category and layer role) still uses it on a
