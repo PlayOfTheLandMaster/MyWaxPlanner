@@ -19,7 +19,7 @@ export function StravaCard({ sessionId, link }: { sessionId: string; link: strin
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4" aria-labelledby="strava">
       <h2 id="strava" className="font-semibold">
-        Strava activity
+        Strava activity link
       </h2>
       {link ? (
         <a

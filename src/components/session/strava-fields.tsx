@@ -23,7 +23,7 @@ export function StravaLinkField({ id, initial, labelClass = "font-semibold" }: {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className={labelClass}>
-        Strava activity
+        Strava activity link
       </label>
       <input
         id={id}
