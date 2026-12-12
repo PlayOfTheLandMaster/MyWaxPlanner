@@ -50,7 +50,7 @@ const layer = (zone: "glide" | "grip", position: number, layer_role: string, nam
   product: { name, fluoro_status: "fluoro_free", published_temp_min_c: null, published_temp_max_c: null, temp_min_c: null, temp_max_c: null, brand: { name: "Swix" } },
 });
 
-const sections = (list: Session[]) => compareSections(list, (iso) => iso.slice(0, 10));
+const sections = (list: Session[]) => compareSections(list);
 const find = (list: Session[], label: string) => sections(list).flatMap((s) => s.rows).find((r) => r.label === label);
 
 test("ids: uuids only, no repeats, at most four", () => {
@@ -64,7 +64,7 @@ test("ids: uuids only, no repeats, at most four", () => {
 test("rows that differ are marked; rows that agree are not", () => {
   const a = session({ glide_rating: 4 });
   const b = session({ id: id(2), glide_rating: 2, actual: { ...a.actual!, snow_temp_c: -12 } });
-  assert.equal(find([a, b], "Venue")?.differs, false);
+  assert.equal(find([a, b], "Skis")?.differs, false);
   assert.equal(find([a, b], "Glide")?.differs, true);
   assert.deepEqual(find([a, b], "Snow")?.values, ["−5 °C", "−12 °C"]);
 });
@@ -102,11 +102,11 @@ test("How it went is the first section (the owner's call)", () => {
   assert.equal(sections([a, b])[0]?.title, "How it went");
 });
 
-test("When and where has a Strava row of links, never shaded, and only Strava's", () => {
+test("Ski info has a Strava row of links, never shaded, and only Strava's", () => {
   const a = session({ strava_url: "https://strava.app.link/SodtYdUON8b" });
   const b = session({ id: id(2), strava_url: null });
   const c = session({ id: id(3), strava_url: "https://evil.example/x" });
-  const where = sections([a, b, c]).find((s) => s.title === "When and where")!;
+  const where = sections([a, b, c]).find((s) => s.title === "Ski info")!;
   const strava = where.rows.find((r) => r.label === "Strava")!;
   assert.deepEqual(strava.values, ["https://strava.app.link/SodtYdUON8b", null, null]);
   assert.equal(strava.kind, "link");
@@ -127,4 +127,24 @@ test("Wax follows How it went: glide layers, then one Grip wax row (classic)", (
   assert.deepEqual(wax.rows.map((r) => r.label), ["Base layer", "Grip wax"]);
   assert.deepEqual(wax.rows[1].values, ["Swix KB20 + Swix VR45", null]);
   assert.ok(!all.some((s) => s.title === "Grip wax" || s.title === "Glide wax"));
+});
+
+test("Pace always shows in How it went, dashes when no session has one", () => {
+  const a = session({});
+  const b = session({ id: id(2) });
+  const pace = find([a, b], "Pace");
+  assert.deepEqual(pace?.values, [null, null]);
+  assert.equal(pace?.differs, false);
+  assert.ok(sections([a, b])[0].rows.some((r) => r.label === "Pace"));
+  assert.deepEqual(find([a, session({ id: id(3), pace_s_per_km: 275 })], "Pace")?.values, [null, "4:35 /km · 13.1 km/h"]);
+});
+
+test("Ski info is last, with no Date or Venue rows", () => {
+  const a = session({ glide_rating: 4 });
+  const b = session({ id: id(2), glide_rating: 2 });
+  const all = sections([a, b]);
+  assert.equal(all.at(-1)?.title, "Ski info");
+  assert.ok(!all.some((s) => s.title === "When and where"));
+  assert.equal(find([a, b], "Date"), undefined);
+  assert.equal(find([a, b], "Venue"), undefined);
 });

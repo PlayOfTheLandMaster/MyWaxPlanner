@@ -48,7 +48,7 @@ async function Compare({ searchParams }: { searchParams: PageProps<"/history/com
   if (sessions.length < 2) return <Picker chosen={sessions.map((s) => s.id)} f={f} who={who} note="Some of those sessions are no longer in your history." />;
 
   // Dates are drawn by LocalTime in the reader's zone, so the table carries the raw moment.
-  const sections = compareSections(sessions, (iso) => iso, who.me);
+  const sections = compareSections(sessions, who.me);
   // Back to the picker with the same ticks and the same filters.
   const filters = toQuery(f);
   const pickAgain = `/history/compare${filters}${filters ? "&" : "?"}${sessions.map((s) => `ids=${s.id}`).join("&")}&pick=1`;

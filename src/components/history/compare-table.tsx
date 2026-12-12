@@ -30,6 +30,8 @@ export function CompareTable({
                 <Link href={`/history/${s.id}`} className="font-semibold text-link underline">
                   {s.event_name ?? s.venue?.name ?? `${TECHNIQUE_LABELS[s.technique as "classic"]} session`}
                 </Link>
+                {/* A race is headed by its event, so its venue goes underneath: there is no Venue row. */}
+                {s.event_name && s.venue?.name && <span className="block font-normal text-muted">{s.venue.name}</span>}
                 <span className="block font-normal text-muted">
                   <LocalTime iso={s.occurred_at} format="date" />
                 </span>
@@ -54,8 +56,6 @@ export function CompareTable({
                   <td key={i} className={`p-3 align-top ${r.differs ? "font-semibold" : ""}`}>
                     {v === null ? (
                       <span className="text-muted">—</span>
-                    ) : r.label === "Date" ? (
-                      <LocalTime iso={v} format="datetime" />
                     ) : r.kind === "link" ? (
                       // 44 px to tap, pulled into the cell's padding so the row keeps its height (as History's chart).
                       <a href={v} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center font-normal text-link underline">
