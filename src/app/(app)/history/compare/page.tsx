@@ -9,12 +9,19 @@ import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { LocalTime } from "@/components/local-time";
 import { BackLink } from "@/components/nav-trail";
 import { CompareTable } from "@/components/history/compare-table";
-import { SkierBanner } from "@/components/skier-banner";
+import { HistoryFilters } from "@/components/history/history-filters";
+import { parseFilters, toQuery, type Filters } from "@/lib/history/filters";
+import { historyQuery } from "@/lib/history/query";
+import { skiersInOrganizations } from "@/lib/organizations/load";
+import { sessionsWaxedBy } from "@/lib/history/waxed-by";
+import type { SkierContext } from "@/lib/skiers/current";
 
 export const metadata: Metadata = { title: "Compare · My Wax Planner" };
 
 // Two to four sessions side by side. With fewer than two chosen, the page is
 // the picker: a plain form whose ticks become ?ids=…, so it needs no script.
+// The picker narrows sessions with History's own filters (the owner's
+// request, 12 December 2026), carried in the same address beside the ids.
 export default function ComparePage({ searchParams }: PageProps<"/history/compare">) {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-6">
@@ -30,17 +37,21 @@ export default function ComparePage({ searchParams }: PageProps<"/history/compar
 async function Compare({ searchParams }: { searchParams: PageProps<"/history/compare">["searchParams"] }) {
   const p = await searchParams;
   const { ids, tooMany } = parseCompareIds(p.ids);
+  const f = parseFilters(p);
   const supabase = await createClient();
+  const who = await loadSkierContext();
 
-  if (ids.length < 2 || p.pick === "1") return <Picker chosen={ids} />;
+  if (ids.length < 2 || p.pick === "1") return <Picker chosen={ids} f={f} who={who} />;
 
   const loaded = await Promise.all(ids.map((id) => loadSession(supabase, id)));
   const sessions = loaded.filter((s): s is Session => s !== null);
-  if (sessions.length < 2) return <Picker chosen={sessions.map((s) => s.id)} note="Some of those sessions are no longer in your history." />;
+  if (sessions.length < 2) return <Picker chosen={sessions.map((s) => s.id)} f={f} who={who} note="Some of those sessions are no longer in your history." />;
 
   // Dates are drawn by LocalTime in the reader's zone, so the table carries the raw moment.
-  const sections = compareSections(sessions, (iso) => iso, (await loadSkierContext()).me);
-  const pickAgain = `/history/compare?${sessions.map((s) => `ids=${s.id}`).join("&")}&pick=1`;
+  const sections = compareSections(sessions, (iso) => iso, who.me);
+  // Back to the picker with the same ticks and the same filters.
+  const filters = toQuery(f);
+  const pickAgain = `/history/compare${filters}${filters ? "&" : "?"}${sessions.map((s) => `ids=${s.id}`).join("&")}&pick=1`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,57 +70,70 @@ async function Compare({ searchParams }: { searchParams: PageProps<"/history/com
   );
 }
 
-/** Tick two to four sessions. Sessions for the skier picked on Today, newest first. */
-async function Picker({ chosen, note }: { chosen: string[]; note?: string }) {
+const PICKER_COLUMNS = "id, occurred_at, status, technique, venue_name, event_name, snow_temp_c, glide_rating, grip_rating";
+type PickRow = {
+  id: string;
+  occurred_at: string;
+  status: string;
+  technique: string;
+  venue_name: string | null;
+  event_name: string | null;
+  snow_temp_c: number | null;
+  glide_rating: number | null;
+  grip_rating: number | null;
+};
+
+/**
+ * Tick two to four sessions, from the sessions History's filters leave: the
+ * same question as History's chart (`historyQuery`), so rated sessions only,
+ * Everyone unless a skier is picked, newest first or the filter's sort.
+ * Sessions ticked earlier that the filters now hide are listed first, so a
+ * tick is never lost to a filter.
+ */
+async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; who: SkierContext; note?: string }) {
   const supabase = await createClient();
-  const who = await loadSkierContext();
-  let q = supabase
-    .from("wax_session_list")
-    .select("id, occurred_at, status, technique, venue_name, event_name, snow_temp_c, glide_rating, grip_rating")
-    .order("occurred_at", { ascending: false })
-    .limit(60);
-  if (who.skiers.length > 0) q = who.current ? q.eq("skier_id", who.current.id) : q.is("skier_id", null);
-  const { data, error } = await q;
+  const now = new Date();
+  const skier = f.skier ?? (who.skiers.length > 0 ? "all" : undefined);
+  const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
+  const { data, error } = await historyQuery(supabase, PICKER_COLUMNS, f, skier, now, who.seasonStart, orgSkiers, waxedSessions).limit(300);
   if (error) return <p role="alert" className="text-sm text-danger">Could not read your history: {error.message}</p>;
-  const rows = data ?? [];
+  const rows = (data ?? []) as unknown as PickRow[];
+  const shown = new Set(rows.map((r) => r.id));
+  const hiddenIds = chosen.filter((id) => !shown.has(id));
+  const { data: hiddenData } = hiddenIds.length
+    ? await supabase.from("wax_session_list").select(PICKER_COLUMNS).in("id", hiddenIds)
+    : { data: [] };
+  const hidden = (hiddenData ?? []) as unknown as PickRow[];
+  // The filters ride along with the ticks, so Change sessions comes back to the same list.
+  const filterFields = [...new URLSearchParams(toQuery(f).slice(1))];
+  const keep: [string, string][] = [["pick", "1"], ...chosen.map((id): [string, string] => ["ids", id])];
 
   return (
     <div className="flex flex-col gap-4">
-      <SkierBanner />
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history/compare" keep={keep} />
       {note && <p className="text-sm text-muted">{note}</p>}
-      {rows.length < 2 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-muted">Compare needs at least two sessions. Log a few more and come back.</p>
+      {rows.length + hidden.length < 2 ? (
+        <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+          {rows.length === 0 && hidden.length === 0 && chosen.length === 0
+            ? "No sessions match. Try fewer filters or a longer period."
+            : "Compare needs at least two sessions. Try fewer filters or a longer period."}
+        </p>
       ) : (
         <form action="/history/compare" className="flex flex-col gap-3">
-          <p className="text-sm text-muted">Tick 2 to {MAX_COMPARE} sessions.</p>
-          <ul className="flex flex-col gap-2">
-            {rows.map((r) => (
-              <li key={r.id as string}>
-                <label className="flex min-h-11 items-start gap-3 rounded-xl border border-line bg-surface p-3 active:bg-tile">
-                  <input type="checkbox" name="ids" value={r.id as string} defaultChecked={chosen.includes(r.id as string)} className="mt-1 size-5 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block text-sm text-muted">
-                      <LocalTime iso={r.occurred_at as string} format="date" />
-                      {r.status === "planned" ? " · Planned" : ""}
-                    </span>
-                    <span className="block truncate font-medium">
-                      {(r.event_name as string | null) ?? (r.venue_name as string | null) ?? `${TECHNIQUE_LABELS[r.technique as "classic"]} session`}
-                    </span>
-                    <span className="block text-sm text-muted">
-                      {[
-                        TECHNIQUE_LABELS[r.technique as "classic"],
-                        r.snow_temp_c !== null ? `Snow ${String(r.snow_temp_c).replace("-", "−")} °C` : null,
-                        r.glide_rating ? `Glide ${r.glide_rating}` : null,
-                        r.grip_rating ? `Grip ${r.grip_rating}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          {filterFields.map(([k, v], i) => (
+            <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
+          ))}
+          <p className="text-sm text-muted">
+            Tick 2 to {MAX_COMPARE} sessions. {rows.length === 300 ? "The newest 300 that match are listed; filter to find older ones." : `${rows.length} ${rows.length === 1 ? "session matches" : "sessions match"}.`}
+          </p>
+          {hidden.length > 0 && (
+            <>
+              <h2 className="text-sm font-semibold">Ticked already, not in this list</h2>
+              <PickList rows={hidden} chosen={chosen} />
+              {rows.length > 0 && <h2 className="text-sm font-semibold">Matching the filters</h2>}
+            </>
+          )}
+          <PickList rows={rows} chosen={chosen} />
           <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] bg-page/90 py-2">
             <button type="submit" className="min-h-11 w-full rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
               Compare
@@ -118,5 +142,36 @@ async function Picker({ chosen, note }: { chosen: string[]; note?: string }) {
         </form>
       )}
     </div>
+  );
+}
+
+function PickList({ rows, chosen }: { rows: PickRow[]; chosen: string[] }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {rows.map((r) => (
+        <li key={r.id}>
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-line bg-surface p-3 active:bg-tile">
+            <input type="checkbox" name="ids" value={r.id} defaultChecked={chosen.includes(r.id)} className="mt-1 size-5 shrink-0" />
+            <span className="min-w-0">
+              <span className="block text-sm text-muted">
+                <LocalTime iso={r.occurred_at} format="date" />
+                {r.status === "planned" ? " · Planned" : ""}
+              </span>
+              <span className="block truncate font-medium">{r.event_name ?? r.venue_name ?? `${TECHNIQUE_LABELS[r.technique as "classic"]} session`}</span>
+              <span className="block text-sm text-muted">
+                {[
+                  TECHNIQUE_LABELS[r.technique as "classic"],
+                  r.snow_temp_c !== null ? `Snow ${String(r.snow_temp_c).replace("-", "−")} °C` : null,
+                  r.glide_rating ? `Glide ${r.glide_rating}` : null,
+                  r.grip_rating ? `Grip ${r.grip_rating}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </span>
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }

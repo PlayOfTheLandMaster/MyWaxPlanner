@@ -100,3 +100,16 @@ test("How it went is the first section (the owner's call)", () => {
   const b = session({ id: id(2), glide_rating: 2 });
   assert.equal(sections([a, b])[0]?.title, "How it went");
 });
+
+test("When and where has a Strava row of links, never shaded, and only Strava's", () => {
+  const a = session({ strava_url: "https://strava.app.link/SodtYdUON8b" });
+  const b = session({ id: id(2), strava_url: null });
+  const c = session({ id: id(3), strava_url: "https://evil.example/x" });
+  const where = sections([a, b, c]).find((s) => s.title === "When and where")!;
+  const strava = where.rows.find((r) => r.label === "Strava")!;
+  assert.deepEqual(strava.values, ["https://strava.app.link/SodtYdUON8b", null, null]);
+  assert.equal(strava.kind, "link");
+  assert.equal(strava.differs, false);
+  // No links at all: no row.
+  assert.equal(find([b], "Strava"), undefined);
+});

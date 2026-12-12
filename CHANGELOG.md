@@ -10,6 +10,16 @@ in the pull requests on GitHub.
 - **History's dates stay on one line.** The Date column had a fixed width,
   so a longer date such as "Sun, Nov 29, 2026" broke onto two lines; the
   column now widens to fit the longest date shown.
+- **Compare sessions has History's filters.** Picking sessions to compare
+  now starts with the same skier photos, Filter fold and "Filtered by"
+  summary as History, so a long history no longer means a long list to
+  scroll. Compare sessions on History brings History's filters along. The
+  list shows rated sessions, Everyone unless a skier is picked, as History
+  does (it used to show the last 60 of Today's skier, planned ones
+  included). A session ticked earlier stays ticked when a filter hides it.
+- **Compare sessions links to Strava.** When and where has a Strava row:
+  **View on Strava ↗** under each session that has a link opens its
+  activity in a new tab.
 - **Compare sessions leads with How it went.** The ratings (glide, grip,
   kick, lasted) are now the first section, above when and where, the
   conditions and the waxes; each column's heading still names the place and
