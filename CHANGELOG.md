@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **History shows Pace from the start**, after Strava, instead of waiting
+  to be ticked under Columns. A device that saved its own columns keeps
+  them until Reset.
 - **Strava activity link.** How did it go? names the box for the Strava
   link "Strava activity link", so it is clear a link goes in it; the Strava
   card on a finished session and Edit this record have the same heading.

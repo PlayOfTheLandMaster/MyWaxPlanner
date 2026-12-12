@@ -1,6 +1,6 @@
 // History as a chart, the Skis chart's way (the owner's request): a row per
-// rated session, seven columns to start (Date, Venue, Skis, Snow °C, Glide,
-// Grip, and Strava since 12 December 2026), the rest offered under Columns. Pure, so the columns and the cells
+// rated session, eight columns to start (Date, Venue, Skis, Snow °C, Glide,
+// Grip, and Strava and Pace since 12 December 2026), the rest offered under Columns. Pure, so the columns and the cells
 // are tested; components/history/history-chart.tsx draws them.
 
 import { columnSet, numCell, signed, textCell, type Cell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
@@ -21,6 +21,8 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "grip", label: "Grip", first: true, kind: "number" },
   // The owner's request: a tap opens the day's activity in Strava.
   { key: "strava", label: "Strava", first: true, kind: "text" },
+  // A starting column since 12 December 2026 (the owner's call); it was under Columns.
+  { key: "pace", label: "Pace", first: true, kind: "number" },
   { key: "skier", label: "Skier", first: false, kind: "text" },
   { key: "technique", label: "Technique", first: false, kind: "text" },
   { key: "mode", label: "Race or recreational", first: false, kind: "text" },
@@ -30,8 +32,6 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "waxes", label: "Waxes used", first: false, kind: "text" },
   { key: "kick", label: "Kick", first: false, kind: "text" },
   { key: "lasted", label: "Lasted", first: false, kind: "number" },
-  // The skier's own moving pace from Strava, never worked out from km and hours (12 December 2026).
-  { key: "pace", label: "Pace", first: false, kind: "number" },
   { key: "glideTrack", label: "Glide in or out of track", first: false, kind: "text" },
   { key: "gripTrack", label: "Grip in or out of track", first: false, kind: "text" },
   { key: "day", label: "Later day", first: false, kind: "number" },
