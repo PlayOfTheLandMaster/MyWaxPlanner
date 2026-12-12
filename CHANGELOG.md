@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **History shows Pace from the start**, after Strava, instead of waiting
+  to be ticked under Columns. A device that saved its own columns keeps
+  them until Reset.
 - **The Skis chart has a Last pace column** under Columns: the latest
   pace entered on the pair's last wax job.
 - **Insights shows pace on each wax**: the average and fastest pace
