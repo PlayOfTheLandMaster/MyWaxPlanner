@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh, revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { readStravaLink } from "@/lib/history/strava";
 
 // The session page's own changes while a session is under way: ticking the
 // plan's steps, finishing the wax, and swapping or skipping a layer. Row
@@ -88,4 +89,25 @@ export async function changeLayer(sessionId: string, layerId: string, formData: 
     }
   }
   refresh();
+}
+
+export type StravaState = { error?: string };
+
+/**
+ * Adds, changes or removes a finished session's Strava link (an empty box
+ * removes it). The rating card asks for it too; this is for the link that
+ * only exists once the activity has been uploaded, after rating.
+ */
+export async function setStravaLink(sessionId: string, _prev: StravaState, formData: FormData): Promise<StravaState> {
+  const supabase = await signedIn();
+  const read = readStravaLink(formData.get("strava_url"));
+  if (read.error !== undefined) return { error: read.error };
+  // Row Level Security refuses another account's session without an error, so count the row.
+  const { data, error } = await supabase.from("wax_sessions").update({ strava_url: read.link }).eq("id", sessionId).select("id");
+  if (error) return { error: `Could not save the Strava link: ${error.message}` };
+  if (!data?.length) return { error: "That session is no longer in your history." };
+  revalidatePath(`/history/${sessionId}`);
+  revalidatePath(`/session/${sessionId}`);
+  refresh();
+  return {};
 }

@@ -21,6 +21,7 @@ import { dayIn } from "@/lib/venues/today";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { recordBlocker } from "@/lib/snow/check";
 import { afterRating, readRating } from "@/lib/history/rate";
+import { readStravaLink } from "@/lib/history/strava";
 import { PARTS, PAST_DAYS, dayNumberOn, localToIso, readPart, readPastDay } from "@/lib/history/past-day";
 
 export type SessionFormState = { error?: string };
@@ -155,6 +156,8 @@ export async function rateSession(
 
   const { rating, error } = readRating(formData, s.technique === "classic");
   if (error !== undefined) return { error };
+  const strava = readStravaLink(formData.get("strava_url"));
+  if (strava.error !== undefined) return { error: strava.error };
 
   let actualId = s.actual_conditions_id as string | null;
   // Different: the snow as the skier found it, from the card's own questions,
@@ -244,6 +247,7 @@ export async function rateSession(
       glide_track: rating.glide_track,
       grip_track: rating.grip_track,
       notes: rating.notes,
+      strava_url: strava.link,
       actual_conditions_id: actualId,
       status: "completed",
     })
