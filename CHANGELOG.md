@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **History's dates stay on one line.** The Date column had a fixed width,
+  so a longer date such as "Sun, Nov 29, 2026" broke onto two lines; the
+  column now widens to fit the longest date shown.
 - **Compare sessions leads with How it went.** The ratings (glide, grip,
   kick, lasted) are now the first section, above when and where, the
   conditions and the waxes; each column's heading still names the place and

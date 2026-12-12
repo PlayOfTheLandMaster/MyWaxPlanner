@@ -23,7 +23,7 @@ export function HistoryChart({ rows, initialSort }: { rows: ChartRow[]; initialS
         rows={rows}
         initialSort={initialSort}
         fixedNote="Date stays first."
-        widths={{ date: "w-36 min-w-36", glide: "min-w-20", grip: "min-w-20", strava: "min-w-24", snow: "min-w-24", waxes: "min-w-64" }}
+        widths={{ date: "min-w-36 whitespace-nowrap", glide: "min-w-20", grip: "min-w-20", strava: "min-w-24", snow: "min-w-24", waxes: "min-w-64" }}
         stickyClass={(key) => (key === "date" ? "sticky left-0 z-10" : "")}
         renderCell={(key, cell, r) =>
           key === "date" ? (
