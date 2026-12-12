@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare ends with Ski info**, which was When and where: moved to the
+  bottom, without the Date and Venue rows the column headings already give.
 - **Compare always shows Pace** under How it went, with a dash for a
   session that has none, so it is clear the figure can be entered.
 - **Edit this record shows the Strava link and pace.** Under Notes, the

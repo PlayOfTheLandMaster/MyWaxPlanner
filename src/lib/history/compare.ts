@@ -79,7 +79,7 @@ function gripWaxes(s: Session): string | null {
 
 const rating = (n: number | null) => (n ? `${n}/5` : null);
 
-export function compareSections(sessions: Session[], dateOf: (iso: string) => string, me = "Me"): CompareSection[] {
+export function compareSections(sessions: Session[], me = "Me"): CompareSection[] {
   const cond = (s: Session) => s.actual ?? s.forecast;
   const forecastOnly = (s: Session) => !s.actual && Boolean(s.forecast);
   const anyClassic = sessions.some((s) => s.technique === "classic");
@@ -111,24 +111,6 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
       rows: [
         ...layerRows(sessions, "glide"),
         ...(anyClassic ? [row("Grip wax", sessions.map((s) => gripWaxes(s)))] : []),
-      ],
-    },
-    {
-      title: "When and where",
-      rows: [
-        { ...row("Date", sessions.map((s) => dateOf(s.occurred_at))), differs: false },
-        row("Venue", sessions.map((s) => s.venue?.name ?? null)),
-        row("Skier", sessions.map((s) => s.skier?.name ?? me)),
-        row("Skis", sessions.map((s) => s.ski?.name ?? null)),
-        row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
-        row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),
-        row("Event", sessions.map((s) => [s.event_name, s.event_result].filter(Boolean).join(" · ") || null)),
-        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never marked as differing.
-        {
-          ...row("Strava", sessions.map((s) => readStravaLink(s.strava_url ?? "").link ?? null)),
-          differs: false,
-          kind: "link",
-        },
       ],
     },
     {
@@ -168,6 +150,24 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
           const t = cond(s)?.track;
           return t ? (TRACK_LABELS[t as Track] ?? t) : null;
         })),
+      ],
+    },
+    {
+      // Last, and renamed (the owner's call, 12 December 2026). No Date or Venue rows:
+      // each column's heading names the session's place and date.
+      title: "Ski info",
+      rows: [
+        row("Skier", sessions.map((s) => s.skier?.name ?? me)),
+        row("Skis", sessions.map((s) => s.ski?.name ?? null)),
+        row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
+        row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),
+        row("Event", sessions.map((s) => [s.event_name, s.event_result].filter(Boolean).join(" · ") || null)),
+        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never marked as differing.
+        {
+          ...row("Strava", sessions.map((s) => readStravaLink(s.strava_url ?? "").link ?? null)),
+          differs: false,
+          kind: "link",
+        },
       ],
     },
   ];

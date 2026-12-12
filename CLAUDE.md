@@ -1548,7 +1548,11 @@ chose the box's own marks only. Ask before adding either.
   Grip wax row listing every grip wax a classic session used, in prep
   order; there is no separate Grip wax section. Rows empty for every
   session are dropped, except Pace (`always`, the owner's call), which
-  shows dashes until paces are entered. When and where ends with a
+  shows dashes until paces are entered. Conditions follow, and **Ski info**
+  is last (once "When and where", renamed and moved by the owner, same
+  day): skier, skis, technique, kind, event and Strava, with no Date or
+  Venue rows because each column's heading names them (a race heading names
+  its event, so the venue is a line under it). Ski info ends with a
   Strava row (`kind: "link"`, the owner's request): each value is checked
   by `readStravaLink` and drawn as View on Strava ↗; the row is never
   marked as differing, since two links always differ. Only the section
