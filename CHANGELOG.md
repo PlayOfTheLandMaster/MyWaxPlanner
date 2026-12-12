@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **A shared summary shows pace** after the ratings, when one was
+  entered; the Strava link itself is still never shared.
 - **Compare ends with Ski info**, which was When and where: moved to the
   bottom, without the Date and Venue rows the column headings already give.
 - **Compare always shows Pace** under How it went, with a dash for a
