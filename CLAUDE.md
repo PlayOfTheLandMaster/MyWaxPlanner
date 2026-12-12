@@ -407,7 +407,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Wax box → Skis has a List | Chart switch** (the owner's request; List
   the default). "Last waxed" in the chart is the last root wax job with
   `waxed_at` or rated (`chart-load.ts`), never a later day (`carried_from`),
-  which only adds to Days skied and the last ratings: a later day is skiing
+  which only adds to Days skied, the last ratings and Last pace (the
+  latest pace entered on the job's days, the owner's request, 12 December
+  2026): a later day is skiing
   on old wax, not waxing. The chart breaks out of the page's `max-w-xl`
   column to the screen's width and scrolls sideways, Skier and Ski sticky.
   A skin ski's Grip layer 1 always reads **Skin** (the owner's call),
