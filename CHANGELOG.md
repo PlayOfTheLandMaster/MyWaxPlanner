@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare always shows Pace** under How it went, with a dash for a
+  session that has none, so it is clear the figure can be entered.
 - **Edit this record shows the Strava link and pace.** Under Notes, the
   same Strava activity box as the rating card, with Open in Strava, and
   the Pace box; before, a past session's link could only be changed on its

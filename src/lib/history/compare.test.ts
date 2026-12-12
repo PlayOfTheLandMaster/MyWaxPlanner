@@ -128,3 +128,13 @@ test("Wax follows How it went: glide layers, then one Grip wax row (classic)", (
   assert.deepEqual(wax.rows[1].values, ["Swix KB20 + Swix VR45", null]);
   assert.ok(!all.some((s) => s.title === "Grip wax" || s.title === "Glide wax"));
 });
+
+test("Pace always shows in How it went, dashes when no session has one", () => {
+  const a = session({});
+  const b = session({ id: id(2) });
+  const pace = find([a, b], "Pace");
+  assert.deepEqual(pace?.values, [null, null]);
+  assert.equal(pace?.differs, false);
+  assert.ok(sections([a, b])[0].rows.some((r) => r.label === "Pace"));
+  assert.deepEqual(find([a, session({ id: id(3), pace_s_per_km: 275 })], "Pace")?.values, [null, "4:35 /km · 13.1 km/h"]);
+});

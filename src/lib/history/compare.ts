@@ -18,6 +18,8 @@ export type CompareRow = {
   differs: boolean;
   /** "link": each value is a checked Strava address, drawn as a link rather than as text. */
   kind?: "link";
+  /** Shown even when every value is empty (Pace, the owner's call), so the skier sees it is asked. */
+  always?: boolean;
 };
 
 export type CompareSection = { title: string; rows: CompareRow[] };
@@ -97,7 +99,8 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
           : []),
         row("Lasted", sessions.map((s) => rating(s.durability_rating))),
         // Strava's own moving pace, typed in while rating; never worked out from km and hours.
-        row("Pace", sessions.map((s) => formatPace(s.pace_s_per_km))),
+        // Always shown, dashes until paces are entered (the owner's call, 12 December 2026).
+        { ...row("Pace", sessions.map((s) => formatPace(s.pace_s_per_km))), always: true },
         // No Notes row: free text side by side did not compare (the owner's call); each session's page has them.
       ],
     },
@@ -169,8 +172,8 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
     },
   ];
 
-  // A row empty in every column says nothing; a section with no rows goes too.
+  // A row empty in every column says nothing (Pace aside); a section with no rows goes too.
   return sections
-    .map((sec) => ({ ...sec, rows: sec.rows.filter((r) => r.values.some((v) => v !== null)) }))
+    .map((sec) => ({ ...sec, rows: sec.rows.filter((r) => r.always || r.values.some((v) => v !== null)) }))
     .filter((sec) => sec.rows.length > 0);
 }

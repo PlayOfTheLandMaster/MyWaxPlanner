@@ -1546,7 +1546,9 @@ chose the box's own marks only. Ask before adding either.
   date, so the sections below can follow. **Wax** comes second (the
   owner's call, same day): the glide layers lined up by role, then a single
   Grip wax row listing every grip wax a classic session used, in prep
-  order; there is no separate Grip wax section. When and where ends with a
+  order; there is no separate Grip wax section. Rows empty for every
+  session are dropped, except Pace (`always`, the owner's call), which
+  shows dashes until paces are entered. When and where ends with a
   Strava row (`kind: "link"`, the owner's request): each value is checked
   by `readStravaLink` and drawn as View on Strava ↗; the row is never
   marked as differing, since two links always differ. Only the section
