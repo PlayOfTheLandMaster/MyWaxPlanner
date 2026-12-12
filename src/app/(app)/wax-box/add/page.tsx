@@ -11,6 +11,7 @@ import { WaxForm } from "../wax-form";
 import { addWax } from "../actions";
 import { WaxPicker } from "./wax-picker";
 import { currentUser } from "@/lib/auth/current-user";
+import { scanAvailable } from "@/lib/wax-scan/available";
 
 export const metadata: Metadata = { title: "Add a wax · My Wax Planner" };
 
@@ -44,6 +45,10 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
         </p>
       </div>
 
+      <Suspense fallback={null}>
+        <ScanLink />
+      </Suspense>
+
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Find searchParams={searchParams} />
       </Suspense>
@@ -61,6 +66,23 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
         </Suspense>
       </section>
     </main>
+  );
+}
+
+/**
+ * Scan a group of waxes, offered only while it is switched on (lib/wax-scan/available.ts).
+ * Everything else on this page works the same with it off.
+ */
+async function ScanLink() {
+  if (!(await scanAvailable(await createClient()))) return null;
+  return (
+    <Link
+      href="/wax-box/scan"
+      className="flex min-h-11 flex-col rounded-xl border border-accent bg-surface p-3 active:bg-tile"
+    >
+      <span className="font-semibold">Scan a group of waxes</span>
+      <span className="text-sm text-muted">Photograph several at once; the app reads the labels and you check each one.</span>
+    </Link>
   );
 }
 
