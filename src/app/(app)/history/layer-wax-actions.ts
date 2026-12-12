@@ -49,12 +49,15 @@ async function asOption(boxId: string): Promise<AddedWax> {
   const { supabase } = await signedIn();
   const { data, error } = await supabase
     .from("user_products")
-    .select("id, product_id, product:products!inner (name, category_group, layer_roles, iron_temp_c, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands!inner (name))")
+    .select("id, product_id, product:products!inner (name, category, form, roto_wool, category_group, layer_roles, iron_temp_c, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands!inner (name))")
     .eq("id", boxId)
     .maybeSingle();
   if (error || !data) return { error: "It was added, but could not be read back. Reload the page to pick it." };
   const p = data.product as unknown as {
     name: string;
+    category: string;
+    form: string | null;
+    roto_wool: boolean | null;
     category_group: string;
     layer_roles: string[];
     iron_temp_c: number | null;
@@ -71,7 +74,7 @@ async function asOption(boxId: string): Promise<AddedWax> {
     iron = own?.iron_temp_c != null ? Number(own.iron_temp_c) : null;
   }
   revalidatePath("/wax-box");
-  return { wax: { id: data.id as string, label: `${p.brand.name} ${p.name}`, group: p.category_group, layer_roles: p.layer_roles, iron_temp_c: iron, tin: tinForRange(p) } };
+  return { wax: { id: data.id as string, label: `${p.brand.name} ${p.name}`, group: p.category_group, layer_roles: p.layer_roles, iron_temp_c: iron, category: p.category, form: p.form, roto_wool: p.roto_wool === true, tin: tinForRange(p) } };
 }
 
 /** A wax found by the search into the box (or the row it already has there). */

@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **A liquid wax is no longer recorded as ironed.** On Record a wax job and
+  Edit this record, choosing a wax now sets its Method too: Liquid for a
+  liquid, Spray for a spray, Brushed in for a roto-wool wax, Ironed for an
+  ironing wax. Every glide layer used to start on Ironed, so a liquid glide
+  was saved as ironed unless the pull-down was changed by hand.
 - **Strava activity link.** How did it go? names the box for the Strava
   link "Strava activity link", so it is clear a link goes in it; the Strava
   card on a finished session and Edit this record have the same heading.

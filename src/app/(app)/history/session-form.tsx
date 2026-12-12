@@ -4,7 +4,7 @@ import { AddLayerWax } from "./add-layer-wax";
 import { SnowTypeField } from "@/components/snow-type-field";
 import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
-import { ironForWax } from "@/lib/history/iron";
+import { ironForWax, methodForWax } from "@/lib/history/iron";
 import { PaceField, StravaLinkField } from "@/components/session/strava-fields";
 import { draftFields, draftKey, readDraft, worthRestoring, type Draft } from "@/lib/history/draft";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -914,7 +914,12 @@ function LayerRow({
             setAdding(false);
             setTyping(false);
             const before = options.waxes.find((x) => x.id === layer.user_product_id);
-            onChange({ user_product_id: w.id, custom_product: "", iron_temp_c: ironForWax(layer.iron_temp_c, before, w) });
+            onChange({
+              user_product_id: w.id,
+              custom_product: "",
+              method: methodForWax(w) ?? layer.method,
+              iron_temp_c: ironForWax(layer.iron_temp_c, before, w),
+            });
           }}
           onType={() => {
             setAdding(false);
@@ -947,6 +952,8 @@ function LayerRow({
             onChange({
               user_product_id: e.target.value,
               custom_product: "",
+              // The wax says how it goes on (a liquid is never ironed); the pull-down can still be changed after.
+              method: methodForWax(wax) ?? layer.method,
               iron_temp_c: ironForWax(layer.iron_temp_c, options.waxes.find((x) => x.id === layer.user_product_id), wax),
             });
           }}
