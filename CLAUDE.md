@@ -682,8 +682,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   only https on Strava's hosts, so the button cannot open another site; add a
   host to both together. Asked on the rating card and on a finished session
   (`StravaCard`), as the activity is often uploaded after rating.
-  `save_wax_session()` does not know the column, so Edit this record neither
-  shows nor clears it. Kept out of the shared summary. History's chart has a
+  `save_wax_session()` does not know the column, so `saveSession` writes it
+  (and pace) in its own update after the save, and only when the form had
+  the box: Edit this record shows the Strava box and Pace under Notes (the
+  owner's request), Record a wax job does not ask them. Both boxes are one
+  shared component, `components/session/strava-fields.tsx`, so the rating
+  card and Edit this record ask the same way; they are uncontrolled so the
+  record form's draft can restore them. Kept out of the shared summary. History's chart has a
   Strava column (`wax_session_list` gained `strava_url` at its end,
   `20261281000000`); its **View ↗** is a link inside a row that opens the
   session on a tap, which DataChart already allows (a tap on an `<a>` is not
@@ -702,8 +707,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   re-rating would blank values set in Edit this record. Pace is entered in
   min/km or km/h at the skier's choice and stored once, as seconds per km
   (60–3600, the table checks too); switching unit converts what is typed.
-  `save_wax_session()` does not know pace either, so Edit this record leaves
-  it alone. History's chart offers Pace under Columns, never among the first
+  Edit this record asks pace too (written beside `save_wax_session()`, as
+  the link is). History's chart offers Pace under Columns, never among the first
   columns (`wax_session_list` gained `pace_s_per_km` at its end,
   `20261283000000`), shown as min/km and sorted on the seconds. The
   spreadsheet ends with Pace min/km and Pace km/h, after the Strava link,
