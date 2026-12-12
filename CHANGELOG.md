@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **The Strava column no longer makes its row taller.** The View link keeps
+  a full-size tap area, but the row stays the height of the others and the
+  link sits level with the date.
 - **History's chart has a Strava column.** A day with a Strava link shows
   **View ↗**, which opens that activity in Strava in a new tab; a tap
   anywhere else on the row still opens the session. It is one of the
