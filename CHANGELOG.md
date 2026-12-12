@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **No extra headings for in or out of the track.** On How did it go?, the
+  two choices sit right under the Glide and Grip ratings, which already say
+  what they are about, so their own headings were removed.
 - **History's dates stay on one line.** The Date column had a fixed width,
   so a longer date such as "Sun, Nov 29, 2026" broke onto two lines; the
   column now widens to fit the longest date shown.
