@@ -688,7 +688,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261281000000`); its **View ↗** is a link inside a row that opens the
   session on a tap, which DataChart already allows (a tap on an `<a>` is not
   the row's). A device that saved its own column choice before this keeps
-  that choice, so Strava shows there only once ticked under Columns.
+  that choice, so Strava shows there only once ticked under Columns. The
+  spreadsheet download has it as its last column, "Strava link", after the
+  skier's answers, so a sheet read by position still lines up.
 - **Waxes are matched on AIR temperature unless both snow sides are real**
   (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
   app began by matching snow temperature only, but most skiers cannot measure

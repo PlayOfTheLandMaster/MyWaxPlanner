@@ -5,6 +5,7 @@ import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/cata
 import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { SkierAnswer } from "@/lib/feedback/answers";
+import { readStravaLink } from "./strava";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, STATUS_LABELS, type KickFeel, type Mode, type Status, type TrackFeel } from "./vocab";
 
 export type ExportSession = {
@@ -28,6 +29,8 @@ export type ExportSession = {
   snow_type: SnowType | null;
   snow_humidity_band: HumidityBand | null;
   air_humidity_band: HumidityBand | null;
+  /** The session's Strava activity, when one is linked. */
+  strava_url?: string | null;
 };
 
 export type ExportDetails = {
@@ -75,6 +78,8 @@ export const CSV_HEADERS = [
   "Skier's glide",
   "Skier's grip",
   "Skier's comment",
+  // After the skier's answers, for the same reason (12 December 2026).
+  "Strava link",
 ] as const;
 
 type Cell = string | number | null;
@@ -168,6 +173,8 @@ export function sessionRow(s: ExportSession, d: ExportDetails | undefined, timeZ
     d?.answer?.glide ?? null,
     d?.answer?.grip ?? null,
     d?.answer?.comment ?? null,
+    // Checked again, so the file only ever carries a Strava address.
+    readStravaLink(s.strava_url ?? "").link ?? null,
   ];
 }
 

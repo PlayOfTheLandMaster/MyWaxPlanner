@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **The spreadsheet download has a Strava link column**, the last one, so
+  a sheet that already reads the columns by position still lines up.
 - **History's dates stay on one line.** The Date column had a fixed width,
   so a longer date such as "Sun, Nov 29, 2026" broke onto two lines; the
   column now widens to fit the longest date shown.
