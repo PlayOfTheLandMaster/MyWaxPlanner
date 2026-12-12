@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare's rows are white.** Only the section headings are tinted now;
+  a row that differs is still bold, with an orange bar by its label.
 - **Pace in History and the spreadsheet.** History's chart has a Pace
   column to tick under Columns, and the download ends with pace in both
   min/km and km/h.

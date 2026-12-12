@@ -1541,7 +1541,9 @@ chose the box's own marks only. Ask before adding either.
   date, so the sections below can follow. When and where ends with a
   Strava row (`kind: "link"`, the owner's request): each value is checked
   by `readStravaLink` and drawn as View on Strava ↗; the row is never
-  shaded as differing, since two links always differ.
+  marked as differing, since two links always differ. Only the section
+  headings are tinted; every row is white (the owner's call, 12 December
+  2026), and a row that differs is bold with an accent bar on its label.
 
 ## Tailwind
 

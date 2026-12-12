@@ -4,7 +4,10 @@ import type { Session } from "@/lib/history/load";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { LocalTime } from "@/components/local-time";
 
-/** The sessions as columns, the rows grouped by section; rows that differ are shaded and bold. */
+/**
+ * The sessions as columns, the rows grouped by section. Only the section headings are tinted (the owner's
+ * call, 12 December 2026); every row is white, and one that differs is bold with an accent bar on its label.
+ */
 export function CompareTable({
   sessions,
   sections,
@@ -42,8 +45,8 @@ export function CompareTable({
               </th>
             </tr>
             {sec.rows.map((r) => (
-              <tr key={r.label} className={`border-t border-line ${r.differs ? "bg-tile/60" : ""}`}>
-                <th scope="row" className={`sticky left-0 p-3 text-left align-top font-medium ${r.differs ? "bg-tile shadow-[inset_4px_0_0_var(--accent)]" : "bg-surface"}`}>
+              <tr key={r.label} className="border-t border-line bg-surface">
+                <th scope="row" className={`sticky left-0 p-3 text-left align-top font-medium bg-surface ${r.differs ? "shadow-[inset_4px_0_0_var(--accent)]" : ""}`}>
                   {r.differs && <span className="sr-only">Differs: </span>}
                   {r.label}
                 </th>

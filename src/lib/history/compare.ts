@@ -96,7 +96,7 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
         row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
         row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),
         row("Event", sessions.map((s) => [s.event_name, s.event_result].filter(Boolean).join(" · ") || null)),
-        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never shaded.
+        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never marked as differing.
         {
           ...row("Strava", sessions.map((s) => readStravaLink(s.strava_url ?? "").link ?? null)),
           differs: false,
