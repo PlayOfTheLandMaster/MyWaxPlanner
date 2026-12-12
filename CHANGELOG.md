@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare sessions links to Strava.** When and where has a Strava row:
+  **View on Strava ↗** under each session that has a link opens its
+  activity in a new tab.
 - **Compare sessions leads with How it went.** The ratings (glide, grip,
   kick, lasted) are now the first section, above when and where, the
   conditions and the waxes; each column's heading still names the place and

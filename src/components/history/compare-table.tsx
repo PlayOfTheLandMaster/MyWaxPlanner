@@ -49,7 +49,18 @@ export function CompareTable({
                 </th>
                 {r.values.map((v, i) => (
                   <td key={i} className={`p-3 align-top ${r.differs ? "font-semibold" : ""}`}>
-                    {v === null ? <span className="text-muted">—</span> : r.label === "Date" ? <LocalTime iso={v} format="datetime" /> : v}
+                    {v === null ? (
+                      <span className="text-muted">—</span>
+                    ) : r.label === "Date" ? (
+                      <LocalTime iso={v} format="datetime" />
+                    ) : r.kind === "link" ? (
+                      // 44 px to tap, pulled into the cell's padding so the row keeps its height (as History's chart).
+                      <a href={v} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center font-normal text-link underline">
+                        View on Strava ↗
+                      </a>
+                    ) : (
+                      v
+                    )}
                   </td>
                 ))}
               </tr>

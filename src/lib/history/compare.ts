@@ -6,6 +6,7 @@ import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { Session } from "./load";
 import { temp } from "./share";
+import { readStravaLink } from "./strava";
 import { KICK_FEEL_LABELS, MODE_LABELS, SKY_LABELS, TRACK_LABELS, ZONE_ROLES, type Sky, type Track } from "./vocab";
 
 export type CompareRow = {
@@ -14,6 +15,8 @@ export type CompareRow = {
   values: (string | null)[];
   /** The sessions disagree here, so it is worth a look. */
   differs: boolean;
+  /** "link": each value is a checked Strava address, drawn as a link rather than as text. */
+  kind?: "link";
 };
 
 export type CompareSection = { title: string; rows: CompareRow[] };
@@ -90,6 +93,12 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
         row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
         row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),
         row("Event", sessions.map((s) => [s.event_name, s.event_result].filter(Boolean).join(" · ") || null)),
+        // The day's activity in Strava (the owner's request). Two links always differ, so the row is never shaded.
+        {
+          ...row("Strava", sessions.map((s) => readStravaLink(s.strava_url ?? "").link ?? null)),
+          differs: false,
+          kind: "link",
+        },
       ],
     },
     {

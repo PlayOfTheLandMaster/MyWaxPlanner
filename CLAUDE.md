@@ -1505,7 +1505,10 @@ chose the box's own marks only. Ask before adding either.
 - **Compare sessions leads with How it went** (the owner's call, 12
   December 2026; `compareSections`, tested): the ratings are what a
   comparison is for. The column headings name each session's place and
-  date, so the sections below can follow.
+  date, so the sections below can follow. When and where ends with a
+  Strava row (`kind: "link"`, the owner's request): each value is checked
+  by `readStravaLink` and drawn as View on Strava ↗; the row is never
+  shaded as differing, since two links always differ.
 
 ## Tailwind
 
