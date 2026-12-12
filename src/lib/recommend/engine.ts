@@ -179,14 +179,26 @@ export function ruleMatches(rule: Rule, req: Request): boolean {
   return true;
 }
 
+/** A rule's note belongs to its wax category: shown only when the layer's wax is of that kind. */
+type RuleNote = { category: string; text: string };
+
+/**
+ * The layer's note is the one written for the wax it names. It used to be the
+ * first note of any matching rule, so "Quick option without an iron" (a paste
+ * or liquid glide rule's) sat under a glide layer whose pick was an ironed wax.
+ */
+export function noteFor(notes: RuleNote[], category: string | undefined): string | null {
+  return notes.find((n) => n.category === category)?.text ?? null;
+}
+
 /** The plan's layers and, for each, its wax categories with their weights. */
-export function layersFor(rules: Rule[], req: Request): { role: string; weights: Map<string, number>; notes: string[] }[] {
-  const byRole = new Map<string, { weights: Map<string, number>; notes: string[] }>();
+export function layersFor(rules: Rule[], req: Request): { role: string; weights: Map<string, number>; notes: RuleNote[] }[] {
+  const byRole = new Map<string, { weights: Map<string, number>; notes: RuleNote[] }>();
   for (const r of rules) {
     if (!ruleMatches(r, req)) continue;
-    const entry = byRole.get(r.layer_role) ?? { weights: new Map<string, number>(), notes: [] as string[] };
+    const entry = byRole.get(r.layer_role) ?? { weights: new Map<string, number>(), notes: [] as RuleNote[] };
     entry.weights.set(r.product_category, Math.max(entry.weights.get(r.product_category) ?? 0, r.weight));
-    if (r.notes) entry.notes.push(r.notes);
+    if (r.notes) entry.notes.push({ category: r.product_category, text: r.notes });
     byRole.set(r.layer_role, entry);
   }
   // A cover only makes sense over klister.
@@ -539,7 +551,7 @@ export function recommend(
       .map(([k]) => k)
       .filter((k) => !(req.fluoroFreeOnly && k === "fluorocarbon"));
     if (!pick) gaps.push({ kind: "wax", text: `${ROLE_TEXT[role] ?? role}: nothing suitable in your box (${categories.map((k) => CATEGORY_TEXT[k] ?? k).join(" or ")}).` });
-    return { role, zone, categories, pick, boxFits, market, bestMatch, others, note: notes[0] ?? null };
+    return { role, zone, categories, pick, boxFits, market, bestMatch, others, note: noteFor(notes, pick?.product.category ?? categories[0]) };
   });
 
   if (!layers.some((l) => l.role === "temperature")) warnings.push("No glide layer matched the rules. Check the rules table.");
