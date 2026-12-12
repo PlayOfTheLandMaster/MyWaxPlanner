@@ -669,6 +669,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   waits again until they are saved; wax jobs already saved keep their own
   copy. Today keys the form on `checked_at`, so Save and Clear remount it with
   what is now true, and Save folds the card from its action, not an effect.
+- **A session's Strava activity is a link, never a connection** (the owner's
+  call, 12 December 2026; `strava_url`, `20261280000000`). Strava's API was
+  looked at first: since June 2026 registering an app needs a paid Strava
+  subscription, a new app reaches one athlete (ten by asking), an app may
+  show a person's data only to that person, and Strava's terms forbid its
+  data in AI models. The owner already types km and hours lasted, so the
+  link alone was chosen. `readStravaLink` and the table's check both allow
+  only https on Strava's hosts, so the button cannot open another site; add a
+  host to both together. Asked on the rating card and on a finished session
+  (`StravaCard`), as the activity is often uploaded after rating.
+  `save_wax_session()` does not know the column, so Edit this record neither
+  shows nor clears it. Kept out of the shared summary.
 - **Waxes are matched on AIR temperature unless both snow sides are real**
   (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
   app began by matching snow temperature only, but most skiers cannot measure

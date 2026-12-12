@@ -38,6 +38,7 @@ import { WaxChecklist } from "./wax-checklist";
 import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
+import { StravaCard } from "./strava-card";
 import { TinBand, TIN_BG } from "@/components/weather-fold";
 import { panel } from "@/components/fold";
 import { MakerSteps } from "@/components/maker-steps";
@@ -130,6 +131,7 @@ export async function SessionView({
       hasLayers={s.layers.length > 0}
       askSnow={s.forecast !== null && s.actual === null}
       initialNotes={s.notes}
+      initialStrava={s.strava_url}
       snowInitial={snowStart(s.forecast)}
       weatherInitial={{ air_temp_c: s.forecast?.air_temp_c ?? null, wind_kmh: s.forecast?.wind_kmh ?? null }}
       layers={s.layers.map((l) => ({
@@ -431,6 +433,9 @@ export async function SessionView({
             )}
             {s.notes && <p className="whitespace-pre-line text-sm">{s.notes}</p>}
           </section>
+
+          {/* The activity in Strava: a button, and a fold to add or change the link (the owner's request). */}
+          <StravaCard sessionId={s.id} link={s.strava_url} />
 
           {/* Rated: folded to one line, so How it went leads. */}
           {s.layers.length > 0 && (
