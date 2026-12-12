@@ -1093,6 +1093,9 @@ on, so it is **switched off by default and made to come out cleanly**:
   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
   would lift that; it is the owner's to change in Supabase (ask first).
   The request says the same thing whether or not an account exists.
+- **Every password box is `PasswordInput`** (`components/password-input.tsx`,
+  the owner's request): a Show/Hide button inside the box's right end,
+  `type="button"` so a tap never submits. A new password field uses it too.
 - **Add a wax ticks, then adds once** (`WaxPicker`, `addKnownWaxes`): ticks
   live in `sessionStorage` (`wax.addPicked`) because every search reloads the
   page; they are cleared on Add. The per-row Add button is gone, so one wax
