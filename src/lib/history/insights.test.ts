@@ -101,6 +101,21 @@ test("how long each wax lasted: best first, later days and unrated left out", as
   ]);
 });
 
+test("pace on each wax: fastest average first, later days and no-pace days left out", async () => {
+  const { paceOnWax } = await import("./insights");
+  const rows = [
+    s("a", -5, 4, ["Green", "Blue"], { pace_s_per_km: 300 }),
+    s("b", -5, 4, ["Green"], { pace_s_per_km: 330 }),
+    s("c", -5, 4, ["Blue"], { pace_s_per_km: 270 }),
+    s("d", -5, 4, ["Blue"], { pace_s_per_km: 400, carry_day: 2, carried_from: "c" }),
+    s("e", -5, 4, ["Red"]),
+  ];
+  assert.deepEqual(paceOnWax(rows, "glide"), [
+    { name: "Blue", average: 285, fastest: 270, sessions: 2 },
+    { name: "Green", average: 315, fastest: 300, sessions: 2 },
+  ]);
+});
+
 test("how the kick felt with each grip wax: counts, classic only", async () => {
   const { kickFelt } = await import("./insights");
   const grip = (id: string, kick: "slipping" | "good" | "icing" | null, names: string[]): InsightSession => ({

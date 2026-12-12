@@ -11,6 +11,8 @@ export type InsightSession = {
   /** Lasted, 1 to 5, and (classic) how the kick felt; older sessions may have neither. */
   durability_rating?: number | null;
   kick_feel?: "slipping" | "good" | "icing" | null;
+  /** Strava's moving pace as typed while rating, seconds per km; never calculated. */
+  pace_s_per_km?: number | null;
   /** The waxes used, cleaning left out, by zone. */
   waxes: { zone: "glide" | "grip"; name: string }[];
   /** A later day on an earlier wax job, not re-waxed: that job's id and this day's number. */
@@ -181,6 +183,29 @@ export function lasted(sessions: InsightSession[], zone: Zone, limit = 8): Laste
   return [...by.entries()]
     .map(([name, r]) => ({ name, average: round1(r.reduce((a, b) => a + b, 0) / r.length), sessions: r.length }))
     .sort((a, b) => b.average - a.average || b.sessions - a.sessions || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
+
+export type PaceOnWax = { name: string; average: number; fastest: number; sessions: number };
+
+/**
+ * Pace on each wax (the owner's request, 12 December 2026): the average and
+ * fastest moving pace, seconds per km, over freshly waxed sessions in this
+ * zone that have one. Fastest average first, then most sessions. Pace also
+ * depends on the course and the effort, which the page says.
+ */
+export function paceOnWax(sessions: InsightSession[], zone: Zone, limit = 8): PaceOnWax[] {
+  const by = new Map<string, number[]>();
+  for (const s of sessions) {
+    const pace = s.pace_s_per_km == null ? NaN : Number(s.pace_s_per_km);
+    if (s.carry_day || !(pace > 0)) continue;
+    for (const name of new Set(s.waxes.filter((w) => w.zone === zone).map((w) => w.name))) {
+      by.set(name, [...(by.get(name) ?? []), pace]);
+    }
+  }
+  return [...by.entries()]
+    .map(([name, p]) => ({ name, average: round1(p.reduce((a, b) => a + b, 0) / p.length), fastest: Math.min(...p), sessions: p.length }))
+    .sort((a, b) => a.average - b.average || b.sessions - a.sessions || a.name.localeCompare(b.name))
     .slice(0, limit);
 }
 

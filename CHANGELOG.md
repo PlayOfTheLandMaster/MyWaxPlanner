@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Insights shows pace on each wax**: the average and fastest pace
+  entered from Strava, fastest first, on freshly waxed days.
 - **A shared summary shows pace** after the ratings, when one was
   entered; the Strava link itself is still never shared.
 - **Compare ends with Ski info**, which was When and where: moved to the

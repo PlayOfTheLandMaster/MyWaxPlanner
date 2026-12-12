@@ -708,7 +708,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   min/km or km/h at the skier's choice and stored once, as seconds per km
   (60–3600, the table checks too); switching unit converts what is typed.
   Edit this record asks pace too (written beside `save_wax_session()`, as
-  the link is). History's chart offers Pace under Columns, never among the first
+  the link is). Insights has **Pace on each wax** (`paceOnWax`, the owner's
+  request): average and fastest per wax over freshly waxed days, fastest
+  first, with a line saying the course and effort matter too — pace is not
+  a wax rating, and it is not fed to the suggestions. History's chart offers Pace under Columns, never among the first
   columns (`wax_session_list` gained `pace_s_per_km` at its end,
   `20261283000000`), shown as min/km and sorted on the seconds. The
   spreadsheet ends with Pace min/km and Pace km/h, after the Strava link,
