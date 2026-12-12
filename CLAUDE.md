@@ -777,6 +777,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   every update guarded by "is null" or an empty list. Shop ranges that differ
   from a maker's (Toko Jet, HWK HX, Skigo FFR and others) were left alone.
   Its product feed is `skiwax.ca/products.json?limit=250&page=N`.
+  **Guru is the one exception** (`20261279000000`, the owner's call, 12
+  December 2026): it has no site of its own, so its 17 waxes came from
+  skiwax.ca's Guru collection, with the text's range where the title differs.
 - **Swix's product pages print a new-snow and an old-snow range** for hard
   grip waxes ("Temperature Low/High Transformed Snow (°C)" in the page's
   data); 14 were added as old printed ranges in the same migration. Its
