@@ -76,10 +76,18 @@ export function RateForm({
         </h2>
         <p className="text-sm text-muted">Every answer is optional. The app learns from what you give it.</p>
       </div>
-        <Rating name="glide_rating" legend="Glide" />
-        <TrackChoice name="glide_track" legend="Glide in or out of the track" labels={GLIDE_TRACK_LABELS} />
-        {classic && <Rating name="grip_rating" legend="Grip" />}
-        {classic && <TrackChoice name="grip_track" legend="Grip in or out of the track" labels={GRIP_TRACK_LABELS} />}
+        {/* Each track choice sits in its rating's row, under it, with no heading
+            of its own (the owner's call: Glide and Grip already say what it is about). */}
+        <div>
+          <Rating name="glide_rating" legend="Glide" />
+          <TrackChoice name="glide_track" legend="Glide in or out of the track" labels={GLIDE_TRACK_LABELS} />
+        </div>
+        {classic && (
+          <div>
+            <Rating name="grip_rating" legend="Grip" />
+            <TrackChoice name="grip_track" legend="Grip in or out of the track" labels={GRIP_TRACK_LABELS} />
+          </div>
+        )}
         {classic && (
           <fieldset className={row}>
             <legend className="float-left font-semibold">Kick</legend>
@@ -261,10 +269,10 @@ function Rating({ name, legend, hint }: { name: string; legend: string; hint?: s
 function TrackChoice({ name, legend, labels }: { name: string; legend: string; labels: Record<TrackFeel, string> }) {
   const [picked, setPicked] = useState<TrackFeel | null>(null);
   return (
-    <fieldset className={row}>
-      {/* Its own row, named (the redesign); it was an unnamed row under the rating. */}
-      <legend className="float-left font-semibold">{legend}</legend>
-      <div className="clear-both grid grid-cols-2 gap-2">
+    <fieldset className="flex flex-col gap-2 px-4 pb-3">
+      {/* Named for screen readers only: on screen it sits under its rating, which names it. */}
+      <legend className="sr-only">{legend}</legend>
+      <div className="grid grid-cols-2 gap-2">
         {TRACK_FEELS.map((t) => (
           <label key={t} className={choice}>
             <input
