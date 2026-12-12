@@ -1502,6 +1502,10 @@ chose the box's own marks only. Ask before adding either.
   widths follow their content, and on iPad Compare sessions gave the first
   session most of the row. Fixed layout plus a minimum width per column
   (`compare-table.tsx`) keeps columns equal and scrolls sideways on a phone.
+- **Compare sessions leads with How it went** (the owner's call, 12
+  December 2026; `compareSections`, tested): the ratings are what a
+  comparison is for. The column headings name each session's place and
+  date, so the sections below can follow.
 
 ## Tailwind
 

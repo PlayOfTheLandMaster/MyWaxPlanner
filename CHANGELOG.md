@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare sessions leads with How it went.** The ratings (glide, grip,
+  kick, lasted) are now the first section, above when and where, the
+  conditions and the waxes; each column's heading still names the place and
+  date.
 - **The Strava column no longer makes its row taller.** The View link keeps
   a full-size tap area, but the row stays the height of the others and the
   link sits level with the date.

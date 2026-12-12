@@ -94,3 +94,9 @@ test("forecast-only conditions say so; notes are not compared", () => {
   assert.equal(find([a, b], "Snow")?.values[0], "−5 °C (forecast)");
   assert.equal(find([a, b], "Notes"), undefined);
 });
+
+test("How it went is the first section (the owner's call)", () => {
+  const a = session({ glide_rating: 4 });
+  const b = session({ id: id(2), glide_rating: 2 });
+  assert.equal(sections([a, b])[0]?.title, "How it went");
+});
