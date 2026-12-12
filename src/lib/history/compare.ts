@@ -65,6 +65,22 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
 
   const sections: CompareSection[] = [
     {
+      // First, the owner's call (12 December 2026): how it went is what a comparison is for;
+      // the column headings already name each session's place and date.
+      title: "How it went",
+      rows: [
+        row("Glide", sessions.map((s) => rating(s.glide_rating))),
+        ...(anyClassic
+          ? [
+              row("Grip", sessions.map((s) => rating(s.grip_rating))),
+              row("Kick", sessions.map((s) => (s.kick_feel ? KICK_FEEL_LABELS[s.kick_feel] : null))),
+            ]
+          : []),
+        row("Lasted", sessions.map((s) => rating(s.durability_rating))),
+        // No Notes row: free text side by side did not compare (the owner's call); each session's page has them.
+      ],
+    },
+    {
       title: "When and where",
       rows: [
         { ...row("Date", sessions.map((s) => dateOf(s.occurred_at))), differs: false },
@@ -117,20 +133,6 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
     },
     { title: "Glide wax", rows: layerRows(sessions, "glide") },
     ...(anyClassic ? [{ title: "Grip wax", rows: layerRows(sessions, "grip") }] : []),
-    {
-      title: "How it went",
-      rows: [
-        row("Glide", sessions.map((s) => rating(s.glide_rating))),
-        ...(anyClassic
-          ? [
-              row("Grip", sessions.map((s) => rating(s.grip_rating))),
-              row("Kick", sessions.map((s) => (s.kick_feel ? KICK_FEEL_LABELS[s.kick_feel] : null))),
-            ]
-          : []),
-        row("Lasted", sessions.map((s) => rating(s.durability_rating))),
-        // No Notes row: free text side by side did not compare (the owner's call); each session's page has them.
-      ],
-    },
   ];
 
   // A row empty in every column says nothing; a section with no rows goes too.
