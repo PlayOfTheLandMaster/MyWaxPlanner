@@ -3,6 +3,8 @@
 Guidance for Claude Code working in this repository. It records *why*, not
 *what*: the README describes the features and the setup, and the code says
 what it does. Add something here only when the code alone would mislead.
+`CHANGELOG.md` (started 12 December 2026) is what changed and why, newest
+first: add a line there with each change the owner will notice.
 
 @AGENTS.md
 
