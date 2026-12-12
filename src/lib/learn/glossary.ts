@@ -124,6 +124,36 @@ const WORDS: Term[] = [
     term: "Iron temperature",
     text: "The heat to iron a block wax in at. Too hot can burn the base; too cool and the wax doesn't soak in. The app uses the maker's figure, or your own where the maker gives none.",
   },
+  // From the makers' own application steps (the catalogue pass of 11 December
+  // 2026): what they say over and over, with no maker's name.
+  {
+    term: "Finish powder: how to apply",
+    text: "Put it on over a glide wax that has been ironed, scraped and brushed. Sprinkle a thin, even layer along the glide zone, then iron it in with one slow pass from tip to tail, or rub it in with a cork or felt where the maker says no iron. Let the ski cool, then brush with the brush the maker names.",
+  },
+  {
+    term: "Saturating the base",
+    text: "New or newly ground skis drink a lot of wax. Iron in a soft base wax, let it cool, scrape and brush, and repeat several times before the first race wax goes on. A hot scrape now and then does the same for skis in use.",
+  },
+  {
+    term: "Letting the wax cool",
+    text: "Most makers say to wait before scraping an ironed wax: at least 10 to 15 minutes, until the ski is at room temperature. Scraping warm wax pulls it back out of the base. A hot scrape is the one exception: there the wax is scraped off at once, on purpose.",
+  },
+  {
+    term: "Drying time (liquid glide)",
+    text: "A liquid glide must dry before it is brushed or polished, so its solvent can leave: a few minutes for some, 15 minutes or more for most, longer when cold. The bottle says how long. Brushing it wet wipes the wax off with the solvent.",
+  },
+  {
+    term: "Granules or drops (machine wax)",
+    text: "Wax sold as small beads or pellets, made for the waxing machines in shops and rental workshops. At home, a block of the same wax is easier to use with an iron.",
+  },
+  {
+    term: "Anti-ice spray",
+    text: "A spray for the grip zone that stops snow freezing onto grip wax, a skin or a fishscale pattern, on days when it balls up. It is not a grip wax: spray it on, let it dry, and wipe off what is left on the surface.",
+  },
+  {
+    term: "The maker's steps",
+    text: "Under some waxes, on a wax's page, on the plan and while waxing: how the maker of that wax says to put it on, taken from its own site or catalogue and put into plain English. The app's own steps come first; the maker's are there to check against the label.",
+  },
 ];
 
 // How? names are phrased for a step ("Applying klister"); in an A-to-Z list

@@ -1,4 +1,5 @@
 import { FluoroBadge } from "@/components/fluoro-badge";
+import { MakerSteps } from "@/components/maker-steps";
 import { isIroned } from "@/lib/catalogue/ironed";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -283,6 +284,7 @@ function PickLine({ pick, owned, label }: { pick: Pick; owned: boolean; label?: 
       {pick.reasons.length > 0 && <p className="text-sm text-muted">{pick.reasons.join(" · ")}</p>}
       {/* The skier's own figure where the maker gives none (applySnowRanges), else the maker's. */}
       {isIroned(p.category, p.form) && p.iron_temp_c !== null && <p className="text-sm text-muted">Iron at {p.iron_temp_c} °C</p>}
+      <MakerSteps steps={p.maker_steps} />
       {/* No price for a wax not in the box: the catalogue's prices are from
           one shop, in one currency (mostly US dollars), and would mislead. */}
       {!owned && p.buy_url && (

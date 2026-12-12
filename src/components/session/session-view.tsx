@@ -40,6 +40,7 @@ import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
 import { TinBand, TIN_BG } from "@/components/weather-fold";
 import { panel } from "@/components/fold";
+import { MakerSteps } from "@/components/maker-steps";
 import { tinForRange } from "@/lib/weather/tin";
 import { changeLayer, finishWaxing, markDone, unfinishWaxing, unmarkDone } from "@/app/(app)/session/actions";
 
@@ -734,6 +735,8 @@ function Layers({
                       </p>
                       {!plannedName && why?.reason && <p className="text-muted">Why: {why.reason}</p>}
                       {l.scrape_brush_steps && <p className="text-muted">{l.scrape_brush_steps}</p>}
+                      {/* While waxing only: the label on the tin, beside the app's own steps. */}
+                      {change && <MakerSteps steps={l.product?.maker_steps} />}
                       {change && (
                         <details>
                           <summary className="flex min-h-11 cursor-pointer items-center text-link">Change</summary>

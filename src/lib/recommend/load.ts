@@ -18,7 +18,7 @@ import type { Sky, Track } from "@/lib/history/vocab";
 const PRODUCT = `id, created_by, brand_id, name, category, category_group, form, published_temp_min_c,
   published_temp_max_c, temp_min_c, temp_max_c, old_published_temp_min_c, old_published_temp_max_c,
   old_temp_min_c, old_temp_max_c, snow_types, humidity_bands, layer_roles,
-  fluoro_status, iron_temp_c, roto_wool, price, currency, buy_url, brand:brands!inner (name, temperature_basis)`;
+  fluoro_status, iron_temp_c, roto_wool, maker_steps, price, currency, buy_url, brand:brands!inner (name, temperature_basis)`;
 
 export type PlanConditions = Conditions & {
   id: string;

@@ -793,6 +793,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   the owner's request, 8 December 2026): where each maker prints its figures,
   how to read each site, the words-to-snow-types readings, and what to report.
   Update its maker table when a site changes, so next year starts from it.
+  **It also covers finding new waxes and the makers' application steps**
+  (the owner's second pass, 11 December 2026: 18 makers, the readers'
+  brief kept beside the skill as `reader-brief.md`, and the owner's
+  standing choices: no fluoro waxes, no alpine-only waxes, Nordic ranges
+  where a maker prints one).
   **HWK is not Holmenkol**: its catalogue is from its own shop, skiwax.tirol.
 - **A shared wax's picture is the admin's own photo, never the maker's**
   (the owner's decision: the makers' product photos are theirs). It lives in

@@ -29,6 +29,7 @@ import { NotesForm } from "./notes-form";
 import { SnowRangeForm } from "./snow-range-form";
 import { IronTempForm } from "./iron-temp-form";
 import { isIroned } from "@/lib/catalogue/ironed";
+import { MakerSteps } from "@/components/maker-steps";
 import { ALL_SNOW_LABEL, allSnow } from "@/lib/catalogue/all-snow";
 
 export const metadata: Metadata = { title: "Wax · My Wax Planner" };
@@ -177,6 +178,13 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
             </div>
           ))}
       </dl>
+
+      {/* The maker's own way to put it on, where the catalogue has it (shared waxes only). */}
+      {p.maker_steps && (
+        <section className="flex flex-col rounded-xl border border-line bg-surface px-3 py-1">
+          <MakerSteps steps={p.maker_steps} open />
+        </section>
+      )}
 
       {/* A shared wax can't be edited, so the skier keeps their own snow range
           for it; a wax they typed in has its snow range on its Edit form. */}

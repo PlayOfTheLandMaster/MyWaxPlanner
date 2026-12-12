@@ -94,6 +94,8 @@ export type SessionLayer = {
     published_temp_max_c: number | null;
     temp_min_c: number | null;
     temp_max_c: number | null;
+    /** The maker's own steps, shown under the layer while waxing. */
+    maker_steps?: string | null;
     brand: { name: string };
   } | null;
 };
@@ -184,7 +186,7 @@ export async function loadSession(supabase: SupabaseClient, id: string): Promise
        ski:skis (name, category), skier:skiers (name), venue:venues (name),
        layers:wax_session_layers (id, zone, position, layer_role, product_id, user_product_id, custom_product,
          method, iron_temp_c, passes, scrape_brush_steps, notes,
-         product:products (name, fluoro_status, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands (name))),
+         product:products (name, fluoro_status, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, maker_steps, brand:brands (name))),
        photos:wax_session_photos (id, storage_path, caption)`,
     )
     .eq("id", id)
