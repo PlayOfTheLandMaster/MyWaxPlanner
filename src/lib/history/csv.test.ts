@@ -106,8 +106,15 @@ test("the file name carries the reader's date", () => {
   assert.equal(csvFilename(new Date("2026-11-16T03:30:00Z"), "Pacific/Honolulu"), "wax-history-2026-11-15.csv");
 });
 
-test("the skier's answer is in the last three columns", () => {
+test("the skier's answer follows the old columns, then the Strava link", () => {
   const row = sessionRow(session, { ...details, answer: { glide: 5, grip: null, comment: "Fast" } }, "UTC");
-  assert.deepEqual(row.slice(-3), [5, null, "Fast"]);
-  assert.deepEqual(CSV_HEADERS.slice(-3), ["Skier's glide", "Skier's grip", "Skier's comment"]);
+  assert.deepEqual(row.slice(-4, -1), [5, null, "Fast"]);
+  assert.deepEqual(CSV_HEADERS.slice(-4), ["Skier's glide", "Skier's grip", "Skier's comment", "Strava link"]);
+});
+
+test("the Strava link is the last column, and only a Strava address", () => {
+  const link = "https://strava.app.link/SodtYdUON8b";
+  assert.equal(sessionRow({ ...session, strava_url: link }, details, "UTC").at(-1), link);
+  assert.equal(sessionRow(session, details, "UTC").at(-1), null);
+  assert.equal(sessionRow({ ...session, strava_url: "https://evil.example/x" }, details, "UTC").at(-1), null);
 });

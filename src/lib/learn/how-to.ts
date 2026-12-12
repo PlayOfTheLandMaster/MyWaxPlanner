@@ -183,7 +183,7 @@ export const GUIDE: GuideSection[] = [
       "Open a past session to Share a summary (a picture or PDF, never with names or skis) or Copy to other skis.",
       "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",
       "Compare puts two to four sessions side by side; find them with the same photos and Filter as History, and tap Compare sessions on History to bring its filters along. It shows them with How it went first, and a View on Strava ↗ link under When and where for each session that has one; Insights shows which waxes worked at which temperatures, how each wax held up over days skied without re-waxing, how long each wax lasted and, for grip, how the kick felt.",
-      "Download as spreadsheet gives you every session as a CSV file.",
+      "Download as spreadsheet gives you every session as a CSV file, its Strava link in the last column.",
       "To delete a session, tap the X on its row, then Delete. Keep changes your mind.",
     ],
   },

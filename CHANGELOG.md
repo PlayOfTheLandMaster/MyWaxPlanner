@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **The spreadsheet download has a Strava link column**, the last one, so
+  a sheet that already reads the columns by position still lines up.
 - **Compare sessions has History's filters.** Picking sessions to compare
   now starts with the same skier photos, Filter fold and "Filtered by"
   summary as History, so a long history no longer means a long list to

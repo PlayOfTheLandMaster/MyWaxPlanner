@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   for (let from = 0; from < MAX_ROWS; from += PAGE) {
     const { data, error } = await historyQuery(
       supabase,
-      "id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, durability_rating, kick_feel, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, air_humidity_band",
+      "id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, durability_rating, kick_feel, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, air_humidity_band, strava_url",
       f,
       skier,
       now,
