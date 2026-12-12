@@ -403,7 +403,7 @@ function RecommendationView({
                   ) : l.market.length > 0 && (
                     <details className="rounded-lg bg-tile p-2">
                       <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
-                        {l.pick ? "Better options to buy" : "Options to buy"} ({l.market.length})
+                        {l.pick ? "Some other options to purchase" : "Options to buy"} ({l.market.length})
                       </summary>
                       <ul className="flex flex-col gap-3 p-1">
                         {l.market.map((m) => (
