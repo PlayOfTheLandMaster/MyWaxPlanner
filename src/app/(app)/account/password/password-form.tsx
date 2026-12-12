@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { MIN_PASSWORD } from "@/lib/auth/new-password";
+import { PasswordInput } from "@/components/password-input";
 import { setPassword, type PasswordState } from "./actions";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -26,11 +27,11 @@ export function PasswordForm() {
     <form action={action} noValidate className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm font-medium">
         New password
-        <input name="password" type="password" autoComplete="new-password" className={field} />
+        <PasswordInput name="password" autoComplete="new-password" className={field} />
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
         The same password again
-        <input name="repeat" type="password" autoComplete="new-password" className={field} />
+        <PasswordInput name="repeat" autoComplete="new-password" className={field} />
       </label>
       <p className="-mt-2 text-sm text-muted">At least {MIN_PASSWORD} characters.</p>
       {state.error && (
