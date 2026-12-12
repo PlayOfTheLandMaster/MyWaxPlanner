@@ -6,6 +6,7 @@ import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { Session } from "./load";
 import { temp } from "./share";
+import { formatPace } from "./pace";
 import { readStravaLink } from "./strava";
 import { KICK_FEEL_LABELS, MODE_LABELS, SKY_LABELS, TRACK_LABELS, ZONE_ROLES, type Sky, type Track } from "./vocab";
 
@@ -80,6 +81,8 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
             ]
           : []),
         row("Lasted", sessions.map((s) => rating(s.durability_rating))),
+        // Strava's own moving pace, typed in while rating; never worked out from km and hours.
+        row("Pace", sessions.map((s) => formatPace(s.pace_s_per_km))),
         // No Notes row: free text side by side did not compare (the owner's call); each session's page has them.
       ],
     },

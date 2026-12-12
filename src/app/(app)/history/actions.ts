@@ -22,6 +22,7 @@ import { loadTodayVenue } from "@/lib/venues/today-load";
 import { recordBlocker } from "@/lib/snow/check";
 import { afterRating, readRating } from "@/lib/history/rate";
 import { readStravaLink } from "@/lib/history/strava";
+import { PACE_UNITS, readHours, readKm, readPace, type PaceUnit } from "@/lib/history/pace";
 import { PARTS, PAST_DAYS, dayNumberOn, localToIso, readPart, readPastDay } from "@/lib/history/past-day";
 
 export type SessionFormState = { error?: string };
@@ -158,6 +159,14 @@ export async function rateSession(
   if (error !== undefined) return { error };
   const strava = readStravaLink(formData.get("strava_url"));
   if (strava.error !== undefined) return { error: strava.error };
+  // Typed from the Strava activity: distance and time fill km and hours lasted; pace is Strava's own figure.
+  const km = readKm(formData.get("durability_km"));
+  if (km.error !== undefined) return { error: km.error };
+  const hours = readHours(formData.get("durability_hours"));
+  if (hours.error !== undefined) return { error: hours.error };
+  const unit = (PACE_UNITS as readonly string[]).includes(String(formData.get("pace_unit"))) ? (String(formData.get("pace_unit")) as PaceUnit) : "min_km";
+  const pace = readPace(formData.get("pace"), unit);
+  if (pace.error !== undefined) return { error: pace.error };
 
   let actualId = s.actual_conditions_id as string | null;
   // Different: the snow as the skier found it, from the card's own questions,
@@ -248,6 +257,9 @@ export async function rateSession(
       grip_track: rating.grip_track,
       notes: rating.notes,
       strava_url: strava.link,
+      durability_km: km.value,
+      durability_hours: hours.value,
+      pace_s_per_km: pace.value,
       actual_conditions_id: actualId,
       status: "completed",
     })

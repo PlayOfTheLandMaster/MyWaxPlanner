@@ -139,6 +139,8 @@ export type Session = {
   notes: string | null;
   /** The Strava activity, a checked https link to Strava, or null. */
   strava_url: string | null;
+  /** Pace as Strava showed it, seconds per km, or null. */
+  pace_s_per_km: number | null;
   ski: { name: string; category: string | null } | null;
   skier: { name: string } | null;
   /** The skier the session is for; null is the account holder. */
@@ -183,7 +185,7 @@ export async function loadSession(supabase: SupabaseClient, id: string): Promise
     .select(
       `id, occurred_at, status, technique, mode, ski_id, venue_id, event_name, event_distance_km,
        event_result, finish_notes, finish_tags, glide_rating, grip_rating, durability_rating,
-       durability_km, durability_hours, kick_feel, glide_track, grip_track, notes, strava_url, actual_conditions_id, forecast_conditions_id,
+       durability_km, durability_hours, kick_feel, glide_track, grip_track, notes, strava_url, pace_s_per_km, actual_conditions_id, forecast_conditions_id,
        recommendation_id, wax_steps_done, waxed_at, done_at, skier_id, venue_label, carried_from, carry_day, awaiting_ski, waxed_by,
        ski:skis (name, category), skier:skiers (name), venue:venues (name),
        layers:wax_session_layers (id, zone, position, layer_role, product_id, user_product_id, custom_product,

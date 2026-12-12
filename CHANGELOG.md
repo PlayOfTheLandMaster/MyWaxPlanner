@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Pace, distance and moving time on the rating card.** Pasting a Strava
+  link shows Open in Strava right away, so the figures can be read there
+  and typed in. Pace is the skier's, in min/km or km/h, and never worked
+  out from distance and time, because stops make that slower than real.
 - **The spreadsheet download has a Strava link column**, the last one, so
   a sheet that already reads the columns by position still lines up.
 - **History's dates stay on one line.** The Date column had a fixed width,
