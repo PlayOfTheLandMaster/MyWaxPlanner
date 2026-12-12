@@ -8,7 +8,8 @@ in the pull requests on GitHub.
 ## 12 December 2026
 
 - **Strava activity link.** How did it go? names the box for the Strava
-  link "Strava activity link", so it is clear a link goes in it.
+  link "Strava activity link", so it is clear a link goes in it; the Strava
+  card on a finished session has the same heading.
 - **No extra headings for in or out of the track.** On How did it go?, the
   two choices sit right under the Glide and Grip ratings, which already say
   what they are about, so their own headings were removed.
