@@ -1538,7 +1538,10 @@ chose the box's own marks only. Ask before adding either.
 - **Compare sessions leads with How it went** (the owner's call, 12
   December 2026; `compareSections`, tested): the ratings are what a
   comparison is for. The column headings name each session's place and
-  date, so the sections below can follow. When and where ends with a
+  date, so the sections below can follow. **Wax** comes second (the
+  owner's call, same day): the glide layers lined up by role, then a single
+  Grip wax row listing every grip wax a classic session used, in prep
+  order; there is no separate Grip wax section. When and where ends with a
   Strava row (`kind: "link"`, the owner's request): each value is checked
   by `readStravaLink` and drawn as View on Strava ↗; the row is never
   marked as differing, since two links always differ. Only the section

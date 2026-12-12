@@ -72,7 +72,7 @@ test("rows that differ are marked; rows that agree are not", () => {
 test("layers line up by role, in prep order", () => {
   const a = session({ layers: [layer("glide", 2, "top_coat", "Top"), layer("glide", 1, "base", "V20 Green")] });
   const b = session({ id: id(2), layers: [layer("glide", 1, "base", "V30 Blue")] });
-  const glide = sections([a, b]).find((s) => s.title === "Glide wax")!;
+  const glide = sections([a, b]).find((s) => s.title === "Wax")!;
   assert.deepEqual(glide.rows.map((r) => r.label), ["Base layer", "Top coat"]);
   assert.deepEqual(glide.rows[0].values, ["Swix V20 Green", "Swix V30 Blue"]);
   assert.deepEqual(glide.rows[1].values, ["Swix Top", null]);
@@ -83,8 +83,8 @@ test("empty rows and sections are dropped; skate-only hides grip", () => {
   const a = session({ technique: "skate", grip_rating: null });
   const b = session({ id: id(2), technique: "skate", grip_rating: null });
   const titles = sections([a, b]).map((s) => s.title);
-  assert.ok(!titles.includes("Grip wax"));
-  assert.ok(!titles.includes("Glide wax")); // no layers at all
+  assert.ok(!titles.includes("Wax")); // no layers at all
+  assert.equal(find([a, b], "Grip wax"), undefined);
   assert.equal(find([a, b], "Grip"), undefined);
   assert.equal(find([a, b], "Event"), undefined);
 });
@@ -113,4 +113,18 @@ test("When and where has a Strava row of links, never shaded, and only Strava's"
   assert.equal(strava.differs, false);
   // No links at all: no row.
   assert.equal(find([b], "Strava"), undefined);
+});
+
+test("Wax follows How it went: glide layers, then one Grip wax row (classic)", () => {
+  const a = session({
+    technique: "classic",
+    layers: [layer("glide", 1, "base", "V20 Green"), layer("grip", 2, "kick", "VR45"), layer("grip", 1, "binder", "KB20")],
+  });
+  const b = session({ id: id(2), technique: "classic", layers: [layer("glide", 1, "base", "V30 Blue")] });
+  const all = sections([a, b]);
+  assert.deepEqual(all.slice(0, 2).map((s) => s.title), ["How it went", "Wax"]);
+  const wax = all[1];
+  assert.deepEqual(wax.rows.map((r) => r.label), ["Base layer", "Grip wax"]);
+  assert.deepEqual(wax.rows[1].values, ["Swix KB20 + Swix VR45", null]);
+  assert.ok(!all.some((s) => s.title === "Grip wax" || s.title === "Glide wax"));
 });

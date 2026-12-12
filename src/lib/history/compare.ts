@@ -60,6 +60,21 @@ function layerRows(sessions: Session[], zone: "glide" | "grip"): CompareRow[] {
   );
 }
 
+/** Every grip wax a session used, in prep order (by role, then position), or null. */
+function gripWaxes(s: Session): string | null {
+  const order = ZONE_ROLES.grip;
+  const rank = (role: string | null) => {
+    const i = order.indexOf(role ?? "");
+    return i === -1 ? order.length : i;
+  };
+  const names = s.layers
+    .filter((l) => l.zone === "grip")
+    .sort((a, b) => rank(a.layer_role) - rank(b.layer_role) || a.position - b.position)
+    .map(waxName)
+    .filter(Boolean);
+  return names.length ? names.join(" + ") : null;
+}
+
 const rating = (n: number | null) => (n ? `${n}/5` : null);
 
 export function compareSections(sessions: Session[], dateOf: (iso: string) => string, me = "Me"): CompareSection[] {
@@ -84,6 +99,15 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
         // Strava's own moving pace, typed in while rating; never worked out from km and hours.
         row("Pace", sessions.map((s) => formatPace(s.pace_s_per_km))),
         // No Notes row: free text side by side did not compare (the owner's call); each session's page has them.
+      ],
+    },
+    {
+      // Second, the owner's call (12 December 2026): the glide layers, then one Grip wax row
+      // with every grip wax used, in prep order (classic only).
+      title: "Wax",
+      rows: [
+        ...layerRows(sessions, "glide"),
+        ...(anyClassic ? [row("Grip wax", sessions.map((s) => gripWaxes(s)))] : []),
       ],
     },
     {
@@ -143,8 +167,6 @@ export function compareSections(sessions: Session[], dateOf: (iso: string) => st
         })),
       ],
     },
-    { title: "Glide wax", rows: layerRows(sessions, "glide") },
-    ...(anyClassic ? [{ title: "Grip wax", rows: layerRows(sessions, "grip") }] : []),
   ];
 
   // A row empty in every column says nothing; a section with no rows goes too.
