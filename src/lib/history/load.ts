@@ -17,6 +17,10 @@ export type WaxOption = {
   group: string; // glide | grip | solvent | consumable
   layer_roles: string[];
   iron_temp_c: number | null;
+  /** What it is and how it goes on, for the layer's Method (methodForWax). */
+  category: string;
+  form: string | null;
+  roto_wool: boolean;
   /** The wax-tin colour of its range, for the stripe beside a layer (tinForRange); null with no range. */
   tin: Tin | null;
 };
@@ -29,7 +33,7 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
     supabase.from("venues").select("id, name").order("name"),
     supabase
       .from("user_products")
-      .select("id, product_id, product:products!inner (name, category_group, layer_roles, iron_temp_c, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands!inner (name))"),
+      .select("id, product_id, product:products!inner (name, category, form, roto_wool, category_group, layer_roles, iron_temp_c, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands!inner (name))"),
     loadHiddenVenueIds(supabase),
     // The skier's own iron temperatures (Your iron temperature), for waxes the maker gives none for.
     supabase.from("user_snow_ranges").select("product_id, iron_temp_c").not("iron_temp_c", "is", null),
@@ -43,6 +47,9 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
     product_id: string;
     product: {
       name: string;
+      category: string;
+      form: string | null;
+      roto_wool: boolean | null;
       category_group: string;
       layer_roles: string[];
       iron_temp_c: number | null;
@@ -61,6 +68,9 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
       layer_roles: r.product.layer_roles,
       // The maker's figure first; the skier's own fills a gap (as applySnowRanges does).
       iron_temp_c: r.product.iron_temp_c ?? yourIron.get(r.product_id) ?? null,
+      category: r.product.category,
+      form: r.product.form,
+      roto_wool: r.product.roto_wool === true,
       tin: tinForRange(r.product),
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
