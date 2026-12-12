@@ -1035,6 +1035,30 @@ Still to check: how the owner's iPad reaches the label printer (a
 wireless model, or the maker's own app taking a PDF), before choosing what
 file the app makes.
 
+## Scan a group of waxes (on trial)
+
+The owner's idea (12 December 2026), built while they had no waxes to try it
+on, so it is **switched off by default and made to come out cleanly**:
+
+- **Shown only when `ANTHROPIC_API_KEY` is set in Vercel and the user is an
+  admin** (`scanAvailable` in `lib/wax-scan/available.ts`). Without both, Add
+  a wax has no link and `/wax-box/scan` and `/api/wax-scan` refuse. Removing
+  the variable switches it off; nothing else changes.
+- **To remove it entirely:** delete `src/lib/wax-scan`,
+  `src/app/(app)/wax-box/scan` and `src/app/api/wax-scan`, take `ScanLink`
+  out of `wax-box/add/page.tsx`, and drop `@anthropic-ai/sdk`. There is no
+  table or migration to undo.
+- **The AI only reads the labels; the code matches** (`read.ts`, then
+  `match.ts`). A reading is never saved: it is matched against the shared
+  catalogue, which is the authority, and the skier confirms every row before
+  anything is added. A wax not found is sent to Add a wax as usual.
+- **An iron temperature typed there is the skier's own**
+  (`user_snow_ranges.iron_temp_c`), asked only for an ironed glide wax with
+  no figure; the catalogue is never written.
+- The photo goes to a route handler (a server action's body limit is too
+  small), shrunk on the device to 2000 px first. Glide and grip are
+  scanned as separate photos, as the owner described.
+
 ## Forgot password and adding waxes
 
 - **A reset link lands on `/auth/confirm`, like the sign-up link**, so no new
