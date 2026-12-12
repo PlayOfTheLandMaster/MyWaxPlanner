@@ -43,6 +43,15 @@ export async function saveSession(
   const { supabase } = await signedIn();
   const { payload, error } = readSession(formData);
   if (error !== undefined) return { error };
+  // The Strava link and pace (the owner's request, 12 December 2026): only
+  // when the form asked them (Record a wax job does not), read before
+  // anything is saved so a bad one refuses the whole save.
+  const asksStrava = formData.has("strava_url");
+  const strava = readStravaLink(formData.get("strava_url"));
+  if (strava.error !== undefined) return { error: strava.error };
+  const paceUnit = (PACE_UNITS as readonly string[]).includes(String(formData.get("pace_unit"))) ? (String(formData.get("pace_unit")) as PaceUnit) : "min_km";
+  const pace = readPace(formData.get("pace"), paceUnit);
+  if (pace.error !== undefined) return { error: pace.error };
 
   // A pair is needed when the skier has one of that technique, so the job
   // sits on the pair (Skis chart, History). The form says whose skis it
@@ -92,6 +101,14 @@ export async function saveSession(
   if (saveError) {
     if (saveError.code === "P0002") return { error: "That session is no longer in your history." };
     return { error: `Could not save the session: ${saveError.message}` };
+  }
+  // save_wax_session() knows neither column, so they are written beside it.
+  if (asksStrava) {
+    const { error: stravaError } = await supabase
+      .from("wax_sessions")
+      .update({ strava_url: strava.link ?? null, pace_s_per_km: pace.value })
+      .eq("id", data as string);
+    if (stravaError) return { error: `The session was saved, but not its Strava link or pace: ${stravaError.message}` };
   }
   // A new session with no skis is for the skier picked on Today.
   if (!id) await claimForCurrentSkier(supabase, data as string);

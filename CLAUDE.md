@@ -682,8 +682,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   only https on Strava's hosts, so the button cannot open another site; add a
   host to both together. Asked on the rating card and on a finished session
   (`StravaCard`), as the activity is often uploaded after rating.
-  `save_wax_session()` does not know the column, so Edit this record neither
-  shows nor clears it. Kept out of the shared summary. History's chart has a
+  `save_wax_session()` does not know the column, so `saveSession` writes it
+  (and pace) in its own update after the save, and only when the form had
+  the box: Edit this record shows the Strava box and Pace under Notes (the
+  owner's request), Record a wax job does not ask them. Both boxes are one
+  shared component, `components/session/strava-fields.tsx`, so the rating
+  card and Edit this record ask the same way; they are uncontrolled so the
+  record form's draft can restore them. Kept out of the shared summary. History's chart has a
   Strava column (`wax_session_list` gained `strava_url` at its end,
   `20261281000000`); its **View ↗** is a link inside a row that opens the
   session on a tap, which DataChart already allows (a tap on an `<a>` is not
@@ -702,8 +707,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   re-rating would blank values set in Edit this record. Pace is entered in
   min/km or km/h at the skier's choice and stored once, as seconds per km
   (60–3600, the table checks too); switching unit converts what is typed.
-  `save_wax_session()` does not know pace either, so Edit this record leaves
-  it alone. History's chart offers Pace under Columns, never among the first
+  Edit this record asks pace too (written beside `save_wax_session()`, as
+  the link is). History's chart offers Pace under Columns, never among the first
   columns (`wax_session_list` gained `pace_s_per_km` at its end,
   `20261283000000`), shown as min/km and sorted on the seconds. The
   spreadsheet ends with Pace min/km and Pace km/h, after the Strava link,
@@ -1538,10 +1543,15 @@ chose the box's own marks only. Ask before adding either.
 - **Compare sessions leads with How it went** (the owner's call, 12
   December 2026; `compareSections`, tested): the ratings are what a
   comparison is for. The column headings name each session's place and
-  date, so the sections below can follow. When and where ends with a
+  date, so the sections below can follow. **Wax** comes second (the
+  owner's call, same day): the glide layers lined up by role, then a single
+  Grip wax row listing every grip wax a classic session used, in prep
+  order; there is no separate Grip wax section. When and where ends with a
   Strava row (`kind: "link"`, the owner's request): each value is checked
   by `readStravaLink` and drawn as View on Strava ↗; the row is never
-  shaded as differing, since two links always differ.
+  marked as differing, since two links always differ. Only the section
+  headings are tinted; every row is white (the owner's call, 12 December
+  2026), and a row that differs is bold with an accent bar on its label.
 
 ## Tailwind
 

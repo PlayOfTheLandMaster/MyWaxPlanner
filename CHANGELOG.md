@@ -7,6 +7,14 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Edit this record shows the Strava link and pace.** Under Notes, the
+  same Strava activity box as the rating card, with Open in Strava, and
+  the Pace box; before, a past session's link could only be changed on its
+  page.
+- **Compare shows Wax second**, straight after How it went: the glide
+  layers, then one Grip wax row with every grip wax used.
+- **Compare's rows are white.** Only the section headings are tinted now;
+  a row that differs is still bold, with an orange bar by its label.
 - **Pace in History and the spreadsheet.** History's chart has a Pace
   column to tick under Columns, and the download ends with pace in both
   min/km and km/h.
