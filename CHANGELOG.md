@@ -1,0 +1,18 @@
+# Changelog
+
+What changed and why it mattered, newest first, for a reader catching up.
+The README says what the app does and how to set it up; CLAUDE.md says why
+the code is the way it is. Started on 12 December 2026: earlier changes are
+in the pull requests on GitHub.
+
+## 12 December 2026
+
+- **A wax session can link to its Strava activity** (#254). Rating a
+  session has an optional **Strava activity** box; a finished session shows
+  **View on Strava**, with a fold to add, change or remove the link later,
+  since the activity is often uploaded after rating. Paste the link from the
+  Strava app (Share → Copy link). Only Strava's own addresses are accepted.
+  The app keeps the link only and never connects to Strava: Strava's API now
+  needs a paid subscription and limits a new app to one athlete, and km and
+  hours lasted are already typed in by hand. The how-to guide, in the app and
+  the shareable copy, says how.

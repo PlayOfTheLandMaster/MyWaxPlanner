@@ -29,6 +29,7 @@ export function RateForm({
   hasLayers,
   askSnow,
   initialNotes,
+  initialStrava = null,
   snowInitial,
   weatherInitial,
   layers = [],
@@ -44,6 +45,8 @@ export function RateForm({
   /** Only when there is a forecast to confirm and no actual conditions yet. */
   askSnow: boolean;
   initialNotes: string | null;
+  /** The session's Strava link, if one is saved already. */
+  initialStrava?: string | null;
   /** Where the snow questions start when the snow was different: the forecast's guesses. */
   snowInitial: SnowInitial;
   /** The forecast's air temperature and wind, where Different's weather boxes start. */
@@ -207,6 +210,27 @@ export function RateForm({
         />
         <p id="rate-notes-hint" className="text-sm text-muted">
           Anything worth remembering next time, such as icy in the shade after 11.
+        </p>
+      </div>
+
+      {/* Optional: the activity in Strava, as a link (the owner's request). */}
+      <div className={row}>
+        <label htmlFor="rate-strava" className="font-semibold">
+          Strava activity
+        </label>
+        <input
+          id="rate-strava"
+          name="strava_url"
+          // Text, not type="url": the share sheet may paste a sentence around the link, which the server reads.
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          defaultValue={initialStrava ?? ""}
+          aria-describedby="rate-strava-hint"
+          className={field}
+        />
+        <p id="rate-strava-hint" className="text-sm text-muted">
+          Optional. In Strava, open the activity, tap Share, then Copy link, and paste it here. It can be added later too.
         </p>
       </div>
       </div>
