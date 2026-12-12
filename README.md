@@ -160,13 +160,15 @@ You need a free [Supabase](https://supabase.com) project and Node.js 22 or later
 
 ### Deploying to Vercel
 
-**Vercel (website):** import the GitHub repository, and under **Settings → Environment Variables** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, ticked for **Production** and **Preview** (a preview without them shows "Internal Server Error"). Do **not** add `SUPABASE_SECRET_KEY` to Vercel: only the seed script uses it, and the seed script runs on your computer.
+**Vercel (website):** import the GitHub repository, and under **Settings → Environment Variables** add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, ticked for **Production** and **Preview** (a preview without them shows "Internal Server Error"). Do **not** add `SUPABASE_SECRET_KEY` to Vercel: only the seed script uses it, and the seed script runs on your computer. `ANTHROPIC_API_KEY` is optional: it switches on *Scan a group of waxes* (below) for admins; leave it out and the feature is hidden.
 
 The live app runs at **https://www.mywaxplanner.com**, always with the `www`. Its server code runs in Vercel's Portland region (`vercel.json`), next to the Supabase database in Oregon (us-west-2). On 6 December 2026 the bare domain, mywaxplanner.com, had no DNS record (an invited friend who typed it got "server can't be found"); to make it work, add it in **Vercel → the project → Settings → Domains**, redirecting to the www address. Its sign-up emails come from `noreply@mywaxplanner.com` through Resend: **Supabase → Authentication → Emails → SMTP Settings** holds Resend's server (`smtp.resend.com`, port 465, user `resend`, an API key as the password), and the domain's DNS carries Resend's DKIM, SPF and DMARC records. Supabase's own mailer allows only two emails an hour, which is not enough for sign-ups. The first emails from a new domain can land in Spam.
 
 ## Adding waxes
 
 Each wax you add is saved for you alone. The next time you add a wax, brands you've used before are suggested as you type, and adding the same wax twice tells you it's already in your box.
+
+**Scan a group of waxes (on trial, admins only).** Lay out several glide waxes (or several grip waxes) with their labels up, take one photo, and the app reads each label and matches it to the shared catalogue; you tick the ones to add and may type an iron temperature for a glide wax that has none. Claude reads the labels (`src/lib/wax-scan/`), the code does the matching, and nothing is added until you confirm. It appears only when `ANTHROPIC_API_KEY` is set in Vercel.
 
 **Two ranges.** Some waxes print one range for new snow and another for old or transformed snow (Swix kick waxes, e.g. −1 to −7 °C falling, −3 to −10 °C old). *Add a wax* has an optional **Second range: old or transformed snow**, open for grip waxes and under *More details* for others (migration `20261213000000_old_snow_range.sql`). Suggestions use it on fine-grained, transformed, icy, wet, dirty or man-made snow and the first range on falling or fresh snow (`src/lib/wax-box/old-snow.ts`, tested); the list shows both.
 

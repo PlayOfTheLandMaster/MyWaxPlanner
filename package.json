@@ -12,6 +12,7 @@
     "seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed-catalogue.mts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
     "@types/qrcode": "^1.5.5",
