@@ -37,8 +37,8 @@ test("cells read as the app writes them, and an empty one is a dash", () => {
   assert.equal(c.day?.text, "Day 2");
 });
 
-test("six columns to start, Date fixed first, and the address's sort", () => {
-  assert.deepEqual(HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip"]);
+test("seven columns to start, Date fixed first, and the address's sort", () => {
+  assert.deepEqual(HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip", "strava"]);
   assert.deepEqual(HISTORY_SET.readOrder(["glide", "date", "venue"]).slice(0, 3), ["date", "glide", "venue"]);
   assert.deepEqual(initialSort("glide"), { key: "glide", dir: "desc" });
   assert.deepEqual(initialSort("date"), { key: "date", dir: "desc" });
@@ -50,4 +50,11 @@ test("the skier's own answer has its columns, empty when they gave none", () => 
   assert.equal(c.skierGrip?.text, "2/5");
   assert.equal(c.skierComment?.text, "Slow uphill");
   assert.equal(historyRow(row, "Finn P.").cells.skierGlide, null);
+});
+
+test("the Strava column holds the day's link, and only a Strava one", () => {
+  const link = "https://strava.app.link/SodtYdUON8b";
+  assert.equal(historyRow({ ...row, strava_url: link }, "Finn P.").cells.strava?.text, link);
+  assert.equal(historyRow(row, "Finn P.").cells.strava, null);
+  assert.equal(historyRow({ ...row, strava_url: "https://evil.example/x" }, "Finn P.").cells.strava, null);
 });

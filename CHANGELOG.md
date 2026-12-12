@@ -7,6 +7,18 @@ in the pull requests on GitHub.
 
 ## 12 December 2026
 
+- **Compare sessions leads with How it went.** The ratings (glide, grip,
+  kick, lasted) are now the first section, above when and where, the
+  conditions and the waxes; each column's heading still names the place and
+  date.
+- **The Strava column no longer makes its row taller.** The View link keeps
+  a full-size tap area, but the row stays the height of the others and the
+  link sits level with the date.
+- **History's chart has a Strava column.** A day with a Strava link shows
+  **View ↗**, which opens that activity in Strava in a new tab; a tap
+  anywhere else on the row still opens the session. It is one of the
+  columns shown from the start; a device that had already chosen its own
+  columns shows it once ticked under Columns.
 - **A wax session can link to its Strava activity** (#254). Rating a
   session has an optional **Strava activity** box; a finished session shows
   **View on Strava**, with a fold to add, change or remove the link later,

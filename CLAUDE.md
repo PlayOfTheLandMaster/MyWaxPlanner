@@ -261,8 +261,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   job; do not bring back a Status filter or an "In Progress" tag in History.
 - **History is a chart, the Skis chart's way** (the owner's request,
   `lib/history/chart.ts`, `components/history/history-chart.tsx`): a row
-  per session, six columns to start (Date, Venue, Skis, Snow °C, Glide,
-  Grip; the owner's six), the rest under Columns, remembered on the device
+  per session, seven columns to start (Date, Venue, Skis, Snow °C, Glide,
+  Grip, the owner's six, and Strava, added at the owner's request on 12
+  December 2026), the rest under Columns, remembered on the device
   (`wax.historyChart…`). Date stays put while the rest scrolls; a heading
   sorts; a tap on a row opens the session. Both charts are `DataChart`
   (`components/data-chart.tsx`, column rules in `lib/chart/columns.ts`):
@@ -682,7 +683,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   host to both together. Asked on the rating card and on a finished session
   (`StravaCard`), as the activity is often uploaded after rating.
   `save_wax_session()` does not know the column, so Edit this record neither
-  shows nor clears it. Kept out of the shared summary.
+  shows nor clears it. Kept out of the shared summary. History's chart has a
+  Strava column (`wax_session_list` gained `strava_url` at its end,
+  `20261281000000`); its **View ↗** is a link inside a row that opens the
+  session on a tap, which DataChart already allows (a tap on an `<a>` is not
+  the row's). A device that saved its own column choice before this keeps
+  that choice, so Strava shows there only once ticked under Columns.
 - **Waxes are matched on AIR temperature unless both snow sides are real**
   (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
   app began by matching snow temperature only, but most skiers cannot measure
@@ -1496,6 +1502,10 @@ chose the box's own marks only. Ask before adding either.
   widths follow their content, and on iPad Compare sessions gave the first
   session most of the row. Fixed layout plus a minimum width per column
   (`compare-table.tsx`) keeps columns equal and scrolls sideways on a phone.
+- **Compare sessions leads with How it went** (the owner's call, 12
+  December 2026; `compareSections`, tested): the ratings are what a
+  comparison is for. The column headings name each session's place and
+  date, so the sections below can follow.
 
 ## Tailwind
 

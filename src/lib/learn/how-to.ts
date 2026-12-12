@@ -178,11 +178,11 @@ export const GUIDE: GuideSection[] = [
     id: "history",
     title: "History",
     steps: [
-      "History lists rated sessions only, as a chart; one under way, or skied and not rated yet, is on the Sessions tab until you rate it. Tap a heading to sort, tap a row to open the session, and choose more columns under Columns. On a phone, turn it sideways to see more. It opens on Everyone; tap a photo above Filter to see one skier's sessions.",
+      "History lists rated sessions only, as a chart; one under way, or skied and not rated yet, is on the Sessions tab until you rate it. Tap a heading to sort, tap a row to open the session, and choose more columns under Columns. A day with a Strava link has View ↗ in the Strava column: tap it to open that activity in Strava. On a phone, turn it sideways to see more. It opens on Everyone; tap a photo above Filter to see one skier's sessions.",
       "Filter is a list of tick boxes: tick two in one group for either of them (two venues, say), and every group you tick must match. Days similar to today, inside Filter, ticks today's snow. Tap Apply Filter.",
       "Open a past session to Share a summary (a picture or PDF, never with names or skis) or Copy to other skis.",
       "Wax the same way again starts a new wax job with its waxes, to adjust and save; Skied on this wax again, not re-waxed rates a later day on the same wax (from the day after); Edit this record corrects it.",
-      "Compare puts two to four sessions side by side; Insights shows which waxes worked at which temperatures, how each wax held up over days skied without re-waxing, how long each wax lasted and, for grip, how the kick felt.",
+      "Compare puts two to four sessions side by side, with How it went first; Insights shows which waxes worked at which temperatures, how each wax held up over days skied without re-waxing, how long each wax lasted and, for grip, how the kick felt.",
       "Download as spreadsheet gives you every session as a CSV file.",
       "To delete a session, tap the X on its row, then Delete. Keep changes your mind.",
     ],

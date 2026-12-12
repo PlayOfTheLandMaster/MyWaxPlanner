@@ -1,14 +1,15 @@
 // History as a chart, the Skis chart's way (the owner's request): a row per
-// rated session, six columns to start (Date, Venue, Skis, Snow °C, Glide,
-// Grip), the rest offered under Columns. Pure, so the columns and the cells
+// rated session, seven columns to start (Date, Venue, Skis, Snow °C, Glide,
+// Grip, and Strava since 12 December 2026), the rest offered under Columns. Pure, so the columns and the cells
 // are tested; components/history/history-chart.tsx draws them.
 
-import { columnSet, numCell, signed, textCell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
+import { columnSet, numCell, signed, textCell, type Cell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, type TrackFeel } from "./vocab";
 import type { Sort } from "./filters";
 import type { SkierAnswer } from "@/lib/feedback/answers";
+import { readStravaLink } from "./strava";
 
 export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "date", label: "Date", first: true, kind: "date" },
@@ -17,6 +18,8 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "snow", label: "Snow °C", first: true, kind: "number" },
   { key: "glide", label: "Glide", first: true, kind: "number" },
   { key: "grip", label: "Grip", first: true, kind: "number" },
+  // The owner's request: a tap opens the day's activity in Strava.
+  { key: "strava", label: "Strava", first: true, kind: "text" },
   { key: "skier", label: "Skier", first: false, kind: "text" },
   { key: "technique", label: "Technique", first: false, kind: "text" },
   { key: "mode", label: "Race or recreational", first: false, kind: "text" },
@@ -59,12 +62,19 @@ export type HistoryRow = {
   waxes: string;
   /** A later day on an earlier wax job, not re-waxed. */
   carry_day: number | null;
+  /** The session's Strava activity, when one is linked. */
+  strava_url?: string | null;
   /** The skier's own answer from a feedback link (Part 3), when there is one. */
   answer?: SkierAnswer | null;
 };
 
 const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
 const rating = (n: number | null) => numCell(n, n ? `${n}/5` : undefined);
+
+function stravaCell(url: string | null | undefined): Cell {
+  const link = readStravaLink(url ?? "").link;
+  return link ? { text: link, sort: 0 } : null;
+}
 
 /**
  * One session's cells. `me` is the account holder's name: their own sessions
@@ -82,6 +92,8 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       snow: temp(r.snow_temp_c),
       glide: rating(r.glide_rating),
       grip: rating(r.grip_rating),
+      // The link itself, checked again so the chart can only ever link to Strava; sorts linked days first.
+      strava: stravaCell(r.strava_url),
       skier: textCell(r.skier_name ?? me),
       technique: textCell(TECHNIQUE_LABELS[r.technique]),
       mode: textCell(MODE_LABELS[r.mode]),
