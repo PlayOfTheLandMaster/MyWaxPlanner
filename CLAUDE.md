@@ -691,6 +691,19 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   that choice, so Strava shows there only once ticked under Columns. The
   spreadsheet download has it as its last column, "Strava link", after the
   skier's answers, so a sheet read by position still lines up.
+- **Pace is typed, never calculated** (the owner's call, 12 December 2026;
+  `pace_s_per_km`, `20261282000000`, `lib/history/pace.ts`). km ÷ hours is
+  elapsed pace, and a skier stops, so it reads slower than the moving pace
+  Strava shows; only a race would match. The rating card's Strava box shows
+  Open in Strava as soon as `readStravaLink` accepts what is typed, and the
+  Distance, Moving time and Pace boxes sit under it. Distance and time are
+  `durability_km` / `durability_hours` (the owner's choice, not new columns),
+  so the rating save now writes them, and the card prefills them, or a
+  re-rating would blank values set in Edit this record. Pace is entered in
+  min/km or km/h at the skier's choice and stored once, as seconds per km
+  (60–3600, the table checks too); switching unit converts what is typed.
+  `save_wax_session()` does not know pace either, so Edit this record leaves
+  it alone.
 - **Waxes are matched on AIR temperature unless both snow sides are real**
   (the owner's call, `temperatureBasis` in `lib/recommend/engine.ts`). The
   app began by matching snow temperature only, but most skiers cannot measure

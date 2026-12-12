@@ -4,6 +4,8 @@ import { startTransition, useActionState, useState } from "react";
 import type { SessionFormState } from "@/app/(app)/history/actions";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEELS, KICK_FEEL_LABELS, RATING_WORDS, TRACK_FEELS, type TrackFeel } from "@/lib/history/vocab";
 import { SnowFields, type SnowInitial } from "@/components/snow-check-form";
+import { readStravaLink } from "@/lib/history/strava";
+import { PACE_UNITS, PACE_UNIT_LABELS, paceInput, readPace, type PaceUnit } from "@/lib/history/pace";
 
 // A picked answer fills with the accent (the redesign; it was a grey tile), and
 // the word under a number turns with it (group-has).
@@ -29,7 +31,7 @@ export function RateForm({
   hasLayers,
   askSnow,
   initialNotes,
-  initialStrava = null,
+  initialStrava = {},
   snowInitial,
   weatherInitial,
   layers = [],
@@ -45,8 +47,8 @@ export function RateForm({
   /** Only when there is a forecast to confirm and no actual conditions yet. */
   askSnow: boolean;
   initialNotes: string | null;
-  /** The session's Strava link, if one is saved already. */
-  initialStrava?: string | null;
+  /** What is saved already: the Strava link, km and hours lasted, pace. */
+  initialStrava?: StravaInitial;
   /** Where the snow questions start when the snow was different: the forecast's guesses. */
   snowInitial: SnowInitial;
   /** The forecast's air temperature and wind, where Different's weather boxes start. */
@@ -213,26 +215,8 @@ export function RateForm({
         </p>
       </div>
 
-      {/* Optional: the activity in Strava, as a link (the owner's request). */}
-      <div className={row}>
-        <label htmlFor="rate-strava" className="font-semibold">
-          Strava activity
-        </label>
-        <input
-          id="rate-strava"
-          name="strava_url"
-          // Text, not type="url": the share sheet may paste a sentence around the link, which the server reads.
-          type="text"
-          inputMode="url"
-          autoComplete="off"
-          defaultValue={initialStrava ?? ""}
-          aria-describedby="rate-strava-hint"
-          className={field}
-        />
-        <p id="rate-strava-hint" className="text-sm text-muted">
-          Optional. In Strava, open the activity, tap Share, then Copy link, and paste it here. It can be added later too.
-        </p>
-      </div>
+      {/* Optional: the activity in Strava, and what it says (the owner's request). */}
+      <StravaFields initial={initialStrava} />
       </div>
 
       {state.error && (
@@ -302,4 +286,113 @@ function TrackChoice({ name, legend, labels }: { name: string; legend: string; l
       <p className="text-sm text-muted">Optional. Tap again to clear.</p>
     </fieldset>
   );
+}
+
+export type StravaInitial = { url?: string | null; km?: number | null; hours?: number | null; pace?: number | null };
+
+/** Decimal hours back as h:mm, as Strava shows a time. */
+const hm = (h: number | null | undefined) => {
+  if (h === null || h === undefined) return "";
+  const minutes = Math.round(h * 60);
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+};
+
+/**
+ * The Strava activity and its figures. Pasting the link shows Open in Strava
+ * at once (checked by readStravaLink on the device, as on the server), so
+ * the skier can read the distance, moving time and pace there and type them
+ * here. Distance and time are km and hours lasted; pace is Strava's own,
+ * never worked out from the two (stops make that pace slower than real).
+ */
+function StravaFields({ initial }: { initial: StravaInitial }) {
+  const [url, setUrl] = useState(initial.url ?? "");
+  const [unit, setUnit] = useState<PaceUnit>("min_km");
+  const [pace, setPace] = useState(paceInput(initial.pace, "min_km"));
+  const link = readStravaLink(url).link ?? null;
+
+  return (
+    <div className={row}>
+      <label htmlFor="rate-strava" className="font-semibold">
+        Strava activity
+      </label>
+      <input
+        id="rate-strava"
+        name="strava_url"
+        // Text, not type="url": the share sheet may paste a sentence around the link, which the server reads.
+        type="text"
+        inputMode="url"
+        autoComplete="off"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        aria-describedby="rate-strava-hint"
+        className={field}
+      />
+      {link ? (
+        <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center self-start font-semibold text-link underline">
+          Open in Strava ↗
+        </a>
+      ) : (
+        <p id="rate-strava-hint" className="text-sm text-muted">
+          Optional. In Strava, open the activity, tap Share, then Copy link, and paste it here. It can be added later too.
+        </p>
+      )}
+      {link && <p className="text-sm text-muted">Read the distance, moving time and pace there and type them below.</p>}
+
+      <div className="grid grid-cols-2 gap-3 pt-1">
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Distance, km
+          <input name="durability_km" type="text" inputMode="decimal" autoComplete="off" defaultValue={initial.km ?? ""} className={field} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Moving time
+          <input name="durability_hours" type="text" autoComplete="off" defaultValue={hm(initial.hours)} className={field} />
+        </label>
+      </div>
+      <p className="text-sm text-muted">Time as hours:minutes, for example 1:25. They are how far and how long the wax lasted.</p>
+
+      <fieldset className="flex flex-col gap-2 pt-1">
+        <legend className="text-sm font-medium">Pace</legend>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <input
+            name="pace"
+            type="text"
+            // km/h needs only digits; min/km needs the colon, so the full keyboard.
+            inputMode={unit === "kmh" ? "decimal" : undefined}
+            autoComplete="off"
+            aria-label={`Pace, ${PACE_UNIT_LABELS[unit]}`}
+            value={pace}
+            onChange={(e) => setPace(e.target.value)}
+            className={field}
+          />
+          <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Pace unit">
+            {PACE_UNITS.map((u) => (
+              <label key={u} className={`${choice} min-w-20`}>
+                <input
+                  type="radio"
+                  name="pace_unit"
+                  value={u}
+                  checked={unit === u}
+                  onChange={() => {
+                    // A pace already typed is turned into the other unit rather than misread.
+                    const seconds = pace ? secondsFrom(pace, unit) : null;
+                    setUnit(u);
+                    if (seconds) setPace(paceInput(seconds, u));
+                  }}
+                  className="sr-only"
+                />
+                {PACE_UNIT_LABELS[u]}
+              </label>
+            ))}
+          </div>
+        </div>
+        <p className="text-sm text-muted">As Strava shows it: min/km such as 4:35, or km/h such as 13.2.</p>
+      </fieldset>
+    </div>
+  );
+}
+
+/** What a typed pace is in seconds per km, or null when it cannot be read yet. */
+function secondsFrom(text: string, unit: PaceUnit): number | null {
+  const r = readPace(text, unit);
+  return r.value ?? null;
 }

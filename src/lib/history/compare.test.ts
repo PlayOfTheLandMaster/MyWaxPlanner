@@ -24,6 +24,7 @@ function session(over: Partial<Session>): Session {
     durability_rating: null,
     durability_km: null,
     durability_hours: null,
+    pace_s_per_km: null,
     kick_feel: null,
     notes: null,
     ski: { name: "Fischer" },

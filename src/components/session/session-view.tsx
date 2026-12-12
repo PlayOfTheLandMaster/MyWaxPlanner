@@ -39,6 +39,7 @@ import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
 import { StravaCard } from "./strava-card";
+import { formatPace } from "@/lib/history/pace";
 import { TinBand, TIN_BG } from "@/components/weather-fold";
 import { panel } from "@/components/fold";
 import { MakerSteps } from "@/components/maker-steps";
@@ -131,7 +132,7 @@ export async function SessionView({
       hasLayers={s.layers.length > 0}
       askSnow={s.forecast !== null && s.actual === null}
       initialNotes={s.notes}
-      initialStrava={s.strava_url}
+      initialStrava={{ url: s.strava_url, km: s.durability_km, hours: s.durability_hours, pace: s.pace_s_per_km }}
       snowInitial={snowStart(s.forecast)}
       weatherInitial={{ air_temp_c: s.forecast?.air_temp_c ?? null, wind_kmh: s.forecast?.wind_kmh ?? null }}
       layers={s.layers.map((l) => ({
@@ -431,6 +432,7 @@ export async function SessionView({
                 Lasted {[s.durability_km ? `${s.durability_km} km` : null, s.durability_hours ? `${s.durability_hours} h` : null].filter(Boolean).join(" / ")}
               </p>
             )}
+            {formatPace(s.pace_s_per_km) && <p className="text-sm">Pace {formatPace(s.pace_s_per_km)}</p>}
             {s.notes && <p className="whitespace-pre-line text-sm">{s.notes}</p>}
           </section>
 
