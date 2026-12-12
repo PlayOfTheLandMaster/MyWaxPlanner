@@ -210,6 +210,25 @@ the list page the same way, filter fluoro by name and subtitle as well as by
 the fluoro field, and check new names against the catalogue's (Vauhti's
 "KS Base Klister" was the catalogue's "KS Base").
 
+**Third pass, 12 December 2026: steps for the older waxes**
+(`20261277000000`). The guides saved in the second pass (the readers'
+`instructions.md` and raw pages) were turned into steps for waxes already in
+the catalogue: 429 of 871 without steps got them, 111 texts. A maker's
+line-wide guide covers each of its waxes of that kind; a product note that
+only says where a wax goes in the layering is not steps. Vauhti's four
+how-to pages (`vauhti.fi/en/ski-waxing/…`) read fine one at a time, a
+minute apart (the first try met "One moment, please…", the retry after 3
+minutes worked). Rex's own grip guide is on the importer's product pages.
+Left blank: Toko and HWK (not readable here: ask the owner for PDFs),
+Holmenkol, Optiwax and Red Creek (they print almost no steps), klisters
+where a guide gives only the zone preparation, and Dominator's glide blocks
+(the owner's call: general ironing rules are not a sheet for a wax). The
+owner's choices where a maker disagreed with itself: a wool roto at about
+1500 rpm, base klister spray dries 10 to 15 minutes. A review page (an
+Artifact listing each text with its waxes, and each blank with its reason)
+went to the owner before anything was saved, as the live app shows the
+column at once.
+
 **First pass, the snow types:**
 
 Before the pass, 278 shared waxes (304 items with the cleaners) had no snow
