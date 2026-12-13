@@ -19,7 +19,7 @@ import { encodeDraft } from "@/lib/plan/draft";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { FALLBACK } from "@/lib/profile/name";
-import { progress, setupSteps } from "@/lib/setup/steps";
+import { firstToDo, progress, setupSteps } from "@/lib/setup/steps";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { isExpert } from "@/lib/profile/style";
 import { readerTimeZone } from "@/lib/reader-zone";
@@ -132,9 +132,9 @@ async function Today() {
       <div className="-mt-2 flex flex-wrap items-start gap-2 text-sm">
         {who.skiers.length > 0 ? (
           // Keyed on the picked skier, so the picker folds shut again once a pick lands.
-          <details key={who.key} className="group min-w-0 flex-1">
+          <details key={who.key} className="group flex-1">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-              <span className="text-muted">Waxing for</span>
+              <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
               <span className="rounded-xl active:bg-tile">
                 <SkierAvatar
                   name={who.current ? who.current.name : who.me === FALLBACK ? "My skis" : who.me}
@@ -152,7 +152,7 @@ async function Today() {
           </details>
         ) : (
           <span className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="text-muted">Waxing for</span>
+            <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
             <SkierAvatar
               name={who.me === FALLBACK ? "My skis" : who.me}
               photo={who.mePhoto}
@@ -189,7 +189,7 @@ async function Today() {
 
       {countsRead && todo > 0 && (
         <section className={card} aria-label="Getting started">
-          <SetupChecklist steps={steps} next={steps.find((s) => !s.done)?.key} />
+          <SetupChecklist steps={steps} next={firstToDo(steps)?.key} />
         </section>
       )}
 

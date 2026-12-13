@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { EmptyState } from "@/components/empty-state";
 import { Suspense } from "react";
 import { loadSkierContext } from "@/lib/skiers/current";
 import Link from "next/link";
@@ -23,6 +24,14 @@ export default function HistoryPage({ searchParams }: PageProps<"/history">) {
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">History</h1>
+      {/* History lists rated sessions only (the owner's call); say where the rest are (the UX audit, M6). */}
+      <p className="-mt-3 text-sm text-muted">
+        Rated sessions. Ones under way or waiting for a rating are on{" "}
+        <Link href="/plan" className="text-link underline">
+          Sessions
+        </Link>
+        .
+      </p>
       {/* Looking back only: a new session starts on the Session tab (Plan a wax session, or Record a wax job). */}
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <History searchParams={searchParams} />
@@ -69,11 +78,13 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" />
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-          {n > 0 || f.period !== "all"
-            ? "No sessions match. Try fewer filters or a longer period."
-            : "No sessions yet. Log each time you wax and ski; after a few, the filters turn this into your own wax chart."}
-        </p>
+        n > 0 || f.period !== "all" ? (
+          <p className="rounded-xl border border-line bg-surface p-4 text-muted">No sessions match. Try fewer filters or a longer period.</p>
+        ) : (
+          <EmptyState href="/" label="Start on Today">
+            No rated sessions yet. Each wax job lands here once it is rated; after a few, the filters turn this into your own wax chart.
+          </EmptyState>
+        )
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
         <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">

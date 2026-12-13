@@ -95,6 +95,16 @@ export function progress(steps: Step[]): {
   };
 }
 
+/**
+ * The step drawn as "Next": the first one still to do that counts, so a
+ * skier who waxes only their own skis is not sent to "Add skiers" before
+ * their skis and waxes (the UX audit, H4). An optional step is offered only
+ * once every required one is done.
+ */
+export function firstToDo(steps: Step[]): Step | undefined {
+  return steps.find((s) => !s.done && !s.optional) ?? steps.find((s) => !s.done);
+}
+
 export type NextCard =
   | {
       kind: "next";
@@ -127,7 +137,7 @@ export function nextCard(steps: Step[], current: StepKey, fromChecklist: boolean
   if (i < 0 || !steps[i].done) return null;
   const { todo } = progress(steps);
   const order = [...steps.slice(i + 1), ...steps.slice(0, i)];
-  const next = todo > 0 ? order.find((s) => !s.done) : undefined;
+  const next = todo > 0 ? firstToDo(order) : undefined;
   if (next) {
     return {
       kind: "next",

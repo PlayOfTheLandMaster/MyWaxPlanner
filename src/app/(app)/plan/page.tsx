@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { EmptyState } from "@/components/empty-state";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -24,13 +25,9 @@ export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <ContinueList
           empty={
-            <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-              No sessions under way. Wax sessions start on{" "}
-              <Link href="/" className="text-link underline">
-                Today
-              </Link>
-              .
-            </p>
+            <EmptyState href="/" label="Start on Today">
+              No sessions under way. A wax session starts on Today and waits here until it is rated.
+            </EmptyState>
           }
         />
       </Suspense>

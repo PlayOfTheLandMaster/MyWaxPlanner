@@ -186,7 +186,7 @@ export async function SessionView({
               : saved === "waxed"
                 ? "Waxed and ready. After skiing, rate it here."
                 : saved === "done"
-                  ? "Done. It waits under Unrated sessions on the Session tab until you rate it."
+                  ? "Done. Rate it below now, or later from the Sessions tab."
                   : "Session saved."}
         </p>
       )}
@@ -279,7 +279,7 @@ export async function SessionView({
       ) : stage === "ski" && !s.awaiting_ski ? (
         <form action={markDone.bind(null, s.id, "session")} className={card}>
           <h2>Back from skiing?</h2>
-          <p className="text-muted">Mark it done now and rate it when you&apos;re ready. It waits on the Sessions tab, under Unrated sessions.</p>
+          <p className="text-muted">Mark it done, then rate it here. If you&apos;d rather rate it later, it waits on the Sessions tab.</p>
           <button
             type="submit"
             className={mainBtn}

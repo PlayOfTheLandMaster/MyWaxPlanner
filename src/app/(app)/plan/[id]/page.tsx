@@ -144,8 +144,10 @@ async function Step({
         <Link href={c.venue_id ? `/plan/start?venue=${c.venue_id}&edit=1` : "/plan/start?edit=1"} className="inline-flex min-h-11 items-center text-sm text-link underline">
           ← Change conditions
         </Link>
-        <h1 className="text-2xl font-bold">Plan a wax session</h1>
-        <p className="text-sm text-muted">Step 2 of 2: your skis, then RECOMMEND.</p>
+        {/* The same heading as the conditions screen, and no "Step 2 of 2": Today's
+            buttons skip step 1, so the count named a step nobody saw (the UX audit, M7). */}
+        <h1 className="text-2xl font-bold">{isExpert(who.style) ? "Plan a wax session" : "Plan a guided wax session"}</h1>
+        <p className="text-sm text-muted">Choose your skis, then RECOMMEND.</p>
       </div>
       <SkierBanner override={ownerName} />
 

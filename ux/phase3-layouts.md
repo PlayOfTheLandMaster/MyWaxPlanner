@@ -150,3 +150,9 @@ These change no layout, and no suggestion, data or database rule. I can start th
   to add the first item (3.6).
 - **Settings and Your Preferences:** checked against 3.8 (switches, grouped, a line each). Anything that is not gets the
   same treatment.
+
+## Part A: done
+
+Built 13 December 2026, all as listed above. 3.8 needed no change: Your Preferences already groups its settings under
+You, Skiing and Suggestions, with switches and a line each. One side effect on Today: so that "Waxing for" fits on one
+line, the Guided/Expert mode pill sits on its own line under it on a phone (on a wide screen it stays on the same row).

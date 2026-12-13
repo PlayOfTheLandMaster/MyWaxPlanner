@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { panel } from "@/components/fold";
 import { SkierAvatar } from "@/components/skier-avatar";
 import { BackLink } from "@/components/nav-trail";
@@ -78,9 +79,9 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   const all = (data ?? []) as Ski[];
   if (all.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+      <EmptyState href="/wax-box/skis/new" label="Add your first pair">
         No skis yet. Add each pair you wax, so plans know their technique, grip type and grind.
-      </p>
+      </EmptyState>
     );
   }
 

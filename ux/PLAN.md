@@ -75,9 +75,9 @@ Design every decision around these facts:
 - [ ] 3.3 **Coach / multi-skier flow:** make the spreadsheet-style quick entry fast on a phone *and* on a laptop. Make it easy to copy a session to several skiers, and keep the current skier, trip and wax box clearly visible at all times so nobody waxes the wrong skis.
 - [ ] 3.4 **Inventory / wax boxes:** quick add with search of known products; scanning a barcode only if it's cheap to build. Discontinued waxes should be clearly marked but not in the way.
 - [ ] 3.5 **Feedback link (no login):** make it work perfectly for a first-time skier on a phone. It should take under 30 seconds: one screen, big rating buttons for glide and grip, an optional comment and a clear "thanks" message. No account prompts.
-- [ ] 3.6 **Empty states:** every empty screen (no skis, no inventory, no history, no trips) should explain in one line what goes there and give one button to add the first item.
+- [x] 3.6 **Empty states:** every empty screen (no skis, no inventory, no history, no trips) should explain in one line what goes there and give one button to add the first item.
 - [ ] 3.7 **First run:** after sign-up, ask one question ("I wax my own skis" / "I wax for a team, club or shop") and set up the app to match, showing or hiding the organization and trip features accordingly.
-- [ ] 3.8 **Settings:** keep them to simple on/off toggles grouped by topic, with a one-line explanation of each.
+- [x] 3.8 **Settings:** keep them to simple on/off toggles grouped by topic, with a one-line explanation of each.
 - [ ] 3.9 Update `ux/flows.md` with the new tap and field counts (before vs after).
 
 **Note:** Before you rework any screen heavily, describe the proposed layout first so I can mock up options in Claude before you build it.

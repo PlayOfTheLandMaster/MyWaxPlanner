@@ -7,6 +7,16 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **Small fixes from the UX audit (Phase 3, part A).** The rating card
+  says which rating is needed to save, rather than "every answer is
+  optional". Getting started no longer sends a skier who waxes alone to
+  "Add skiers" before their skis and waxes. Record a wax job asks for at
+  least one wax. "Waxing for" stays on one line on Today (the mode pill
+  moves under it on a phone). History says where unrated sessions are. The
+  planner's skis screen drops "Step 2 of 2". The note after I'm Done
+  Skiing points to the rating below. "Below par" fits its button on the
+  feedback page. Empty Wax box, Skis, History and Sessions screens each
+  have one button to start.
 - **On a laptop, or an iPad held sideways, the tabs are a menu down the
   left side**, with the app's name above them and Account below them. A
   phone and an upright iPad keep the tab bar at the bottom.

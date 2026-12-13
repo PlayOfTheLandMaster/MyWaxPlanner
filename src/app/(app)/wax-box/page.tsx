@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { EmptyState } from "@/components/empty-state";
 import { ThumbImg } from "@/components/thumb-img";
 import { panel } from "@/components/fold";
 import { Suspense } from "react";
@@ -61,9 +62,9 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
 
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-        Your wax box is empty. Add your waxes one at a time with <strong>Add a wax</strong>.
-      </p>
+      <EmptyState href="/wax-box/add" label="Add your first wax">
+        Your wax box is empty. The app suggests waxes only from what is in it.
+      </EmptyState>
     );
   }
 
