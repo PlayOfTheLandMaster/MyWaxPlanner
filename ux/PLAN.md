@@ -73,7 +73,7 @@ Design every decision around these facts:
   - Make **recreational vs race day** an obvious, simple switch.
 - [ ] 3.2 **Logging a session:** one tap to "Log what I used", starting from the recommendation and pre-filled from it. Editing should be quick; avoid making people type.
 - [ ] 3.3 **Coach / multi-skier flow:** make the spreadsheet-style quick entry fast on a phone *and* on a laptop. Make it easy to copy a session to several skiers, and keep the current skier, trip and wax box clearly visible at all times so nobody waxes the wrong skis.
-- [ ] 3.4 **Inventory / wax boxes:** quick add with search of known products; scanning a barcode only if it's cheap to build. Discontinued waxes should be clearly marked but not in the way.
+- [x] 3.4 **Inventory / wax boxes:** quick add with search of known products; scanning a barcode only if it's cheap to build. Discontinued waxes should be clearly marked but not in the way.
 - [ ] 3.5 **Feedback link (no login):** make it work perfectly for a first-time skier on a phone. It should take under 30 seconds: one screen, big rating buttons for glide and grip, an optional comment and a clear "thanks" message. No account prompts.
 - [x] 3.6 **Empty states:** every empty screen (no skis, no inventory, no history, no trips) should explain in one line what goes there and give one button to add the first item.
 - [ ] 3.7 **First run:** after sign-up, ask one question ("I wax my own skis" / "I wax for a team, club or shop") and set up the app to match, showing or hiding the organization and trip features accordingly.

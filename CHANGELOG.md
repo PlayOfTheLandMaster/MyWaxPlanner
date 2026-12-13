@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **Quick add in Wax box.** A search at the top of Wax box lists your own
+  waxes that match, then the shared list's, each with a large **+**: one
+  tap adds it. A row of your named boxes picks which waxes the list shows,
+  and a wax added with one open goes into that box too. Discontinued waxes
+  now sit at the foot of their group.
 - **Log what I used**, beside Start waxing on the plan: the suggested waxes
   are filled in, one row a layer, and a different wax is a pick from your
   box, never typing. Save records the job as waxed, ready for I'm Done

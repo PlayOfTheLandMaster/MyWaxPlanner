@@ -8,6 +8,7 @@ import { checkWax, ensureBrand, formRecord, isAmount, productColumns, putWaxInBo
 import { readIronTemp, readSnowRange } from "@/lib/wax-box/snow-range";
 import { pickedIds } from "@/lib/wax-box/picked";
 import { readBoxName } from "@/lib/wax-box/boxes";
+import { boxHref } from "@/lib/wax-box/quick";
 
 export type WaxFormState = { error?: string };
 
@@ -61,6 +62,36 @@ export async function addKnownWaxes(formData: FormData) {
   const { data, error: readError } = await supabase.from("user_products").select("id").in("product_id", ids);
   if (readError || !data?.length) redirect("/wax-box");
   redirect(`/wax-box?${data.map((r) => `added=${r.id}`).join("&")}`);
+}
+
+/**
+ * Quick add on Wax box (layout 4): one tap on a shared-list wax puts it in the
+ * box, and into the named box that is open, if one is. A wax already owned
+ * keeps its row (amount, notes, photo); only the named box is added.
+ */
+export async function quickAddWax(formData: FormData) {
+  const [productId] = pickedIds([formData.get("product")]);
+  const [boxId] = pickedIds([formData.get("box")]);
+  const q = String(formData.get("q") ?? "").slice(0, 100);
+  if (!productId) redirect(boxHref({ q, box: boxId }));
+  const { supabase, userId } = await signedIn();
+  const { error } = await supabase
+    .from("user_products")
+    .upsert({ user_id: userId, product_id: productId, amount_left: "full" }, { onConflict: "user_id,product_id", ignoreDuplicates: true });
+  if (error) throw new Error(`Could not add it to your wax box: ${error.message}`);
+  const { data: row, error: readError } = await supabase.from("user_products").select("id").eq("product_id", productId).maybeSingle();
+  if (readError || !row) throw new Error(`Could not add it to your wax box: ${readError?.message ?? "it is not there"}`);
+  if (boxId) {
+    const { data, error: boxError } = await supabase
+      .from("wax_box_items")
+      .insert({ box_id: boxId, user_product_id: row.id })
+      .select("box_id");
+    // Already in the box (a second tap) is not a failure; a box RLS refused or deleted is.
+    if (boxError && boxError.code !== "23505") throw new Error(`Added to your wax box, but not to the named box: ${boxError.message}`);
+    if (!boxError && !data?.length) throw new Error("Added to your wax box, but the named box is no longer there.");
+  }
+  revalidatePath("/wax-box");
+  redirect(boxHref({ q, box: boxId, added: [row.id] }));
 }
 
 /**
