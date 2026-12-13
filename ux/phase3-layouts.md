@@ -12,6 +12,9 @@ Four questions need your word before Part B starts. They are at the top, because
 
 ## Your decisions first
 
+**Answered 13 December 2026: 1 B, 2 B, 3 A, 4 B.** Pre-fill the skis screen from last time; Race or recreational as a
+large switch at the top of the skis screen; one welcome screen asking both questions; a sixth tab, Team.
+
 1. **Pre-filling the skis screen (3.1).** In November you chose "nothing pre-filled; RECOMMEND waits for every choice",
    with "Same as last time" as the one-tap exception. The plan asks to remember the last skier, venue and skis and fill
    them in.
