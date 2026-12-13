@@ -11,6 +11,10 @@ import {
   tripDays,
   waxRowProblems,
   type Pair,
+  copyRowTo,
+  fillSuggestions,
+  sameWaxFor,
+  suggestionKind,
 } from "./wax-rows";
 
 const pairs: Pair[] = [
@@ -96,4 +100,46 @@ test("trip days, and the day the grid opens on", () => {
   assert.equal(startDay(days, "2027-01-11"), "2027-01-11");
   assert.equal(startDay(days, "2026-12-01"), "2027-01-10");
   assert.equal(startDay(days, "2027-02-01"), "2027-01-12");
+});
+
+const kinds: Pair[] = [
+  { id: "sk", name: "Skate", technique: "skate", skier_id: "a" },
+  { id: "cw", name: "Classic", technique: "classic", skier_id: "b", category: "waxable" },
+  { id: "cs", name: "Skins", technique: "classic", skier_id: "c", category: "skin" },
+];
+
+test("suggestionKind groups rows by skate, or classic and grip type", () => {
+  assert.equal(suggestionKind("sk", kinds), "skate");
+  assert.equal(suggestionKind("cw", kinds), "classic:waxable");
+  assert.equal(suggestionKind("cs", kinds), "classic:skin");
+  assert.equal(suggestionKind("classic", kinds), "classic:waxable");
+  assert.equal(suggestionKind("", kinds), null);
+});
+
+test("fillSuggestions fills only empty rows, grip only on classic", () => {
+  const rows = [
+    blankWaxRow("1", "a", "sk"),
+    blankWaxRow("2", "b", "cw"),
+    { ...blankWaxRow("3", "b", "cw"), glide: "Typed" },
+    { ...blankWaxRow("4", "c", "cs"), skip: true },
+    blankWaxRow("5", "c", ""),
+  ];
+  const { rows: out, filled } = fillSuggestions(rows, kinds, {
+    skate: { glide: "Blue", grip: "Kick" },
+    "classic:waxable": { glide: "Green", grip: "VP40" },
+  });
+  assert.equal(filled, 2);
+  assert.deepEqual(
+    out.map((r) => [r.glide, r.grip]),
+    [["Blue", ""], ["Green", "VP40"], ["Typed", ""], ["", ""], ["", ""]],
+  );
+});
+
+test("copyRowTo and sameWaxFor give waxes to ticked rows, never grip to skate", () => {
+  const rows = [{ ...blankWaxRow("1", "b", "cw"), glide: "G", topcoat: "T", grip: "K" }, blankWaxRow("2", "a", "sk"), blankWaxRow("3", "b", "classic")];
+  const all = new Set(["1", "2", "3"]);
+  const copied = copyRowTo(rows, rows[0], all, kinds);
+  assert.deepEqual(copied.map((r) => [r.glide, r.topcoat, r.grip]), [["G", "T", "K"], ["G", "T", ""], ["G", "T", "K"]]);
+  const same = sameWaxFor(rows, new Set(["2", "3"]), kinds, { glide: " X ", grip: "Y" });
+  assert.deepEqual(same.map((r) => [r.glide, r.grip]), [["G", "K"], ["X", ""], ["X", "Y"]]);
 });

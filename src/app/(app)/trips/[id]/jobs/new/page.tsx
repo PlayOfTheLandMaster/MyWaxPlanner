@@ -12,6 +12,7 @@ import { dayIn } from "@/lib/venues/today";
 import { waxerNames } from "@/lib/organizations/vocab";
 import { defaultPair, startDay, tripDays, type Pair } from "@/lib/trips/wax-rows";
 import { pageMain } from "@/components/ui";
+import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 
 export const metadata: Metadata = { title: "Record wax jobs · My Wax Planner" };
 
@@ -28,7 +29,7 @@ export default function WaxJobsGridPage({ params }: PageProps<"/trips/[id]/jobs/
 async function WaxJobs({ params }: { params: PageProps<"/trips/[id]/jobs/new">["params"] }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [trip, onTrip, options, venues, tz, waxedBy] = await Promise.all([
+  const [trip, onTrip, options, venues, tz, waxedBy, boxes] = await Promise.all([
     supabase.from("trips").select("id, name, starts_on, ends_on, venue_id, organization_id").eq("id", id).maybeSingle(),
     supabase.from("trip_skiers").select("skier:skiers (id, name, usual_technique)").eq("trip_id", id),
     loadFormOptions(supabase),
@@ -36,6 +37,7 @@ async function WaxJobs({ params }: { params: PageProps<"/trips/[id]/jobs/new">["
     readerTimeZone(),
     // Names typed before, offered as you type.
     supabase.from("wax_sessions").select("waxed_by").not("waxed_by", "is", null).order("created_at", { ascending: false }).limit(200),
+    loadWaxBoxes(supabase),
   ]);
   if (trip.error && trip.error.code !== "22P02") throw new Error(`Could not read the trip: ${trip.error.message}`);
   if (!trip.data) notFound();
@@ -48,6 +50,7 @@ async function WaxJobs({ params }: { params: PageProps<"/trips/[id]/jobs/new">["
     name: k.name.includes(": ") ? k.name.slice(k.name.indexOf(": ") + 2) : k.name,
     technique: k.technique as "classic" | "skate",
     skier_id: k.skier_id,
+    category: k.category,
   }));
   type S = { id: string; name: string; usual_technique: string | null };
   const skiers = (onTrip.data ?? [])
@@ -88,14 +91,16 @@ async function WaxJobs({ params }: { params: PageProps<"/trips/[id]/jobs/new">["
       ) : (
         <WaxGrid
           tripId={id}
+          tripName={trip.data.name as string}
+          boxes={boxes}
           days={days}
           startDay={startDay(days, dayIn(new Date(), tz))}
           venues={venues.filter((v) => !v.hidden || v.id === trip.data!.venue_id).map((v) => ({ id: v.id, name: v.name }))}
           venueId={(trip.data.venue_id as string | null) ?? null}
           skiers={skiers}
           pairs={pairs}
-          glideWaxes={options.waxes.filter((w) => w.group === "glide").map((w) => w.label)}
-          gripWaxes={options.waxes.filter((w) => w.group === "grip").map((w) => w.label)}
+          glideWaxes={options.waxes.filter((w) => w.group === "glide").map((w) => ({ id: w.id, label: w.label }))}
+          gripWaxes={options.waxes.filter((w) => w.group === "grip").map((w) => ({ id: w.id, label: w.label }))}
           waxers={waxers}
           doneHref={here}
         />

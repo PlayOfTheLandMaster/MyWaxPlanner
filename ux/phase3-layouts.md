@@ -80,8 +80,8 @@ who waxed without following steps, and only wants it on record.
 
 ## Layout 3: Coach and many skiers (3.3)
 
-**Built in three parts.** 3a (13 December 2026): the Team tab and Copy all links. 3b: the trip bar and the wax jobs
-grid. 3c: the skis grid.
+**Built in three parts.** 3a (13 December 2026): the Team tab and Copy all links. 3b (13 December 2026): the trip bar and the wax
+jobs grid; the bar shows trip, box and day (the venue is in the grid's own settings). 3c: the skis grid.
 
 For a wax tech in a wax cabin with 12 skiers, phone or laptop.
 

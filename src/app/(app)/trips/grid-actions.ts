@@ -9,7 +9,21 @@ import { forecastable, loadVenues } from "@/lib/venues/load";
 import { forecastFor } from "@/lib/weather/window";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
-import { WAX_FIELDS, isEmptyJob, layersOf, techniqueOf, tripDays, waxRowProblems, type Pair, type WaxRow } from "@/lib/trips/wax-rows";
+import {
+  WAX_FIELDS,
+  isEmptyJob,
+  layersOf,
+  techniqueOf,
+  tripDays,
+  waxRowProblems,
+  type Pair,
+  type Suggestion,
+  type WaxRow,
+} from "@/lib/trips/wax-rows";
+import { buildRecommendation, draftConditions } from "@/lib/recommend/load";
+import { headlines } from "@/lib/recommend/headline";
+import { loadWaxBoxes } from "@/lib/wax-box/boxes";
+import { SKI_CATEGORIES, type SkiCategory } from "@/lib/skis/input";
 
 export type WaxRowResult = { key: string; ok: boolean; message?: string };
 export type WaxGridResult = { saved: number; results: WaxRowResult[]; error?: string; weather?: string };
@@ -50,12 +64,7 @@ export async function saveWaxRows(
     supabase.from("trip_skiers").select("skier_id").eq("trip_id", tripId),
     readerTimeZone(),
   ]);
-  const pairs: Pair[] = options.skis.map((k) => ({
-    id: k.id,
-    name: k.name,
-    technique: k.technique as "classic" | "skate",
-    skier_id: k.skier_id,
-  }));
+  const pairs = pairsOf(options.skis);
   const onTripIds = new Set((onTrip.data ?? []).map((r) => r.skier_id as string));
   const box = options.waxes;
 
@@ -163,4 +172,64 @@ export async function saveWaxRows(
   revalidatePath(`/trips/${tripId}`);
   revalidatePath("/plan");
   return { saved, results, weather };
+}
+
+const pairsOf = (skis: Awaited<ReturnType<typeof loadFormOptions>>["skis"]): Pair[] =>
+  skis.map((k) => ({ id: k.id, name: k.name, technique: k.technique as "classic" | "skate", skier_id: k.skier_id, category: k.category }));
+
+export type SuggestResult = { byKind: Record<string, Suggestion>; error?: string };
+
+/**
+ * Suggest for everyone (the UX plan's layout 3): the app's glide wax and, on
+ * waxable classic skis, grip wax, for the grid's day, time and venue, from the
+ * picked wax box (null: all the waxes). The engine is asked once per kind of
+ * ski in `kinds` (suggestionKind), with the trip's race or recreational mode.
+ * Only waxes from the box are named, so each matches a box row on Save; a kind
+ * the box has nothing for gets no suggestion. Nothing is saved here.
+ */
+export async function suggestWaxRows(
+  tripId: string,
+  at: { day: string; part: Part; venueId: string; boxId: string | null },
+  kinds: string[],
+): Promise<SuggestResult> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { byKind: {}, error: "You are signed out. Sign in again; the rows stay on this device." };
+  const { data: trip } = await supabase.from("trips").select("id, kind, starts_on, ends_on").eq("id", tripId).maybeSingle();
+  if (!trip) return { byKind: {}, error: "That trip is no longer on your account." };
+  const day = String(at?.day ?? "");
+  if (!tripDays(trip.starts_on as string, trip.ends_on as string | null).includes(day)) return { byKind: {}, error: "Pick one of the trip's days." };
+  const venue = (await loadVenues(supabase, { includeHidden: true })).find((v) => v.id === String(at?.venueId ?? ""));
+  if (!venue) return { byKind: {}, error: "Pick a venue first: the suggestion follows its weather." };
+  const r = forecastable(venue) ? await forecastFor(venue, { date: day, time: PARTS[at?.part === "pm" ? "pm" : "am"], hours: 2 }) : null;
+  if (!r?.window) return { byKind: {}, error: `No weather was found for ${venue.name} that day, so there is nothing to suggest from.` };
+  const conditions = await draftConditions(supabase, draftFromWindow(r.window));
+  if (!conditions) return { byKind: {}, error: "Pick a venue first: the suggestion follows its weather." };
+  const box = (await loadWaxBoxes(supabase)).find((b) => b.id === at?.boxId) ?? null;
+  const mode = trip.kind === "race" ? "race" : "recreational";
+
+  const wanted = [...new Set((Array.isArray(kinds) ? kinds : []).map(String))].slice(0, 6);
+  const byKind: Record<string, Suggestion> = {};
+  for (const kind of wanted) {
+    const [technique, grip] = kind.split(":");
+    if (technique !== "skate" && technique !== "classic") continue;
+    const gripType: SkiCategory = (SKI_CATEGORIES as readonly string[]).includes(grip) ? (grip as SkiCategory) : "waxable";
+    const { result } = await buildRecommendation(supabase, conditions, {
+      technique,
+      gripType: technique === "classic" ? gripType : null,
+      mode,
+      family: "any",
+      ski: null,
+      box,
+    });
+    // The lead pick of each zone, and only from the box: a wax to buy cannot go on the skis today.
+    const name = (zone: "glide" | "grip") => {
+      const h = headlines(result.layers).find((x) => x.zone === zone);
+      if (!h?.pick.product.user_product_id) return "";
+      if (zone === "grip" && !["kick", "cover"].includes(h.layer.role)) return "";
+      return `${h.pick.product.brand.name} ${h.pick.product.name}`;
+    };
+    byKind[kind] = { glide: name("glide"), grip: technique === "classic" ? name("grip") : "" };
+  }
+  return { byKind };
 }

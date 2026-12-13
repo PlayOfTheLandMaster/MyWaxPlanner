@@ -7,6 +7,12 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **Wax jobs for a team, faster.** On a trip's Record wax jobs, a bar
+  pinned at the top names the trip, the wax box and the day. A **Wax box**
+  choice narrows the waxes offered, and **Suggest for everyone** fills each
+  empty row with the app's suggestion for that day's weather. Copy to
+  ticked rows now copies a whole row and works on a phone too, where each
+  skier is one line with **Same wax for ticked skiers** at the top.
 - **A Team tab.** Trips and races, and your clubs, teams and shops, now
   have a tab of their own, between Wax box and Learn; they were at the foot
   of Sessions and under Account → Settings. A day's skier feedback page has

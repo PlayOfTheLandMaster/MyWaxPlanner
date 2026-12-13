@@ -21,7 +21,14 @@ export const WAX_FIELD_LABELS: Record<WaxField, string> = {
   notes: "Notes",
 };
 
-export type Pair = { id: string; name: string; technique: "classic" | "skate"; skier_id: string | null };
+export type Pair = {
+  id: string;
+  name: string;
+  technique: "classic" | "skate";
+  skier_id: string | null;
+  /** Classic only: waxable, skin, zero or hairies (Suggest for everyone asks for grip wax on waxable alone). */
+  category?: string | null;
+};
 export const NO_PAIR = ["classic", "skate"] as const;
 
 export const blankWaxRow = (key: string, skierId = "", ski = ""): WaxRow => ({
@@ -109,4 +116,63 @@ export function layersOf(r: WaxRow, box: { id: string; label: string }[]) {
   if (r.topcoat.trim()) out.push(layer("glide", "top_coat", r.topcoat));
   if (r.grip.trim()) out.push(layer("grip", "kick", r.grip));
   return out;
+}
+
+// Suggest for everyone (the UX plan's layout 3): the app's suggestion for the
+// day, for every row nobody has typed a wax into yet. The engine is asked once
+// per kind of ski, not once per skier, as its answer depends on nothing else
+// in a row.
+
+/** A row Suggest for everyone fills: not skipped, no wax typed, the skis picked. */
+export const wantsSuggestion = (r: WaxRow, pairs: Pair[]) =>
+  !r.skip && !r.glide.trim() && !r.topcoat.trim() && !r.grip.trim() && techniqueOf(r.ski, pairs) !== null;
+
+/** What a row's suggestion depends on: skate, or classic and its grip type (a classic row with no pair counts as waxable). */
+export function suggestionKind(ski: string, pairs: Pair[]): "skate" | `classic:${string}` | null {
+  const t = techniqueOf(ski, pairs);
+  if (t === "skate") return "skate";
+  if (t === "classic") return `classic:${pairs.find((p) => p.id === ski)?.category ?? "waxable"}`;
+  return null;
+}
+
+export type Suggestion = { glide: string; grip: string };
+
+/** Fills each row that wants it from its kind's suggestion; grip only on classic. Returns the rows and how many changed. */
+export function fillSuggestions(rows: WaxRow[], pairs: Pair[], byKind: Record<string, Suggestion>): { rows: WaxRow[]; filled: number } {
+  let filled = 0;
+  const out = rows.map((r) => {
+    if (!wantsSuggestion(r, pairs)) return r;
+    const s = byKind[suggestionKind(r.ski, pairs) ?? ""];
+    if (!s || (!s.glide && !s.grip)) return r;
+    filled++;
+    return { ...r, glide: s.glide, grip: techniqueOf(r.ski, pairs) === "classic" ? s.grip : "" };
+  });
+  return { rows: out, filled };
+}
+
+/** One row's waxes given to the ticked rows (Copy row to ticked rows): grip only where the ticked row is classic. */
+export function copyRowTo(rows: WaxRow[], from: WaxRow, ticked: Set<string>, pairs: Pair[]): WaxRow[] {
+  return rows.map((r) =>
+    ticked.has(r.key) && r.key !== from.key
+      ? {
+          ...r,
+          glide: from.glide,
+          topcoat: from.topcoat,
+          grip: techniqueOf(r.ski, pairs) === "skate" ? "" : from.grip,
+        }
+      : r,
+  );
+}
+
+/** Same wax for ticked skiers (on a phone): only the boxes filled in are given, grip only to classic rows. */
+export function sameWaxFor(rows: WaxRow[], ticked: Set<string>, pairs: Pair[], wax: { glide: string; grip: string }): WaxRow[] {
+  const glide = wax.glide.trim();
+  const grip = wax.grip.trim();
+  return rows.map((r) => {
+    if (!ticked.has(r.key)) return r;
+    const next = { ...r };
+    if (glide) next.glide = glide;
+    if (grip && techniqueOf(r.ski, pairs) !== "skate") next.grip = grip;
+    return next;
+  });
 }
