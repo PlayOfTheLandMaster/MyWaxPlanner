@@ -28,7 +28,7 @@ const primary = "min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent
 export default function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
   return (
     <main className={pageMain}>
-      <BackLink fallback="/trips" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      <BackLink fallback="/team" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Trip params={params} searchParams={searchParams} />
       </Suspense>

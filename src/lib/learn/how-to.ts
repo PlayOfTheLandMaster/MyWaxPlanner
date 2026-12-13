@@ -123,7 +123,7 @@ export const GUIDE: GuideSection[] = [
     title: "Organizations, trips and races",
     intro: "For a coach or wax technician with skiers from several clubs, teams or shops.",
     steps: [
-      "In Account → Organizations, tap + New organization. Give it a name and a type (Club, Team, Shop, School or Other); the city, a contact and notes are optional.",
+      "Organizations, trips and races are on the Team tab. Tap + New organization. Give it a name and a type (Club, Team, Shop, School or Other); the city, a contact and notes are optional.",
       "To add new skiers, open the organization's page and tap + Add new skiers as a spreadsheet. Type a row per skier (Tab moves right, Enter moves down), or copy rows from Excel, Numbers or Google Sheets and paste them into the first box. Then tap Save. Anything wrong is outlined in red with the reason underneath, and stays in the grid while the rest are saved. On a phone it is a form, one skier at a time.",
       "If a name is already on your account, the row asks which it is: Same person uses that skier and fills in only what was blank; Someone else adds a new skier.",
       "Skiers already on your account are added with + Add skiers already on your account: tick them and tap Add the ticked skiers. A role (Athlete, Coach, Parent contact) and a group such as U16 are optional; tap a skier's row and Edit to change them later.",
@@ -132,7 +132,7 @@ export const GUIDE: GuideSection[] = [
       "A skier's own page in Account lists their organizations, with + Add to an organization. A skier can be in several.",
       "To see one organization's skiers, tap its name above the Skiers list in Account. History's Filter has an Organization group too, and a Waxed by group once wax jobs name who waxed.",
       "Archive an organization you no longer wax for: it leaves your lists and filters, and its skiers, trips and wax jobs are kept. Restore it from Archived on the Organizations page.",
-      "Trips and races are at the foot of the Sessions tab. Tap + New trip or race, choose Trip or Race, the days, the venue and, if you like, whose trip it is.",
+      "Trips and races coming up are at the top of the Team tab; All trips and races lists past ones too. Tap + New trip or race, choose Trip or Race, the days, the venue and, if you like, whose trip it is.",
       "On the trip's page, tap + Add from an organization and pick everyone in it or one group, then Add them. + Add skiers one by one adds anyone else.",
       "To record the wax jobs for a day of the trip, tap + Record wax jobs as a spreadsheet on its page. Pick the day, Morning or Afternoon, and the venue; each skier on the trip has a row, with their pair of skis picked when it is clear. Type the glide wax, a top coat and the grip wax (classic only) and pick them from your Wax box as they are suggested; a name not in your box is kept for that job only. Waxed by and notes are optional; Waxed by suggests the organization's staff first.",
       "To give several skiers the same wax, tick their rows, tap in the box with the wax and tap Copy to ticked rows. Tick Skip, or leave a row empty, for a skier not waxed that day; + Another row for adds a second pair for the same skier.",

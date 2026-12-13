@@ -41,6 +41,7 @@ const SCREENS = [
   ["wax-skis", "/wax-box/skis"],
   ["account", "/account"],
   ["preferences", "/account/preferences"],
+  ["team", "/team"],
   ["organizations", "/account/organizations"],
   ["organization-new", "/account/organizations/new"],
   ["trips", "/trips"],

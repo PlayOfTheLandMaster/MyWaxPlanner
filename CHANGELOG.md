@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **A Team tab.** Trips and races, and your clubs, teams and shops, now
+  have a tab of their own, between Wax box and Learn; they were at the foot
+  of Sessions and under Account → Settings. A day's skier feedback page has
+  **Copy all links**: one line per skier, with their name, to paste into
+  the team chat.
 - **Quick add in Wax box.** A search at the top of Wax box lists your own
   waxes that match, then the shared list's, each with a large **+**: one
   tap adds it. A row of your named boxes picks which waxes the list shows,

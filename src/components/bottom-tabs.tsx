@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
-// The five tabs from the spec's Screens and navigation section. Phone first:
+// The tabs (five from the spec, and Team: the UX plan's layout 3)'s Screens and navigation section. Phone first:
 // waxing happens on a bench with one free hand, so every main screen is one
 // tap away and every tab is a full 44px target. From lg (1024 px, a laptop or an
 // iPad held sideways) the same links are a menu down the left side, with the
@@ -40,7 +40,7 @@ const TABS: Tab[] = [
     // wax session starts on Today, not here (the owner's call). Not "Wax",
     // which would sit beside "Wax box" and invite mix-ups.
     label: "Sessions",
-    match: (p) => p === "/plan" || p.startsWith("/session") || p.startsWith("/trips"),
+    match: (p) => p === "/plan" || p.startsWith("/session"),
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" {...stroke}>
         <rect x="5" y="4" width="14" height="17" rx="2" />
@@ -71,6 +71,21 @@ const TABS: Tab[] = [
     ),
   },
   {
+    // Trips, races and organizations (the owner's answer 4 B, a sixth tab):
+    // they were under Sessions and Account → Settings.
+    href: "/team",
+    label: "Team",
+    match: (p) => p.startsWith("/team") || p.startsWith("/trips") || p.startsWith("/account/organizations"),
+    icon: (
+      <svg viewBox="0 0 24 24" className="size-6" {...stroke}>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0113 0" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M17 14.5a5 5 0 014.5 5.5" />
+      </svg>
+    ),
+  },
+  {
     href: "/learn",
     label: "Learn",
     match: (p) => p.startsWith("/learn"),
@@ -86,7 +101,7 @@ const TABS: Tab[] = [
     href: "/account",
     label: "Account",
     wideOnly: true,
-    match: (p) => p.startsWith("/account") || p.startsWith("/venues") || p.startsWith("/settings"),
+    match: (p) => (p.startsWith("/account") && !p.startsWith("/account/organizations")) || p.startsWith("/venues") || p.startsWith("/settings"),
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" {...stroke}>
         <circle cx="12" cy="8" r="4" />
@@ -140,7 +155,7 @@ function TabBar({ pathname }: { pathname: string | null }) {
       }`}
     >
       <p className="hidden px-5 pt-6 pb-4 font-display text-xl font-bold lg:block">My Wax Planner</p>
-      <ul className="mx-auto grid max-w-xl grid-cols-5 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-3">
+      <ul className="mx-auto grid max-w-xl grid-cols-6 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-3">
         {TABS.map((tab) => {
           const active = pathname !== null && tab.match(pathname);
           return (
