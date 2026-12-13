@@ -5,6 +5,20 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 13 December 2026
+
+- **On a laptop, or an iPad held sideways, the tabs are a menu down the
+  left side**, with the app's name above them and Account below them. A
+  phone and an upright iPad keep the tab bar at the bottom.
+- **Grey text is darker, and text boxes and pull-downs have a clearer
+  outline**, so both still read in bright snow glare.
+- **Buttons, boxes and page edges are the same on every screen.** Small
+  differences between screens were evened out: the same faded look for a
+  button that is not ready, the same spacing between cards.
+- **The UX plan has started** (`ux/PLAN.md`): an audit of every screen,
+  with the tap counts for the main jobs, is in `ux/audit.md` and
+  `ux/flows.md`.
+
 ## 12 December 2026
 
 - **A liquid wax is no longer recorded as ironed.** On Record a wax job and

@@ -95,7 +95,6 @@ Impact: **H** high, **M** medium, **L** low. Effort: **S** small (hours), **M** 
 | M10 | **Learn opens on Notes, not Videos;** a video that will not load shows a blank box. | Learn | S |
 | M11 | **The full-page edit form has 37 small targets on a phone** (layer rows, pull-downs, number boxes close together). It works, but is hard with gloves. | Edit this record, Record a wax job | M |
 | M12 | **The Add a wax search lists results as rows with small tick boxes** (89 small targets with "swix" typed). Making the whole row the tap target would help gloved hands. | Add a wax | S |
-| M13 | **The phone grid's Save sits at the top, under the date** ("Save 0 wax jobs"), and scrolls away. A sticky Save at the bottom, as on Record a wax job, would match the rest. | Trip → Record wax jobs | S |
 
 ### Lower impact
 
@@ -112,3 +111,9 @@ Impact: **H** high, **M** medium, **L** low. Effort: **S** small (hours), **M** 
 2. Then fix the small, high-impact items **H1, H2, H4, H5 and H6** together, in one short pull request.
 3. Phase 3's coach work should take **H8, H9 and H10** together, as they are one job.
 4. Phase 4 has to take on **H7** (offline), the largest and most valuable item for use outdoors.
+
+## Corrections
+
+- **M13 was wrong and has been removed.** The trip grid's Save on a phone is already in a bar fixed to the foot
+  of the screen; a full-page screenshot draws fixed bars where they sat when it started, which looked like Save
+  at the top.
