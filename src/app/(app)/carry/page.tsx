@@ -16,6 +16,7 @@ import { carryOver, skiOnItToday, undoPick } from "../history/actions";
 import { stillOnSkis } from "@/lib/history/awaiting";
 import { addDays, dayLabel, pastDays, readPastDay, PAST_DAYS } from "@/lib/history/past-day";
 import { NavSelect } from "./nav-select";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Record on skis previously waxed · My Wax Planner" };
 
@@ -31,7 +32,7 @@ export const metadata: Metadata = { title: "Record on skis previously waxed · M
  */
 export default function CarryPage({ searchParams }: PageProps<"/carry">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Link href="/" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline">
         ← Today
       </Link>

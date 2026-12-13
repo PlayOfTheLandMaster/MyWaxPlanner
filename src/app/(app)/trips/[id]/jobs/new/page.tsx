@@ -11,12 +11,13 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { waxerNames } from "@/lib/organizations/vocab";
 import { defaultPair, startDay, tripDays, type Pair } from "@/lib/trips/wax-rows";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Record wax jobs · My Wax Planner" };
 
 export default function WaxJobsGridPage({ params }: PageProps<"/trips/[id]/jobs/new">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <WaxJobs params={params} />
       </Suspense>

@@ -6,12 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
 import { VideoForm } from "../video-form";
 import { saveVideo } from "../actions";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add a video · My Wax Planner" };
 
 export default function AddVideoPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/learn?tab=videos" fallbackLabel="Videos" />
         <h1 className="text-2xl font-bold">Add a video</h1>

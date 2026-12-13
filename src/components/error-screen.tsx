@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { btn } from "@/components/ui";
+import { btn, pageMain } from "@/components/ui";
 
 /**
  * What a screen shows when it could not load or a save threw: before this
@@ -21,7 +21,7 @@ export function ErrorScreen({ error, retry }: { error: unknown; retry: () => voi
   }, [error]);
   const digest = error instanceof Error && "digest" in error ? String((error as Error & { digest?: string }).digest ?? "") : "";
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className={pageMain}>
       <section role="alert" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
         <h1 className="text-2xl font-bold">That didn&apos;t work</h1>
         <p>

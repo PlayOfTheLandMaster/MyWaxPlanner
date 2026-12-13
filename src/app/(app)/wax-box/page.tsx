@@ -17,7 +17,7 @@ import { ShopRow } from "./shop-row";
 import { NamedBoxes } from "./named-boxes";
 import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { createWaxBox, deleteWaxBox, renameWaxBox } from "./actions";
-import { btnLink } from "@/components/ui";
+import { btnLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
@@ -26,7 +26,7 @@ const THUMB = 112;
 
 export default function WaxBoxPage({ searchParams }: PageProps<"/wax-box">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax box</h1>

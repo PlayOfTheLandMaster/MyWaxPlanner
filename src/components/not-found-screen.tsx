@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { btnLink } from "@/components/ui";
+import { btnLink, pageMain } from "@/components/ui";
 
 /**
  * A session, wax, pair of skis, skier, venue or video that is not there any
@@ -9,7 +9,7 @@ import { btnLink } from "@/components/ui";
  */
 export function NotFoundScreen() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className={pageMain}>
       <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
         <h1 className="text-2xl font-bold">Not found</h1>
         <p>This isn&apos;t here. It may have been deleted, or the link is out of date.</p>

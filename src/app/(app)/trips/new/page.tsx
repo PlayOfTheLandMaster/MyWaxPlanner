@@ -8,12 +8,13 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { TripForm } from "../trip-form";
 import { createTrip } from "../actions";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "New trip or race · My Wax Planner" };
 
 export default function NewTripPage({ searchParams }: PageProps<"/trips/new">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/trips" />
         <h1 className="text-2xl font-bold">New trip or race</h1>

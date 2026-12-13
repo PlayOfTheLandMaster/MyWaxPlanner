@@ -20,12 +20,13 @@ import type { FormOptions } from "@/lib/history/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayLabel, localToIso, pastDays, PARTS, PART_LABELS, PAST_DAYS, readPart, readPastDay, type Part } from "@/lib/history/past-day";
 import { NavSelect } from "@/app/(app)/carry/nav-select";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Record a wax job · My Wax Planner" };
 
 export default function NewSessionPage({ searchParams }: PageProps<"/history/new">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Form searchParams={searchParams} />
       </Suspense>

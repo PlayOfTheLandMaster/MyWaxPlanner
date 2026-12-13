@@ -31,6 +31,7 @@ import { todayDate } from "@/lib/today-title";
 import { nextToRate, waitingForRating } from "@/lib/history/stage";
 import { dayIn as dayOn } from "@/lib/history/groups";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
 
@@ -42,7 +43,7 @@ const card = "rounded-xl border border-line bg-surface p-4";
 
 export default function TodayPage({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* Coming back to Today, every card starts folded. */}
       <FoldOnLeave />
       <header className="flex items-center justify-between gap-3">

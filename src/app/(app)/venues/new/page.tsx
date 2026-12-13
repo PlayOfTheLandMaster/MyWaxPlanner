@@ -9,7 +9,7 @@ import { SearchButton } from "./search-button";
 import { countryCode, provinceName } from "@/lib/venues/search-area";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
-import { textBox } from "@/components/ui";
+import { pageMain, textBox } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add a venue · My Wax Planner" };
 
@@ -17,7 +17,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default function NewVenuePage({ searchParams }: PageProps<"/venues/new">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Content searchParams={searchParams} />
       </Suspense>

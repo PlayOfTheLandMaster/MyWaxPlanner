@@ -10,6 +10,7 @@ import { rangeText } from "@/lib/wax-box/describe";
 import type { SheetRow } from "@/lib/wax-box/details";
 import type { FluoroStatus, HumidityBand, SnowType, TemperatureBasis } from "@/lib/catalogue/vocab";
 import { WaxSheet } from "./wax-sheet";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Wax details · My Wax Planner" };
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Wax details · My Wax Planner" };
 // a row a wax, four cells to fill, the rest shown for reference.
 export default function WaxDetailsPage({ searchParams }: PageProps<"/account/waxes">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/account" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax details</h1>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>

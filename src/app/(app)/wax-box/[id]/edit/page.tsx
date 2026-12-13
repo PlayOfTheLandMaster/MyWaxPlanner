@@ -7,12 +7,13 @@ import { currentUser } from "@/lib/auth/current-user";
 import { loadBoxRow, loadBrands } from "@/lib/wax-box/load";
 import { WaxForm } from "../../wax-form";
 import { updateWax } from "../../actions";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Edit wax · My Wax Planner" };
 
 export default function EditWaxPage({ params }: PageProps<"/wax-box/[id]/edit">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Edit params={params} />
       </Suspense>

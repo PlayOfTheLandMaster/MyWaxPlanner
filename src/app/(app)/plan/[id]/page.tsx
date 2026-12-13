@@ -26,6 +26,7 @@ import { SkierBanner } from "@/components/skier-banner";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
 import { StepHow } from "@/components/session/step-how";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Plan · My Wax Planner" };
 
@@ -45,7 +46,7 @@ const FAMILIES: [string, string][] = [
 
 export default function PlanStepTwo({ params, searchParams }: PageProps<"/plan/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Step params={params} searchParams={searchParams} />
       </Suspense>

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ContinueList } from "@/components/session/continue-list";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "My Sessions · My Wax Planner" };
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "My Sessions · My Wax Planner" };
  */
 export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">My Sessions</h1>

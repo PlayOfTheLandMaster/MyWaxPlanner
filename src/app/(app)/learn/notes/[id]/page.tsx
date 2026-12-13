@@ -11,13 +11,13 @@ import { currentUser } from "@/lib/auth/current-user";
 import { isAdmin } from "@/lib/learn/load";
 import { deleteNote, setPublished } from "../actions";
 import { PublishButton } from "./publish-button";
-import { btnLink } from "@/components/ui";
+import { btnLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Waxing note · My Wax Planner" };
 
 export default function NotePage({ params, searchParams }: PageProps<"/learn/notes/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/learn" fallbackLabel="Notes" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Article params={params} searchParams={searchParams} />

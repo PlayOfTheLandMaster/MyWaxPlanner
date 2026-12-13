@@ -10,7 +10,7 @@ import { NOTE_COLUMNS, SECTION_LABELS, groupNotes, preview, searchNotes, splitNo
 import { currentUser } from "@/lib/auth/current-user";
 import { DEFAULT_TAB, LEARN_TABS, learnTab } from "@/lib/learn/tabs";
 import { glossary } from "@/lib/learn/glossary";
-import { btnLink, textBox } from "@/components/ui";
+import { btnLink, pageMain, textBox } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Learn · My Wax Planner" };
 
@@ -18,7 +18,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default function LearnPage({ searchParams }: PageProps<"/learn">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Learn</h1>

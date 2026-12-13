@@ -31,12 +31,13 @@ import { IronTempForm } from "./iron-temp-form";
 import { isIroned } from "@/lib/catalogue/ironed";
 import { MakerSteps } from "@/components/maker-steps";
 import { ALL_SNOW_LABEL, allSnow } from "@/lib/catalogue/all-snow";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Wax · My Wax Planner" };
 
 export default function WaxPage({ params }: PageProps<"/wax-box/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/wax-box" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Wax params={params} />

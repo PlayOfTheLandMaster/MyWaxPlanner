@@ -6,12 +6,13 @@ import { panel } from "@/components/fold";
 import { createClient } from "@/lib/supabase/server";
 import { loadMemberships, loadOrganizations, type Organization } from "@/lib/organizations/load";
 import { ORG_KIND_LABELS, type OrgKind } from "@/lib/organizations/vocab";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Organizations · My Wax Planner" };
 
 export default function OrganizationsPage({ searchParams }: PageProps<"/account/organizations">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/account" />
         <h1 className="text-2xl font-bold">Organizations</h1>

@@ -7,13 +7,14 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
 import { groupLabels } from "@/lib/organizations/vocab";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add skiers · My Wax Planner" };
 
 // Wide on purpose: the grid has nine columns and an iPad held sideways shows most of them.
 export default function AddSkiersPage({ params }: PageProps<"/account/organizations/[id]/add">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <AddSkiers params={params} />
       </Suspense>

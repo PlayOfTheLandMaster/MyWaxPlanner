@@ -18,13 +18,13 @@ import { OrgForm } from "../org-form";
 import { MemberFields } from "../member-fields";
 import { StaffForm } from "../staff-form";
 import { addMembers, addStaff, removeMember, removeStaff, setArchived, updateMember, updateOrganization, updateStaff } from "../actions";
-import { btn, btnSecondaryLink } from "@/components/ui";
+import { btn, btnSecondaryLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Organization · My Wax Planner" };
 
 export default function OrganizationPage({ params, searchParams }: PageProps<"/account/organizations/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/account/organizations" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Organization params={params} searchParams={searchParams} />

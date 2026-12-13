@@ -31,3 +31,6 @@ export const textBox = "min-h-11 w-full rounded-lg border border-line bg-surface
  */
 export const stickyBar =
   "sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 border-t border-line bg-page px-4 py-3 lg:bottom-0";
+
+/** A screen's one column: 16 px sides, cards 20 px apart. Charts and grids break out of it. */
+export const pageMain = "mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6";

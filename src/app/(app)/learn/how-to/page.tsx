@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BackLink } from "@/components/nav-trail";
 import { GUIDE } from "@/lib/learn/how-to";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "How to use · My Wax Planner" };
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "How to use · My Wax Planner" };
 // no Suspense is needed (see CLAUDE.md, cacheComponents).
 export default function HowToPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/learn" fallbackLabel="Learn" className="-mb-2 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <div>
         <h1 className="text-2xl font-bold">How to use My Wax Planner</h1>

@@ -13,13 +13,13 @@ import { historyRow, initialSort, type HistoryRow } from "@/lib/history/chart";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
-import { btnSecondaryLink } from "@/components/ui";
+import { btnSecondaryLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
 
 export default function HistoryPage({ searchParams }: PageProps<"/history">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">History</h1>

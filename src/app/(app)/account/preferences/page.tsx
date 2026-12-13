@@ -10,6 +10,7 @@ import { readSettings } from "@/lib/recommend/settings";
 import { seasonStart } from "@/lib/history/filters";
 import { birthYears } from "@/lib/skiers/body";
 import { SettingsForm } from "../settings-form";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Your Preferences · My Wax Planner" };
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Your Preferences · My Wax Planner" 
  */
 export default function PreferencesPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/account" />
         <h1 className="text-2xl font-bold">Your Preferences</h1>

@@ -8,6 +8,7 @@ import { loadOrganizations } from "@/lib/organizations/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { TRIP_KIND_LABELS, isPast, tripDates, type TripKind } from "@/lib/trips/input";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Trips and races · My Wax Planner" };
 
@@ -25,7 +26,7 @@ type TripRow = {
 /** Trips and races, reached from the Sessions tab: coming up first, past ones folded. */
 export default function TripsPage({ searchParams }: PageProps<"/trips">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/plan" />
         <h1 className="text-2xl font-bold">Trips and races</h1>

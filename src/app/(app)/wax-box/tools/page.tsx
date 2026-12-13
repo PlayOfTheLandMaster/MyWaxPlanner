@@ -5,6 +5,7 @@ import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { WaxBoxNav } from "@/components/wax-box-nav";
 import { ToolRow } from "./tool-row";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Tools · My Wax Planner" };
 
@@ -23,7 +24,7 @@ type Tool = { id: string; type: string; name: string };
 
 export default function ToolsPage({ searchParams }: PageProps<"/wax-box/tools">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/wax-box" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax box</h1>
       <WaxBoxNav current="tools" />
