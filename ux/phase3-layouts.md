@@ -107,6 +107,8 @@ team chat.
 
 ## Layout 4: Wax box quick add (3.4)
 
+**Built 13 December 2026.** The open named box is a row of chips above the list (All my waxes, then each box).
+
 1. A search box at the top of Wax box itself, not only on Add a wax. Typing lists the shared catalogue's matches under
    your own waxes. A whole row is the tap target, with a large **+**, and one tap adds the wax.
 2. A wax added this way lands in the open named box, if one is picked.

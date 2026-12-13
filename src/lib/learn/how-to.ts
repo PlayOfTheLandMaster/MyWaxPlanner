@@ -17,7 +17,7 @@ export const GUIDE: GuideSection[] = [
       "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
       "Add your skis in Wax box → Skis. A known maker's logo appears beside each pair.",
       "Tap Chart at the top of Wax box → Skis for a table of every pair (it opens on Everyone; tap a skier's photo for theirs): the skier, when it was last waxed, and the glide and grip layers put on. Tick more columns under Columns (Last pace among them), and tap a heading to sort. The app remembers List or Chart, and your columns, on this device.",
-      "Add your waxes in Wax box → Add a wax: search the shared list, tick every wax you have (your ticks stay while you search again), then tap Add once. Tick the tools you own in Wax box → Tools.",
+      "Add your waxes in Wax box: type a brand or name in the search at the top, then tap the + beside each wax you have. Add a wax is for several at once (search the shared list, tick every wax you have, then tap Add once) and for typing in one that isn't on the list. Tick the tools you own in Wax box → Tools.",
       "Put the app on your home screen: in Chrome on an iPad or iPhone, tap Share, then Add to Home Screen; on Android, tap ⋮, then Add to Home screen or Install app. It opens like an app, with the blue wax-iron icon (an iron on a ski, a snowflake on its plate). Added before 11 December? It still shows an older icon: remove it from the home screen and add it again.",
     ],
   },
@@ -89,6 +89,7 @@ export const GUIDE: GuideSection[] = [
     id: "box",
     title: "Wax box",
     steps: [
+      "Quick add: type in the search at the top of Wax box. Your own waxes that match come first, then the shared list's, each with a +: one tap puts it in your box. With a named box picked in the row above the list (Race box, say), the list shows only that box, and a + puts the wax in it too.",
       "Add a wax: search the shared list, tick each wax you have, and tap Add to put them all in your box at once. Type one in below the list only if it isn't there.",
       "Your waxes are grouped by type, and each group starts folded: tap a heading to open it.",
       "A small label beside a wax says Fluoro-free, Low fluoro or High fluoro. When adding a wax, Fluoro starts on Don't know; the Fluorocarbon type sets it to High fluoro.",

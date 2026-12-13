@@ -1199,6 +1199,16 @@ on, so it is **switched off by default and made to come out cleanly**:
 - **Every password box is `PasswordInput`** (`components/password-input.tsx`,
   the owner's request): a Show/Hide button inside the box's right end,
   `type="button"` so a tap never submits. A new password field uses it too.
+- **Quick add is on Wax box itself** (the UX plan's layout 4, `BoxSearch`,
+  `quickAddWax`, `lib/wax-box/quick.ts`): the search follows typing (a GET
+  form underneath, so Search works before the JavaScript loads), lists the
+  skier's matching waxes, then the shared list's as rows that are one
+  submit button each with a large +. The chips above the list (`?box=`)
+  open a named box: the groups show only its waxes, and a + puts the wax in
+  it as well, including a wax already owned (its box row is kept). The
+  Shopping list and My wax boxes always count every wax. Discontinued waxes
+  sort to the foot of their group (`boxOrder`). No barcode: the catalogue
+  holds none.
 - **Add a wax ticks, then adds once** (`WaxPicker`, `addKnownWaxes`): ticks
   live in `sessionStorage` (`wax.addPicked`) because every search reloads the
   page; they are cleared on Add. The per-row Add button is gone, so one wax
