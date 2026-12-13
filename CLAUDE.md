@@ -79,6 +79,57 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   system font were the others). Show the owner a picture of options before
   changing a face again.
 
+## UI Rules
+
+Every new screen follows these, from the UX plan's Phase 2 (`ux/PLAN.md`, 13
+December 2026). Who the app is for: a skier or a wax tech in the cold, often
+with gloves, in snow glare, on a weak signal, one hand on the phone.
+
+- **No component library** (the owner's call, 13 December: shadcn/ui was
+  offered and turned down as a rewrite of the redesign). The shared looks are
+  named class strings in `src/components/ui.ts`:
+  - `btn` (or `btnLink`) for a form's or a card's action;
+  - `mainBtn` for a screen's one big action;
+  - `btnSecondary` (or `btnSecondaryLink`) for the action beside it;
+  - `textBox` for a text box or pull-down;
+  - `stickyBar` for a long form's Save;
+  - `pageMain` for a screen's `<main>`.
+
+  Use a name rather than copying its classes, and add only layout classes
+  beside it (`${btn} w-full`). Components that act are in `components/`:
+  `SubmitButton` (any submit that waits), `ConfirmDelete`, `PasswordInput`,
+  `SkierAvatar`, `ThumbImg`. Lists and folds are `panel`, `fold` and
+  `foldHead` in `components/fold.ts`.
+- **Colours are tokens** in `globals.css`, each with a light and a dark value
+  (the app follows the device's setting). A hardcoded colour is a bug, except
+  white behind a maker's or a club's logo and a QR code. Grey text is `muted`
+  (7.6:1 on white, for glare); a field's outline is `--field-line`, set for
+  every field in `globals.css`; lines between rows are `line`. The tin colours
+  are for temperatures and wax types only.
+- **Type:** Barlow (`font-display`) for headings and numbers meant to stand
+  out; the system font for the rest. Sizes are Tailwind's (`text-sm` to
+  `text-6xl`), with no pixel sizes.
+- **Spacing:** Tailwind's 4 px scale. A page is one column, `pageMain`
+  (`max-w-xl`, 16 px sides, cards 20 px apart); rows inside a panel use `px-4`. Only charts and grids break out to the full width
+  (the `left-1/2 … -translate-x-1/2` wrapper, with its `lg:` width beside the
+  side menu).
+- **Navigation:** the five tabs (Today, Sessions, History, Wax box, Learn) are
+  the bottom bar on a phone and an upright iPad, and a menu down the left
+  from `lg` (1024 px), which adds Account. Anything fixed to the bottom sits
+  above the tab bar on a phone and moves down to the edge at `lg` (see
+  `stickyBar`, `UpdateBar`). Every screen has its own back link, because the
+  installed app has no browser back button.
+- **Mobile patterns:** no pop-ups. Optional parts fold in place
+  (`<details>`), and a choice that needs confirming swaps in place
+  (`ConfirmDelete`). The main action of a long form sits in the `stickyBar`.
+  There is no pull-to-refresh: the installed app has none on iOS, and
+  `UpdateBar` covers a new version.
+- **Touch:** every tap target is at least 44 px (`min-h-11`), and every
+  pressable thing has an `active:` state, because a touchscreen has no hover.
+  Text boxes and pull-downs are 40 px (the owner's choice).
+- **Check it:** render a new screen at 390 px and 1440 px, light and dark,
+  before pushing (Testing a change in a browser, below).
+
 ## Commands
 
 ```bash
