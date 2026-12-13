@@ -1056,7 +1056,21 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   How did it go?); a pair that already has a job that day is refused, so a
   second Save after a dropped connection makes no copies. A race trip saves
   race mode. A saved row is cleared but keeps its skier, pair and Waxed by,
-  for the next day. On a phone the rows are cards with the same Save.
+  for the next day. On a phone each skier is one compact row (name, pair,
+  waxes, a tick), opened in place by a tap, under **Same wax for ticked
+  skiers** (a glide and a grip box given to every ticked row, grip only to
+  classic: `sameWaxFor`); the owner's layout 3, 13 December 2026.
+  **The trip bar** (sticky above the grid) names the trip, the wax box and
+  the day and time, each with Change. **Wax box** (All my waxes or a named
+  box) narrows the wax boxes' suggestions; a name typed is still matched to
+  any wax owned on Save. **Suggest for everyone** (`suggestWaxRows`) looks
+  up the day's weather once and runs the planner's own `buildRecommendation`
+  once per kind of ski (`suggestionKind`: skate, or classic and grip type),
+  with the trip's mode and the picked box, and names only box waxes (the
+  answer card's lead picks, `headlines`; grip only kick or cover); it fills
+  only rows with no wax yet (`fillSuggestions`). **Copy … to ticked rows**
+  is on every screen size and copies the whole row's waxes (`copyRowTo`).
+  The engine is untouched: this only asks it.
 - **Staff are not skiers** (`organization_staff`, `20261271000000`, the
   owner's request and choices): wax techs, coaches who do not ski, a shop's
   employees, volunteers. A skiers row would have put them in every skier
