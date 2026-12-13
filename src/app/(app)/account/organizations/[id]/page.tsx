@@ -156,6 +156,14 @@ async function Organization({
               <span className="text-sm text-muted">Type them in, or paste rows from Excel, Numbers or Google Sheets</span>
             </Link>
           </li>
+          {members.length > 0 && (
+            <li>
+              <Link href={`${here}/skis`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+                <span className="font-semibold text-link">+ Add skis as a spreadsheet</span>
+                <span className="text-sm text-muted">A row per pair, for the skiers above</span>
+              </Link>
+            </li>
+          )}
           <li>
             <details open={members.length === 0 && notIn.length > 0} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">

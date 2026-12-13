@@ -14,6 +14,8 @@ import {
   uniqueName,
   type SkierRow,
 } from "@/lib/skiers/rows";
+import { readSki } from "@/lib/skis/input";
+import { SKI_GRID_FIELDS, isBlankSki, matchSkier, pairKey, skiForm, skiRowProblems, type GridSkier, type SkiRow } from "@/lib/skis/grid-rows";
 
 export type RowResult = { key: string; ok: boolean; message?: string; duplicateOf?: string };
 export type GridResult = { saved: number; results: RowResult[]; error?: string };
@@ -126,4 +128,74 @@ export async function saveSkierRows(organizationId: string | null, rows: SkierRo
   }
   revalidatePath("/account", "layout");
   return { saved, results };
+}
+
+export type SkiGridResult = { saved: number; results: RowResult[]; error?: string };
+
+/**
+ * Saves the skis grid's rows, one pair each, for skiers of this organization
+ * (the UX plan's layout 3, part 3). Each row goes through `readSki`, the same
+ * rules as Add a pair of skis. Never all-or-nothing, like the skiers grid. A
+ * pair the skier already has under that name is refused, so a second Save
+ * after a dropped connection makes no copies.
+ */
+export async function saveSkiRows(organizationId: string, rows: SkiRow[]): Promise<SkiGridResult> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { saved: 0, results: [], error: "You are signed out. Sign in again; the rows stay on this device." };
+  if (!Array.isArray(rows) || rows.length > MAX_ROWS) return { saved: 0, results: [], error: `Save at most ${MAX_ROWS} rows at a time.` };
+
+  const team = await teamOf(organizationId);
+  if (typeof team === "string") return { saved: 0, results: [], error: team };
+  if (team.length === 0) return { saved: 0, results: [], error: "This organization has no skiers yet. Add skiers first." };
+  const { data: owned, error: e1 } = await supabase.from("skis").select("skier_id, name").in("skier_id", team.map((k) => k.id));
+  if (e1) return { saved: 0, results: [], error: `Could not read the skis: ${e1.message}` };
+  const have = new Set((owned ?? []).map((s) => pairKey(s.skier_id as string, s.name as string)));
+
+  const results: RowResult[] = [];
+  let saved = 0;
+  for (const raw of rows) {
+    const r = { key: String(raw?.key ?? "") } as SkiRow;
+    for (const f of SKI_GRID_FIELDS) r[f] = String(raw?.[f] ?? "").slice(0, 600);
+    if (isBlankSki(r)) continue;
+    const problems = Object.values(skiRowProblems(r, team));
+    const skierId = matchSkier(r.skier, team);
+    if (problems.length || !skierId) {
+      results.push({ key: r.key, ok: false, message: problems.join(" ") || "Whose skis?" });
+      continue;
+    }
+    const read = readSki(skiForm(r, skierId));
+    if (!read.ski) {
+      results.push({ key: r.key, ok: false, message: read.error });
+      continue;
+    }
+    const who = team.find((k) => k.id === skierId)!.name;
+    if (have.has(pairKey(skierId, read.ski.name))) {
+      results.push({ key: r.key, ok: false, message: `${who} already has a pair called ${read.ski.name}. Give this one another name.` });
+      continue;
+    }
+    const { error: e } = await supabase.from("skis").insert({ ...read.ski, user_id: auth.user.id });
+    if (e) {
+      results.push({ key: r.key, ok: false, message: `Could not add: ${e.message}` });
+      continue;
+    }
+    have.add(pairKey(skierId, read.ski.name));
+    saved++;
+    results.push({ key: r.key, ok: true });
+  }
+  revalidatePath("/wax-box/skis");
+  revalidatePath("/account", "layout");
+  return { saved, results };
+}
+
+/** The organization's skiers, as the skis grid names them; a string when they cannot be read. */
+async function teamOf(organizationId: string): Promise<GridSkier[] | string> {
+  const supabase = await createClient();
+  const { data: members, error } = await supabase.from("skier_organizations").select("skier_id").eq("organization_id", organizationId);
+  if (error) return `Could not read the organization's skiers: ${error.message}`;
+  const ids = (members ?? []).map((m) => m.skier_id as string);
+  if (ids.length === 0) return [];
+  const { data, error: e } = await supabase.from("skiers").select("id, name, first_name, last_name").in("id", ids);
+  if (e) return `Could not read the organization's skiers: ${e.message}`;
+  return (data ?? []) as GridSkier[];
 }

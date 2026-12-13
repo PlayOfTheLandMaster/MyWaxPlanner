@@ -1037,6 +1037,15 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   as "Anna Sm."), and editing that skier keeps the longer name. The grid's
   unsaved rows are kept on the device (`wax.skierGrid:<org>`). Under 640 px
   it is a one-skier form calling the same action.
+- **The skis grid is the skiers grid's twin** (`components/grid/ski-grid.tsx`,
+  `lib/skis/grid-rows.ts`, `saveSkiRows`; the UX plan's layout 3, part 3c):
+  a row per pair for the organization's skiers only, a skier named by shown
+  name, whole name or a first name nobody else in it has. Each row is turned
+  into the ski form's fields (`skiForm`) and goes through `readSki`, so it
+  cannot drift from Add a pair of skis. A pair left unnamed is called by its
+  maker and kind (`defaultSkiName`, "Fischer skate"), shown greyed in the
+  cell. A name the skier already has is refused (`pairKey`), so a second
+  Save after a dropped connection makes no copies. Draft `wax.skiGrid:<org>`.
 - **A skier's whole name is kept beside the shown one** (`first_name`,
   `last_name`, `20261269000000`); `name` ("Anna S.") is still what every
   screen shows and what is unique. Contact details and feedback consent are
