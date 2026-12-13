@@ -133,7 +133,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
       </nav>
       {view === "chart" ? (
         // Wider than the page's column, centred on the screen: a chart of many columns needs the room.
-        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2">
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
           <SkiChart
             rows={await loadChartRows(
               supabase,

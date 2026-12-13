@@ -42,7 +42,7 @@ export function UpdateBar() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 px-3 pb-2 print:hidden"
+      className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 px-3 pb-2 print:hidden lg:bottom-2 lg:left-56"
     >
       <div className="mx-auto flex max-w-xl items-center gap-3 rounded-xl bg-accent px-4 py-2 text-on-accent shadow-lg">
         <span className="flex-1 text-sm">A new version is ready.</span>

@@ -76,7 +76,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
         </p>
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
-        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2">
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
           <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} />
         </div>
       )}

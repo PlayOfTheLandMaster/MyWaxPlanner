@@ -6,9 +6,12 @@ import { useSyncExternalStore } from "react";
 
 // The five tabs from the spec's Screens and navigation section. Phone first:
 // waxing happens on a bench with one free hand, so every main screen is one
-// tap away and every tab is a full 44px target.
+// tap away and every tab is a full 44px target. From lg (1024 px, a laptop or an
+// iPad held sideways) the same links are a menu down the left side, with the
+// app's name over them and Account under them: a phone bar stretched across a
+// desktop screen read as a phone app left on a big screen (UX audit H3).
 
-type Tab = { href: string; label: string; icon: React.ReactNode; match: (path: string) => boolean };
+type Tab = { href: string; label: string; icon: React.ReactNode; match: (path: string) => boolean; wideOnly?: boolean };
 
 const stroke = {
   fill: "none",
@@ -78,6 +81,19 @@ const TABS: Tab[] = [
       </svg>
     ),
   },
+  {
+    // Side menu only: on a phone Account is the round icon at the top of Today.
+    href: "/account",
+    label: "Account",
+    wideOnly: true,
+    match: (p) => p.startsWith("/account") || p.startsWith("/venues") || p.startsWith("/settings"),
+    icon: (
+      <svg viewBox="0 0 24 24" className="size-6" {...stroke}>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0116 0" />
+      </svg>
+    ),
+  },
 ];
 
 export function BottomTabs() {
@@ -118,20 +134,22 @@ function TabBar({ pathname }: { pathname: string | null }) {
     <nav
       aria-label="Main"
       // Hidden by moving it off the bottom edge, not removed, so nothing on the page jumps.
-      className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] transition-transform print:hidden ${
+      // The side menu (lg) has no keyboard to make room for, so it never moves.
+      className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] transition-transform print:hidden lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:w-56 lg:translate-y-0 lg:border-t-0 lg:border-r lg:pb-0 ${
         typing ? "translate-y-full" : ""
       }`}
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <p className="hidden px-5 pt-6 pb-4 font-display text-xl font-bold lg:block">My Wax Planner</p>
+      <ul className="mx-auto grid max-w-xl grid-cols-5 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-3">
         {TABS.map((tab) => {
           const active = pathname !== null && tab.match(pathname);
           return (
-            <li key={tab.href}>
+            <li key={tab.href} className={tab.wideOnly ? "hidden lg:block" : undefined}>
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs active:bg-tile ${
-                  active ? "font-semibold text-accent" : "text-muted"
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs active:bg-tile lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-lg lg:px-3 lg:text-base ${
+                  active ? "font-semibold text-accent lg:bg-tile" : "text-muted lg:text-ink"
                 }`}
               >
                 {tab.icon}

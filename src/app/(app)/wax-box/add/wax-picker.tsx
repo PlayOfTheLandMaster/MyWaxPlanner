@@ -88,7 +88,7 @@ export function WaxPicker({ rows }: { rows: PickerRow[] }) {
         <form
           action={addKnownWaxes}
           onSubmit={() => save([])}
-          className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-xl border border-accent bg-surface p-3 shadow-lg"
+          className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 flex flex-col gap-2 rounded-xl border border-accent bg-surface p-3 shadow-lg"
         >
           {picked.map((p) => (
             <input key={p.id} type="hidden" name="product" value={p.id} />

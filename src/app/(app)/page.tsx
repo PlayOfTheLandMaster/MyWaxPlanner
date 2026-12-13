@@ -59,7 +59,8 @@ export default function TodayPage({ searchParams }: PageProps<"/">) {
         <Link
           href="/account"
           aria-label="Account"
-          className="flex size-11 items-center justify-center rounded-full border border-line bg-surface active:bg-tile"
+          // The side menu (lg) has its own Account link.
+          className="flex size-11 items-center justify-center rounded-full border border-line bg-surface active:bg-tile lg:hidden"
         >
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
             <circle cx="12" cy="8" r="4" />

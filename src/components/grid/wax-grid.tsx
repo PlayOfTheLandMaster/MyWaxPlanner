@@ -312,7 +312,7 @@ function Grid({ tripId, days, startDay, venues, venueId, skiers, pairs, glideWax
       </div>
 
       {/* Tablet and computer: the spreadsheet. */}
-      <div className="relative left-1/2 w-[min(80rem,calc(100vw-2rem))] -translate-x-1/2 overflow-x-auto rounded-2xl border border-line bg-surface max-sm:hidden">
+      <div className="relative left-1/2 w-[min(80rem,calc(100vw-2rem))] lg:w-[min(80rem,calc(100vw-16rem))] -translate-x-1/2 overflow-x-auto rounded-2xl border border-line bg-surface max-sm:hidden">
         <table ref={table} onKeyDown={onKeyDown} className="w-max border-collapse text-sm">
           <thead>
             <tr className="border-b border-line bg-tile text-left">

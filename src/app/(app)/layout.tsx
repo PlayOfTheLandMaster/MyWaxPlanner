@@ -12,8 +12,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       {/* Bottom padding = the tab bar's height plus the phone's home-bar
-          inset, or the last row of every list sits under the bar. */}
-      <div className="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+          inset, or the last row of every list sits under the bar. From lg the
+          bar is a side menu 14rem wide, so the room is on the left instead. */}
+      <div className="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-56">
         {/* Reading the session is request-time work, so it sits behind a
             boundary (a Cache Components rule; reading cookies outside one
             fails the build). */}

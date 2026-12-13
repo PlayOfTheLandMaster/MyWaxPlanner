@@ -135,7 +135,7 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
             </>
           )}
           <PickList rows={rows} chosen={chosen} />
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] bg-page/90 py-2">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 bg-page/90 py-2">
             <button type="submit" className={`${btn} w-full`}>
               Compare
             </button>
