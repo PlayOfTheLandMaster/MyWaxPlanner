@@ -5,6 +5,30 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 13 December 2026
+
+- **Small fixes from the UX audit (Phase 3, part A).** The rating card
+  says which rating is needed to save, rather than "every answer is
+  optional". Getting started no longer sends a skier who waxes alone to
+  "Add skiers" before their skis and waxes. Record a wax job asks for at
+  least one wax. "Waxing for" stays on one line on Today (the mode pill
+  moves under it on a phone). History says where unrated sessions are. The
+  planner's skis screen drops "Step 2 of 2". The note after I'm Done
+  Skiing points to the rating below. "Below par" fits its button on the
+  feedback page. Empty Wax box, Skis, History and Sessions screens each
+  have one button to start.
+- **On a laptop, or an iPad held sideways, the tabs are a menu down the
+  left side**, with the app's name above them and Account below them. A
+  phone and an upright iPad keep the tab bar at the bottom.
+- **Grey text is darker, and text boxes and pull-downs have a clearer
+  outline**, so both still read in bright snow glare.
+- **Buttons, boxes and page edges are the same on every screen.** Small
+  differences between screens were evened out: the same faded look for a
+  button that is not ready, the same spacing between cards.
+- **The UX plan has started** (`ux/PLAN.md`): an audit of every screen,
+  with the tap counts for the main jobs, is in `ux/audit.md` and
+  `ux/flows.md`.
+
 ## 12 December 2026
 
 - **A liquid wax is no longer recorded as ironed.** On Record a wax job and

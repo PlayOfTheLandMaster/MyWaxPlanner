@@ -1,8 +1,10 @@
 import { BackLink } from "@/components/nav-trail";
+import { EmptyState } from "@/components/empty-state";
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ContinueList } from "@/components/session/continue-list";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "My Sessions · My Wax Planner" };
 
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "My Sessions · My Wax Planner" };
  */
 export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">My Sessions</h1>
@@ -23,13 +25,9 @@ export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <ContinueList
           empty={
-            <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-              No sessions under way. Wax sessions start on{" "}
-              <Link href="/" className="text-link underline">
-                Today
-              </Link>
-              .
-            </p>
+            <EmptyState href="/" label="Start on Today">
+              No sessions under way. A wax session starts on Today and waits here until it is rated.
+            </EmptyState>
           }
         />
       </Suspense>

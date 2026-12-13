@@ -9,6 +9,7 @@ import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { loadCopy } from "./load";
 import { copySession } from "./actions";
 import { CopyForm } from "./copy-form";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Copy to other skis · My Wax Planner" };
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Copy to other skis · My Wax Planner
 // planned session with this waxing, to mark done and rate on its own.
 export default function CopyPage({ params }: PageProps<"/session/[id]/copy">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Copy params={params} />
       </Suspense>

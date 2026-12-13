@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { MIN_PASSWORD } from "@/lib/auth/new-password";
 import { PasswordInput } from "@/components/password-input";
 import { requestReset, signIn, signUp, type AuthState } from "./actions";
+import { btn, textBox } from "@/components/ui";
 
 export function LoginForm() {
   const linkError = useSearchParams().get("error");
@@ -40,7 +41,7 @@ export function LoginForm() {
               autoComplete="given-name"
               maxLength={40}
               required
-              className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+              className={textBox}
             />
           </label>
           <label className="flex min-w-0 flex-col gap-1 text-sm font-medium">
@@ -115,7 +116,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending ? "One moment…" : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Create account" : resetState.sent
             ? "Resend the link"

@@ -11,6 +11,7 @@ import { RATING_WORDS } from "@/lib/history/vocab";
 import { temp } from "@/lib/history/share";
 import { BackLink } from "@/components/nav-trail";
 import { SkierBanner } from "@/components/skier-banner";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Insights · My Wax Planner" };
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Insights · My Wax Planner" };
 // Charts are plain SVG and HTML: three simple forms need no chart library.
 export default function InsightsPage({ searchParams }: PageProps<"/history/insights">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/history" fallbackLabel="History" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Insights</h1>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>

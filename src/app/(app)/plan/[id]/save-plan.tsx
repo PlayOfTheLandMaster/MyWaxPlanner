@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState } from "react";
 import type { SavePlanState } from "./actions";
+import { btn } from "@/components/ui";
 
 export function SavePlanButton({ save }: { save: (prev: SavePlanState) => Promise<SavePlanState> }) {
   const [state, action, pending] = useActionState<SavePlanState>(save, {});
@@ -11,7 +12,7 @@ export function SavePlanButton({ save }: { save: (prev: SavePlanState) => Promis
         type="button"
         disabled={pending}
         onClick={() => startTransition(() => action())}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending ? "Saving…" : "Use this plan"}
       </button>

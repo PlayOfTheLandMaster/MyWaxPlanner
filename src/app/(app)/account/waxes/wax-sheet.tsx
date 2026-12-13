@@ -70,7 +70,7 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
       {shown.length === 0 ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm">Nothing to show with these choices.</p>
       ) : (
-        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2">
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
           <div className="overflow-x-auto rounded-xl border border-line bg-surface">
             <table className="w-max min-w-full border-collapse text-sm">
               <thead>

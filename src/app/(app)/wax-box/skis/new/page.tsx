@@ -4,12 +4,13 @@ import type { Metadata } from "next";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { SkiForm } from "../ski-form";
 import { createSki } from "../actions";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add skis · My Wax Planner" };
 
 export default function NewSkiPage({ searchParams }: PageProps<"/wax-box/skis/new">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/wax-box/skis" />
         <h1 className="text-2xl font-bold">Add skis</h1>

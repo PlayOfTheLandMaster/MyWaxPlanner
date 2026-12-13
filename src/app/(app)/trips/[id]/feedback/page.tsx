@@ -17,6 +17,7 @@ import { loadTripFeedback } from "@/lib/feedback/load-day";
 import { feedbackUrl, originFrom } from "@/lib/feedback/links";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { makeDayLinks } from "../../feedback-actions";
+import { btn, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Feedback · My Wax Planner" };
 
@@ -27,7 +28,7 @@ const chip = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm
 // QR code per skier; nothing is sent by the app.
 export default function TripFeedbackPage({ params, searchParams }: PageProps<"/trips/[id]/feedback">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Feedback params={params} searchParams={searchParams} />
       </Suspense>
@@ -136,7 +137,7 @@ async function Feedback({
             <form action={makeDayLinks.bind(null, id, f.day, f.org)} className="flex flex-col gap-1">
               <SubmitButton
                 pendingLabel="Making links…"
-                className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60"
+                className={btn}
               >
                 Make links for {ready} {ready === 1 ? "skier" : "skiers"}
               </SubmitButton>

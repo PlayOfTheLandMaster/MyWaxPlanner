@@ -54,7 +54,7 @@ function Rating({ name, legend }: { name: string; legend: string }) {
           <label key={n} className={choice}>
             <input type="radio" name={name} value={n} className="sr-only" />
             <span className="text-xl font-bold">{n}</span>
-            <span className="text-xs text-muted group-has-[:checked]:text-on-accent">{RATING_WORDS[n]}</span>
+            <span className="whitespace-nowrap text-xs tracking-tight text-muted group-has-[:checked]:text-on-accent">{RATING_WORDS[n]}</span>
           </label>
         ))}
       </div>

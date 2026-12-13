@@ -18,12 +18,13 @@ import { OrgForm } from "../org-form";
 import { MemberFields } from "../member-fields";
 import { StaffForm } from "../staff-form";
 import { addMembers, addStaff, removeMember, removeStaff, setArchived, updateMember, updateOrganization, updateStaff } from "../actions";
+import { btn, btnSecondaryLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Organization · My Wax Planner" };
 
 export default function OrganizationPage({ params, searchParams }: PageProps<"/account/organizations/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/account/organizations" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Organization params={params} searchParams={searchParams} />
@@ -134,7 +135,7 @@ async function Organization({
                   <form action={updateMember.bind(null, id, m.skier_id)} noValidate className="flex flex-col gap-2">
                     <input type="hidden" name="back" value={group ? `${here}?group=${encodeURIComponent(group)}` : here} />
                     <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} />
-                    <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                    <SubmitButton pendingLabel="Saving…" className={btn}>
                       Save
                     </SubmitButton>
                   </form>
@@ -187,7 +188,7 @@ async function Organization({
                       </div>
                     </fieldset>
                     <MemberFields groups={groups} listId="groups-add" group={group} />
-                    <SubmitButton pendingLabel="Adding…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                    <SubmitButton pendingLabel="Adding…" className={btn}>
                       Add the ticked skiers
                     </SubmitButton>
                   </form>
@@ -199,13 +200,13 @@ async function Organization({
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/history?org=${id}&period=all`}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+            className={btnSecondaryLink}
           >
             Waxing history
           </Link>
           <Link
             href={`/trips?org=${id}`}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+            className={btnSecondaryLink}
           >
             Trips and races
           </Link>

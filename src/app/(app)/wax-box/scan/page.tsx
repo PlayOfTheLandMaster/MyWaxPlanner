@@ -5,12 +5,13 @@ import { BackLink } from "@/components/nav-trail";
 import { createClient } from "@/lib/supabase/server";
 import { scanAvailable } from "@/lib/wax-scan/available";
 import { ScanFlow } from "./scan-flow";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Scan a group of waxes · My Wax Planner" };
 
 export default function ScanPage({ searchParams }: PageProps<"/wax-box/scan">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/wax-box/add" />
         <h1 className="text-2xl font-bold">Scan a group of waxes</h1>

@@ -22,6 +22,7 @@ import { STYLE_LABELS, WAXING_STYLES, readStyle } from "@/lib/profile/style";
 import { birthYears, describeBody, type Body } from "@/lib/skiers/body";
 import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
 import { describeMembership } from "@/lib/organizations/vocab";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Account · My Wax Planner" };
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = { title: "Account · My Wax Planner" };
 
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/" />
         <h1 className="text-2xl font-bold">Account</h1>

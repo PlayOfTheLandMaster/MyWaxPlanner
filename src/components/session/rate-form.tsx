@@ -74,7 +74,10 @@ export function RateForm({
         <h2 id="rate-h" className="text-2xl font-bold">
           How did it go?
         </h2>
-        <p className="text-sm text-muted">Every answer is optional. The app learns from what you give it.</p>
+        <p className="text-sm text-muted">
+          {classic ? "Rate the glide, the grip or the kick to save; the rest is optional." : "Rate the glide to save; the rest is optional."} The
+          app learns from what you give it.
+        </p>
       </div>
         {/* Each track choice sits in its rating's row, under it, with no heading
             of its own (the owner's call: Glide and Grip already say what it is about). */}

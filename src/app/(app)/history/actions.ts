@@ -72,6 +72,10 @@ export async function saveSession(
   // Waxed, not skied on yet (the owner's request): the date is the waxing, and
   // there is no venue or forecast until Skied today gives it a day.
   const later = recorded && formData.get("later") === "1";
+  // A new wax job with no wax in it records nothing useful (the UX audit, H6):
+  // empty layer rows are skipped by readSession, so ask for one here. Edit this
+  // record is left alone, so an old record without one can still be changed.
+  if (recorded && payload.layers.length === 0) return { error: "Choose at least one wax under What went on the skis." };
   let session: typeof payload.session & { forecast_conditions_id?: string } = later
     ? { ...payload.session, venue_id: null, new_venue_name: null }
     : payload.session;

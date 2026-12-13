@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { EmptyState } from "@/components/empty-state";
 import { Suspense } from "react";
 import { loadSkierContext } from "@/lib/skiers/current";
 import Link from "next/link";
@@ -13,15 +14,24 @@ import { historyRow, initialSort, type HistoryRow } from "@/lib/history/chart";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
+import { btnSecondaryLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
 
 export default function HistoryPage({ searchParams }: PageProps<"/history">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">History</h1>
+      {/* History lists rated sessions only (the owner's call); say where the rest are (the UX audit, M6). */}
+      <p className="-mt-3 text-sm text-muted">
+        Rated sessions. Ones under way or waiting for a rating are on{" "}
+        <Link href="/plan" className="text-link underline">
+          Sessions
+        </Link>
+        .
+      </p>
       {/* Looking back only: a new session starts on the Session tab (Plan a wax session, or Record a wax job). */}
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <History searchParams={searchParams} />
@@ -68,23 +78,25 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" />
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-          {n > 0 || f.period !== "all"
-            ? "No sessions match. Try fewer filters or a longer period."
-            : "No sessions yet. Log each time you wax and ski; after a few, the filters turn this into your own wax chart."}
-        </p>
+        n > 0 || f.period !== "all" ? (
+          <p className="rounded-xl border border-line bg-surface p-4 text-muted">No sessions match. Try fewer filters or a longer period.</p>
+        ) : (
+          <EmptyState href="/" label="Start on Today">
+            No rated sessions yet. Each wax job lands here once it is rated; after a few, the filters turn this into your own wax chart.
+          </EmptyState>
+        )
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
-        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2">
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
           <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} />
         </div>
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Link href={`/history/compare${toQuery(f, { skier })}`} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile">
+        <Link href={`/history/compare${toQuery(f, { skier })}`} className={btnSecondaryLink}>
           Compare sessions
         </Link>
-        <Link href="/history/insights" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile">
+        <Link href="/history/insights" className={btnSecondaryLink}>
           Insights
         </Link>
         {rows.length > 0 && <ExportLink href={`/history/export${toQuery(f, { skier })}`} />}

@@ -12,6 +12,7 @@ import { addWax } from "../actions";
 import { WaxPicker } from "./wax-picker";
 import { currentUser } from "@/lib/auth/current-user";
 import { scanAvailable } from "@/lib/wax-scan/available";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add a wax · My Wax Planner" };
 
@@ -36,7 +37,7 @@ function addHref(q: string, kind: string) {
 
 export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/wax-box" />
         <h1 className="text-2xl font-bold">Add a wax</h1>

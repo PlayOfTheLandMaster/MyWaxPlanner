@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextCard, progress, setupSteps } from "./steps";
+import { firstToDo, nextCard, progress, setupSteps } from "./steps";
 
 const fresh = {
   style: null,
@@ -27,10 +27,10 @@ test("the count includes the optional step", () => {
   });
 });
 
-test("home venue set: next is skiers, optional", () => {
+test("home venue set: next is skis, not the optional skiers step", () => {
   const c = nextCard(setupSteps({ ...fresh, style: "guided", home: true }), "venue", false);
   assert.ok(c && c.kind === "next");
-  assert.equal(c.next.key, "skiers");
+  assert.equal(c.next.key, "skis");
   assert.equal(c.left, 3);
 });
 
@@ -101,4 +101,10 @@ test("adding a skier first still leads on to the required steps", () => {
   const c = nextCard(setupSteps({ ...fresh, style: "guided", skiers: 1 }), "skiers", true);
   assert.ok(c && c.kind === "next");
   assert.equal(c.next.key, "skis");
+});
+
+test("Today's Next is the first required step, then an optional one", () => {
+  assert.equal(firstToDo(setupSteps({ ...fresh, style: "guided", home: true }))?.key, "skis");
+  const allButSkiers = setupSteps({ ...fresh, style: "guided", home: true, skis: 1, waxes: 1, tools: 1 });
+  assert.equal(firstToDo(allButSkiers)?.key, "skiers");
 });

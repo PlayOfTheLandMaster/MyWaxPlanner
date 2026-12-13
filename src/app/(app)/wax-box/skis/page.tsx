@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { panel } from "@/components/fold";
 import { SkierAvatar } from "@/components/skier-avatar";
 import { BackLink } from "@/components/nav-trail";
@@ -16,6 +17,7 @@ import { cookies } from "next/headers";
 import { SkiChart } from "@/components/ski-chart";
 import { RememberSkisView } from "@/components/remember-skis-view";
 import { loadChartRows } from "@/lib/skis/chart-load";
+import { btnLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Skis · My Wax Planner" };
 
@@ -33,14 +35,14 @@ type Ski = {
 
 export default function SkisPage({ searchParams }: PageProps<"/wax-box/skis">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/wax-box" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax box</h1>
       <WaxBoxNav current="skis" />
       <SetupNext step="skis" searchParams={searchParams} />
       <Link
         href="/wax-box/skis/new"
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+        className={btnLink}
       >
         Add skis
       </Link>
@@ -77,9 +79,9 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   const all = (data ?? []) as Ski[];
   if (all.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-surface p-4 text-muted">
+      <EmptyState href="/wax-box/skis/new" label="Add your first pair">
         No skis yet. Add each pair you wax, so plans know their technique, grip type and grind.
-      </p>
+      </EmptyState>
     );
   }
 
@@ -132,7 +134,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
       </nav>
       {view === "chart" ? (
         // Wider than the page's column, centred on the screen: a chart of many columns needs the room.
-        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] -translate-x-1/2">
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
           <SkiChart
             rows={await loadChartRows(
               supabase,

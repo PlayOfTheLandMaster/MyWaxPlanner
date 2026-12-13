@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import { BackLink } from "@/components/nav-trail";
 import type { VideoFormState } from "./actions";
 import { LEVELS, LEVEL_LABELS, TOPICS, TOPIC_LABELS, formatTime, parseYouTube, thumbnailUrl, type Video } from "@/lib/learn/videos";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -128,7 +129,7 @@ export function VideoForm({
         <BackLink fallback={cancelHref} className="flex min-h-11 items-center justify-center rounded-lg border border-line px-4 font-semibold active:bg-tile">
           Cancel
         </BackLink>
-        <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50">
+        <button type="submit" disabled={pending} className={btn}>
           {pending ? "Saving…" : submitLabel}
         </button>
       </div>

@@ -14,6 +14,7 @@ import { WhereWhenForm } from "../where-when-form";
 import { fold, foldHead } from "@/components/fold";
 import { WeatherFold } from "@/components/weather-fold";
 import { loadSkierContext } from "@/lib/skiers/current";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Plan a wax session · My Wax Planner" };
 
@@ -29,7 +30,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
  */
 export default function PlanStartPage({ searchParams }: PageProps<"/plan/start">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* Always back to Today, never the trail: from the skis screen's "← Change
           conditions" the trail's previous page is the skis screen, and the two
           links sent the owner round in a loop. Every wax session starts on Today. */}

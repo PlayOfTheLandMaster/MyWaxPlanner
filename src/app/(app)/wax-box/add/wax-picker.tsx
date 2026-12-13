@@ -5,6 +5,7 @@ import { ThumbImg } from "@/components/thumb-img";
 import { SubmitButton } from "@/components/submit-button";
 import { readPicked, togglePicked, type Picked } from "@/lib/wax-box/picked";
 import { addKnownWaxes } from "../actions";
+import { btn } from "@/components/ui";
 
 // The shared list's results as tick boxes, and one Add for all of them (the
 // workflow review: setting up a box was one round trip per wax). Ticks are
@@ -87,7 +88,7 @@ export function WaxPicker({ rows }: { rows: PickerRow[] }) {
         <form
           action={addKnownWaxes}
           onSubmit={() => save([])}
-          className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-xl border border-accent bg-surface p-3 shadow-lg"
+          className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 z-10 flex flex-col gap-2 rounded-xl border border-accent bg-surface p-3 shadow-lg"
         >
           {picked.map((p) => (
             <input key={p.id} type="hidden" name="product" value={p.id} />
@@ -98,7 +99,7 @@ export function WaxPicker({ rows }: { rows: PickerRow[] }) {
           <div className="flex items-center gap-3">
             <SubmitButton
               pendingLabel="Adding…"
-              className="min-h-11 flex-1 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60"
+              className={`${btn} flex-1`}
             >
               {n === 1 ? "Add 1 wax to my box" : `Add ${n} waxes to my box`}
             </SubmitButton>

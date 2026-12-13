@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { textBox } from "@/components/ui";
 
 /**
  * A pull-down that changes one part of the address and draws the page again
@@ -32,7 +33,7 @@ export function NavSelect({
           else u.searchParams.delete(name);
           start(() => router.replace(`${u.pathname}${u.search}`, { scroll: false }));
         }}
-        className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+        className={textBox}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

@@ -24,6 +24,7 @@ import {
 } from "@/lib/catalogue/vocab";
 
 import { isIroned } from "@/lib/catalogue/ironed";
+import { btn } from "@/components/ui";
 
 export type KnownBrand = { name: string; temperature_basis: TemperatureBasis };
 
@@ -430,7 +431,7 @@ export function WaxForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending ? "Saving…" : submitLabel}
       </button>

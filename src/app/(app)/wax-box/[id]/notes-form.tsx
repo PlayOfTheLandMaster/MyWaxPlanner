@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { WaxFormState } from "../actions";
+import { btn } from "@/components/ui";
 
 export function NotesForm({
   initial,
@@ -42,7 +43,7 @@ export function NotesForm({
         name="then"
         value="box"
         disabled={pending}
-        className="mt-3 min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={`${btn} mt-3`}
       >
         {pending ? "Saving…" : "Save and return to my wax box"}
       </button>

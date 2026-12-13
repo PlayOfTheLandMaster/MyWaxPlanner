@@ -8,7 +8,8 @@ export const GUIDE: GuideSection[] = [
   {
     id: "start",
     title: "Getting started",
-    intro: "A short checklist on Today walks you through these the first time.",
+    intro:
+      "A short checklist on Today walks you through these the first time. The five sections (Today, Sessions, History, Wax box, Learn) are the tabs at the foot of a phone or an upright iPad; on a laptop or an iPad held sideways they are a menu down the left, with Account under them.",
     steps: [
       "Forgot your password? On the sign-in screen tap Forgot password?, enter your email, tap Send the link and open the link you're sent on the same device and browser (no email after a few minutes? Look in spam, then tap Resend the link). It opens Set a new password. To change it while signed in: Account → Change password. Tap Show at the end of a password box to see what you typed.",
       "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or I know what I'm doing (you enter your own).",

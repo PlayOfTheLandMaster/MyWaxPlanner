@@ -26,6 +26,7 @@ import { SkierBanner } from "@/components/skier-banner";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
 import { StepHow } from "@/components/session/step-how";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Plan · My Wax Planner" };
 
@@ -45,7 +46,7 @@ const FAMILIES: [string, string][] = [
 
 export default function PlanStepTwo({ params, searchParams }: PageProps<"/plan/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Step params={params} searchParams={searchParams} />
       </Suspense>
@@ -143,8 +144,10 @@ async function Step({
         <Link href={c.venue_id ? `/plan/start?venue=${c.venue_id}&edit=1` : "/plan/start?edit=1"} className="inline-flex min-h-11 items-center text-sm text-link underline">
           ← Change conditions
         </Link>
-        <h1 className="text-2xl font-bold">Plan a wax session</h1>
-        <p className="text-sm text-muted">Step 2 of 2: your skis, then RECOMMEND.</p>
+        {/* The same heading as the conditions screen, and no "Step 2 of 2": Today's
+            buttons skip step 1, so the count named a step nobody saw (the UX audit, M7). */}
+        <h1 className="text-2xl font-bold">{isExpert(who.style) ? "Plan a wax session" : "Plan a guided wax session"}</h1>
+        <p className="text-sm text-muted">Choose your skis, then RECOMMEND.</p>
       </div>
       <SkierBanner override={ownerName} />
 

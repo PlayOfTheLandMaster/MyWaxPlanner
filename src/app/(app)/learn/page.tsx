@@ -10,6 +10,7 @@ import { NOTE_COLUMNS, SECTION_LABELS, groupNotes, preview, searchNotes, splitNo
 import { currentUser } from "@/lib/auth/current-user";
 import { DEFAULT_TAB, LEARN_TABS, learnTab } from "@/lib/learn/tabs";
 import { glossary } from "@/lib/learn/glossary";
+import { btnLink, pageMain, textBox } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Learn · My Wax Planner" };
 
@@ -17,7 +18,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default function LearnPage({ searchParams }: PageProps<"/learn">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Learn</h1>
@@ -108,7 +109,7 @@ async function Notes({ searchParams }: { searchParams: PageProps<"/learn">["sear
       )}
       <Link
         href="/learn/notes/new"
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+        className={btnLink}
       >
         Write a note
       </Link>
@@ -134,7 +135,7 @@ async function Notes({ searchParams }: { searchParams: PageProps<"/learn">["sear
                 defaultValue={nq}
                 placeholder="Search your notes"
                 aria-label="Search your notes"
-                className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+                className={textBox}
               />
               <button type="submit" className="min-h-11 shrink-0 rounded-lg border border-line bg-surface px-4 text-sm font-semibold">
                 Search
@@ -225,7 +226,7 @@ async function Library({ searchParams }: { searchParams: PageProps<"/learn">["se
   return (
     <>
       {admin && (
-        <Link href="/learn/add" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
+        <Link href="/learn/add" className={btnLink}>
           Add a video
         </Link>
       )}
@@ -246,7 +247,7 @@ async function Library({ searchParams }: { searchParams: PageProps<"/learn">["se
               defaultValue={q}
               placeholder="Search videos and notes"
               aria-label="Search videos"
-              className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+              className={textBox}
             />
             <button type="submit" className="min-h-11 shrink-0 rounded-lg border border-line bg-surface px-4 text-sm font-semibold">
               Search

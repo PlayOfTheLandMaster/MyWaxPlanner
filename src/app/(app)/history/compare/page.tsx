@@ -15,6 +15,7 @@ import { historyQuery } from "@/lib/history/query";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import type { SkierContext } from "@/lib/skiers/current";
+import { btn } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Compare · My Wax Planner" };
 
@@ -134,8 +135,8 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
             </>
           )}
           <PickList rows={rows} chosen={chosen} />
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] bg-page/90 py-2">
-            <button type="submit" className="min-h-11 w-full rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 bg-page/90 py-2">
+            <button type="submit" className={`${btn} w-full`}>
               Compare
             </button>
           </div>

@@ -4,12 +4,13 @@ import { BackLink } from "@/components/nav-trail";
 import { SECTIONS, type Section } from "@/lib/learn/notes";
 import { NoteForm } from "../note-form";
 import { saveNote } from "../actions";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Write a note · My Wax Planner" };
 
 export default function NewNotePage({ searchParams }: PageProps<"/learn/notes/new">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <div>
         <BackLink fallback="/learn" fallbackLabel="Notes" />
         <h1 className="text-2xl font-bold">Write a note</h1>

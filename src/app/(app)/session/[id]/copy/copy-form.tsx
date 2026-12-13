@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { CopyState } from "./actions";
+import { btn } from "@/components/ui";
 
 type Group = { key: string; name: string; skis: { id: string; name: string }[] };
 
@@ -79,7 +80,7 @@ export function CopyForm({
       <button
         type="submit"
         disabled={pending || picked.size === 0}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending
           ? "Copying…"

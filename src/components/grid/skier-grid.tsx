@@ -18,6 +18,7 @@ import {
   type SkierRow,
 } from "@/lib/skiers/rows";
 import { saveSkierRows, type RowResult } from "@/app/(app)/account/organizations/grid-actions";
+import { btn, btnSecondary, stickyBar } from "@/components/ui";
 
 // Quick entry's Skiers grid (the owner's request, Part 2). A table of real text
 // boxes rather than a grid library: RevoGrid was tried first and, in testing,
@@ -247,7 +248,7 @@ function Grid({ organizationId, organizationName, existingNames, groups, doneHre
         <button
           type="button"
           onClick={() => setRows((rs) => [...rs, ...freshRows(5)])}
-          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold active:bg-tile"
+          className={btnSecondary}
         >
           + 5 rows
         </button>
@@ -255,7 +256,7 @@ function Grid({ organizationId, organizationName, existingNames, groups, doneHre
           type="button"
           disabled={ticked.size === 0 || !last}
           onClick={copyToTicked}
-          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold active:bg-tile disabled:opacity-50"
+          className={btnSecondary}
         >
           {last && lastValue ? `Copy “${lastValue.slice(0, 16)}” to ticked rows` : "Copy to ticked rows"}
         </button>
@@ -269,7 +270,7 @@ function Grid({ organizationId, organizationName, existingNames, groups, doneHre
         </button>
       </div>
 
-      <div className="relative left-1/2 w-[min(80rem,calc(100vw-2rem))] -translate-x-1/2 overflow-x-auto rounded-2xl border border-line bg-surface">
+      <div className="relative left-1/2 w-[min(80rem,calc(100vw-2rem))] lg:w-[min(80rem,calc(100vw-16rem))] -translate-x-1/2 overflow-x-auto rounded-2xl border border-line bg-surface">
         <table ref={table} onKeyDown={onKeyDown} className="w-max border-collapse text-sm">
           <thead>
             <tr className="border-b border-line bg-tile text-left">
@@ -346,12 +347,12 @@ function Grid({ organizationId, organizationName, existingNames, groups, doneHre
         </p>
       )}
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-page px-4 py-3">
+      <div className={`${stickyBar} flex flex-wrap items-center gap-3`}>
         <button
           type="button"
           onClick={save}
           disabled={saving || filled.length === 0}
-          className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={btn}
         >
           {saving ? "Saving…" : `Save ${filled.length} ${filled.length === 1 ? "skier" : "skiers"}`}
         </button>
@@ -605,7 +606,7 @@ function PhoneEntry({ organizationId, organizationName, existingNames, groups, d
           type="button"
           onClick={save}
           disabled={saving || isBlank(row) || Object.keys(problems).length > 0 || Boolean(dupe && !row.existing)}
-          className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={btn}
         >
           {saving ? "Saving…" : "Save and add another"}
         </button>

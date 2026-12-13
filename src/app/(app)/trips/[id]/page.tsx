@@ -18,6 +18,7 @@ import { TRIP_KIND_LABELS, tripDates, type TripKind } from "@/lib/trips/input";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { TripForm, type TripInitial } from "../trip-form";
 import { addFromOrganization, addTripSkiers, deleteTrip, removeTripSkier, updateTrip } from "../actions";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Trip · My Wax Planner" };
 
@@ -26,7 +27,7 @@ const primary = "min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent
 
 export default function TripPage({ params, searchParams }: PageProps<"/trips/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <BackLink fallback="/trips" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Trip params={params} searchParams={searchParams} />

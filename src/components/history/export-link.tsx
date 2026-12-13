@@ -1,5 +1,7 @@
 "use client";
 
+import { btnSecondaryLink } from "@/components/ui";
+
 /**
  * "Download as spreadsheet". The browser adds its own time zone at the moment
  * of the tap, so dates in the file match the ones on screen; the server has
@@ -14,7 +16,7 @@ export function ExportLink({ href }: { href: string }) {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
         if (tz) e.currentTarget.href = `${href}${href.includes("?") ? "&" : "?"}tz=${encodeURIComponent(tz)}`;
       }}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+      className={btnSecondaryLink}
     >
       <span aria-hidden>⬇</span> Download as spreadsheet
     </a>

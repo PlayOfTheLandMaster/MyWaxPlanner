@@ -19,7 +19,7 @@ import { encodeDraft } from "@/lib/plan/draft";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { FALLBACK } from "@/lib/profile/name";
-import { progress, setupSteps } from "@/lib/setup/steps";
+import { firstToDo, progress, setupSteps } from "@/lib/setup/steps";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { isExpert } from "@/lib/profile/style";
 import { readerTimeZone } from "@/lib/reader-zone";
@@ -31,6 +31,7 @@ import { todayDate } from "@/lib/today-title";
 import { nextToRate, waitingForRating } from "@/lib/history/stage";
 import { dayIn as dayOn } from "@/lib/history/groups";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
 
@@ -42,7 +43,7 @@ const card = "rounded-xl border border-line bg-surface p-4";
 
 export default function TodayPage({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* Coming back to Today, every card starts folded. */}
       <FoldOnLeave />
       <header className="flex items-center justify-between gap-3">
@@ -59,7 +60,8 @@ export default function TodayPage({ searchParams }: PageProps<"/">) {
         <Link
           href="/account"
           aria-label="Account"
-          className="flex size-11 items-center justify-center rounded-full border border-line bg-surface active:bg-tile"
+          // The side menu (lg) has its own Account link.
+          className="flex size-11 items-center justify-center rounded-full border border-line bg-surface active:bg-tile lg:hidden"
         >
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
             <circle cx="12" cy="8" r="4" />
@@ -130,9 +132,9 @@ async function Today() {
       <div className="-mt-2 flex flex-wrap items-start gap-2 text-sm">
         {who.skiers.length > 0 ? (
           // Keyed on the picked skier, so the picker folds shut again once a pick lands.
-          <details key={who.key} className="group min-w-0 flex-1">
+          <details key={who.key} className="group flex-1">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-              <span className="text-muted">Waxing for</span>
+              <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
               <span className="rounded-xl active:bg-tile">
                 <SkierAvatar
                   name={who.current ? who.current.name : who.me === FALLBACK ? "My skis" : who.me}
@@ -150,7 +152,7 @@ async function Today() {
           </details>
         ) : (
           <span className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="text-muted">Waxing for</span>
+            <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
             <SkierAvatar
               name={who.me === FALLBACK ? "My skis" : who.me}
               photo={who.mePhoto}
@@ -187,7 +189,7 @@ async function Today() {
 
       {countsRead && todo > 0 && (
         <section className={card} aria-label="Getting started">
-          <SetupChecklist steps={steps} next={steps.find((s) => !s.done)?.key} />
+          <SetupChecklist steps={steps} next={firstToDo(steps)?.key} />
         </section>
       )}
 

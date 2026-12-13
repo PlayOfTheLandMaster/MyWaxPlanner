@@ -6,6 +6,7 @@ import type { SkierFormState } from "./skier-actions";
 import { BodyFields } from "@/components/body-fields";
 import type { Body } from "@/lib/skiers/body";
 import { splitName } from "@/lib/profile/name";
+import { btn } from "@/components/ui";
 
 type ContactInitial = {
   first_name: string | null;
@@ -120,7 +121,7 @@ export function SkierForm({
           {initial?.feedback_consent && initial.consentDate && <p className="text-sm text-muted">Agreed on {initial.consentDate}.</p>}
         </div>
       </details>
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50">
+      <button type="submit" disabled={pending} className={btn}>
         {pending ? "Saving…" : submitLabel}
       </button>
       {state.error && (

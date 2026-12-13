@@ -10,6 +10,7 @@ import { dayLabel, pastDays, PARTS, PART_LABELS, readPart, readPastDay, type Par
 import { SKY_LABELS } from "@/lib/history/vocab";
 import { NavSelect } from "../nav-select";
 import { PastDayForm } from "./past-day-form";
+import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Skied on another day · My Wax Planner" };
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = { title: "Skied on another day · My Wax Plann
  */
 export default function PastDayPage({ searchParams }: PageProps<"/carry/day">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Body searchParams={searchParams} />
       </Suspense>

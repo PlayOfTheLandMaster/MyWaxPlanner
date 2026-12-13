@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import type { OrgFormState } from "./actions";
 import { ORG_KINDS, ORG_KIND_LABELS } from "@/lib/organizations/vocab";
 import type { Organization } from "@/lib/organizations/load";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -71,7 +72,7 @@ export function OrgForm({
         Notes <span className="font-normal text-muted">(optional)</span>
         <textarea name="notes" maxLength={1000} rows={3} defaultValue={initial?.notes ?? ""} className={`${field} py-2`} />
       </label>
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50">
+      <button type="submit" disabled={pending} className={btn}>
         {pending ? "Saving…" : submitLabel}
       </button>
       {state.error && (

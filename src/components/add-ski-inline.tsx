@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { SKI_BRANDS, SKI_CATEGORIES, SKI_CATEGORY_LABELS, TECHNIQUES, TECHNIQUE_LABELS, type Technique } from "@/lib/skis/input";
 import { quickAddSki, type AddedSki } from "@/app/(app)/wax-box/skis/actions";
+import { btn } from "@/components/ui";
 
 const small = "min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium";
@@ -101,7 +102,7 @@ export function AddSkiInline({
           type="button"
           disabled={pending}
           onClick={add}
-          className="min-h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={`${btn} text-sm`}
         >
           {pending ? "Adding…" : "Add & use"}
         </button>

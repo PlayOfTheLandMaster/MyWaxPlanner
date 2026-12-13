@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/nav-trail";
+import { EmptyState } from "@/components/empty-state";
 import { ThumbImg } from "@/components/thumb-img";
 import { panel } from "@/components/fold";
 import { Suspense } from "react";
@@ -17,6 +18,7 @@ import { ShopRow } from "./shop-row";
 import { NamedBoxes } from "./named-boxes";
 import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { createWaxBox, deleteWaxBox, renameWaxBox } from "./actions";
+import { btnLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
@@ -25,7 +27,7 @@ const THUMB = 112;
 
 export default function WaxBoxPage({ searchParams }: PageProps<"/wax-box">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-4 py-6">
+    <main className={pageMain}>
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax box</h1>
@@ -33,7 +35,7 @@ export default function WaxBoxPage({ searchParams }: PageProps<"/wax-box">) {
       <SetupNext step="waxes" searchParams={searchParams} />
       <Link
         href="/wax-box/add"
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+        className={btnLink}
       >
         Add a wax
       </Link>
@@ -60,9 +62,9 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
 
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-        Your wax box is empty. Add your waxes one at a time with <strong>Add a wax</strong>.
-      </p>
+      <EmptyState href="/wax-box/add" label="Add your first wax">
+        Your wax box is empty. The app suggests waxes only from what is in it.
+      </EmptyState>
     );
   }
 
