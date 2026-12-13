@@ -28,8 +28,8 @@ Design every decision around these facts:
 
 ## Phase 1: Audit the current app
 
-- [ ] 1.1 Install Playwright if needed. Screenshot every screen at **phone (390px)** and **desktop (1440px)** widths, signed in as a test user with realistic data (several skis, wax boxes, an organization with 10+ skiers, a trip, and waxing history). Save them to `ux/screenshots/before/`.
-- [ ] 1.2 Map these key jobs and count the screens, taps and fields for each one. Record them in `ux/flows.md`:
+- [x] 1.1 Install Playwright if needed. Screenshot every screen at **phone (390px)** and **desktop (1440px)** widths, signed in as a test user with realistic data (several skis, wax boxes, an organization with 10+ skiers, a trip, and waxing history). Save them to `ux/screenshots/before/`.
+- [x] 1.2 Map these key jobs and count the screens, taps and fields for each one. Record them in `ux/flows.md`:
   1. New user signs up and gets their **first useful recommendation**.
   2. Get a glide and grip recommendation for **today's conditions** at a venue.
   3. **Log a waxing session** (what was applied, to which skis, for which skier).
@@ -38,7 +38,7 @@ Design every decision around these facts:
   6. Send a **feedback request**, and a skier **completes it** from the link without logging in.
   7. Find a past session in **waxing history** using filters.
   8. Find and watch a **Learn** video.
-- [ ] 1.3 Review every screen for:
+- [x] 1.3 Review every screen for:
   - consistent buttons, colours, spacing and fonts
   - clear, plain wax terminology (explain jargon such as "kick zone", "klister" or "base binder" in a tooltip or a short note the first time it appears)
   - dead ends and missing next steps
@@ -46,7 +46,7 @@ Design every decision around these facts:
   - clutter and too many choices on one screen
   - things that are hard to use with gloves or one hand
   - places that need a signal but give no warning when there isn't one
-- [ ] 1.4 Write `ux/audit.md` with all problems ranked by **impact** (high/medium/low) and **effort** (small/medium/large), with high-impact, small-effort items first.
+- [x] 1.4 Write `ux/audit.md` with all problems ranked by **impact** (high/medium/low) and **effort** (small/medium/large), with high-impact, small-effort items first.
 
 **Stop and report.**
 
