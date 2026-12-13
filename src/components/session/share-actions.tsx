@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { btn } from "@/components/ui";
 
 /**
  * "Share picture" hands the summary's PNG to the device's share sheet
@@ -47,7 +48,7 @@ export function ShareActions({ imageUrl, filename, title }: { imageUrl: string; 
           type="button"
           onClick={share}
           disabled={busy}
-          className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={btn}
         >
           {busy ? "Making picture…" : "Share picture"}
         </button>

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { recordPastDay, type PastDayState } from "@/app/(app)/history/actions";
 import { SnowFields, type SnowInitial } from "@/components/snow-check-form";
 import { SubmitButton } from "@/components/submit-button";
+import { btn } from "@/components/ui";
 
 /** That day's snow, and Save: the session is made and opens on How did it go?. */
 export function PastDayForm({
@@ -41,7 +42,7 @@ export function PastDayForm({
       )}
       <SubmitButton
         pendingLabel="Saving…"
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         Save and rate it
       </SubmitButton>

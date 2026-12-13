@@ -16,6 +16,7 @@ import { cookies } from "next/headers";
 import { SkiChart } from "@/components/ski-chart";
 import { RememberSkisView } from "@/components/remember-skis-view";
 import { loadChartRows } from "@/lib/skis/chart-load";
+import { btnLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Skis · My Wax Planner" };
 
@@ -40,7 +41,7 @@ export default function SkisPage({ searchParams }: PageProps<"/wax-box/skis">) {
       <SetupNext step="skis" searchParams={searchParams} />
       <Link
         href="/wax-box/skis/new"
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+        className={btnLink}
       >
         Add skis
       </Link>

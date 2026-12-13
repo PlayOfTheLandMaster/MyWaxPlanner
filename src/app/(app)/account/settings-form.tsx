@@ -6,6 +6,7 @@ import { BackField } from "@/components/nav-trail";
 import { saveSettings, type SettingsState } from "./actions";
 import { BodyFields } from "@/components/body-fields";
 import type { Body } from "@/lib/skiers/body";
+import { mainBtn, stickyBar } from "@/components/ui";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -188,11 +189,11 @@ export function SettingsForm({
         </p>
       )}
       {/* Stays above the tab bar while the form scrolls. */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 border-t border-line bg-page px-4 py-3">
+      <div className={stickyBar}>
         <button
           type="submit"
           disabled={pending}
-          className="font-display min-h-14 w-full rounded-xl bg-accent px-4 text-lg font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={mainBtn}
         >
           {pending ? "Saving…" : "Save"}
         </button>

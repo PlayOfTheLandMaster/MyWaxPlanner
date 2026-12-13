@@ -5,6 +5,7 @@ import { clearSnowCheck, saveSnowCheck, type SnowCheckState } from "@/app/(app)/
 import { SnowTypeField } from "./snow-type-field";
 import { HUMIDITY_BANDS, type HumidityBand, type SnowType } from "@/lib/catalogue/vocab";
 import { TRACKS, TRACK_LABELS, type Track } from "@/lib/history/vocab";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -84,7 +85,7 @@ export function SnowCheckForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending ? "Saving…" : "Save today's conditions"}
       </button>

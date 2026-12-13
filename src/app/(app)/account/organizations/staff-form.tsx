@@ -3,6 +3,7 @@
 import { useActionState, useRef } from "react";
 import { STAFF_ROLES, STAFF_ROLE_LABELS } from "@/lib/organizations/vocab";
 import type { StaffFormState } from "./actions";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -52,7 +53,7 @@ export function StaffForm({
         Phone (optional)
         <input name="phone" type="tel" maxLength={40} defaultValue={initial?.phone ?? ""} className={field} />
       </label>
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50">
+      <button type="submit" disabled={pending} className={btn}>
         {pending ? "Saving…" : submitLabel}
       </button>
       {state.error && (

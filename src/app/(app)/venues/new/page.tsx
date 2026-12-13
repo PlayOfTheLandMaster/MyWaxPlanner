@@ -9,6 +9,7 @@ import { SearchButton } from "./search-button";
 import { countryCode, provinceName } from "@/lib/venues/search-area";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
+import { textBox } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add a venue · My Wax Planner" };
 
@@ -77,7 +78,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
             defaultValue={q}
             placeholder="A ski area, or the nearest town"
             aria-label="Search for a place"
-            className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+            className={textBox}
           />
           <SearchButton />
         </div>

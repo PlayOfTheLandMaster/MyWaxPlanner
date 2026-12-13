@@ -17,6 +17,7 @@ import { loadTripFeedback } from "@/lib/feedback/load-day";
 import { feedbackUrl, originFrom } from "@/lib/feedback/links";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { makeDayLinks } from "../../feedback-actions";
+import { btn } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Feedback · My Wax Planner" };
 
@@ -136,7 +137,7 @@ async function Feedback({
             <form action={makeDayLinks.bind(null, id, f.day, f.org)} className="flex flex-col gap-1">
               <SubmitButton
                 pendingLabel="Making links…"
-                className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60"
+                className={btn}
               >
                 Make links for {ready} {ready === 1 ? "skier" : "skiers"}
               </SubmitButton>

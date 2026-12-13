@@ -17,6 +17,7 @@ import {
   type WaxRow,
 } from "@/lib/trips/wax-rows";
 import { saveWaxRows, type WaxRowResult } from "@/app/(app)/trips/grid-actions";
+import { btn, btnSecondary, stickyBar } from "@/components/ui";
 
 // Quick entry's wax jobs grid (the owner's request, Part 2): a row per skier
 // on the trip, already filled with their pair. Real text boxes, as in the
@@ -296,14 +297,14 @@ function Grid({ tripId, days, startDay, venues, venueId, skiers, pairs, glideWax
           type="button"
           disabled={ticked.size === 0 || !lastValue}
           onClick={copyToTicked}
-          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold active:bg-tile disabled:opacity-50"
+          className={btnSecondary}
         >
           {lastValue ? `Copy “${lastValue.slice(0, 20)}” to ticked rows` : "Copy to ticked rows"}
         </button>
         <button
           type="button"
           onClick={() => setTicked(ticked.size === rows.length ? new Set() : new Set(rows.map((r) => r.key)))}
-          className="min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold active:bg-tile"
+          className={btnSecondary}
         >
           {ticked.size === rows.length ? "Untick all" : "Tick all"}
         </button>
@@ -448,12 +449,12 @@ function Grid({ tripId, days, startDay, venues, venueId, skiers, pairs, glideWax
         </p>
       )}
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-page px-4 py-3">
+      <div className={`${stickyBar} flex flex-wrap items-center gap-3`}>
         <button
           type="button"
           onClick={save}
           disabled={saving || jobs.length === 0 || !venue}
-          className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={btn}
         >
           {saving ? "Saving…" : `Save ${jobs.length} ${jobs.length === 1 ? "wax job" : "wax jobs"}`}
         </button>

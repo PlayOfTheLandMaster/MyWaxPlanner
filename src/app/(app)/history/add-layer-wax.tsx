@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { CATEGORY_GROUPS, CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import type { WaxOption } from "@/lib/history/load";
 import { addLayerWax, findLayerWaxes, quickAddLayerWax, type FoundWax } from "./layer-wax-actions";
+import { btn } from "@/components/ui";
 
 const small = "min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm";
 const label = "flex flex-col gap-1 text-xs font-medium";
@@ -173,7 +174,7 @@ export function AddLayerWax({
                   return quickAddLayerWax(zone, f);
                 })
               }
-              className="min-h-11 rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+              className={`${btn} text-sm`}
             >
               {pending ? "Adding…" : "Add & use"}
             </button>

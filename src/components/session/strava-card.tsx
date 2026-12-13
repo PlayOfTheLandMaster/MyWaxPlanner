@@ -3,6 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { setStravaLink, type StravaState } from "@/app/(app)/session/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 
@@ -61,7 +62,7 @@ export function StravaCard({ sessionId, link }: { sessionId: string; link: strin
               {state.error}
             </p>
           )}
-          <SubmitButton pendingLabel="Saving…" className="min-h-11 self-start rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50">
+          <SubmitButton pendingLabel="Saving…" className={`${btn} self-start`}>
             Save the link
           </SubmitButton>
         </form>

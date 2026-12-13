@@ -11,6 +11,7 @@ import { currentUser } from "@/lib/auth/current-user";
 import { isAdmin } from "@/lib/learn/load";
 import { deleteNote, setPublished } from "../actions";
 import { PublishButton } from "./publish-button";
+import { btnLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Waxing note · My Wax Planner" };
 
@@ -78,7 +79,7 @@ async function Article({
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
         <Link
           href={`/learn/notes/${note.id}/edit`}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 font-semibold text-on-accent active:opacity-70"
+          className={btnLink}
         >
           Edit
         </Link>

@@ -8,6 +8,7 @@ import { LocalTime } from "@/components/local-time";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { PAST_DAYS, pastDays } from "@/lib/history/past-day";
+import { mainBtn } from "@/components/ui";
 
 /**
  * A wax job recorded as not skied yet (the owner's request): when it was
@@ -50,7 +51,7 @@ export async function AwaitingCard({ sessionId, waxedAt }: { sessionId: string; 
         <form action={skiOnItToday.bind(null, sessionId, "session")}>
           <button
             type="submit"
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
+            className={mainBtn}
           >
             Skied today
           </button>

@@ -35,6 +35,7 @@ import {
   ZONE_ROLES,
   type Zone,
 } from "@/lib/history/vocab";
+import { stickyBar } from "@/components/ui";
 
 const addLayer = "min-h-11 rounded-lg border border-dashed border-accent bg-surface px-3 text-sm font-semibold text-link active:bg-tile";
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -790,7 +791,7 @@ function SessionFormInner({
         </p>
       )}
       {/* Stays above the tab bar while the form scrolls, as I'm Done Waxing does on the session page. */}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 flex gap-2 border-t border-line bg-page px-4 py-3">
+      <div className={`${stickyBar} flex gap-2`}>
         {/* Leaving saves nothing: a repeated prep or a new session only exists once saved. */}
         {/* Cancel throws the draft away too: leaving by Cancel means "not this one". */}
         <span onClickCapture={discardDraft} className="contents">

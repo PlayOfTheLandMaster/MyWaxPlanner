@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { setCurrentSkier } from "@/lib/skiers/actions";
 import { SHOW_ALL_UP_TO, quickPicks, remember, search } from "@/lib/skiers/quick";
 import { SkierAvatar } from "./skier-avatar";
+import { textBox } from "@/components/ui";
 
 const RECENT_KEY = "wax.recentSkiers";
 
@@ -121,7 +122,7 @@ export function SkierPicker({
             placeholder={`Find one of ${skiers.length} skiers`}
             aria-label="Find a skier"
             autoComplete="off"
-            className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+            className={textBox}
           />
           {query.trim() &&
             (found.length > 0 ? (

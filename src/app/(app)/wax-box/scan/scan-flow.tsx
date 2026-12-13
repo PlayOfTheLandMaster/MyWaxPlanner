@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import type { ScanGroup } from "@/lib/wax-scan/read";
 import type { ScanRow } from "@/lib/wax-scan/rows";
 import { addScannedWaxes } from "./actions";
+import { btn } from "@/components/ui";
 
 type Stage = { kind: "pick" } | { kind: "reading" } | { kind: "error"; message: string } | { kind: "rows"; rows: ScanRow[] };
 
@@ -230,7 +231,7 @@ export function Confirm({ rows, group, onAgain }: { rows: ScanRow[]; group: Scan
       <SubmitButton
         disabled={adding === 0}
         pendingLabel="Adding…"
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {adding === 0 ? "Nothing new to add" : `Add ${adding} ${adding === 1 ? "wax" : "waxes"} to my box`}
       </SubmitButton>

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useIsClient } from "@/components/use-is-client";
+import { btn } from "@/components/ui";
 
 /**
  * Hands a feedback link over: the phone's share sheet where there is one
@@ -44,7 +45,7 @@ export function FeedbackShare({ url, firstName, qr }: { url: string; firstName: 
           <button
             type="button"
             onClick={share}
-            className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+            className={btn}
           >
             Share
           </button>

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { btn } from "@/components/ui";
 
 /**
  * What a screen shows when it could not load or a save threw: before this
@@ -30,7 +31,7 @@ export function ErrorScreen({ error, retry }: { error: unknown; retry: () => voi
         <button
           type="button"
           onClick={() => retry()}
-          className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+          className={btn}
         >
           Try again
         </button>

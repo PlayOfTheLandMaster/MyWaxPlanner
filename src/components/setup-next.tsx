@@ -6,6 +6,7 @@ import { nextCard, type StepKey } from "@/lib/setup/steps";
 import { SetupChecklist } from "./setup-checklist";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
+import { btnLink } from "@/components/ui";
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
@@ -49,7 +50,7 @@ async function Card({ step, searchParams }: { step: StepKey; searchParams: Param
           />
           <Link
             href="/"
-            className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+            className={`${btnLink} mt-2`}
           >
             Back to Today →
           </Link>

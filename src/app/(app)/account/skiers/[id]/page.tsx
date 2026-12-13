@@ -18,6 +18,7 @@ import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
 import { describeMembership, groupLabels } from "@/lib/organizations/vocab";
 import { MemberFields } from "../../organizations/member-fields";
 import { joinOrganization, removeMember, updateMember } from "../../organizations/actions";
+import { btn, textBox } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Skier · My Wax Planner" };
 
@@ -151,7 +152,7 @@ function Organizations({
                 <form action={updateMember.bind(null, m.organization_id, skierId)} noValidate className="flex flex-col gap-2">
                   <input type="hidden" name="back" value={here} />
                   <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.organization_id}`} />
-                  <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                  <SubmitButton pendingLabel="Saving…" className={btn}>
                     Save
                   </SubmitButton>
                 </form>
@@ -183,7 +184,7 @@ function Organizations({
               <form action={joinOrganization.bind(null, skierId)} noValidate className="flex flex-col gap-2 px-4 pb-4">
                 <label className="flex flex-col gap-1 text-sm font-medium">
                   Organization
-                  <select name="organization_id" className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base">
+                  <select name="organization_id" className={textBox}>
                     {open.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.name}
@@ -192,7 +193,7 @@ function Organizations({
                   </select>
                 </label>
                 <MemberFields groups={groups} listId="groups-join" />
-                <SubmitButton pendingLabel="Adding…" className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                <SubmitButton pendingLabel="Adding…" className={btn}>
                   Add {name}
                 </SubmitButton>
                 <Link href="/account/organizations/new" className="inline-flex min-h-11 items-center self-start text-sm text-link underline">

@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { MIN_PASSWORD } from "@/lib/auth/new-password";
 import { PasswordInput } from "@/components/password-input";
 import { setPassword, type PasswordState } from "./actions";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 
@@ -42,7 +43,7 @@ export function PasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending ? "Saving…" : "Save new password"}
       </button>

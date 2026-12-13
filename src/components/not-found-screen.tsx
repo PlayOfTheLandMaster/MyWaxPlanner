@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { btnLink } from "@/components/ui";
 
 /**
  * A session, wax, pair of skis, skier, venue or video that is not there any
@@ -12,7 +13,7 @@ export function NotFoundScreen() {
       <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
         <h1 className="text-2xl font-bold">Not found</h1>
         <p>This isn&apos;t here. It may have been deleted, or the link is out of date.</p>
-        <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
+        <Link href="/" className={btnLink}>
           Go to Today
         </Link>
       </section>

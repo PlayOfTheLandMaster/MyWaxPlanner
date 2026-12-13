@@ -9,6 +9,7 @@ import { loadHomeVenueId, loadVenues } from "@/lib/venues/load";
 import { hideVenue, removeVenue, setHomeVenue, unhideVenue } from "./actions";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { isAdmin } from "@/lib/learn/load";
+import { btnLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Venues · My Wax Planner" };
 
@@ -21,7 +22,7 @@ export default function VenuesPage({ searchParams }: PageProps<"/venues">) {
         <p className="text-sm text-muted">Forecasts are always for the venue you pick, at its trail height — never for where your phone is.</p>
       </div>
       <SetupNext step="venue" searchParams={searchParams} />
-      <Link href="/venues/new" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70">
+      <Link href="/venues/new" className={btnLink}>
         Add a venue
       </Link>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>

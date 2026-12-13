@@ -17,6 +17,7 @@ import { ShopRow } from "./shop-row";
 import { NamedBoxes } from "./named-boxes";
 import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { createWaxBox, deleteWaxBox, renameWaxBox } from "./actions";
+import { btnLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Wax box · My Wax Planner" };
 
@@ -33,7 +34,7 @@ export default function WaxBoxPage({ searchParams }: PageProps<"/wax-box">) {
       <SetupNext step="waxes" searchParams={searchParams} />
       <Link
         href="/wax-box/add"
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+        className={btnLink}
       >
         Add a wax
       </Link>

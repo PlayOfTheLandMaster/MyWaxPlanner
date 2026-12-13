@@ -8,6 +8,7 @@ import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { TRACK_LABELS } from "@/lib/history/vocab";
 import type { SnowCheck } from "@/lib/snow/check";
 import { fold, foldHead } from "@/components/fold";
+import { btn } from "@/components/ui";
 
 const deg = (n: number) => `${n > 0 ? "+" : ""}${n}`.replace("-", "−") + " °C";
 
@@ -114,7 +115,7 @@ export function ConditionsForm({
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50">
+      <button type="submit" disabled={pending} className={btn}>
         {pending ? "Saving…" : "Apply the above to start a guided session"}
       </button>
     </form>

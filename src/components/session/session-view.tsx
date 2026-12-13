@@ -45,6 +45,7 @@ import { panel } from "@/components/fold";
 import { MakerSteps } from "@/components/maker-steps";
 import { tinForRange } from "@/lib/weather/tin";
 import { changeLayer, finishWaxing, markDone, unfinishWaxing, unmarkDone } from "@/app/(app)/session/actions";
+import { btnSecondaryLink, mainBtn, stickyBar, textBox } from "@/components/ui";
 
 // One page for a waxing session, from plan to rating: Plan → Wax → Ski → Rate.
 // The Session tab opens it while a session is under way (/session/[id]) and
@@ -281,7 +282,7 @@ export async function SessionView({
           <p className="text-muted">Mark it done now and rate it when you&apos;re ready. It waits on the Sessions tab, under Unrated sessions.</p>
           <button
             type="submit"
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
+            className={mainBtn}
           >
             I&apos;m Done Skiing
           </button>
@@ -333,14 +334,14 @@ export async function SessionView({
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/session/${s.id}/share`}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+            className={btnSecondaryLink}
           >
             <span aria-hidden>↗</span> Share a summary
           </Link>
           {s.layers.length > 0 && (
             <Link
               href={`/session/${s.id}/copy`}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+              className={btnSecondaryLink}
             >
               <span aria-hidden>⧉</span> Copy to other skis
             </Link>
@@ -510,7 +511,7 @@ export async function SessionView({
         <div className="self-start">
         <Link
           href={`/session/${s.id}/copy`}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile"
+          className={btnSecondaryLink}
         >
           <span aria-hidden>⧉</span> Copy to other skis
         </Link>
@@ -523,11 +524,11 @@ export async function SessionView({
       {stage === "wax" && !s.waxed_at && (
         <form
           action={finishWaxing.bind(null, s.id)}
-          className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[5] -mx-4 border-t border-line bg-page px-4 py-3"
+          className={stickyBar}
         >
           <button
             type="submit"
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
+            className={mainBtn}
           >
             I&apos;m Done Waxing
           </button>
@@ -754,7 +755,7 @@ function Layers({
                                 name="wax"
                                 defaultValue={l.user_product_id ?? ""}
                                 required
-                                className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+                                className={textBox}
                               >
                                 <option value="" disabled>
                                   Choose a wax from your box…

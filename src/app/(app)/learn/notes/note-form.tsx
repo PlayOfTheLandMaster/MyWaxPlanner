@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import { BackLink } from "@/components/nav-trail";
 import { BODY_MAX, SECTIONS, SECTION_LABELS, TITLE_MAX, type Note } from "@/lib/learn/notes";
 import type { NoteFormState } from "./actions";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -71,7 +72,7 @@ export function NoteForm({
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={btn}
         >
           {pending ? "Saving…" : "Save"}
         </button>

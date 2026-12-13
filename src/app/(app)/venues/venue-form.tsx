@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { addVenue, type VenueFormState } from "./actions";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -98,7 +99,7 @@ export function VenueForm({ prefill, back }: { prefill: VenuePrefill; back: stri
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 flex-1 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+          className={`${btn} flex-1`}
         >
           {pending ? "Saving…" : "Save venue"}
         </button>

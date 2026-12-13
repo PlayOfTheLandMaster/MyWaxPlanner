@@ -13,6 +13,7 @@ import { historyRow, initialSort, type HistoryRow } from "@/lib/history/chart";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
+import { btnSecondaryLink } from "@/components/ui";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
 
@@ -81,10 +82,10 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Link href={`/history/compare${toQuery(f, { skier })}`} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile">
+        <Link href={`/history/compare${toQuery(f, { skier })}`} className={btnSecondaryLink}>
           Compare sessions
         </Link>
-        <Link href="/history/insights" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium active:bg-tile">
+        <Link href="/history/insights" className={btnSecondaryLink}>
           Insights
         </Link>
         {rows.length > 0 && <ExportLink href={`/history/export${toQuery(f, { skier })}`} />}

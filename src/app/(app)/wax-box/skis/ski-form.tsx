@@ -12,6 +12,7 @@ import {
   type SkiInput,
   type Technique,
 } from "@/lib/skis/input";
+import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -227,7 +228,7 @@ export function SkiForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-50"
+        className={btn}
       >
         {pending ? "Saving…" : submitLabel}
       </button>
