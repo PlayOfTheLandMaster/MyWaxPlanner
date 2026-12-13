@@ -374,6 +374,15 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   folded under each. It only picks which of the plan's own picks to show
   first. The full plan follows unchanged. **Start waxing** (it was "Use this
   plan") saves it, sticky above the tab bar.
+- **Log what I used** (`logPlan` in `plan/[id]/actions.ts`, `log-used.tsx`,
+  the UX plan's 3.2) sits beside Start waxing, for waxing done without the
+  steps: `?log=1` swaps the plan for one row a layer, each a pull-down of the
+  box's waxes that suit it (the plan's pick first, "Didn't use this layer"
+  last). Save goes through the same `saveCore` as Start waxing, swaps the
+  layers picked, and sets `waxed_at` now, so the session opens on Ski. The
+  recommendation is saved as the engine made it, so what was suggested and
+  what was used both stay on record. A swapped wax must be a row of the
+  skier's own box (read back under RLS before the save).
 - **Today's Skiing Conditions has "Use these"** (`UseForecastButton`, the
   UX plan's 3.1): while nothing is saved, one tap saves the forecast's
   estimate through `saveSnowCheck`, sent as the estimate as well, so it is

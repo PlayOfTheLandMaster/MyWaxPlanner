@@ -16,18 +16,45 @@ export type SavePlanState = { error?: string };
  * The plan is worked out again here from the same inputs rather than taken
  * from the page, so what is saved is exactly what the engine says.
  */
+export type PlanFrom = { draft: string } | { id: string };
+export type PlanChoiceInput = { technique: string; gripType: string | null; mode: string; family: string; skiId: string | null; owner: string; boxId?: string | null };
+
 export async function savePlan(
   /** Unsaved conditions from the address, or (for older plans) saved ones. */
-  from: { draft: string } | { id: string },
-  choice: { technique: string; gripType: string | null; mode: string; family: string; skiId: string | null; owner: string; boxId?: string | null },
+  from: PlanFrom,
+  choice: PlanChoiceInput,
   prev: SavePlanState,
 ): Promise<SavePlanState> {
   void prev; // useActionState passes the last result; a save starts fresh
+  const r = await saveCore(from, choice, null);
+  if ("error" in r) return r;
+  redirect(`/session/${r.sessionId}?saved=plan`);
+}
+
+/**
+ * "Log what I used" (the UX plan, 3.2, layout 2): the same save, with the
+ * wax the skier actually used on each layer ("wax:<role>": a box row id, or
+ * "none" for a layer left out), and the session marked waxed now, as if the
+ * steps had been followed. The recommendation is saved as the engine made it,
+ * so what was suggested and what was used both stay on record.
+ */
+export async function logPlan(from: PlanFrom, choice: PlanChoiceInput, prev: SavePlanState, form: FormData): Promise<SavePlanState> {
+  void prev;
+  const used = new Map<string, string>();
+  for (const [k, v] of form.entries()) if (k.startsWith("wax:") && typeof v === "string") used.set(k.slice(4), v);
+  const r = await saveCore(from, choice, used);
+  if ("error" in r) return r;
+  redirect(`/session/${r.sessionId}?saved=waxed`);
+}
+
+type BoxWax = { id: string; product: { form: string | null; iron_temp_c: number | null } };
+
+async function saveCore(from: PlanFrom, choice: PlanChoiceInput, used: Map<string, string> | null): Promise<{ error: string } | { sessionId: string }> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
 
-  // "Use this plan" is the moment anything is saved: the conditions first,
+  // "Start waxing" (or "Log what I used") is the moment anything is saved: the conditions first,
   // then the recommendation and the session that point at them.
   let conditionsId: string;
   if ("draft" in from) {
@@ -86,7 +113,19 @@ export async function savePlan(
     .single();
   if (recError) return { error: `Could not save the plan: ${recError.message}` };
 
-  const layers = result.layers
+  // The waxes logged as used must be rows of this skier's own box (RLS reads only theirs).
+  let boxWax = new Map<string, BoxWax>();
+  if (used) {
+    const ids = [...used.values()].filter((v) => /^[0-9a-f-]{36}$/i.test(v));
+    if (ids.length) {
+      const { data, error: boxError } = await supabase.from("user_products").select("id, product:products!inner (form, iron_temp_c)").in("id", ids);
+      if (boxError) return { error: `Could not read your wax box: ${boxError.message}` };
+      boxWax = new Map(((data ?? []) as unknown as BoxWax[]).map((b) => [b.id, b]));
+    }
+    for (const v of used.values()) if (v !== "none" && v !== "" && !boxWax.has(v)) return { error: "One of those waxes is no longer in your box. Reload the page and pick again." };
+  }
+
+  const planned = result.layers
     .filter((l) => l.role !== "cleaning")
     .map((l) => ({
       zone: l.zone,
@@ -100,6 +139,18 @@ export async function savePlan(
           : l.pick?.product.form === "liquid" || l.role === "top_coat" ? "liquid" : "iron",
       iron_temp_c: l.pick?.product.iron_temp_c ?? null,
     }));
+  const layers = !used
+    ? planned
+    : planned.flatMap((layer) => {
+        const v = used.get(layer.layer_role);
+        if (v === undefined || v === "") return layer.user_product_id ? [layer] : [];
+        if (v === "none") return [];
+        if (v === layer.user_product_id) return [layer];
+        const b = boxWax.get(v)!;
+        const method = layer.zone === "glide" && layer.method !== "liquid" && b.product.form === "liquid" ? "liquid" : layer.method;
+        return [{ ...layer, user_product_id: v, custom_product: null, method, iron_temp_c: method === "iron" ? b.product.iron_temp_c : null }];
+      });
+  if (used && layers.length === 0) return { error: "Choose at least one wax you used." };
 
   const { data: sessionId, error } = await supabase.rpc("save_wax_session", {
     p_id: null,
@@ -123,6 +174,9 @@ export async function savePlan(
   if (!ski && /^[0-9a-f-]{36}$/i.test(choice.owner)) {
     await supabase.from("wax_sessions").update({ skier_id: choice.owner }).eq("id", sessionId as string);
   }
+  // Logged: waxed now, so it opens on Ski, as I'm Done Waxing would.
+  if (used) await supabase.from("wax_sessions").update({ waxed_at: new Date().toISOString() }).eq("id", sessionId as string);
   revalidatePath("/history");
-  redirect(`/session/${sessionId as string}?saved=plan`);
+  revalidatePath("/plan");
+  return { sessionId: sessionId as string };
 }

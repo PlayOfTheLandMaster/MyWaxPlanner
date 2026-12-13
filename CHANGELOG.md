@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **Log what I used**, beside Start waxing on the plan: the suggested waxes
+  are filled in, one row a layer, and a different wax is a pick from your
+  box, never typing. Save records the job as waxed, ready for I'm Done
+  Skiing.
 - **From Today to a suggestion in fewer taps.** Today's Skiing Conditions
   shows the forecast with a **Use these** button, so the morning no longer
   needs the card opened and saved. The skis screen arrives filled in from
