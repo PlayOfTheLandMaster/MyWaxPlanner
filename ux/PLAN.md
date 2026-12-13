@@ -54,11 +54,11 @@ Design every decision around these facts:
 
 ## Phase 2: Make the app consistent and native-feeling
 
-- [ ] 2.1 Use one component library throughout (shadcn/ui with Tailwind unless the app already uses another). List and merge any near-duplicate buttons, cards, inputs, modals and forms.
-- [ ] 2.2 Set one spacing scale, colour palette and type scale. Choose colours that stay readable in **bright outdoor light** (strong contrast), and support dark mode for early-morning wax rooms.
-- [ ] 2.3 Mobile navigation: use a **bottom tab bar** on phones with 4–5 main sections (for example Recommend, Wax, Inventory, History, More), like a native app. Keep the desktop navigation suitable for wider screens.
-- [ ] 2.4 Use mobile-native patterns: bottom sheets instead of centred pop-ups, pull-to-refresh where it makes sense, and large sticky buttons for the main action at the bottom of the screen.
-- [ ] 2.5 Add a `## UI Rules` section to `CLAUDE.md` describing the components, colours, spacing, navigation and patterns to use on every new screen.
+- [x] 2.1 Use one component library throughout (shadcn/ui with Tailwind unless the app already uses another). List and merge any near-duplicate buttons, cards, inputs, modals and forms.
+- [x] 2.2 Set one spacing scale, colour palette and type scale. Choose colours that stay readable in **bright outdoor light** (strong contrast), and support dark mode for early-morning wax rooms.
+- [x] 2.3 Mobile navigation: use a **bottom tab bar** on phones with 4–5 main sections (for example Recommend, Wax, Inventory, History, More), like a native app. Keep the desktop navigation suitable for wider screens.
+- [x] 2.4 Use mobile-native patterns: bottom sheets instead of centred pop-ups, pull-to-refresh where it makes sense, and large sticky buttons for the main action at the bottom of the screen.
+- [x] 2.5 Add a `## UI Rules` section to `CLAUDE.md` describing the components, colours, spacing, navigation and patterns to use on every new screen.
 
 **Stop and report.**
 
