@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Organization · My Wax Planner" };
 export default function OrganizationPage({ params, searchParams }: PageProps<"/account/organizations/[id]">) {
   return (
     <main className={pageMain}>
-      <BackLink fallback="/account/organizations" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      <BackLink fallback="/team" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Organization params={params} searchParams={searchParams} />
       </Suspense>

@@ -10,7 +10,7 @@ export default function NewOrganizationPage() {
   return (
     <main className={pageMain}>
       <div>
-        <BackLink fallback="/account/organizations" />
+        <BackLink fallback="/team" />
         <h1 className="text-2xl font-bold">New organization</h1>
       </div>
       <section className="rounded-2xl border border-line bg-surface p-4">

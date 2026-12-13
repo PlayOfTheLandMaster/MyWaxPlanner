@@ -7,28 +7,18 @@ import { createClient } from "@/lib/supabase/server";
 import { loadOrganizations } from "@/lib/organizations/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
-import { TRIP_KIND_LABELS, isPast, tripDates, type TripKind } from "@/lib/trips/input";
+import { isPast } from "@/lib/trips/input";
+import { TRIP_SELECT, TripLink, type TripRow } from "@/components/team-rows";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Trips and races · My Wax Planner" };
 
-type TripRow = {
-  id: string;
-  name: string;
-  kind: string;
-  starts_on: string;
-  ends_on: string | null;
-  organization_id: string | null;
-  venue: { name: string } | null;
-  skiers: { count: number }[];
-};
-
-/** Trips and races, reached from the Sessions tab: coming up first, past ones folded. */
+/** Trips and races, reached from the Team tab: coming up first, past ones folded. */
 export default function TripsPage({ searchParams }: PageProps<"/trips">) {
   return (
     <main className={pageMain}>
       <div>
-        <BackLink fallback="/plan" />
+        <BackLink fallback="/team" />
         <h1 className="text-2xl font-bold">Trips and races</h1>
         <p className="text-muted">A trip or race, its dates and venue, and the skiers on it.</p>
       </div>
@@ -45,7 +35,7 @@ async function Trips({ searchParams }: { searchParams: PageProps<"/trips">["sear
   const [trips, orgs, tz] = await Promise.all([
     supabase
       .from("trips")
-      .select("id, name, kind, starts_on, ends_on, organization_id, venue:venues (name), skiers:trip_skiers (count)")
+      .select(TRIP_SELECT)
       .order("starts_on", { ascending: false }),
     loadOrganizations(supabase),
     readerTimeZone(),
@@ -110,30 +100,5 @@ async function Trips({ searchParams }: { searchParams: PageProps<"/trips">["sear
         </details>
       )}
     </>
-  );
-}
-
-function TripLink({ trip, org }: { trip: TripRow; org?: string }) {
-  const n = trip.skiers[0]?.count ?? 0;
-  const line = [tripDates(trip.starts_on, trip.ends_on), trip.venue?.name, org, `${n} ${n === 1 ? "skier" : "skiers"}`].filter(Boolean).join(" · ");
-  return (
-    <li>
-      <Link href={`/trips/${trip.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 active:bg-tile">
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold">
-            {trip.name}
-            {trip.kind === "race" && (
-              <span className="ml-2 rounded-full bg-tile px-2 py-0.5 align-middle text-xs font-semibold text-muted">
-                {TRIP_KIND_LABELS[trip.kind as TripKind]}
-              </span>
-            )}
-          </span>
-          <span className="truncate text-sm text-muted">{line}</span>
-        </span>
-        <span aria-hidden className="text-xl text-muted">
-          ›
-        </span>
-      </Link>
-    </li>
   );
 }

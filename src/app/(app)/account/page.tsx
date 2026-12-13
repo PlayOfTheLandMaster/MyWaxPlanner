@@ -191,11 +191,6 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </h2>
         <div className={panel}>
           <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
-          <Row
-            href="/account/organizations"
-            title="Organizations"
-            detail={activeOrgs.length > 0 ? `${activeOrgs.length} · clubs, teams and shops` : "Clubs, teams and shops your skiers are in"}
-          />
           <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
           <Row href="/account/password" title="Change password" />
           <WaxDetailsLink />

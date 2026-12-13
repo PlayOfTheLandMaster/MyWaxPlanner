@@ -113,7 +113,7 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   (`max-w-xl`, 16 px sides, cards 20 px apart); rows inside a panel use `px-4`. Only charts and grids break out to the full width
   (the `left-1/2 … -translate-x-1/2` wrapper, with its `lg:` width beside the
   side menu).
-- **Navigation:** the five tabs (Today, Sessions, History, Wax box, Learn) are
+- **Navigation:** the six tabs (Today, Sessions, History, Wax box, Team, Learn) are
   the bottom bar on a phone and an upright iPad, and a menu down the left
   from `lg` (1024 px), which adds Account. Anything fixed to the bottom sits
   above the tab bar on a phone and moves down to the edge at `lg` (see
@@ -1012,8 +1012,16 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   composite foreign key to `skiers (id, user_id)`; trips and trip_skiers do
   the same. The account holder ("me") is not a `skiers` row, so is in no
   organization and on no trip.
-- **Trips are reached from the Sessions tab** (the owner's answer 1), and
-  light that tab. A trip's skiers come from an organization (everyone, or one
+- **Trips and organizations are on the Team tab** (`/team`, the UX plan's
+  layout 3, the owner's answer 4 B, 13 December 2026): coming-up trips,
+  then active organizations, each list with its + New. It lights for
+  `/trips` and `/account/organizations` too, and Account no longer does for
+  the latter. Trips were on the Sessions tab (the owner's answer 1 of Part
+  1) and organizations under Account → Settings; both moved. It is shown to
+  everyone until the welcome screen (layout 5) asks who you wax for. The
+  trip and organization rows are `components/team-rows.tsx`, shared with
+  their own lists. A day's feedback page has **Copy all links**
+  (`CopyAllLinks`): "Name: link", one line a skier, for the team chat. A trip's skiers come from an organization (everyone, or one
   group label, matched whatever its capitals: `inGroup`) or one by one.
   `wax_sessions.trip_id` exists for Part 2; deleting a trip keeps its wax jobs.
 - **Quick entry's grid is ours, not a library's** (`components/grid/skier-grid.tsx`,
@@ -1430,7 +1438,7 @@ each time, so a change to it takes effect once merged.
   reused rather than made and deleted each week.
 - The check reads only. Add a screen to `SCREENS` when one is added to the app.
   Its last line, "All N screens fine (Pixel 7 and iPad).", counts both
-  devices: 21 screens each on 8 December.
+  devices: 21 screens each on 8 December; Team was added on 13 December.
 
 ## iPad and Chrome on iOS (WebKit)
 

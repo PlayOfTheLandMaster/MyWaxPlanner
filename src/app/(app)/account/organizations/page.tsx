@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { BackLink } from "@/components/nav-trail";
 import { panel } from "@/components/fold";
 import { createClient } from "@/lib/supabase/server";
-import { loadMemberships, loadOrganizations, type Organization } from "@/lib/organizations/load";
-import { ORG_KIND_LABELS, type OrgKind } from "@/lib/organizations/vocab";
+import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
+import { OrgRow } from "@/components/team-rows";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Organizations · My Wax Planner" };
@@ -14,7 +14,7 @@ export default function OrganizationsPage({ searchParams }: PageProps<"/account/
   return (
     <main className={pageMain}>
       <div>
-        <BackLink fallback="/account" />
+        <BackLink fallback="/team" />
         <h1 className="text-2xl font-bold">Organizations</h1>
         <p className="text-muted">Clubs, teams, shops and schools your skiers belong to.</p>
       </div>
@@ -66,22 +66,5 @@ async function List({ searchParams }: { searchParams: PageProps<"/account/organi
         </details>
       )}
     </>
-  );
-}
-
-function OrgRow({ org, skiers }: { org: Organization; skiers: number }) {
-  const line = [ORG_KIND_LABELS[org.kind as OrgKind] ?? "Other", org.city, `${skiers} ${skiers === 1 ? "skier" : "skiers"}`].filter(Boolean).join(" · ");
-  return (
-    <li>
-      <Link href={`/account/organizations/${org.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2 active:bg-tile">
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold">{org.name}</span>
-          <span className="truncate text-sm text-muted">{line}</span>
-        </span>
-        <span aria-hidden className="text-xl text-muted">
-          ›
-        </span>
-      </Link>
-    </li>
   );
 }

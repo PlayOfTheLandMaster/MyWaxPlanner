@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { SkierAvatar } from "@/components/skier-avatar";
 import { panel } from "@/components/fold";
 import { FeedbackShare } from "@/components/session/feedback-share";
+import { CopyAllLinks } from "@/components/session/copy-all-links";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadOrganizations } from "@/lib/organizations/load";
@@ -143,6 +144,10 @@ async function Feedback({
               </SubmitButton>
               <p className="text-sm text-muted">One link per skier, for their own wax job. Each works once, for 14 days.</p>
             </form>
+          )}
+
+          {qrs.size > 1 && (
+            <CopyAllLinks links={f.rows.filter((r) => qrs.has(r.sessionId)).map((r) => ({ name: nameOf(r.skierId), url: qrs.get(r.sessionId)!.url }))} />
           )}
 
           <ul className={panel}>
