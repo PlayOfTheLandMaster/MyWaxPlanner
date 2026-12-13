@@ -7,6 +7,13 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **From Today to a suggestion in fewer taps.** Today's Skiing Conditions
+  shows the forecast with a **Use these** button, so the morning no longer
+  needs the card opened and saved. The skis screen arrives filled in from
+  the skier's last session, with a large **Recreational | Race** switch at
+  the top and RECOMMEND at the foot of the screen. The plan leads with the
+  glide wax (and grip wax for classic) in large type, with why folded
+  under it; **Start waxing** (it was "Use this plan") stays at the foot.
 - **Small fixes from the UX audit (Phase 3, part A).** The rating card
   says which rating is needed to save, rather than "every answer is
   optional". Getting started no longer sends a skier who waxes alone to

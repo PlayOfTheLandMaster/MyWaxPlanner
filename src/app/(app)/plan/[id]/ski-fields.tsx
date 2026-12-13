@@ -12,6 +12,7 @@ import type { PlanSki } from "@/lib/recommend/load";
 import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
 import { MODES, MODE_LABELS } from "@/lib/history/vocab";
+import { mainBtn, stickyBar } from "@/components/ui";
 
 const field =
   "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -25,9 +26,11 @@ const choice =
  * skate skis have no grip, so the grip choice only appears for classic. Hidden
  * fields are not submitted, so nothing stale is sent.
  *
- * Nothing is pre-filled, and RECOMMEND stays dimmed until every choice on the
- * screen is made, a pair of skis included when the skier has any (the
- * owner's call). The page checks the same on the server (planReady).
+ * The page fills these from the skier's last session (the owner's choice
+ * 1 B, 13 December 2026); RECOMMEND stays dimmed until every choice on the
+ * screen is made, a pair of skis included when the skier has any. The page
+ * checks the same on the server. Recreational or Race leads, as a large
+ * switch (the owner's choice 2 B), and RECOMMEND sits in the sticky bar.
  */
 export function SkiFields({
   skis,
@@ -88,15 +91,30 @@ export function SkiFields({
 
   // What is still to choose, in screen order; RECOMMEND waits until it is empty.
   const missing = [
+    !mode && "Recreational or Race",
     !ski && pairs.length > 0 && "a pair of skis",
     !ski && pairs.length === 0 && !technique && "Classic or Skate",
     !ski && technique === "classic" && !grip && "the grip type",
-    !mode && "Recreational or Race",
     !family && "the glide wax type",
   ].filter((m): m is string => typeof m === "string");
 
   return (
     <>
+      {/* Recreational or Race first, as one large two-way switch (the owner's choice 2 B). */}
+      <fieldset>
+        <legend className="sr-only">Recreational or Race</legend>
+        <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-accent">
+          {MODES.map((m) => (
+            <label
+              key={m}
+              className="flex min-h-14 cursor-pointer items-center justify-center px-2 text-lg font-bold text-link active:bg-tile has-[:checked]:bg-accent has-[:checked]:text-on-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+            >
+              <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
+              {MODE_LABELS[m]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {skiers.length > 0 && (
         <label className={label}>
           Whose skis
@@ -202,14 +220,6 @@ export function SkiFields({
           )}
         </>
       )}
-      <div className="grid grid-cols-2 gap-2">
-        {MODES.map((m) => (
-          <label key={m} className={choice}>
-            <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
-            {MODE_LABELS[m]}
-          </label>
-        ))}
-      </div>
       <label className={label}>
         Glide wax type
         <select name="family" value={family} onChange={(e) => setFamily(e.target.value)} className={field}>
@@ -235,14 +245,13 @@ export function SkiFields({
           </select>
         </label>
       )}
-      <button
-        type="submit"
-        disabled={missing.length > 0}
-        className="min-h-12 rounded-lg bg-accent px-4 text-lg font-bold tracking-wide text-on-accent active:opacity-70 disabled:opacity-50"
-      >
-        RECOMMEND
-      </button>
-      {missing.length > 0 && <p className="-mt-2 text-center text-sm text-muted">Choose {listed(missing)} first.</p>}
+      {/* Sticky above the tab bar, so it is in reach however long the form (the UX plan, 3.1). */}
+      <div className={`${stickyBar} -mb-4 flex flex-col gap-1 rounded-b-xl`}>
+        <button type="submit" disabled={missing.length > 0} className={`${mainBtn} tracking-wide`}>
+          RECOMMEND
+        </button>
+        {missing.length > 0 && <p className="text-center text-sm text-muted">Choose {listed(missing)} first.</p>}
+      </div>
     </>
   );
 }

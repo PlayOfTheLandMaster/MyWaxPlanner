@@ -10,7 +10,10 @@ import { createClient } from "@/lib/supabase/server";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { SKI_CATEGORIES, SKI_CATEGORY_LABELS, TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { MODE_LABELS } from "@/lib/history/vocab";
-import { fold, foldHead } from "@/components/fold";
+import { fold, foldHead, panel } from "@/components/fold";
+import { headlines } from "@/lib/recommend/headline";
+import { tinForRange } from "@/lib/weather/tin";
+import { TIN_BG } from "@/components/weather-fold";
 import { buildRecommendation, draftConditions, loadConditions, loadSkis, type PlanChoice } from "@/lib/recommend/load";
 import { decodeDraft } from "@/lib/plan/draft";
 import { CATEGORY_TEXT, ROLE_TEXT, TEMP_CRITICAL, type Conditions, type Pick, type Recommendation } from "@/lib/recommend/engine";
@@ -73,26 +76,58 @@ async function Step({
     loadSkierContext(),
     loadWaxBoxes(supabase),
   ]);
-  // A named wax box, or All my waxes (none in the address, or one deleted since).
-  const box = boxes.find((b) => b.id === one(p.box)) ?? null;
+  // A named wax box, or All my waxes (none in the address, or one deleted since): read below, after the last session's choices.
   const skiers = who.skiers;
   if (!c) notFound();
 
-  const ski = skis.find((k) => k.id === one(p.ski)) ?? null;
+  // Filled in from the last session for this skier (the owner's choice 1 B,
+  // 13 December 2026, reversing "nothing pre-filled"): when the screen opens
+  // with nothing chosen, the last session's skis, mode, glide wax type and box
+  // arrive chosen, so RECOMMEND is one tap. Each can still be changed. A
+  // failed read only leaves the choices empty, as before.
+  const untouched = !one(p.ski) && !one(p.technique) && !one(p.mode) && !one(p.family) && !one(p.box) && !one(p.go);
+  const firstOwner = one(p.owner);
+  const lastOwner = firstOwner === "other" || firstOwner === "me" || skiers.some((k) => k.id === firstOwner) ? (firstOwner as string) : who.key;
+  let same: ReturnType<typeof lastChoice> = null;
+  if (untouched && lastOwner !== "other") {
+    let q = supabase
+      .from("wax_sessions")
+      .select("ski_id, technique, mode, recommendation:recommendations (family, wax_box_id)")
+      .order("occurred_at", { ascending: false })
+      .limit(1);
+    q = lastOwner === "me" ? q.is("skier_id", null) : q.eq("skier_id", lastOwner);
+    const { data } = await q.maybeSingle();
+    const row = data as unknown as
+      | (Omit<LastSession, "family" | "box_id"> & { recommendation: { family: string | null; wax_box_id: string | null } | null })
+      | null;
+    same = lastChoice(
+      row ? { ...row, family: row.recommendation?.family ?? null, box_id: row.recommendation?.wax_box_id ?? null } : null,
+      lastOwner,
+      skis,
+      FAMILIES,
+      boxes,
+    );
+  }
+  // A last session from before the glide wax type was kept has none: "Let the
+  // app choose" stands in, so RECOMMEND is still one tap.
+  const e: Record<string, string | string[] | undefined> = same ? { family: "any", ...p, ...Object.fromEntries(same.params) } : p;
+  const box = boxes.find((b) => b.id === one(e.box)) ?? null;
+
+  const ski = skis.find((k) => k.id === one(e.ski)) ?? null;
   // Whose skis: the pair's owner, else the pull-down, else the skier picked on Today.
-  const ownerParam = one(p.owner);
+  const ownerParam = one(e.owner);
   const owner = ski
     ? (ski.skier_id ?? "me")
     : ownerParam === "other" || ownerParam === "me" || skiers.some((k) => k.id === ownerParam)
       ? (ownerParam as string)
       : who.key;
   const ownerName = owner === "me" ? who.me : owner === "other" ? "another skier" : (skiers.find((k) => k.id === owner)?.name ?? null);
-  const technique = ski?.technique ?? (one(p.technique) === "classic" ? "classic" : one(p.technique) === "skate" ? "skate" : null);
-  const gripParam = one(p.grip);
+  const technique = ski?.technique ?? (one(e.technique) === "classic" ? "classic" : one(e.technique) === "skate" ? "skate" : null);
+  const gripParam = one(e.grip);
   const gripType = ski ? ski.category : (SKI_CATEGORIES as readonly string[]).includes(gripParam ?? "") ? (gripParam as PlanChoice["gripType"]) : null;
-  // Nothing is pre-filled (the owner's call): each is chosen on the screen.
-  const modeParam = one(p.mode) === "race" ? "race" : one(p.mode) === "recreational" ? "recreational" : null;
-  const familyParam = FAMILIES.some(([k]) => k === one(p.family)) ? (one(p.family) as string) : null;
+  // Chosen on the screen, or filled in from last time (above).
+  const modeParam = one(e.mode) === "race" ? "race" : one(e.mode) === "recreational" ? "recreational" : null;
+  const familyParam = FAMILIES.some(([k]) => k === one(e.family)) ? (one(e.family) as string) : null;
   // Used only once ready, when both were chosen.
   const mode = modeParam ?? "recreational";
   const family = familyParam ?? "any";
@@ -108,34 +143,6 @@ async function Step({
 
   const built = go
     ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski, box })
-    : null;
-
-  // "Same as last time" (the workflow review, item 21): offered only before
-  // anything is chosen, for the skier the plan is for. A failed read only
-  // leaves the button out.
-  const untouched = !one(p.ski) && !one(p.technique) && !one(p.mode) && !one(p.family) && !one(p.box) && !one(p.go);
-  let same: ReturnType<typeof lastChoice> = null;
-  if (untouched && owner !== "other") {
-    let q = supabase
-      .from("wax_sessions")
-      .select("ski_id, technique, mode, recommendation:recommendations (family, wax_box_id)")
-      .order("occurred_at", { ascending: false })
-      .limit(1);
-    q = owner === "me" ? q.is("skier_id", null) : q.eq("skier_id", owner);
-    const { data } = await q.maybeSingle();
-    const row = data as unknown as
-      | (Omit<LastSession, "family" | "box_id"> & { recommendation: { family: string | null; wax_box_id: string | null } | null })
-      | null;
-    same = lastChoice(
-      row ? { ...row, family: row.recommendation?.family ?? null, box_id: row.recommendation?.wax_box_id ?? null } : null,
-      owner,
-      skis,
-      FAMILIES,
-      boxes,
-    );
-  }
-  const sameHref = same
-    ? `/plan/${id}?${new URLSearchParams([...(draft ? [["c", one(p.c) ?? ""] as [string, string]] : []), ...same.params]).toString()}`
     : null;
 
   return (
@@ -211,15 +218,10 @@ async function Step({
         </details>
       ) : (
         <div className={fold}>
-        {same && sameHref && (
-          // One tap fills the choices; RECOMMEND is still the next tap, so they can be checked.
-          <Link
-            href={sameHref}
-            className="m-4 mb-0 flex min-h-11 flex-col justify-center rounded-xl border border-accent px-4 py-2 active:bg-tile"
-          >
-            <span className="font-semibold text-link">Same as last time</span>
-            <span className="truncate text-sm text-muted">{same.label}</span>
-          </Link>
+        {same && (
+          <p className="mx-4 mt-4 text-sm text-muted">
+            Filled in from last time: <span className="font-medium text-ink">{same.label}</span>. Change anything, then RECOMMEND.
+          </p>
         )}
         <form method="get" className="flex flex-col gap-4 p-4">
           <input type="hidden" name="go" value="1" />
@@ -260,6 +262,58 @@ async function Step({
         </>
       )}
     </>
+  );
+}
+
+/**
+ * The answer first (the UX plan, 3.1): the glide wax and, on classic, the
+ * grip wax, large, with their tin colour and one line on why. The reasons and
+ * the other waxes from the box fold under each; the full plan follows.
+ */
+function Answer({ layers }: { layers: Recommendation["layers"] }) {
+  const lead = headlines(layers);
+  if (lead.length === 0) return null;
+  return (
+    <div className={panel}>
+      {lead.map(({ zone, layer, pick }) => {
+        const tin = tinForRange(pick.product);
+        const why = pick.offNote ? pick.offNote[0].toUpperCase() + pick.offNote.slice(1) : pick.reasons[0];
+        const others = layer.others ?? [];
+        return (
+          <div key={zone} className="flex flex-col gap-1 px-4 pt-3 pb-1">
+            <p className="text-sm font-semibold text-muted">{zone === "glide" ? "Glide" : "Grip"} · from your box</p>
+            <p className="flex items-center gap-3">
+              <span aria-hidden className={`size-5 shrink-0 rounded-full ${tin ? TIN_BG[tin] : "bg-line"}`} />
+              <span className="font-display text-2xl font-bold leading-tight">
+                {pick.product.brand.name} {pick.product.name}
+              </span>
+            </p>
+            {why && <p className="text-sm">{why[0].toUpperCase() + why.slice(1)}</p>}
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-link underline [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">Why this wax{others.length > 0 ? ", and other choices" : ""}</span>
+                <span className="hidden group-open:inline">Close</span>
+              </summary>
+              <div className="flex flex-col gap-3 pb-3">
+                <PickLine pick={pick} owned label={TEMP_CRITICAL.includes(layer.role) ? ((layer.bestMatch ?? layer.boxFits) ? "Best match" : "Close fit") : undefined} />
+                {others.length > 0 && (
+                  <>
+                    <p className="text-sm font-semibold">Other choices from your box</p>
+                    <ul className="flex flex-col gap-2">
+                      {others.map((o) => (
+                        <li key={o.product.id}>
+                          <PickLine pick={o} owned label={covers(o) ? "Also fits" : "Close fit"} />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </details>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -326,6 +380,7 @@ function RecommendationView({
       <h2 id="rec" className="text-xl font-bold">
         Your plan
       </h2>
+      <Answer layers={r.layers} />
       {/* Which temperature the waxes were matched on, and why (the workflow review): air unless the snow was measured. */}
       {matchedOn && <p className="-mt-2 text-sm">{matchedOn}</p>}
       {/* Said, so a wax left out by a setting is not a mystery; changed on Account. */}
@@ -439,7 +494,7 @@ function RecommendationView({
       )}
 
       {r.procedure.map((section) => (
-        // Folded by default: the picks above are what a plan is read for; the steps come with "Use this plan".
+        // Folded by default: the picks above are what a plan is read for; the steps come with "Start waxing".
         <details key={section.title} className="rounded-xl border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
             How to do it: {section.title.toLowerCase()}

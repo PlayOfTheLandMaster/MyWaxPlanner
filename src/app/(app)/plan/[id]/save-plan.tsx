@@ -2,21 +2,22 @@
 
 import { startTransition, useActionState } from "react";
 import type { SavePlanState } from "./actions";
-import { btn } from "@/components/ui";
+import { mainBtn, stickyBar } from "@/components/ui";
 
 export function SavePlanButton({ save }: { save: (prev: SavePlanState) => Promise<SavePlanState> }) {
   const [state, action, pending] = useActionState<SavePlanState>(save, {});
   return (
-    <div className="flex flex-col gap-2">
+    // Sticky above the tab bar (the UX plan, 3.1): the plan can be long, and this is its one action.
+    <div className={`${stickyBar} flex flex-col gap-1`}>
       <button
         type="button"
         disabled={pending}
         onClick={() => startTransition(() => action())}
-        className={btn}
+        className={mainBtn}
       >
-        {pending ? "Saving…" : "Use this plan"}
+        {pending ? "Saving…" : "Start waxing"}
       </button>
-      <p className="text-xs text-muted">Saves it as today&apos;s session. After skiing, Today asks how it went.</p>
+      <p className="text-center text-xs text-muted">Saves it as today&apos;s session, with the steps. After skiing, rate it there.</p>
       {state.error && (
         <p role="alert" className="text-sm text-danger">
           {state.error}
