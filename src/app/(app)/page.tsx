@@ -12,6 +12,7 @@ import { WeatherFold } from "@/components/weather-fold";
 import { FoldOnLeave } from "@/components/fold-on-leave";
 import { forecastFor } from "@/lib/weather/window";
 import { SnowCheckForm } from "@/components/snow-check-form";
+import { UseForecastButton } from "@/components/use-forecast-button";
 import { checkFor, recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { loadSnowCheck } from "@/lib/snow/load";
 import { draftFromWindow } from "@/lib/history/record";
@@ -490,7 +491,7 @@ async function Conditions({ venue }: { venue: VenueRow }) {
             <span className="block text-sm text-muted">
               {check
                 ? `${temp(check.snow_temp_c)} · ${HUMIDITY_LABELS[check.snow_humidity_band].toLowerCase()} · ${SNOW_TYPE_LABELS[check.snow_type].toLowerCase()}`
-                : "Not entered yet"}
+                : `From the forecast: ${temp(Math.min(0, w.snow_temp_c))} · ${HUMIDITY_LABELS[w.snow_humidity_band].toLowerCase()} · ${SNOW_TYPE_LABELS[w.snow_type].toLowerCase()}`}
             </span>
           </span>
         </summary>
@@ -518,6 +519,14 @@ async function Conditions({ venue }: { venue: VenueRow }) {
           />
         </div>
       </details>
+      {/* One tap to accept the forecast (the UX plan, 3.1): Start waits for saved conditions, every morning. */}
+      {!check && (
+        <UseForecastButton
+          venueId={venue.id}
+          day={day}
+          forecast={{ snow_temp_c: Math.min(0, w.snow_temp_c), snow_humidity_band: w.snow_humidity_band, snow_type: w.snow_type, track: null }}
+        />
+      )}
     </>
   );
 }

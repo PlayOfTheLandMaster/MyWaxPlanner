@@ -346,23 +346,38 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Today's "Waxing for" photo opens the skier picker in place** (the
   owner's request): a `<details>` keyed on the picked skier, as in
   `SkierBanner`, so it folds shut once a pick lands.
-- **RECOMMEND waits for every choice on the skis screen, and nothing is
-  pre-filled** (the owner's call): a pair of skis when the skier has any
+- **The skis screen arrives filled in from the skier's last session, and
+  RECOMMEND still waits for every choice** (the owner's choice 1 B, 13
+  December 2026, in the UX plan's Phase 3; until then nothing was
+  pre-filled and "Same as last time" was a button). When the screen opens
+  with nothing chosen, `lastChoice` (`lib/plan/last.ts`) supplies the last
+  session's pair (or technique), mode, glide wax type and wax box for the
+  skier the plan is for, and a line says so ("Filled in from last time").
+  Each choice can still be changed. With no last session the choices start
+  empty, as before. RECOMMEND waits for: a pair of skis when the skier has any
   (Classic or Skate stands in only when there is no pair to pick, or for
   "Other"), the grip type for classic, Recreational or Race and the glide wax
-  type. So Account's usual mode (`default_mode`) no longer pre-selects the
-  planner. `SkiFields` holds all of them and the button, disabled with "Choose
-  … first." naming what is left; the page's `ready` is the second line.
-  **"Same as last time"** (review item 21, `lib/plan/last.ts`) is the
-  one exception, and a deliberate one: a button above the choices, shown
-  only before any is made, that fills the last session's pair (or
-  technique), mode and glide wax type for the skier the plan is for;
-  RECOMMEND is still the next tap. The glide wax type is kept on the saved
-  plan (`recommendations.family`, `20261250000000`); plans from before have
-  none, so that one is left to choose.
+  type. Account's usual mode (`default_mode`) does not pre-select it.
+  `SkiFields` holds all of them and the button, disabled with "Choose … first."
+  naming what is left; the page's `ready` is the second line.
+  **Recreational or Race is a large two-way switch at the top** of the skis
+  screen (the owner's choice 2 B), and RECOMMEND sits in the `stickyBar`.
+  The glide wax type is kept on the saved plan (`recommendations.family`,
+  `20261250000000`); plans from before have none, so that one is left to
+  choose.
   **After RECOMMEND the choices fold into one line** above the results (ski
   or technique, grip, mode, glide wax), with Change to reopen them (the
   owner's call: the results were below the form, off the screen).
+  **The plan leads with its answer** (`Answer`, `lib/recommend/headline.ts`):
+  the glide wax and, on classic, the grip wax from the box, large, with the
+  tin colour and one line on why, and "Why this wax, and other choices"
+  folded under each. It only picks which of the plan's own picks to show
+  first. The full plan follows unchanged. **Start waxing** (it was "Use this
+  plan") saves it, sticky above the tab bar.
+- **Today's Skiing Conditions has "Use these"** (`UseForecastButton`, the
+  UX plan's 3.1): while nothing is saved, one tap saves the forecast's
+  estimate through `saveSnowCheck`, sent as the estimate as well, so it is
+  marked as not measured. Start a new wax session then stops waiting.
 - **A session card names its technique and pair** (Sessions tab,
   `continue-list.tsx`; History's cards already did): a skier may ski classic
   in the morning and skate in the afternoon at one venue, and the two cards

@@ -116,6 +116,9 @@ team chat.
 
 ## Layout 5: First run (3.7)
 
+**Approved 13 December 2026:** one new column on `profiles` for the answer to "Who do you wax for?" (my own skis / a
+team, club or shop). It is the only database change in Phase 3.
+
 The first screen after confirming the email, before Today.
 
 - **Welcome to My Wax Planner** and one line about what it does.
