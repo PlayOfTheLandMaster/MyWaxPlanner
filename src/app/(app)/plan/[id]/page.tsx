@@ -22,7 +22,8 @@ import { conditionAdvice } from "@/lib/recommend/advice";
 import { lastChoice, type LastSession } from "@/lib/plan/last";
 import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { LocalTime } from "@/components/local-time";
-import { savePlan } from "./actions";
+import { logPlan, savePlan } from "./actions";
+import { LogUsedForm, type LogRow } from "./log-used";
 import { SavePlanButton } from "./save-plan";
 import { SkiFields } from "./ski-fields";
 import { SkierBanner } from "@/components/skier-banner";
@@ -145,6 +146,32 @@ async function Step({
     ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski, box })
     : null;
 
+  // "Log what I used" (the UX plan, 3.2): each layer the session would get,
+  // with the box's waxes that suit it, the plan's own first.
+  let logRows: LogRow[] | null = null;
+  if (built && one(p.log) === "1") {
+    const { data: rows, error: boxError } = await supabase
+      .from("user_products")
+      .select("id, product:products!inner (name, category, brand:brands!inner (name))");
+    if (boxError) throw new Error(`Could not read your wax box: ${boxError.message}`);
+    const owned = (rows ?? []) as unknown as { id: string; product: { name: string; category: string; brand: { name: string } } }[];
+    const name = (r: (typeof owned)[number]) => `${r.product.brand.name} ${r.product.name}`;
+    logRows = built.result.layers
+      .filter((l) => l.role !== "cleaning")
+      .map((l) => {
+        const suggested = l.pick?.product.user_product_id ?? "";
+        const fits = owned.filter((r) => l.categories.includes(r.product.category)).sort((a, b) => name(a).localeCompare(name(b)));
+        const first = fits.filter((r) => r.id === suggested);
+        return {
+          role: l.role,
+          label: ROLE_TEXT[l.role] ?? l.role,
+          zone: l.zone,
+          suggested,
+          options: [...first, ...fits.filter((r) => r.id !== suggested)].map((r) => ({ id: r.id, name: name(r) })),
+        };
+      });
+  }
+
   return (
     <>
       <div>
@@ -245,10 +272,26 @@ async function Step({
         </div>
       )}
 
-      {built && (
+      {built && logRows && (
+        <LogUsedForm
+          rows={logRows}
+          back={`/plan/${id}?${new URLSearchParams(Object.entries(p).flatMap(([k, v]) => (k === "log" || v === undefined ? [] : [[k, String(Array.isArray(v) ? v[0] : v)]]))).toString()}`}
+          save={logPlan.bind(null, draft ? { draft: one(p.c) ?? "" } : { id: c.id }, {
+            technique: built.req.technique,
+            gripType: built.req.gripType,
+            mode,
+            family,
+            skiId: ski?.id ?? null,
+            owner,
+            boxId: box?.id ?? null,
+          })}
+        />
+      )}
+      {built && !logRows && (
         <>
           <RecommendationView r={built.result} conditions={built.req.conditions} advice={conditionAdvice({ technique: built.req.technique, gripType: built.req.gripType, air_temp_c: c.air_temp_c, track: c.track, sky: c.sky })} catalogueSize={built.catalogueSize} settings={settingsText(built.settings)} mode={mode} expert={isExpert(who.style)} />
           <SavePlanButton
+            logHref={`/plan/${id}?${new URLSearchParams([...Object.entries(p).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(Array.isArray(v) ? v[0] : v)] as [string, string]])), ["log", "1"]]).toString()}`}
             save={savePlan.bind(null, draft ? { draft: one(p.c) ?? "" } : { id: c.id }, {
               technique: built.req.technique,
               gripType: built.req.gripType,
