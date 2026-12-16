@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 13 December 2026
 
+- **Skis for a team, as a spreadsheet.** An organization's page has
+  **+ Add skis as a spreadsheet**: a row per pair, with the skier, Classic
+  or skate, grip type and maker, typed or pasted from Excel, Numbers or
+  Google Sheets. A pair left unnamed is called by its maker and kind, such
+  as "Fischer skate". On a phone it is a form, one pair at a time.
 - **Wax jobs for a team, faster.** On a trip's Record wax jobs, a bar
   pinned at the top names the trip, the wax box and the day. A **Wax box**
   choice narrows the waxes offered, and **Suggest for everyone** fills each
