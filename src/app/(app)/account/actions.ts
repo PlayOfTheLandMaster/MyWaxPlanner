@@ -1,5 +1,6 @@
 "use server";
 
+import { readWaxesFor } from "@/lib/profile/waxes-for";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -34,6 +35,8 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
       hide_discontinued: form.get("hide_discontinued") === "on",
       fluoro_free_only: form.get("fluoro_free_only") === "on",
       other_brands: form.get("other_brands") === "on",
+      // Only when one was picked: an older account that never answered stays unanswered.
+      ...(readWaxesFor(form.get("waxes_for")) ? { waxes_for: readWaxesFor(form.get("waxes_for")) } : {}),
       ...name,
       ...body,
     })

@@ -7,6 +7,7 @@ import { loadVenues } from "@/lib/venues/load";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { SkierPhoto } from "@/components/skier-photo";
 import { readSettings } from "@/lib/recommend/settings";
+import { readWaxesFor } from "@/lib/profile/waxes-for";
 import { seasonStart } from "@/lib/history/filters";
 import { birthYears } from "@/lib/skiers/body";
 import { SettingsForm } from "../settings-form";
@@ -41,7 +42,7 @@ async function Preferences() {
     supabase
       .from("profiles")
       .select(
-        "home_venue_id, default_mode, season_start_month, hide_discontinued, fluoro_free_only, other_brands, first_name, last_initial, birth_year, birth_month, weight_kg",
+        "home_venue_id, default_mode, season_start_month, hide_discontinued, fluoro_free_only, other_brands, first_name, last_initial, birth_year, birth_month, weight_kg, waxes_for",
       )
       .maybeSingle(),
   ]);
@@ -62,6 +63,7 @@ async function Preferences() {
       years={birthYears()}
       seasonStart={seasonStart(profile.data?.season_start_month)}
       settings={readSettings(profile.data)}
+      waxesFor={readWaxesFor(profile.data?.waxes_for)}
     />
   );
 }

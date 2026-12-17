@@ -1017,13 +1017,25 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   then active organizations, each list with its + New. It lights for
   `/trips` and `/account/organizations` too, and Account no longer does for
   the latter. Trips were on the Sessions tab (the owner's answer 1 of Part
-  1) and organizations under Account → Settings; both moved. It is shown to
-  everyone until the welcome screen (layout 5) asks who you wax for. The
+  1) and organizations under Account → Settings; both moved. It is hidden only
+  for an account that answered "My own skis" on the welcome screen (below). The
   trip and organization rows are `components/team-rows.tsx`, shared with
   their own lists. A day's feedback page has **Copy all links**
   (`CopyAllLinks`): "Name: link", one line a skier, for the team chat. A trip's skiers come from an organization (everyone, or one
   group label, matched whatever its capitals: `inGroup`) or one by one.
   `wax_sessions.trip_id` exists for Part 2; deleting a trip keeps its wax jobs.
+- **The welcome screen asks who you wax for** (`/welcome`, the UX plan's
+  layout 5, 17 December 2026; `profiles.waxes_for`, `20261286000000`, own or
+  team, the one database change of Phase 3, approved). `/auth/confirm` sends
+  a confirmed sign-up there while the answer is null; it is outside `(app)`,
+  so it has no tab bar. It also asks guided or expert. "My own skis" hides
+  the Team tab (`showsTeam`, read once a request by `loadWaxesFor`), the
+  skiers step of Getting started and a skier's Organizations section (unless
+  the skier is already in one); a team gets "Add your team, club or shop"
+  after the style step, and the skiers step is required. **Null behaves as
+  team**, so every account made before it keeps what it had. Changed on Your
+  Preferences. The layout's loading bar still draws six tabs, so an "own"
+  account sees Team for a moment while the page streams in.
 - **Quick entry's grid is ours, not a library's** (`components/grid/skier-grid.tsx`,
   rules in `lib/skiers/rows.ts`). The owner's spec asked for a grid library;
   RevoGrid was tried in Chromium and typed a whole row into one cell on Tab,

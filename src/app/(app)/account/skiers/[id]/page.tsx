@@ -15,6 +15,8 @@ import { currentUser } from "@/lib/auth/current-user";
 import { panel } from "@/components/fold";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
+import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
+import { showsTeam } from "@/lib/profile/waxes-for";
 import { describeMembership, groupLabels } from "@/lib/organizations/vocab";
 import { MemberFields } from "../../organizations/member-fields";
 import { joinOrganization, removeMember, updateMember } from "../../organizations/actions";
@@ -36,12 +38,13 @@ export default function SkierPage({ params }: PageProps<"/account/skiers/[id]">)
 async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["params"] }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: skier, error }, skis, user, orgs, memberships] = await Promise.all([
+  const [{ data: skier, error }, skis, user, orgs, memberships, waxesFor] = await Promise.all([
     supabase.from("skiers").select("id, name, notes, photo_path, birth_year, birth_month, weight_kg, first_name, last_name, contact_email, contact_phone, usual_technique, feedback_consent, feedback_consent_at").eq("id", id).maybeSingle(),
     supabase.from("skis").select("id, name").eq("skier_id", id).order("name"),
     currentUser(),
     loadOrganizations(supabase),
     loadMemberships(supabase),
+    loadWaxesFor(),
   ]);
   if (error && error.code !== "22P02") throw new Error(`Could not read the skier: ${error.message}`);
   if (!skier || !user) notFound();
@@ -91,12 +94,8 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
           {skier.name}&apos;s waxing history
         </Link>
       </section>
-      <Organizations
-        skierId={id}
-        name={skier.name}
-        orgs={orgs}
-        memberships={memberships}
-      />
+      {/* Left out for "My own skis" (the welcome screen), unless organizations were made before. */}
+      {(showsTeam(waxesFor) || orgs.length > 0) && <Organizations skierId={id} name={skier.name} orgs={orgs} memberships={memberships} />}
       <details className="rounded-lg border border-line">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove {skier.name}</summary>
         <form action={deleteSkier.bind(null, id)} className="flex flex-col gap-2 p-3 pt-0">

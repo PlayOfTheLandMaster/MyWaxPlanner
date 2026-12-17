@@ -108,3 +108,23 @@ test("Today's Next is the first required step, then an optional one", () => {
   const allButSkiers = setupSteps({ ...fresh, style: "guided", home: true, skis: 1, waxes: 1, tools: 1 });
   assert.equal(firstToDo(allButSkiers)?.key, "skiers");
 });
+
+test("my own skis: no skiers step at all", () => {
+  const steps = setupSteps({ ...fresh, style: "guided", waxesFor: "own" });
+  assert.deepEqual(
+    steps.map((s) => s.key),
+    ["style", "venue", "skis", "waxes", "tools"],
+  );
+  assert.equal(firstToDo(steps)?.key, "venue");
+});
+
+test("a team starts with its organization, and its skiers count", () => {
+  const steps = setupSteps({ ...fresh, style: "guided", waxesFor: "team" });
+  assert.deepEqual(
+    steps.map((s) => s.key),
+    ["style", "organization", "venue", "skiers", "skis", "waxes", "tools"],
+  );
+  assert.equal(firstToDo(steps)?.key, "organization");
+  assert.equal(steps.find((s) => s.key === "skiers")?.optional, false);
+  assert.equal(setupSteps({ ...fresh, waxesFor: "team", organizations: 1 })[1].done, true);
+});

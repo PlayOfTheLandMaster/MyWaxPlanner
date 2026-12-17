@@ -122,6 +122,10 @@ team chat.
 
 ## Layout 5: First run (3.7)
 
+**Built 17 December 2026** (`/welcome`, `profiles.waxes_for`). The style question is asked of everyone, not only on answer A,
+so the checklist's first step is ticked for both. An account that has never answered (every account made before this)
+keeps the Team tab.
+
 **Approved 13 December 2026:** one new column on `profiles` for the answer to "Who do you wax for?" (my own skis / a
 team, club or shop). It is the only database change in Phase 3.
 

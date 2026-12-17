@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/current-user";
 import { BottomTabs, BottomTabsFallback } from "@/components/bottom-tabs";
 import { UpdateBar } from "@/components/update-bar";
+import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
+import { showsTeam } from "@/lib/profile/waxes-for";
 
 // Every screen in this group needs a signed-in user. This is the page-level
 // check; Row Level Security is what actually keeps one skier's data from
@@ -23,11 +25,16 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </Suspense>
       </div>
       <Suspense fallback={<BottomTabsFallback />}>
-        <BottomTabs />
+        <Tabs />
       </Suspense>
       <UpdateBar />
     </>
   );
+}
+
+/** The tab bar, without Team for someone who waxes only their own skis. */
+async function Tabs() {
+  return <BottomTabs team={showsTeam(await loadWaxesFor())} />;
 }
 
 async function RequireUser({ children }: { children: React.ReactNode }) {

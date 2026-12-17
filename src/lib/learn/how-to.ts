@@ -9,9 +9,10 @@ export const GUIDE: GuideSection[] = [
     id: "start",
     title: "Getting started",
     intro:
-      "A short checklist on Today walks you through these the first time. The five sections (Today, Sessions, History, Wax box, Learn) are the tabs at the foot of a phone or an upright iPad; on a laptop or an iPad held sideways they are a menu down the left, with Account under them.",
+      "A short checklist on Today walks you through these the first time. The six sections (Today, Sessions, History, Wax box, Team, Learn) are the tabs at the foot of a phone or an upright iPad; on a laptop or an iPad held sideways they are a menu down the left, with Account under them.",
     steps: [
       "Forgot your password? On the sign-in screen tap Forgot password?, enter your email, tap Send the link and open the link you're sent on the same device and browser (no email after a few minutes? Look in spam, then tap Resend the link). It opens Set a new password. To change it while signed in: Account → Change password. Tap Show at the end of a password box to see what you typed.",
+      "A new account starts on a welcome screen: Who do you wax for? (My own skis, or A team, club or shop) and How much help do you want? My own skis hides the Team tab, with its trips and organizations; change it on Account → Your Preferences.",
       "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or I know what I'm doing (you enter your own).",
       "Pick your Home Venue. Its forecast and conditions are on Today.",
       "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
