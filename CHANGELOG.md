@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 19 December 2026
 
+- **A demo skier for screenshots.** A made-up season (Sam T., four pairs
+  of skis, 20 waxes, about 80 rated days at Canmore and Peter Lougheed) can
+  be loaded into a private local copy of the app, for promotional
+  screenshots and for trying charts. Nothing changes on the live site.
 - **Plan for a later ski day.** Skis are often waxed a day or more before
   skiing, so Today now asks **When will you ski?** above Start a new wax
   session: Today, Tomorrow, or Pick a day… up to six days ahead. A later
