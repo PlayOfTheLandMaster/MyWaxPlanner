@@ -1424,6 +1424,14 @@ on, so it is **switched off by default and made to come out cleanly**:
 
 ## Testing a change in a browser
 
+- **Claude Code has a browser of its own: the Playwright MCP server** in
+  `.mcp.json`, started by `scripts/playwright-mcp.sh` (pinned version,
+  headless on the preinstalled Chromium in a cloud session, a phone-sized
+  390×844 window, a clean profile every time). Use its tools to open a page,
+  tap through a flow and take a screenshot, rather than writing a one-off
+  Playwright script. It is a way of looking, not a test suite: nothing it does
+  runs again on the next change. Its captures go to `.playwright-mcp/`, which
+  is ignored.
 - **The Vercel preview is behind Vercel's own sign-in**, so a browser run from
   the coding session cannot open it (it redirects to vercel.com). Test on the
   live site, www.mywaxplanner.com (on this environment's allowed hosts),
