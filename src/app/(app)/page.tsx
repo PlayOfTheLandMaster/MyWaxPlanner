@@ -124,12 +124,18 @@ async function Today() {
 
   // "When will you ski?" (SkiDayChoice): only with a location, as a later day's forecast is that venue's.
   const days = skiDays(today.day);
-  const withDays = (todayButton: React.ReactNode, label: string, className: string) =>
-    venue ? (
-      <SkiDayChoice days={days} venueId={venue.id} today={todayButton} label={label} className={className} />
-    ) : (
-      todayButton
-    );
+  // Always drawn, even with no venue: Not sure yet needs none (it took the
+  // place of Today's Wax for a future ski button).
+  const withDays = (todayButton: React.ReactNode, label: string, className: string) => (
+    <SkiDayChoice
+      days={days}
+      venueId={venue?.id ?? null}
+      today={todayButton}
+      label={label}
+      unsureLabel="Record waxes for a later ski"
+      className={className}
+    />
+  );
 
   return (
     <>
@@ -326,15 +332,6 @@ async function Today() {
       </Suspense>
       {/* Today's buttons never add the skier's name (the owner's call): the
           "Waxing for" photo above already says whose skis these are. */}
-      {/* Waxed now for a day not known yet (the owner's request, and its own
-          button, styled as Record on skis previously waxed): no location or
-          conditions needed, so never greyed. */}
-      <Link
-        href="/history/new?record=1&later=1"
-        className="-mt-2 flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 font-semibold text-link active:bg-tile"
-      >
-        Wax for a future ski
-      </Link>
       {/* A guided waxer's way to record a wax job, the last thing on Today
           (the owner's call). Not shown while blocked: the line under Start a
           wax session already says what comes first. */}
