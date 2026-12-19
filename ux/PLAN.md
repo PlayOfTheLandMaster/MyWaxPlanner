@@ -66,19 +66,19 @@ Design every decision around these facts:
 
 ## Phase 3: Simplify the main flows
 
-- [ ] 3.1 **Recommendation flow:** get a skier from opening the app to a recommendation in as few taps as possible.
+- [x] 3.1 **Recommendation flow:** get a skier from opening the app to a recommendation in as few taps as possible.
   - Remember the last venue, skier and ski, and pre-fill them.
   - Pull current conditions automatically where possible; let the user correct them rather than type them all in.
   - Show the answer clearly first (glide and grip, from my own inventory), with the reasoning and alternatives one tap away.
   - Make **recreational vs race day** an obvious, simple switch.
-- [ ] 3.2 **Logging a session:** one tap to "Log what I used", starting from the recommendation and pre-filled from it. Editing should be quick; avoid making people type.
-- [ ] 3.3 **Coach / multi-skier flow:** make the spreadsheet-style quick entry fast on a phone *and* on a laptop. Make it easy to copy a session to several skiers, and keep the current skier, trip and wax box clearly visible at all times so nobody waxes the wrong skis.
+- [x] 3.2 **Logging a session:** one tap to "Log what I used", starting from the recommendation and pre-filled from it. Editing should be quick; avoid making people type.
+- [x] 3.3 **Coach / multi-skier flow:** make the spreadsheet-style quick entry fast on a phone *and* on a laptop. Make it easy to copy a session to several skiers, and keep the current skier, trip and wax box clearly visible at all times so nobody waxes the wrong skis.
 - [x] 3.4 **Inventory / wax boxes:** quick add with search of known products; scanning a barcode only if it's cheap to build. Discontinued waxes should be clearly marked but not in the way.
-- [ ] 3.5 **Feedback link (no login):** make it work perfectly for a first-time skier on a phone. It should take under 30 seconds: one screen, big rating buttons for glide and grip, an optional comment and a clear "thanks" message. No account prompts.
+- [x] 3.5 **Feedback link (no login):** make it work perfectly for a first-time skier on a phone. It should take under 30 seconds: one screen, big rating buttons for glide and grip, an optional comment and a clear "thanks" message. No account prompts.
 - [x] 3.6 **Empty states:** every empty screen (no skis, no inventory, no history, no trips) should explain in one line what goes there and give one button to add the first item.
-- [ ] 3.7 **First run:** after sign-up, ask one question ("I wax my own skis" / "I wax for a team, club or shop") and set up the app to match, showing or hiding the organization and trip features accordingly.
+- [x] 3.7 **First run:** after sign-up, ask one question ("I wax my own skis" / "I wax for a team, club or shop") and set up the app to match, showing or hiding the organization and trip features accordingly.
 - [x] 3.8 **Settings:** keep them to simple on/off toggles grouped by topic, with a one-line explanation of each.
-- [ ] 3.9 Update `ux/flows.md` with the new tap and field counts (before vs after).
+- [x] 3.9 Update `ux/flows.md` with the new tap and field counts (before vs after).
 
 **Note:** Before you rework any screen heavily, describe the proposed layout first so I can mock up options in Claude before you build it.
 
