@@ -1697,7 +1697,23 @@ like them (the owner's place for it; it was a screen of its own,
 was drawn and left out at the owner's word. Nothing from the forecast or the plans' "to buy" waxes: the owner
 chose the box's own marks only. Ask before adding either.
 
-## Tables
+## Insights charts
+
+- **Every chart and list on Insights is a fold, closed by default** (the
+  owner's call, 19 December 2026, `InsightFold`). The seven charts that read
+  the air and the forecast (`lib/history/insight-charts.ts`) sit beside the
+  list on the same topic, glide or grip (the owner's option 2), not in a
+  block of their own. Each says what it found in one line
+  (`insight-findings.ts`): what the numbers show, never advice.
+- **A wax's range on these charts is the air range printed on it**
+  (`published_temp_*` for an air brand); a wax with none draws no bar. The
+  older charts still use the snow temperature; leave them so.
+- **The forecast's air is read by id, not embedded**: a session has two
+  conditions rows on composite keys, and PostgREST cannot pick one by the
+  column name (it said "Could not find a relationship").
+- Series colours are `--series-1` to `--series-3`, only on charts, each
+  with a key in words.
+
 
 - **A comparison table needs `table-fixed`.** Left to the browser, column
   widths follow their content, and on iPad Compare sessions gave the first

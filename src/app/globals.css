@@ -41,6 +41,12 @@
   --tin-violet: #6b4fa8;
   --tin-red: #c23b32;
   --tin-yellow: #d9a21b;
+  /* Insights' series (two venues, two pairs, held well / slipped / iced):
+     a blue, an orange and a green that stay apart for colour-blind readers.
+     Only on charts, where a key names each. */
+  --series-1: #257de0;
+  --series-2: #e0651f;
+  --series-3: #00987a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -71,6 +77,9 @@
     --tin-violet: #a993e0;
     --tin-red: #f0786e;
     --tin-yellow: #f0c75a;
+    --series-1: #4a9af0;
+    --series-2: #f0884a;
+    --series-3: #2ec4a0;
   }
 }
 
@@ -102,6 +111,9 @@
     --tin-violet: #6b4fa8;
     --tin-red: #c23b32;
     --tin-yellow: #d9a21b;
+    --series-1: #257de0;
+    --series-2: #e0651f;
+    --series-3: #00987a;
   }
 }
 

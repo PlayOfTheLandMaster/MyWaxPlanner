@@ -13,8 +13,16 @@ export type InsightSession = {
   kick_feel?: "slipping" | "good" | "icing" | null;
   /** Strava's moving pace as typed while rating, seconds per km; never calculated. */
   pace_s_per_km?: number | null;
-  /** The waxes used, cleaning left out, by zone. */
-  waxes: { zone: "glide" | "grip"; name: string }[];
+  /** The waxes used, cleaning left out, by zone; `range` is the printed air range, colder end first. */
+  waxes: { zone: "glide" | "grip"; name: string; range?: [number, number] | null }[];
+  /** For the charts that read the day itself (insight-charts.ts). */
+  occurred_at?: string;
+  venue_name?: string | null;
+  ski_name?: string | null;
+  ski_category?: string | null;
+  /** The air measured on the day, and the forecast's when the wax was chosen. */
+  air_temp_c?: number | null;
+  forecast_air_c?: number | null;
   /** A later day on an earlier wax job, not re-waxed: that job's id and this day's number. */
   carried_from?: string | null;
   carry_day?: number | null;

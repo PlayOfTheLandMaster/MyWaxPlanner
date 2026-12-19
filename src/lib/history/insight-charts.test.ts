@@ -1,0 +1,151 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  bandAverages,
+  forecastCheck,
+  kickMisses,
+  offFrom,
+  paceByGlide,
+  seasonDays,
+  seasons,
+  skatePairs,
+  skinOrWax,
+  topVenues,
+  waxRanges,
+} from "./insight-charts";
+import { kickFinding, rangeFinding, seasonFinding } from "./insight-findings";
+import type { InsightSession } from "./insights";
+
+const s = (id: string, extra: Partial<InsightSession>): InsightSession => ({
+  id,
+  technique: "skate",
+  snow_temp_c: -5,
+  glide_rating: 3,
+  grip_rating: null,
+  waxes: [],
+  ...extra,
+});
+
+test("the two places skied most come first", () => {
+  const v = ["A", "B", "B", "C", "B", "A"].map((venue_name, i) => s(`s${i}`, { venue_name }));
+  assert.deepEqual(topVenues(v), ["B", "A"]);
+});
+
+test("a gap of more than 60 days starts a new season", () => {
+  const days = seasonDays([
+    s("a", { occurred_at: "2025-12-01T17:00:00Z", air_temp_c: -5 }),
+    s("e", { occurred_at: "2026-01-20T17:00:00Z", air_temp_c: -9 }),
+    s("b", { occurred_at: "2026-03-20T17:00:00Z", air_temp_c: 2 }),
+    s("c", { occurred_at: "2026-11-30T17:00:00Z", air_temp_c: -8 }),
+    s("d", { occurred_at: "2026-01-10T17:00:00Z", air_temp_c: null }), // no air: left out
+  ]);
+  assert.deepEqual(
+    days.map((d) => d.session),
+    ["a", "e", "b", "c"],
+  );
+  assert.deepEqual(
+    seasons(days).map((p) => p.map((d) => d.session)),
+    [["a", "e", "b"], ["c"]],
+  );
+});
+
+test("band averages are keyed by the colder end", () => {
+  assert.deepEqual(
+    bandAverages([
+      { x: -4, y: 3 },
+      { x: -5, y: 5 },
+      { x: 1, y: 2 },
+    ]),
+    [
+      { from: -6, average: 4, days: 2 },
+      { from: 0, average: 2, days: 1 },
+    ],
+  );
+});
+
+test("skate pairs need three fresh days each, and a later day is left out", () => {
+  const rows = [
+    ...[-10, -8, -6].map((a, i) => s(`c${i}`, { ski_name: "Cold", air_temp_c: a, glide_rating: 4 })),
+    ...[0, 2].map((a, i) => s(`w${i}`, { ski_name: "Warm", air_temp_c: a })),
+    s("w2", { ski_name: "Warm", air_temp_c: 3, carry_day: 2 }),
+  ];
+  assert.deepEqual(
+    skatePairs(rows).map((p) => p.ski),
+    ["Cold"],
+  );
+});
+
+test("a wax's days outside its printed range are counted", () => {
+  const range: [number, number] = [-8, -2];
+  const rows = [-5, -1, -12].map((a, i) => s(`s${i}`, { air_temp_c: a, waxes: [{ zone: "glide", name: "Violet", range }] }));
+  const [w] = waxRanges(rows, "glide");
+  assert.equal(w.outside, 2);
+  assert.match(rangeFinding([w], "glide"), /^2 of 3 uses were outside/);
+});
+
+test("distance from a range: zero inside, negative colder, positive warmer", () => {
+  assert.equal(offFrom(-5, [-8, -2]), 0);
+  assert.equal(offFrom(-10, [-8, -2]), -2);
+  assert.equal(offFrom(1.5, [-8, -2]), 3.5);
+});
+
+test("kick feel is placed against the grip wax's range", () => {
+  const grip = (name: string, range: [number, number]) => [{ zone: "grip" as const, name, range }];
+  const rows = [
+    s("a", { technique: "classic", air_temp_c: -5, kick_feel: "good", waxes: grip("Blue", [-8, -2]) }),
+    s("b", { technique: "classic", air_temp_c: 1, kick_feel: "slipping", waxes: grip("Blue", [-8, -2]) }),
+    s("c", { technique: "classic", air_temp_c: -12, kick_feel: "icing", waxes: grip("Blue", [-8, -2]) }),
+    s("d", { technique: "classic", air_temp_c: -5, kick_feel: "good", waxes: [{ zone: "grip", name: "Typed in" }] }), // no range
+  ];
+  const m = kickMisses(rows);
+  assert.deepEqual(
+    m.map((x) => x.offset),
+    [0, 3, -4],
+  );
+  assert.equal(
+    kickFinding(m),
+    "Of 1 day inside the wax's range, 1 held well; 1 slipped when it was warmer than the wax; 1 iced when it was colder.",
+  );
+});
+
+test("skin or wax is drawn only when both kinds have three days", () => {
+  const rows = [-10, -5, 0].flatMap((a, i) => [
+    s(`w${i}`, { technique: "classic", ski_category: "waxable", grip_rating: 4, air_temp_c: a }),
+    s(`k${i}`, { technique: "classic", ski_category: "skin", grip_rating: 3, air_temp_c: a }),
+  ]);
+  assert.equal(skinOrWax(rows)?.length, 3);
+  assert.equal(skinOrWax(rows.filter((r) => !r.id.startsWith("k0"))), null);
+});
+
+test("the forecast check counts days within 2 degrees", () => {
+  const c = forecastCheck([
+    s("a", { forecast_air_c: -5, air_temp_c: -4 }),
+    s("b", { forecast_air_c: -5, air_temp_c: 0, glide_rating: 1 }),
+    s("c", { forecast_air_c: null, air_temp_c: 0 }),
+  ]);
+  assert.equal(c.points.length, 2);
+  assert.equal(c.within2, 1);
+  assert.equal(c.farOff, 1);
+  assert.equal(c.farOffGlide, 1);
+});
+
+test("pace by glide is skate only and averages each rating", () => {
+  const p = paceByGlide([
+    s("a", { glide_rating: 5, pace_s_per_km: 200 }),
+    s("b", { glide_rating: 5, pace_s_per_km: 220 }),
+    s("c", { glide_rating: 2, pace_s_per_km: 260 }),
+    s("d", { technique: "classic", glide_rating: 2, pace_s_per_km: 400 }),
+  ]);
+  assert.deepEqual(p.byRating, [
+    { rating: 2, average: 260, days: 1 },
+    { rating: 5, average: 210, days: 2 },
+  ]);
+});
+
+test("the season's line names the places", () => {
+  const days = [
+    { session: "a", date: "2025-12-01", air: -10, venue: "A" },
+    { session: "b", date: "2025-12-02", air: 0, venue: "B" },
+  ];
+  assert.equal(seasonFinding(days, ["A", "B"]), "2 days skied, from −10 °C to 0 °C. On average A was −10 °C and B was 0 °C.");
+});
