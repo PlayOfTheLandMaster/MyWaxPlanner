@@ -2,7 +2,7 @@
 // steps shows once it is done. A new account used to set a home venue and then
 // find nothing on the Venues page pointing anywhere else.
 
-export type StepKey = "style" | "venue" | "skiers" | "skis" | "waxes" | "tools";
+export type StepKey = "style" | "organization" | "venue" | "skiers" | "skis" | "waxes" | "tools";
 
 export type Step = {
   key: StepKey;
@@ -25,6 +25,13 @@ export type SetupFacts = {
   skis: number;
   waxes: number;
   tools: number;
+  /**
+   * The welcome screen's answer: "own" leaves out the skiers step, "team"
+   * starts with the organization and makes skiers count. Null (not asked,
+   * or an older account) keeps the list as it was.
+   */
+  waxesFor?: "own" | "team" | null;
+  organizations?: number;
 };
 
 /**
@@ -32,7 +39,8 @@ export type SetupFacts = {
  * the checklist (Account holds two steps, so its links name which one).
  */
 export function setupSteps(f: SetupFacts): Step[] {
-  return [
+  const team = f.waxesFor === "team";
+  const steps: Step[] = [
     // First: it decides what Today's main button does, and whether tools matter.
     {
       key: "style",
@@ -40,6 +48,17 @@ export function setupSteps(f: SetupFacts): Step[] {
       label: "Choose how you wax",
       href: "/account?start=style#style",
     },
+    // A team's list starts with its organization (the UX plan's layout 5): skiers are added into it.
+    ...(team
+      ? [
+          {
+            key: "organization" as const,
+            done: (f.organizations ?? 0) > 0,
+            label: "Add your team, club or shop",
+            href: "/account/organizations/new?start=1",
+          },
+        ]
+      : []),
     {
       key: "venue",
       done: f.home,
@@ -52,7 +71,7 @@ export function setupSteps(f: SetupFacts): Step[] {
       done: f.skiers > 0,
       label: "Add skiers you wax for",
       href: "/account?start=skiers#skiers",
-      optional: true,
+      optional: !team,
     },
     {
       key: "skis",
@@ -75,6 +94,8 @@ export function setupSteps(f: SetupFacts): Step[] {
       optional: f.style === "expert",
     },
   ];
+  // Someone who waxes only their own skis is never asked to add skiers.
+  return f.waxesFor === "own" ? steps.filter((s) => s.key !== "skiers") : steps;
 }
 
 /**
@@ -119,6 +140,7 @@ export type NextCard =
 // every wax to hand on day one, and a new pair or a new skier comes along later.
 const DONE_LABELS: Record<StepKey, string> = {
   style: "Saved. You can change how you wax any time on your Account page.",
+  organization: "Saved. Add more any time from the Team tab.",
   venue: "Home venue set. You can change it, or add more venues, any time from Venues.",
   skiers: "Skier added. Add the rest now, or any time later from your Account page.",
   skis: "Skis added. Add the rest now, or any time later from Wax box → Skis.",

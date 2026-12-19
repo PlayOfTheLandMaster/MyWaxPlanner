@@ -5,6 +5,15 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 17 December 2026
+
+- **A welcome screen for new accounts.** After confirming the email, a
+  new account is asked two things: **Who do you wax for?** (My own skis, or
+  A team, club or shop) and **How much help do you want?**. My own skis
+  hides the Team tab and the skiers step of Getting started; a team starts
+  Getting started with **Add your team, club or shop**. Change it any time
+  on Your Preferences. Accounts made before this keep everything as it was.
+
 ## 13 December 2026
 
 - **Skis for a team, as a spreadsheet.** An organization's page has

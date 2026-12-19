@@ -30,6 +30,13 @@ export async function GET(request: NextRequest) {
   // would let anyone build a link that signs you in and sends you elsewhere.
   // A reset link opens the new-password page; a link that failed says so on
   // sign-in, and which kind it was, so the advice fits.
-  const to = !ok ? (type === "recovery" ? "/login?error=reset" : "/login?error=link") : recovery ? NEW_PASSWORD_PATH : "/";
+  let to = !ok ? (type === "recovery" ? "/login?error=reset" : "/login?error=link") : recovery ? NEW_PASSWORD_PATH : "/";
+  // A new account (no answer yet to "Who do you wax for?") meets the welcome
+  // screen first, the UX plan's layout 5. Older accounts are never sent there by
+  // anything else; an email-change link for one would show it once.
+  if (to === "/") {
+    const { data } = await supabase.from("profiles").select("waxes_for").maybeSingle();
+    if (data && data.waxes_for === null) to = "/welcome";
+  }
   return NextResponse.redirect(new URL(to, url.origin));
 }

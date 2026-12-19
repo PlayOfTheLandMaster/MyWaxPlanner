@@ -11,7 +11,7 @@ import { useSyncExternalStore } from "react";
 // app's name over them and Account under them: a phone bar stretched across a
 // desktop screen read as a phone app left on a big screen (UX audit H3).
 
-type Tab = { href: string; label: string; icon: React.ReactNode; match: (path: string) => boolean; wideOnly?: boolean };
+type Tab = { href: string; label: string; icon: React.ReactNode; match: (path: string) => boolean; wideOnly?: boolean; team?: boolean };
 
 const stroke = {
   fill: "none",
@@ -75,6 +75,8 @@ const TABS: Tab[] = [
     // they were under Sessions and Account → Settings.
     href: "/team",
     label: "Team",
+    // Hidden for someone who answered "My own skis" on the welcome screen.
+    team: true,
     match: (p) => p.startsWith("/team") || p.startsWith("/trips") || p.startsWith("/account/organizations"),
     icon: (
       <svg viewBox="0 0 24 24" className="size-6" {...stroke}>
@@ -111,8 +113,8 @@ const TABS: Tab[] = [
   },
 ];
 
-export function BottomTabs() {
-  return <TabBar pathname={usePathname()} />;
+export function BottomTabs({ team = true }: { team?: boolean }) {
+  return <TabBar pathname={usePathname()} team={team} />;
 }
 
 /** The bar with no tab marked, drawn while the current path is not yet known. */
@@ -143,7 +145,8 @@ function subscribeTyping(onChange: () => void) {
   };
 }
 
-function TabBar({ pathname }: { pathname: string | null }) {
+function TabBar({ pathname, team = true }: { pathname: string | null; team?: boolean }) {
+  const tabs = team ? TABS : TABS.filter((t) => !t.team);
   const typing = useSyncExternalStore(subscribeTyping, typingNow, () => false);
   return (
     <nav
@@ -155,8 +158,8 @@ function TabBar({ pathname }: { pathname: string | null }) {
       }`}
     >
       <p className="hidden px-5 pt-6 pb-4 font-display text-xl font-bold lg:block">My Wax Planner</p>
-      <ul className="mx-auto grid max-w-xl grid-cols-6 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-3">
-        {TABS.map((tab) => {
+      <ul className={`mx-auto grid max-w-xl ${team ? "grid-cols-6" : "grid-cols-5"} lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-3`}>
+        {tabs.map((tab) => {
           const active = pathname !== null && tab.match(pathname);
           return (
             <li key={tab.href} className={tab.wideOnly ? "hidden lg:block" : undefined}>

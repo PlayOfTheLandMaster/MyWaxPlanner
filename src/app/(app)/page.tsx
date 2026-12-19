@@ -20,6 +20,7 @@ import { encodeDraft } from "@/lib/plan/draft";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { FALLBACK } from "@/lib/profile/name";
+import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { firstToDo, progress, setupSteps } from "@/lib/setup/steps";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { isExpert } from "@/lib/profile/style";
@@ -84,7 +85,7 @@ export default function TodayPage({ searchParams }: PageProps<"/">) {
 async function Today() {
   const supabase = await createClient();
   const who = await loadSkierContext();
-  const [venues, today, skiCount, box, toolCount, skierCount, theirSkis, snowCheck] = await Promise.all([
+  const [venues, today, skiCount, box, toolCount, skierCount, theirSkis, snowCheck, waxesFor, orgCount] = await Promise.all([
     loadVenues(supabase),
     loadTodayVenue(supabase),
     supabase.from("skis").select("id", { count: "exact", head: true }),
@@ -96,16 +97,18 @@ async function Today() {
       ? supabase.from("skis").select("id", { count: "exact", head: true }).eq("skier_id", who.current.id)
       : supabase.from("skis").select("id", { count: "exact", head: true }).is("skier_id", null)),
     loadSnowCheck(supabase),
+    loadWaxesFor(),
+    supabase.from("organizations").select("id", { count: "exact", head: true }).is("archived_at", null),
   ]);
 
   const home = today.home;
   const waxes = box.data ?? [];
-  const steps = setupSteps({ style: who.style, home: home !== null, skiers: skierCount.count ?? 0, skis: skiCount.count ?? 0, waxes: waxes.length, tools: toolCount.count ?? 0 });
+  const steps = setupSteps({ style: who.style, home: home !== null, skiers: skierCount.count ?? 0, skis: skiCount.count ?? 0, waxes: waxes.length, tools: toolCount.count ?? 0, waxesFor, organizations: orgCount.count ?? 0 });
   const { todo } = progress(steps);
   // A count that failed reads as zero, and the checklist would then ask for
   // skis or waxes already added. Leave the checklist (and the "no skis yet"
   // note) out when any count failed, rather than take Today down for it.
-  const countsRead = ![skiCount, box, toolCount, skierCount, theirSkis].some((r) => r.error);
+  const countsRead = ![skiCount, box, toolCount, skierCount, theirSkis, orgCount].some((r) => r.error);
   const expert = isExpert(who.style);
 
   // Today's location: picked on this page for every wax job today, else home.

@@ -1,5 +1,6 @@
 "use client";
 
+import { WAXES_FOR, WAXES_FOR_LABELS, type WaxesFor } from "@/lib/profile/waxes-for";
 import { startTransition, useActionState, type ReactNode } from "react";
 import { panel } from "@/components/fold";
 import { BackField } from "@/components/nav-trail";
@@ -31,6 +32,7 @@ export function SettingsForm({
   years,
   seasonStart,
   settings,
+  waxesFor,
 }: {
   /** The photo control, saved on pick (it is not part of this form's Save). */
   photo: ReactNode;
@@ -45,6 +47,8 @@ export function SettingsForm({
   seasonStart: number;
   /** The three suggestion settings (the enhancement batch, item 5). */
   settings: { hideDiscontinued: boolean; fluoroFreeOnly: boolean; otherBrands: boolean };
+  /** The welcome screen's answer; null when never asked. */
+  waxesFor: WaxesFor | null;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, {});
   return (
@@ -86,6 +90,19 @@ export function SettingsForm({
             </div>
             <BodyFields initial={me} years={years} />
           </div>
+          <fieldset className={cell}>
+            {/* The welcome screen's first question (the UX plan's layout 5). */}
+            <legend className="float-left text-sm font-medium">Who do you wax for?</legend>
+            <div className="clear-both grid grid-cols-2 gap-2">
+              {WAXES_FOR.map((v) => (
+                <label key={v} className={choice}>
+                  <input type="radio" name="waxes_for" value={v} defaultChecked={waxesFor === v} className="sr-only" />
+                  {WAXES_FOR_LABELS[v].title}
+                </label>
+              ))}
+            </div>
+            <span className="text-sm text-muted">My own skis hides the Team tab, with its trips and organizations.</span>
+          </fieldset>
         </div>
       </section>
 
