@@ -5,6 +5,14 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 19 December 2026
+
+- **Plan for a later ski day.** Skis are often waxed a day or more before
+  skiing, so Today now asks **When will you ski?** above Start a new wax
+  session: Today, Tomorrow, or Pick a day… up to six days ahead. A later
+  day uses that day's morning forecast, and doesn't wait for today's
+  conditions. Today is still the default.
+
 ## 17 December 2026
 
 - **A welcome screen for new accounts.** After confirming the email, a

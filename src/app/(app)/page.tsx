@@ -33,7 +33,9 @@ import { todayDate } from "@/lib/today-title";
 import { nextToRate, waitingForRating } from "@/lib/history/stage";
 import { dayIn as dayOn } from "@/lib/history/groups";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
-import { pageMain } from "@/components/ui";
+import { mainBtn, pageMain } from "@/components/ui";
+import { SkiDayChoice } from "@/components/ski-day-choice";
+import { skiDays } from "@/lib/plan/ski-day";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
 
@@ -119,6 +121,15 @@ async function Today() {
   // For ✕ on your own locations: one with sessions asks where they go.
   const sessionsAt = await countSessionsAt(supabase, usable.filter((v) => v.user_id).map((v) => v.id));
 
+
+  // "When will you ski?" (SkiDayChoice): only with a location, as a later day's forecast is that venue's.
+  const days = skiDays(today.day);
+  const withDays = (todayButton: React.ReactNode, label: string, className: string) =>
+    venue ? (
+      <SkiDayChoice days={days} venueId={venue.id} today={todayButton} label={label} className={className} />
+    ) : (
+      todayButton
+    );
 
   return (
     <>
@@ -288,20 +299,26 @@ async function Today() {
         // Waits for Today's Skiing Conditions, like Record (the owner's call):
         // with them saved, the button opens the planner on the skis, and the
         // planner's own conditions screen is never needed on the way in.
-        blocked ? (
-          <div className="flex flex-col items-center gap-1">
-            <span
-              aria-disabled
-              className="flex min-h-14 w-full items-center justify-center rounded-xl border border-accent bg-tile px-4 text-lg font-bold text-ink"
-            >
+        // A later day (the owner's idea, 19 December 2026) skips that wait:
+        // its snow is the forecast's estimate. Today stays the default.
+        withDays(
+          blocked ? (
+            <div className="flex flex-col items-center gap-1">
+              <span
+                aria-disabled
+                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-accent bg-tile px-4 text-lg font-bold text-ink"
+              >
+                Start a new wax session
+              </span>
+              <span className="text-sm text-ink">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
+            </div>
+          ) : (
+            <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
               Start a new wax session
-            </span>
-            <span className="text-sm text-ink">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
-          </div>
-        ) : (
-          <PlanLink venue={venue} className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70">
-            Start a new wax session
-          </PlanLink>
+            </PlanLink>
+          ),
+          "Start a wax session for {day}",
+          `${mainBtn} w-full`,
         )
       )}
       <Suspense fallback={null}>
@@ -342,11 +359,18 @@ async function Today() {
       )}
       {/* An expert's way to the app's suggestion, the last thing on Today
           (the owner's call), as Record a missing wax job is a guided waxer's. */}
-      {expert && !blocked && (
-        <PlanLink venue={venue} className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
-          What would the app suggest?
-        </PlanLink>
-      )}
+      {expert &&
+        withDays(
+          blocked ? (
+            <span className="text-center text-sm text-muted">For today, save Today&apos;s Skiing Conditions above first.</span>
+          ) : (
+            <PlanLink venue={venue} className="inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
+              What would the app suggest?
+            </PlanLink>
+          ),
+          "What would the app suggest for {day}?",
+          "inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline",
+        )}
     </>
   );
 }

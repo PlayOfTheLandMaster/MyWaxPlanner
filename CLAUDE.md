@@ -306,6 +306,23 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   skis screen opens `/plan/start` to adjust them. That screen's back link is a
   fixed "← Today", not the trail's `BackLink`: the trail made the two links
   point at each other, a loop the owner found.
+- **A plan can be for a later day** (the owner's idea and choice, 19
+  December 2026; `SkiDayChoice`, `lib/plan/ski-day.ts`, `/plan/ahead`):
+  "When will you ski?" above Today's main button (and above an expert's What
+  would the app suggest?) offers Today, Tomorrow and Pick a day…, up to six
+  days ahead (`AHEAD_DAYS`, as far as `forecast_days` 7 reaches). Today is the
+  default and keeps Today's own button exactly as it was. A later day swaps in
+  a button that opens `/plan/ahead`, a route handler (an HTTP redirect, not a
+  redirect from a streamed page, which the iPad drew anyway; a relative
+  `Location`, so it follows the address the browser used) that builds the
+  draft from that day's forecast at 10:00 for `PLAN_HOURS` and opens the skis
+  screen. Its snow is the forecast's estimate, so it never waits for Today's
+  Skiing Conditions; with no forecast it opens `/plan/start` with the day
+  filled in. The saved session's `occurred_at` is that day, so `stageOf`
+  keeps it at Wax or Ski until then and asks for a rating after. The chips
+  sit on a card: no text on the background photo. The button is a plain
+  `<a>`: the client router does not follow a route handler's redirect as a
+  page.
 - **History lists rated sessions only** (the owner's call): `historyQuery`
   filters `status = completed`, which only a rating sets (`statusFor`), so the
   spreadsheet follows. Under way or skied-not-rated is the Sessions tab's
