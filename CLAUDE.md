@@ -273,12 +273,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   **Plan a guided wax session**. Expert-facing words keep "Plan a wax
   session". Record a wax job offers no way to suggestions: it is for waxing
   already done. A guided waxer reaches it by **Record a missing wax job**, the
-  last link on Today, below Start a new wax session, Record on skis previously
-  waxed and Wax for a future ski (the owner's wording and place; it was
+  last link on Today, below Start a new wax session and Record on skis
+  previously waxed (the owner's wording and place; it was
   "Already waxed? Record a wax job", under the main button, and stays last).
   An expert's **What would the app suggest?** is likewise the last link on
-  Today, below Wax for a future ski (the owner's call; it was under the main
-  button).
+  Today (the owner's call; it was under the main button).
   **Today's buttons never add the skier's name** (the owner's call; they
   read "Start a new wax session for Anna E." and the like until 6
   December): the "Waxing for" photo above them already says whose skis.
@@ -323,6 +322,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   sit on a card: no text on the background photo. The button is a plain
   `<a>`: the client router does not follow a route handler's redirect as a
   page.
+  **Its fourth chip, Not sure yet, is Wax for a future ski** (the owner's
+  call, 19 December: the two read as one function, "simplicity is always
+  best"): it swaps in Record waxes for a later ski, opening
+  `/history/new?record=1&later=1`, and never waits. Today's own Wax for a
+  future ski button was removed for it, so the chooser is drawn even with
+  no venue (then only Today and Not sure yet). Do not bring back a second
+  way in to it on Today.
 - **History lists rated sessions only** (the owner's call): `historyQuery`
   filters `status = completed`, which only a rating sets (`statusFor`), so the
   spreadsheet follows. Under way or skied-not-rated is the Sessions tab's
@@ -735,9 +741,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   or typing: `worthRestoring`), and its note says it is not in My Sessions
   until Save: a stray tap once made every visit say "restored" while the
   Sessions tab was empty, and the owner was confused.
-- **Wax for a future ski** is the owner's name for it, on its own bordered
-  button on Today (like Record on skis previously waxed; it was a small
-  "Record a wax job not skied yet" link). The Sessions tab still groups
+- **Wax for a future ski** is the owner's name for it, reached on Today by
+  When will you ski? → Not sure yet (above; it was its own bordered button
+  until 19 December, and before that a small "Record a wax job not skied
+  yet" link). The Sessions tab still groups
   these as "Waxed, not skied on yet" (the owner's wording; it was "Waxed, not skied yet"), which says what state they are in. Its
   form has no Actual Conditions on the day (the owner's call), and Save
   drops any sent: those belong to the day it is skied.

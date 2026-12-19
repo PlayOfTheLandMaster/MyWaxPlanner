@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { SkiDay } from "@/lib/plan/ski-day";
 
 const chip = "min-h-11 rounded-full border px-4 text-sm font-semibold active:opacity-70";
 const off = "border-line bg-surface text-ink";
 const on = "border-accent bg-accent text-on-accent";
+/** Not a date, so it can share `picked` with the days. */
+const UNSURE = "unsure";
 
 /**
  * "When will you ski?" on Today (the owner's idea and choice, 19 December
@@ -13,6 +16,13 @@ const on = "border-accent bg-accent text-on-accent";
  * Pick a day. Today shows Today's own button, unchanged (`today`); a later
  * day swaps in a button for that day, which waits for nothing on Today.
  * The later days open in place under the chips (no pop-ups).
+ *
+ * Not sure yet (the owner's call, 19 December 2026, merging Today's own
+ * Wax for a future ski button into this one question) opens the form for
+ * waxes already put on for a day not known (`?later=1`): no location,
+ * forecast or Skiing Conditions are needed, so it never waits. Without a
+ * venue there is no forecast to plan a later day on, so only Today and
+ * Not sure yet are offered.
  *
  * The later day's button is a plain <a>: it opens a route handler
  * (/plan/ahead) that looks up the forecast and redirects, which the client
@@ -23,14 +33,17 @@ export function SkiDayChoice({
   venueId,
   today,
   label,
+  unsureLabel,
   className,
 }: {
   days: SkiDay[];
-  venueId: string;
+  venueId: string | null;
   /** What Today shows for today: its own button, greyed or not. */
   today: ReactNode;
   /** The later day's button words, with {day} standing for the day ("tomorrow", "Sat 21 Dec"). Text, as a function cannot cross to the browser. */
   label: string;
+  /** The Not sure yet button's words. */
+  unsureLabel: string;
   className: string;
 }) {
   const [picked, setPicked] = useState(days[0].date);
@@ -42,6 +55,7 @@ export function SkiDayChoice({
     window.addEventListener("pageshow", reset);
     return () => window.removeEventListener("pageshow", reset);
   }, []);
+  const unsure = picked === UNSURE;
   const day = days.find((d) => d.date === picked) ?? days[0];
   const later = days.slice(2);
   const pickedLater = later.find((d) => d.date === picked) ?? null;
@@ -64,13 +78,18 @@ export function SkiDayChoice({
         </span>
         <div className="flex flex-wrap items-start gap-2">
           {chipFor(days[0])}
-          {chipFor(days[1])}
+          {venueId && chipFor(days[1])}
           {/* The later days open in place (no pop-ups); this chip then names the day picked from them. */}
-          <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className={`${chip} ${pickedLater ? on : off}`}>
-            {pickedLater ? pickedLater.label : "Pick a day…"}
+          {venueId && (
+            <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className={`${chip} ${pickedLater ? on : off}`}>
+              {pickedLater ? pickedLater.label : "Pick a day…"}
+            </button>
+          )}
+          <button type="button" aria-pressed={unsure} onClick={() => pick(UNSURE)} className={`${chip} ${unsure ? on : off}`}>
+            Not sure yet
           </button>
         </div>
-        {more && (
+        {more && venueId && (
           <div className="flex flex-wrap gap-2">
             {later.map(chipFor)}
           </div>
@@ -78,6 +97,13 @@ export function SkiDayChoice({
       </div>
       {picked === days[0].date ? (
         today
+      ) : unsure ? (
+        <div className="flex flex-col items-center gap-1">
+          <Link href="/history/new?record=1&later=1" className={className}>
+            {unsureLabel}
+          </Link>
+          <span className="text-center text-sm text-muted">Enter the waxes you put on. The weather is added on the day you ski.</span>
+        </div>
       ) : (
         <div className="flex flex-col items-center gap-1">
           <a href={`/plan/ahead?venue=${venueId}&date=${day.date}`} onClick={() => setGoing(true)} className={className}>

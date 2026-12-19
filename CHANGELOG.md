@@ -12,6 +12,11 @@ in the pull requests on GitHub.
   session: Today, Tomorrow, or Pick a day… up to six days ahead. A later
   day uses that day's morning forecast, and doesn't wait for today's
   conditions. Today is still the default.
+- **One question instead of two ways in.** When will you ski? now also
+  offers **Not sure yet**, which opens the form Today's Wax for a future
+  ski button used to open (for waxes already put on, for a day not known).
+  That button is gone, so Today has one button fewer. Wax jobs already
+  saved that way are untouched.
 
 ## 17 December 2026
 
