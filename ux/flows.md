@@ -514,3 +514,107 @@ Trips and races → trip (3).
 | 6. Feedback: single job / day of 12 / skier's answer | 2 / 2 / 1 | 5 / 15 / 3 | 0 / 0 / 1–2 |
 | 7. Find a past session with filters | 2 | 7 | 0 |
 | 8. Find and watch a Learn video | 3 | 4 | 0 |
+
+---
+
+## After Phase 3: before and after
+
+Task 3.9 of `ux/PLAN.md`. Recounted from the code on 19 December 2026, after
+the five Phase 3 layouts and the Part A fixes (`ux/phase3-layouts.md`), with
+the same rules and the same assumptions as each job above. The tab bar is now
+**Today, Sessions, History, Wax box, Team, Learn**; Team is hidden for an
+account that answered "My own skis" on the welcome screen.
+
+| Job | Screens before → after | Taps before → after | Required fields before → after |
+|---|---|---|---|
+| 1. Sign up → first recommendation (guided, classic) | 11 → 11 | 37 → 37 | 14 → 15 |
+| 2. Today's recommendation (returning; last time / another pair) | 2 → 2 | 5 / 9 → **3 / 5** | 0 / 3 → 0 / 1 |
+| 3a. Log via plan: Start waxing → Wax → Ski → Rate | 3 → 3 | 7 → 7 | 1 → 1 |
+| 3b. Record a wax job by hand (classic, 2 layers) | 3 → 3 | 10 → 10 | 2 → 3 |
+| 4. Waxes (5 listed + 1 typed), 5 tools, a named box of 4 | ~7 (+4) → ~6 | ≈45 → **≈30** | 7 → 7 |
+| 5. Coach: org + 12 skiers + trip + wax grid | 11 → 10 | ≈33 → **≈24** | ≈17 → ≈17 |
+| 5. … and a pair of skis for each of the 12 | 12 → 1 | ≈96 → **≈4** (one paste) | 12 names → 12 rows, pasted |
+| 6. Feedback: single job / day of 12 / skier's answer | 2 / 2 / 1 → same | 5 / 15 / 3 → 5 / **4** / 3 | unchanged |
+| 7. Find a past session with filters | 2 → 2 | 7 → 7 | 0 → 0 |
+| 8. Find and watch a Learn video | 3 → 3 | 4 → 4 | 0 → 0 |
+
+### What changed in each job
+
+1. **Sign-up.** The same 37 taps, spent differently. The welcome screen
+   (3 taps: who you wax for, how much help, Continue) replaces the trip to
+   Account to choose how you wax (3 taps), and adds one required answer
+   (who you wax for). A skier who waxes their own skis is no longer steered
+   to "Add skiers" after the venue: the step is gone for them, and the next
+   button is Add your skis. On Today, **Use these** accepts the forecast in
+   one tap (it was open the fold, then Save). The first plan still asks for
+   the pair, the mode and the glide wax type, as there is no last session to
+   fill them from.
+2. **Today's recommendation.** **Use these** (1) and **Start a new wax
+   session** (1) on Today; the skis screen arrives filled in from last time,
+   so **RECOMMEND** (1) is the only tap there. Picking another pair is one
+   pull-down more. The answer leads with the glide wax and, on classic, the
+   grip wax, large, with the reasons folded under each.
+3. **Logging.**
+   - 3a has the same 7 taps. **Log what I used** is a second way from the
+     plan: one pull-down per layer, already set to the suggested wax, then
+     Save, and the session opens on Ski. Without a swap it is the same 7
+     taps with no waxing steps in between; each swap adds 2. What was
+     suggested and what was used both stay on record.
+   - 3b now needs at least one wax before Save (Part A), which is the extra
+     required field: a wax job with no wax could be saved before.
+4. **Wax box.** The search is on Wax box itself and follows typing; each
+   shared wax is a row with a large **+**, one tap each (5 taps for the five,
+   where the Add a wax page took 8). Filling a named box is its chip, then a
+   **+** on each wax (5 taps for four waxes, where each wax's own page took
+   16). The typed-in wax, the tools and making the box are unchanged.
+5. **Coach.**
+   - The **Team** tab replaces Today → Account → Organizations (−1 tap), and
+     trips are in the same place.
+   - On the wax jobs grid, **Suggest for everyone** fills every row's glide
+     and grip in one tap: about 11 taps of picking and copying became 3
+     (Morning, Suggest for everyone, Save). The trip bar keeps the trip, the
+     wax box and the day in view.
+   - Skis come from the organization's page as a spreadsheet: **+ Add skis as
+     a spreadsheet**, paste, Save. About 96 taps for 12 pairs became about 4.
+   - On a phone, **Same wax for ticked skiers** gives a glide and a grip wax
+     to every ticked row at once; Copy to ticked rows now shows on a phone
+     too.
+6. **Feedback.** **Copy all links** puts one line per skier on the
+   clipboard, so the day's 12 links go into the team chat in one paste
+   instead of 12 trips through the share sheet. Reaching the trip is Team →
+   the trip (2 taps, it was 3). The skier's page was already one screen with
+   large buttons; "Below par" now fits on one line.
+7. **History** has the same taps; one line now points to Sessions for wax
+   jobs not rated yet.
+8. **Learn** is unchanged.
+
+### Friction from the lists above, now fixed
+
+- Getting started's "Next →" pointing at the optional skiers step (job 1).
+- Today's conditions needing the fold opened and saved each morning (jobs 1
+  and 2): **Use these** is one tap.
+- "Step 2 of 2" and two headings on the planner (job 1).
+- Nothing pre-filled on the skis screen, and no glide/grip summary at the top
+  of the plan (job 2).
+- "Every answer is optional" on the rating card, and the "Done" note naming a
+  tab instead of the form below it (job 3a).
+- A wax job saved with no wax (job 3b).
+- Named boxes filled one wax page at a time, and search needing a button
+  (job 4).
+- Organizations three levels deep and trips under Sessions; no skis grid; no
+  suggestion and no box picker on the wax grid; Copy hidden on a phone
+  (job 5).
+- Feedback links sent one skier at a time (job 6).
+
+### Still open
+
+- Seven setup stops before the first recommendation (job 1); the first plan
+  still asks for every choice.
+- The Venues list has no search; Maker is a required pull-down with no
+  "Don't know" (job 1).
+- Three "done" taps for one wax job, and a long rating card on a phone
+  (job 3a).
+- Each layer on Record a wax job is a pull-down of the whole box (job 3b).
+- Tools are a long fixed checklist that saves on each tick (job 4).
+- A feedback link made on a preview points at the preview (job 6).
+- Learn opens on Notes rather than Videos (job 8).

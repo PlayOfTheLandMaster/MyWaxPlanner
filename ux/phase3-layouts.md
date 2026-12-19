@@ -1,6 +1,6 @@
 # Phase 3: proposed layouts
 
-13 December 2026. These are descriptions only; nothing here is built yet. Your plan asks for this step before any screen is
+13 December 2026. **All five layouts and Part A are now built** (the last on 17 December); `ux/flows.md` ends with the tap counts before and after. Your plan asks for this step before any screen is
 reworked heavily, so you can mock up options in Claude first. Each layout below can be pasted into Claude as it stands.
 
 Phase 3 is in two parts:
