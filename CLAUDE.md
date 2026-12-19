@@ -1448,6 +1448,14 @@ on, so it is **switched off by default and made to come out cleanly**:
 
 ## Testing a change in a browser
 
+- **The demo season is kept for the owner's promotional screenshots**
+  (`scripts/demo-season/`, 19 December 2026): Sam T., `season@test.local`,
+  four pairs, 20 shared waxes and about 80 rated days, loaded into the
+  **local** database only by `load.sh`. Its seed is fixed, so a reload gives
+  the same season. **Peter Lougheed (Pocaterra) is classic only** (the
+  owner's word): no skate day may go there. Never load it into the live
+  project.
+
 - **Claude Code has a browser of its own: the Playwright MCP server** in
   `.mcp.json`, started by `scripts/playwright-mcp.sh` (pinned version,
   headless on the preinstalled Chromium in a cloud session, a phone-sized
