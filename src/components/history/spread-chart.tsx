@@ -5,10 +5,10 @@ import { temp } from "@/lib/history/share";
  * The rating key, and a filter: a tap on a rating shows only the sessions with
  * that rating, a second tap (or Show all) shows them all again (the owner's request).
  */
-export function Legend({ only, onPick }: { only: number | null; onPick: (n: number | null) => void }) {
+export function Legend({ only, onPick, label = "Rating" }: { only: number | null; onPick: (n: number | null) => void; label?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
-      <span className="pr-1">Rating</span>
+      <span className="pr-1">{label}</span>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}

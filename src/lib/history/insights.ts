@@ -191,7 +191,8 @@ export function tempDomain(spread: WaxSpread[]): [number, number] {
   return [lo, hi];
 }
 
-export type Lasted = { name: string; average: number; sessions: number };
+/** `counts[n]`: how many of the days had a Lasted score of n, 1 to 5. */
+export type Lasted = { name: string; average: number; sessions: number; counts: number[] };
 
 /**
  * How long each wax lasted (the workflow review, item 17): its average Lasted
@@ -207,9 +208,21 @@ export function lasted(sessions: InsightSession[], zone: Zone, limit = 8): Laste
     }
   }
   return [...by.entries()]
-    .map(([name, r]) => ({ name, average: round1(r.reduce((a, b) => a + b, 0) / r.length), sessions: r.length }))
+    .map(([name, r]) => ({
+      name,
+      average: round1(r.reduce((a, b) => a + b, 0) / r.length),
+      sessions: r.length,
+      counts: [0, 1, 2, 3, 4, 5].map((n) => r.filter((x) => x === n).length),
+    }))
     .sort((a, b) => b.average - a.average || b.sessions - a.sessions || a.name.localeCompare(b.name))
     .slice(0, limit);
+}
+
+/** The waxes with a day at this Lasted score, most such days first (the list's filter). */
+export function lastedAt(list: Lasted[], score: number): Lasted[] {
+  return list
+    .filter((l) => l.counts[score] > 0)
+    .sort((x, y) => y.counts[score] - x.counts[score] || y.average - x.average || x.name.localeCompare(y.name));
 }
 
 export type PaceOnWax = { name: string; average: number; fastest: number; sessions: number };
