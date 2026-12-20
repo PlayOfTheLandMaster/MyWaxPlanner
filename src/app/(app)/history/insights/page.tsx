@@ -6,7 +6,7 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
 import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
 import { formatPace, paceInput } from "@/lib/history/pace";
-import { Legend, SpreadChart } from "@/components/history/spread-chart";
+import { FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
 import {
   ENOUGH_POINTS,
   forecastCheck,
@@ -30,7 +30,6 @@ import {
   SeasonChart,
   SkatePairsChart,
   SkinOrWaxChart,
-  WaxRangeChart,
   venueColour,
 } from "@/components/history/insight-charts";
 import { forecastFinding, kickFinding, paceFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
@@ -122,9 +121,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
       ) : (
         <>
           <InsightFold id="spread-h" title="How each wax rated, by snow temperature">
-            <Intro>One dot per freshly waxed session, showing its {word} rating, 1 to 5.</Intro>
-            <Legend />
-            <SpreadChart spread={spread} zone={zone} />
+            <Intro>One dot per freshly waxed session, showing its {word} rating, 1 to 5. Tap a rating to see only those sessions.</Intro>
+            <FilteredSpread spread={spread} zone={zone} />
             <details className="rounded-xl border border-line bg-surface">
               <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium">Show as a table</summary>
               <table className="mx-4 mb-4 w-[calc(100%-2rem)] text-sm">
@@ -154,10 +152,9 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
             <InsightFold id="range-h" title={`Where each ${word} wax really works`}>
               <Intro>
                 Each row is a {word} wax. The pale bar is the air range printed on it; the dots are the freshly waxed days it was used, placed at the
-                air temperature on the day and coloured by the {word} rating (the key above).
+                air temperature on the day and coloured by the {word} rating. Tap a rating to see only those days.
               </Intro>
-              <Legend />
-              <WaxRangeChart waxes={ranges} zone={zone} />
+              <FilteredRanges waxes={ranges} zone={zone} />
               <Finding>{rangeFinding(ranges, word)}</Finding>
             </InsightFold>
           )}

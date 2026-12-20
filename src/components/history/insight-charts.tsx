@@ -277,17 +277,22 @@ export function SkatePairsChart({ pairs }: { pairs: PairPoints[] }) {
 }
 
 /** A row per wax: its printed range as a pale bar, the days it was used as dots coloured by rating. */
-export function WaxRangeChart({ waxes, zone }: { waxes: WaxRange[]; zone: Zone }) {
+export function WaxRangeChart({ waxes, zone, only = null }: { waxes: WaxRange[]; zone: Zone; only?: number | null }) {
+  // The scale is worked out from every day, so picking a rating never moves it.
   const all = waxes.flatMap((w) => [...w.points.map((p) => p.air), ...(w.range ?? [])]);
   const lo = Math.floor(Math.min(...all) / 5) * 5;
   const hi = Math.ceil(Math.max(...all) / 5) * 5;
   const PAD = 10;
   const x = (t: number) => PAD + ((Math.max(lo, Math.min(hi, t)) - lo) / (hi - lo)) * (W - 2 * PAD);
   const tks = ticks(lo, hi, hi - lo > 25 ? 10 : 5);
+  const shown = waxes
+    .map((w) => ({ ...w, points: only === null ? w.points : w.points.filter((p) => p.rating === only) }))
+    .filter((w) => w.points.length > 0);
   return (
     <figure className="flex flex-col">
+      {shown.length === 0 && <p className="py-3 text-sm text-muted">No days rated {only}.</p>}
       <div className="flex flex-col divide-y divide-line">
-        {waxes.map((w) => (
+        {shown.map((w) => (
           <div key={w.name} className="flex flex-col py-1.5">
             <p className="flex justify-between gap-2 text-sm">
               <span className="min-w-0 truncate font-medium">{w.name}</span>
@@ -295,8 +300,10 @@ export function WaxRangeChart({ waxes, zone }: { waxes: WaxRange[]; zone: Zone }
                 {w.range ? `${deg(w.range[1])} to ${deg(w.range[0])}` : "no printed range"}
               </span>
             </p>
+            {/* The scale is under each wax (the owner's request), not once under the
+                whole chart, where it was far from the waxes at the top. */}
             <svg
-              viewBox={`0 0 ${W} 20`}
+              viewBox={`0 0 ${W} 34`}
               className="w-full"
               role="img"
               aria-label={`${w.name}: ${w.points.map((p) => `${deg(p.air)} rated ${p.rating}`).join(", ")}`}
@@ -326,17 +333,15 @@ export function WaxRangeChart({ waxes, zone }: { waxes: WaxRange[]; zone: Zone }
                   <title>{`${w.name}: air ${deg(p.air)}C, ${zone} ${p.rating}/5`}</title>
                 </circle>
               ))}
+              {tks.map((t) => (
+                <text key={`l${t}`} x={x(t)} y={30} textAnchor="middle" fontSize={10} aria-hidden style={{ fill: "var(--muted)" }}>
+                  {deg(t)}
+                </text>
+              ))}
             </svg>
           </div>
         ))}
       </div>
-      <svg viewBox={`0 0 ${W} 16`} className="w-full" aria-hidden>
-        {tks.map((t) => (
-          <text key={t} x={x(t)} y={12} textAnchor="middle" fontSize={10} style={{ fill: "var(--muted)" }}>
-            {deg(t)}
-          </text>
-        ))}
-      </svg>
       <figcaption className="text-center text-xs text-muted">Air temperature on the day (°C)</figcaption>
     </figure>
   );
