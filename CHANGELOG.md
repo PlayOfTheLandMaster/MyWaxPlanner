@@ -7,6 +7,12 @@ in the pull requests on GitHub.
 
 ## 19 December 2026
 
+- **Seven new charts on Insights.** Your season's temperatures, where each
+  wax really works against the range printed on it, which skate pair suits
+  which temperature, skin or wax for classic, whether the glide rating
+  matches your pace, why the kick slipped or iced, and how far off the
+  forecast was. Each sits beside the list on the same topic, and every
+  chart and list on Insights now starts folded: tap Show to open it.
 - **A demo skier for screenshots.** A made-up season (Sam T., four pairs
   of skis, 20 waxes, about 80 rated days at Canmore and Peter Lougheed) can
   be loaded into a private local copy of the app, for promotional

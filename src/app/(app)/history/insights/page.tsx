@@ -7,6 +7,33 @@ import { loadInsightSessions } from "@/lib/history/insights-load";
 import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
 import { formatPace, paceInput } from "@/lib/history/pace";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
+import {
+  ENOUGH_POINTS,
+  forecastCheck,
+  kickMisses,
+  paceByGlide,
+  seasonDays,
+  skatePairs,
+  skinOrWax,
+  topVenues,
+  waxRanges,
+} from "@/lib/history/insight-charts";
+import {
+  Finding,
+  ForecastChart,
+  InsightFold,
+  Intro,
+  KICK_KEY,
+  Key,
+  KickChart,
+  PaceGlideChart,
+  SeasonChart,
+  SkatePairsChart,
+  SkinOrWaxChart,
+  WaxRangeChart,
+  venueColour,
+} from "@/components/history/insight-charts";
+import { forecastFinding, kickFinding, paceFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { temp } from "@/lib/history/share";
 import { BackLink } from "@/components/nav-trail";
@@ -16,7 +43,9 @@ import { pageMain } from "@/components/ui";
 export const metadata: Metadata = { title: "Insights · My Wax Planner" };
 
 // What the history says about each wax, for the skier picked on Today.
-// Charts are plain SVG and HTML: three simple forms need no chart library.
+// Charts are plain SVG and HTML, no chart library. Every chart and list is a
+// fold, closed until tapped (the owner's call, 19 December 2026); the charts
+// that read the air and the forecast sit beside the lists on the same topic.
 export default function InsightsPage({ searchParams }: PageProps<"/history/insights">) {
   return (
     <main className={pageMain}>
@@ -47,6 +76,16 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const lasting = lasted(sessions, zone);
   const paces = paceOnWax(sessions, zone);
   const kicks = zone === "grip" ? kickFelt(sessions) : [];
+  const venues = topVenues(sessions);
+  const days = seasonDays(sessions);
+  const ranges = waxRanges(sessions, zone).filter((w) => w.points.length > 0);
+  const rangePoints = ranges.reduce((n, w) => n + w.points.length, 0);
+  const pairs = zone === "glide" ? skatePairs(sessions) : [];
+  const kickDays = zone === "grip" ? kickMisses(sessions) : [];
+  const skin = zone === "grip" ? skinOrWax(sessions) : null;
+  const forecast = forecastCheck(sessions);
+  const paceGlide = zone === "glide" ? paceByGlide(sessions) : { points: [], byRating: [] };
+  const venueKey = venues.map((v) => ({ label: v, color: venueColour(venues, v) }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,6 +105,15 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
         </nav>
       )}
 
+      {days.length >= ENOUGH_POINTS && (
+        <InsightFold id="season-h" title="The season at a glance">
+          <Intro>One dot per day skied, at the air temperature on the day. Summers are cut out.</Intro>
+          {venues.length > 1 && <Key items={venueKey} />}
+          <SeasonChart days={days} venues={venues} />
+          <Finding>{seasonFinding(days, venues)}</Finding>
+        </InsightFold>
+      )}
+
       {ratedCount < ENOUGH ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">
           The charts need {ENOUGH} sessions rated for {word} with a snow temperature; you have {ratedCount}.{" "}
@@ -73,13 +121,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
         </p>
       ) : (
         <>
-          <section aria-labelledby="spread-h" className="flex flex-col gap-3">
-            <div>
-              <h2 id="spread-h" className="text-lg font-semibold">
-                How each wax rated, by snow temperature
-              </h2>
-              <p className="text-sm text-muted">One dot per freshly waxed session, showing its {word} rating, 1 to 5.</p>
-            </div>
+          <InsightFold id="spread-h" title="How each wax rated, by snow temperature">
+            <Intro>One dot per freshly waxed session, showing its {word} rating, 1 to 5.</Intro>
             <Legend />
             <SpreadChart spread={spread} zone={zone} />
             <details className="rounded-xl border border-line bg-surface">
@@ -105,12 +148,21 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
                 </tbody>
               </table>
             </details>
-          </section>
+          </InsightFold>
 
-          <section aria-labelledby="best-h" className="flex flex-col gap-3">
-            <h2 id="best-h" className="text-lg font-semibold">
-              Your best {word} wax for each snow temperature
-            </h2>
+          {rangePoints >= ENOUGH_POINTS && (
+            <InsightFold id="range-h" title={`Where each ${word} wax really works`}>
+              <Intro>
+                Each row is a {word} wax. The pale bar is the air range printed on it; the dots are the freshly waxed days it was used, placed at the
+                air temperature on the day and coloured by the {word} rating (the key above).
+              </Intro>
+              <Legend />
+              <WaxRangeChart waxes={ranges} zone={zone} />
+              <Finding>{rangeFinding(ranges, word)}</Finding>
+            </InsightFold>
+          )}
+
+          <InsightFold id="best-h" title={`Your best ${word} wax for each snow temperature`}>
             <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
               {best.map((b) => (
                 <li key={b.band.key} className="flex items-baseline justify-between gap-3 p-3">
@@ -128,20 +180,38 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
                 </li>
               ))}
             </ul>
-          </section>
+          </InsightFold>
         </>
+      )}
+
+      {pairs.length >= 2 && (
+        <InsightFold id="pairs-h" title="Which skate pair to take">
+          <Intro>Glide rating against the air temperature, for each skate pair. The lines join each pair&apos;s average in 3-degree bands.</Intro>
+          <Key items={pairs.map((p, i) => ({ label: p.ski, color: `var(--series-${i + 1})` }))} />
+          <SkatePairsChart pairs={pairs} />
+          <Finding>{pairsFinding(pairs)}</Finding>
+        </InsightFold>
+      )}
+
+      {skin && (
+        <InsightFold id="skin-h" title="Skin or wax for classic">
+          <Intro>The average grip rating on each kind of classic pair, by the air temperature, with the number of days it rests on.</Intro>
+          <Key
+            items={[
+              { label: "Waxable pair", color: "var(--series-1)" },
+              { label: "Skin pair", color: "var(--series-3)" },
+            ]}
+          />
+          <SkinOrWaxChart rows={skin} />
+          <Finding>{skinFinding(skin)}</Finding>
+        </InsightFold>
       )}
 
       {held.length > 0 && (
         // Days skied on one wax job without re-waxing (Skied on this wax again
         // today). Kept apart from the charts above, which are freshly waxed days.
-        <section aria-labelledby="held-h" className="flex flex-col gap-3">
-          <div>
-            <h2 id="held-h" className="text-lg font-semibold">
-              How each wax held up over the days
-            </h2>
-            <p className="text-sm text-muted">The average {word} rating on each day skied on one wax job without re-waxing. Day 1 is the wax job itself.</p>
-          </div>
+        <InsightFold id="held-h" title="How each wax held up over the days">
+          <Intro>The average {word} rating on each day skied on one wax job without re-waxing. Day 1 is the wax job itself.</Intro>
           <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
             {held.map((h) => (
               <li key={h.name} className="flex flex-col gap-1 p-3">
@@ -157,18 +227,13 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               </li>
             ))}
           </ul>
-        </section>
+        </InsightFold>
       )}
 
       {lasting.length > 0 && (
         // The rating card's Lasted row (the workflow review, item 17).
-        <section aria-labelledby="lasted-h" className="flex flex-col gap-3">
-          <div>
-            <h2 id="lasted-h" className="text-lg font-semibold">
-              How long each wax lasted
-            </h2>
-            <p className="text-sm text-muted">The average Lasted score, 1 to 5, from the rating after skiing.</p>
-          </div>
+        <InsightFold id="lasted-h" title="How long each wax lasted">
+          <Intro>The average Lasted score, 1 to 5, from the rating after skiing.</Intro>
           <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
             {lasting.map((l) => (
               <li key={l.name} className="flex items-baseline justify-between gap-3 p-3">
@@ -183,21 +248,14 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               </li>
             ))}
           </ul>
-        </section>
+        </InsightFold>
       )}
 
       {paces.length > 0 && (
         // The skier's own moving pace from Strava (the owner's request, 12 December 2026).
-        <section aria-labelledby="pace-h" className="flex flex-col gap-3">
-          <div>
-            <h2 id="pace-h" className="text-lg font-semibold">
-              Pace on each wax
-            </h2>
-            <p className="text-sm text-muted">
-              The average moving pace, as entered from Strava, on freshly waxed days; fastest first. Pace also depends on the course and how hard you
-              skied, so compare days that were alike.
-            </p>
-          </div>
+        <InsightFold id="pace-h" title="Pace on each wax">
+          <Intro>The average moving pace, as entered from Strava, on freshly waxed days; fastest first. Pace also depends on the course and how hard you
+              skied, so compare days that were alike.</Intro>
           <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
             {paces.map((p) => (
               <li key={p.name} className="flex items-baseline justify-between gap-3 p-3">
@@ -212,18 +270,21 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               </li>
             ))}
           </ul>
-        </section>
+        </InsightFold>
+      )}
+
+      {paceGlide.points.length >= ENOUGH_POINTS && paceGlide.byRating.length >= 2 && (
+        <InsightFold id="stopwatch-h" title="Does the glide rating match the stopwatch?">
+          <Intro>Skate days only: the moving pace entered from Strava against the glide rating given afterwards. Faster is higher; the line joins the average pace for each rating.</Intro>
+          <PaceGlideChart data={paceGlide} />
+          <Finding>{paceFinding(paceGlide)}</Finding>
+        </InsightFold>
       )}
 
       {kicks.length > 0 && (
         // Kick feel, which the grip suggestions now weigh (the workflow review, item 18).
-        <section aria-labelledby="kick-h" className="flex flex-col gap-3">
-          <div>
-            <h2 id="kick-h" className="text-lg font-semibold">
-              How the kick felt
-            </h2>
-            <p className="text-sm text-muted">How many times each grip wax held well, slipped or iced. The suggestions mark down one that slipped or iced in similar snow.</p>
-          </div>
+        <InsightFold id="kick-h" title="How the kick felt">
+          <Intro>How many times each grip wax held well, slipped or iced. The suggestions mark down one that slipped or iced in similar snow.</Intro>
           <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
             {kicks.map((k) => (
               <li key={k.name} className="flex flex-col gap-1 p-3">
@@ -242,14 +303,32 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               </li>
             ))}
           </ul>
-        </section>
+        </InsightFold>
+      )}
+
+      {kickDays.length >= ENOUGH_POINTS && (
+        <InsightFold id="kickwhy-h" title="Why the kick slipped or iced">
+          <Intro>Each dot is a freshly waxed classic day: how far the air was from the grip wax&apos;s printed range. The middle line is inside the range.</Intro>
+          <Key items={KICK_KEY.map((k) => ({ label: k.label, color: k.color }))} />
+          <KickChart misses={kickDays} />
+          <Finding>{kickFinding(kickDays)}</Finding>
+        </InsightFold>
+      )}
+
+      {forecast.points.length >= ENOUGH_POINTS && (
+        <InsightFold id="forecast-h" title="How far off the forecast was">
+          <Intro>
+            The forecast air temperature, when the wax was chosen, against the one on the day. On the dashed line the forecast was exactly right; the
+            shaded strip is within 2 °C.
+          </Intro>
+          {venues.length > 1 && <Key items={venueKey} />}
+          <ForecastChart check={forecast} venues={venues} />
+          <Finding>{forecastFinding(forecast)}</Finding>
+        </InsightFold>
       )}
 
       {used.length > 0 && (
-        <section aria-labelledby="used-h" className="flex flex-col gap-3">
-          <h2 id="used-h" className="text-lg font-semibold">
-            {zone === "glide" ? "Glide" : "Grip"} waxes you use most
-          </h2>
+        <InsightFold id="used-h" title={`${zone === "glide" ? "Glide" : "Grip"} waxes you use most`}>
           <ul className="flex flex-col gap-2">
             {used.map((u) => (
               <li key={u.name} className="flex flex-col gap-1">
@@ -263,7 +342,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               </li>
             ))}
           </ul>
-        </section>
+        </InsightFold>
       )}
 
       {sessions.length === 0 && (
