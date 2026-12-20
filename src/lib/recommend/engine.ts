@@ -519,14 +519,31 @@ export function graphiteWanted(req: Request): "race" | SnowType | null {
   return t && GRAPHITE_SNOW.includes(t) ? t : null;
 }
 
-/** The plan's one line on why the graphite goes on first (the owner asked for the explanation). */
-export function graphiteNote(why: "race" | SnowType): string {
-  const first = "Graphite base: iron it in first, then the day's glide wax on top.";
-  if (why === "race") return `${first} It seals off the old wax, helps the day's wax hold and repels dirt; its maker puts it under every race wax.`;
+/**
+ * The plan's one line on why the base goes on first (the owner asked for the
+ * explanation). Most marked waxes are graphite; a black base made with
+ * molybdenum instead (Vauhti RACE LDR Black) is called a base wax.
+ */
+export function graphiteNote(why: "race" | SnowType, graphite = true): string {
+  const first = `${graphite ? "Graphite base" : "Base wax"}: iron it in first, then the day's glide wax on top.`;
+  if (why === "race") return `${first} It seals off the old wax, helps the day's wax hold and repels dirt; its maker makes it to go under a race wax.`;
   return `${first} On ${GRAPHITE_SNOW_WORD[why] ?? why} snow its hard, dirt-repelling layer keeps the glide longer and helps the day's wax hold.`;
 }
 
-/** The base layer as a graphite wax from the box; null when none of them scores (fluoro, for one). */
+/**
+ * Whether a marked base suits today's temperature (the owner's call, 20
+ * December 2026): several are made for cold snow only (Rex Original Black,
+ * Rode, Star MAP Black), and one is not put under the wax on a warmer day. A
+ * wax with no printed range (Skigo FFT Graphite) suits every day.
+ */
+export function graphiteReaches(p: Candidate, c: Conditions): boolean {
+  const tb = temperatureBasis(p, c);
+  if (!tb) return true;
+  const { temp_min_c: lo, temp_max_c: hi } = tb.range;
+  return (lo === null || tb.t >= lo) && (hi === null || tb.t <= hi);
+}
+
+/** The base layer as a marked wax from the box; null when none of them scores (fluoro, for one). */
 function graphiteLayer(
   graphite: Candidate[],
   weights: Map<string, number>,
@@ -541,8 +558,19 @@ function graphiteLayer(
     .sort((a, b) => b.score - a.score || (a.product.id < b.product.id ? -1 : 1));
   const pick = picks[0];
   if (!pick) return null;
-  pick.reasons.unshift("graphite base, under the day's glide wax");
-  return { role: "base", zone: "glide", categories: [pick.product.category], pick, boxFits: true, market: [], bestMatch: true, others: [], note: graphiteNote(why) };
+  const graphiteWax = /graphit/i.test(pick.product.name);
+  pick.reasons.unshift(`${graphiteWax ? "graphite base" : "base wax"}, under the day's glide wax`);
+  return {
+    role: "base",
+    zone: "glide",
+    categories: [pick.product.category],
+    pick,
+    boxFits: true,
+    market: [],
+    bestMatch: true,
+    others: [],
+    note: graphiteNote(why, graphiteWax),
+  };
 }
 
 /** The layers chosen mostly by temperature; base, cleaning and top coats are often all-round. */
@@ -567,7 +595,7 @@ export function recommend(
 
   // A graphite base under the day's glide wax, when the box has one and today calls for it.
   const graphiteWhy = graphiteWanted(req);
-  const graphiteBox = graphiteWhy ? box.filter((p) => p.graphite_base && p.amount_left !== "empty") : [];
+  const graphiteBox = graphiteWhy ? box.filter((p) => p.graphite_base && p.amount_left !== "empty" && graphiteReaches(p, c)) : [];
   const useGraphite = graphiteBox.length > 0;
   const planned = layersFor(rules, req);
   if (useGraphite && !planned.some((l) => l.role === "base")) {
@@ -575,15 +603,19 @@ export function recommend(
     planned.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
   }
 
+  // The base picked, if any: it goes under the day's wax, never in its place.
+  let baseId: string | null = null;
   const layers: LayerPlan[] = planned.map(({ role, weights, notes }) => {
     if (useGraphite && role === "base") {
       const g = graphiteLayer(graphiteBox, weights, req, history, graphiteWhy!);
-      if (g) return g;
+      if (g) {
+        baseId = g.pick!.product.id;
+        return g;
+      }
     }
     const rank = (list: Candidate[]) =>
       list
-        // The graphite goes under the day's wax, never in its place.
-        .filter((p) => !(useGraphite && p.graphite_base))
+        .filter((p) => p.id !== baseId)
         .map((p) => scoreProduct(p, role, weights, req, history))
         .filter((x): x is Pick => x !== null)
         // Ties are broken by the wax's id: a fixed order that says nothing about

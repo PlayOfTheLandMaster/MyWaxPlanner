@@ -996,8 +996,17 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   owner's trigger; a second ironed layer is otherwise work for little gain).
   The layer's note explains why (the owner asked for the explanation), it is
   then left out of every other layer, and with none in the box nothing is
-  offered to buy. Mark a wax only from its maker's own words: only Skigo's
-  says so today.
+  offered to buy. Mark a wax only from its maker's own words.
+  **Eight are marked** (`20261288000000`, the owner's picks from the
+  makers' wording, which the migration quotes): Skigo FFT Graphite, Star MAP
+  Black, Vola Graphite LM, Rode Racing Glide Graphite, Rex Original Black
+  and NF SISU Black, Vauhti RACE LDR Black (molybdenum, so the plan says
+  "Base wax", not "Graphite base") and Dominator Graphite Zoom. Swix
+  Marathon Black and TS10 Black ("alone or as a base") were left out at the
+  owner's choice; Start's site was unreachable. **A marked wax with a
+  printed range is the base only on a day its range reaches**
+  (`graphiteReaches`, the owner's call): several are cold-snow bases. Only
+  the base picked is kept out of the other layers.
 - **A rule's note is about its own wax category** (`noteFor` in
   `lib/recommend/engine.ts`): a layer shows the note of the rule whose
   category matches its pick (or, with no pick, its first category), else
