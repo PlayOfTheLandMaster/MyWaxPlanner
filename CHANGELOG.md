@@ -7,6 +7,13 @@ in the pull requests on GitHub.
 
 ## 20 December 2026
 
+- **Seven more base waxes.** Star MAP Black, Vola Graphite LM, Rode Racing
+  Glide Graphite, Rex Original Black Glider and NF SISU Black, Vauhti RACE
+  LDR Black and Dominator Graphite Zoom are now suggested as a base under
+  the day's glide wax, as Skigo FFT Graphite is, each because its maker says
+  to use it that way. A base made for cold snow is not suggested on a
+  warmer day.
+
 - **A graphite base under the day's glide wax.** When your wax box holds
   Skigo FFT Graphite Glider, the app now suggests ironing it in first, then
   the day's glide wax on top: in every race plan, and in everyday plans on

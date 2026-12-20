@@ -552,9 +552,29 @@ test("a graphite base goes under the day's glide wax: always in a race plan, on 
   const prep = wax("Base prep", "base_prep", null, null);
   const race = recommend(req({ mode: "race", snow: -5, type: "fine_grained" }), rules, [...box, prep], [], [], allTools);
   assert.equal(race.layers.find((l) => l.role === "base")?.pick?.product.name, "FFT Graphite Glider");
-  assert.match(race.layers.find((l) => l.role === "base")!.note ?? "", /every race wax/);
+  assert.match(race.layers.find((l) => l.role === "base")!.note ?? "", /to go under a race wax/);
 
   // No graphite in the box: nothing changes, and nothing is pressed to buy.
   const none = recommend(req({ snow: -5, type: "dirty" }), rules, [violet], [graphite], [], allTools);
   assert.deepEqual(roles(none), ["temperature:Violet"]);
+});
+
+test("a marked base made for cold snow is left out on a warmer day, and a black base that is not graphite is called a base wax", () => {
+  const cold = wax("Original Black Glider", "hydrocarbon", -25, -7, { graphite_base: true, layer_roles: ["base"] });
+  const ldr = wax("RACE LDR Black", "hydrocarbon", null, null, { graphite_base: true, layer_roles: ["base"] });
+  const violet = wax("Violet", "hydrocarbon", -8, -2);
+  const red = wax("Red", "hydrocarbon", -3, 1);
+  const base = (r: ReturnType<typeof recommend>) => r.layers.find((l) => l.role === "base");
+
+  // −10: inside the cold base's range, so it goes first.
+  assert.equal(base(recommend(req({ snow: -10, type: "icy" }), rules, [cold, violet], [], [], allTools))?.pick?.product.name, "Original Black Glider");
+  // −2: warmer than it is made for, so no base layer at all, and it is not the day's wax either.
+  const warm = recommend(req({ snow: -2, type: "icy" }), rules, [cold, red], [], [], allTools);
+  assert.equal(base(warm), undefined);
+  assert.equal(warm.layers.find((l) => l.role === "temperature")?.pick?.product.name, "Red");
+
+  // A molybdenum base: same layer, its own word.
+  const moly = base(recommend(req({ snow: -5, type: "dirty" }), rules, [ldr, violet], [], [], allTools))!;
+  assert.equal(moly.pick?.product.name, "RACE LDR Black");
+  assert.match(moly.note ?? "", /^Base wax: iron it in first/);
 });

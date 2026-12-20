@@ -70,7 +70,7 @@ const WORDS: Term[] = [
   },
   {
     term: "Graphite base",
-    text: "A hard glide wax with graphite in it, ironed in first, scraped and brushed, with the day's glide wax ironed on top. It seals off the old wax, helps the day's wax hold and repels dirt. The app suggests it under every race wax, and on dirty, icy, old or man-made snow, when it is in your wax box.",
+    text: "A hard glide wax with graphite in it, ironed in first, scraped and brushed, with the day's glide wax ironed on top. It seals off the old wax, helps the day's wax hold and repels dirt. The app suggests it under every race wax, and on dirty, icy, old or man-made snow, when it is in your wax box and its temperature range reaches the day's. Some black bases are made with molybdenum instead of graphite and do the same job; the plan calls those a base wax.",
   },
   {
     term: "Hydrocarbon (paraffin) wax",

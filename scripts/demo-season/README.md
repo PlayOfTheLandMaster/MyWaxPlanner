@@ -1,7 +1,8 @@
 # The demo season
 
-A made-up skier, **Sam T.**, for screenshots and for trying charts. It goes
-into a **local** copy of the database only, never the live site.
+A made-up skier, **Sam T.**, for screenshots and for trying charts. `load.sh`
+puts it into a **local** copy of the database; on the live site it is only in
+the owner's demonstration account (below).
 
 - Sign in to the local app as `season@test.local`, password `LocalOnly-2026!`
   (a password for the local copy only).
@@ -27,3 +28,11 @@ bash scripts/demo-season/load.sh
 
 It makes the account the first time, then replaces its skis, waxes, wax jobs
 and conditions on each run. `gen.py` writes the SQL; change the season there.
+
+## The live demonstration account
+
+`live.sql` builds the same season (same skis, waxes and hidden patterns, with
+the database's own seeded random numbers) for one account on the live site:
+the owner's demonstration account, chosen on 20 December 2026. It refuses an
+account that already has skis or wax jobs, so it cannot overwrite anything.
+A change to the season in `gen.py` has to be made in `live.sql` too.

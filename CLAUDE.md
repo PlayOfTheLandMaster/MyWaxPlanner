@@ -996,8 +996,17 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   owner's trigger; a second ironed layer is otherwise work for little gain).
   The layer's note explains why (the owner asked for the explanation), it is
   then left out of every other layer, and with none in the box nothing is
-  offered to buy. Mark a wax only from its maker's own words: only Skigo's
-  says so today.
+  offered to buy. Mark a wax only from its maker's own words.
+  **Eight are marked** (`20261288000000`, the owner's picks from the
+  makers' wording, which the migration quotes): Skigo FFT Graphite, Star MAP
+  Black, Vola Graphite LM, Rode Racing Glide Graphite, Rex Original Black
+  and NF SISU Black, Vauhti RACE LDR Black (molybdenum, so the plan says
+  "Base wax", not "Graphite base") and Dominator Graphite Zoom. Swix
+  Marathon Black and TS10 Black ("alone or as a base") were left out at the
+  owner's choice; Start's site was unreachable. **A marked wax with a
+  printed range is the base only on a day its range reaches**
+  (`graphiteReaches`, the owner's call): several are cold-snow bases. Only
+  the base picked is kept out of the other layers.
 - **A rule's note is about its own wax category** (`noteFor` in
   `lib/recommend/engine.ts`): a layer shows the note of the rule whose
   category matches its pick (or, with no pick, its first category), else
@@ -1465,8 +1474,12 @@ on, so it is **switched off by default and made to come out cleanly**:
   four pairs, 20 shared waxes and about 80 rated days, loaded into the
   **local** database only by `load.sh`. Its seed is fixed, so a reload gives
   the same season. **Peter Lougheed (Pocaterra) is classic only** (the
-  owner's word): no skate day may go there. Never load it into the live
-  project.
+  owner's word): no skate day may go there. **On the live site it is only
+  in the owner's demonstration account** (the owner's request of 20
+  December 2026; its address is kept out of the repository: ask the owner,
+  or find the account holding about 85 rated jobs and four pairs), loaded by `live.sql`, which
+  builds the same season inside the database and refuses an account that
+  already has skis or wax jobs. Never load it into anyone else's account.
 
 - **Claude Code has a browser of its own: the Playwright MCP server** in
   `.mcp.json`, started by `scripts/playwright-mcp.sh` (pinned version,
