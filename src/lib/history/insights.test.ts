@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bandOf, bestByBand, rated, spreads, tempDomain, usage, type InsightSession } from "./insights";
+import { bandOf, bestByBand, rated, withRating, spreads, tempDomain, usage, type InsightSession } from "./insights";
 
 const s = (id: string, temp: number | null, glide: number | null, glideWaxes: string[], extra: Partial<InsightSession> = {}): InsightSession => ({
   id,
@@ -46,6 +46,14 @@ test("best wax per band, ties to the more-rated wax", () => {
   const c3 = best.find((b) => b.band.key === "c3")!;
   assert.equal(c3.name, "Rex Blue");
   assert.equal(best.find((b) => b.band.key === "cold")!.name, null);
+});
+
+test("a band's waxes with a day at one rating, most such days first", () => {
+  const more = [...history, s("g", -7, 5, ["Swix V20 Green"])];
+  const c8 = bestByBand(more, "glide").find((b) => b.band.key === "c8")!;
+  assert.deepEqual(withRating(c8, 5).map((w) => [w.name, w.counts[5]]), [["Swix V20 Green", 2], ["Vauhti UP Polar", 1]]);
+  assert.deepEqual(withRating(c8, 4).map((w) => w.name), ["Swix V20 Green"]);
+  assert.deepEqual(withRating(c8, 1), []);
 });
 
 test("grip ratings only count for classic", () => {

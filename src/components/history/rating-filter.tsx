@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { WaxSpread, Zone } from "@/lib/history/insights";
+import { withRating, type BandBest, type WaxSpread, type Zone } from "@/lib/history/insights";
+import { RATING_WORDS } from "@/lib/history/vocab";
 import type { WaxRange } from "@/lib/history/insight-charts";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
 import { WaxRangeChart } from "@/components/history/insight-charts";
@@ -26,6 +27,54 @@ export function FilteredRanges({ waxes, zone }: { waxes: WaxRange[]; zone: Zone 
     <>
       <Legend only={only} onPick={setOnly} />
       <WaxRangeChart waxes={waxes} zone={zone} only={only} />
+    </>
+  );
+}
+
+/**
+ * Your best wax for each snow temperature. With no rating picked, the best wax
+ * per band, as before; with one, every wax that had a day at that rating there.
+ */
+export function FilteredBest({ best }: { best: BandBest[] }) {
+  const [only, setOnly] = useState<number | null>(null);
+  return (
+    <>
+      <Legend only={only} onPick={setOnly} />
+      <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+        {best.map((b) => {
+          const picked = only === null ? [] : withRating(b, only);
+          return (
+            <li key={b.band.key} className="flex items-baseline justify-between gap-3 p-3">
+              <span className="shrink-0 text-sm text-muted">{b.band.label}</span>
+              {only !== null ? (
+                picked.length > 0 ? (
+                  <span className="flex min-w-0 flex-col gap-1 text-right">
+                    {picked.map((w) => (
+                      <span key={w.name}>
+                        <span className="font-semibold">{w.name}</span>
+                        <span className="block text-sm text-muted">
+                          {w.counts[only]} of {w.sessions} {w.sessions === 1 ? "day" : "days"} rated {only}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="text-sm text-muted">No days rated {only}</span>
+                )
+              ) : b.name ? (
+                <span className="min-w-0 text-right">
+                  <span className="font-semibold">{b.name}</span>
+                  <span className="block text-sm text-muted">
+                    {RATING_WORDS[Math.round(b.average)]} ({b.average}/5) · {b.sessions} {b.sessions === 1 ? "session" : "sessions"}
+                  </span>
+                </span>
+              ) : (
+                <span className="text-sm text-muted">No rated sessions yet</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }

@@ -6,7 +6,7 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
 import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
 import { formatPace, paceInput } from "@/lib/history/pace";
-import { FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
+import { FilteredBest, FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
 import {
   ENOUGH_POINTS,
   forecastCheck,
@@ -33,7 +33,6 @@ import {
   venueColour,
 } from "@/components/history/insight-charts";
 import { forecastFinding, kickFinding, paceFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
-import { RATING_WORDS } from "@/lib/history/vocab";
 import { temp } from "@/lib/history/share";
 import { BackLink } from "@/components/nav-trail";
 import { SkierBanner } from "@/components/skier-banner";
@@ -160,23 +159,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
           )}
 
           <InsightFold id="best-h" title={`Your best ${word} wax for each snow temperature`}>
-            <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
-              {best.map((b) => (
-                <li key={b.band.key} className="flex items-baseline justify-between gap-3 p-3">
-                  <span className="shrink-0 text-sm text-muted">{b.band.label}</span>
-                  {b.name ? (
-                    <span className="min-w-0 text-right">
-                      <span className="font-semibold">{b.name}</span>
-                      <span className="block text-sm text-muted">
-                        {RATING_WORDS[Math.round(b.average)]} ({b.average}/5) · {b.sessions} {b.sessions === 1 ? "session" : "sessions"}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="text-sm text-muted">No rated sessions yet</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <Intro>Tap a rating to see every wax that had a day at that rating, at each temperature.</Intro>
+            <FilteredBest best={best} />
           </InsightFold>
         </>
       )}

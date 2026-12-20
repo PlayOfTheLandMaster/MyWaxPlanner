@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 20 December 2026
 
+- **Your best wax for each snow temperature filters by rating too.** A tap
+  on 5 lists, for each temperature, every wax that had a day rated 5 there,
+  the most such days first; Show all goes back to the best wax per band.
 - **Insights' rating charts filter by rating.** On "How each wax rated, by
   snow temperature" and "Where each glide (or grip) wax really works", a tap
   on a rating in the key shows only the sessions with that rating; a second
