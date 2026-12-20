@@ -5,6 +5,15 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 20 December 2026
+
+- **A graphite base under the day's glide wax.** When your wax box holds
+  Skigo FFT Graphite Glider, the app now suggests ironing it in first, then
+  the day's glide wax on top: in every race plan, and in everyday plans on
+  dirty, icy, old or man-made snow. The plan says why in one line. On other
+  days nothing changes, and the graphite is never suggested as the day's
+  wax. Glossary: Graphite base.
+
 ## 19 December 2026
 
 - **Seven new charts on Insights.** Your season's temperatures, where each

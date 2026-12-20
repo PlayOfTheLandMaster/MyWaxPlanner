@@ -69,6 +69,10 @@ const WORDS: Term[] = [
     text: "Wax for the glide zone that makes the ski run faster. It comes as a block (ironed in), a liquid or paste (wiped on), a powder or a top coat.",
   },
   {
+    term: "Graphite base",
+    text: "A hard glide wax with graphite in it, ironed in first, scraped and brushed, with the day's glide wax ironed on top. It seals off the old wax, helps the day's wax hold and repels dirt. The app suggests it under every race wax, and on dirty, icy, old or man-made snow, when it is in your wax box.",
+  },
+  {
     term: "Hydrocarbon (paraffin) wax",
     text: "The basic glide wax, made from paraffin. Durable and inexpensive; the app's first choice for everyday skiing.",
   },

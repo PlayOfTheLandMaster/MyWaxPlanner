@@ -33,6 +33,8 @@ export type Product = {
   maker_steps?: string | null;
   /** Made by its maker to go on with a wool roto brush, no iron (Swix TS Turbo). */
   roto_wool?: boolean;
+  /** Its maker says to iron it in first, under the day's glide wax (Skigo FFT Graphite). */
+  graphite_base?: boolean;
   /** The second range, for old or transformed snow (see lib/wax-box/old-snow.ts). */
   old_published_temp_min_c?: number | null;
   old_published_temp_max_c?: number | null;

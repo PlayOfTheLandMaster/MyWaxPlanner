@@ -986,6 +986,18 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `20261228000000` added it to the recreational glide layer (weight 1, like
   synthetic). When a wax "is not suggested", check the `rules` rows for its
   category first; rules are data, live as soon as they are written.
+- **A graphite base is a mark on the wax, not a rule** (`graphite_base`,
+  `20261287000000`, the owner's approval and trigger, 20 December 2026;
+  `graphiteWanted`, `graphiteLayer` in `engine.ts`). A graphite glider is a
+  hydrocarbon by category, so a rule could not tell it from the day's wax.
+  When the box holds a marked wax it is the base layer: in every race plan
+  (Skigo: "always" under a race wax; it replaces a base/prep pick there), and
+  in an everyday plan only on dirty, icy, transformed or man-made snow (the
+  owner's trigger; a second ironed layer is otherwise work for little gain).
+  The layer's note explains why (the owner asked for the explanation), it is
+  then left out of every other layer, and with none in the box nothing is
+  offered to buy. Mark a wax only from its maker's own words: only Skigo's
+  says so today.
 - **A rule's note is about its own wax category** (`noteFor` in
   `lib/recommend/engine.ts`): a layer shows the note of the rule whose
   category matches its pick (or, with no pick, its first category), else

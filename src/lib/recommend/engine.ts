@@ -497,6 +497,54 @@ export function scoreProduct(
   };
 }
 
+// ---------------------------------------------------------------------------
+// The graphite base
+// ---------------------------------------------------------------------------
+
+/**
+ * Snow on which an everyday plan adds a graphite base under the day's glide
+ * wax (the owner's trigger, 20 December 2026): dirty, icy, old or man-made.
+ */
+export const GRAPHITE_SNOW: SnowType[] = ["dirty", "icy", "transformed", "man_made"];
+const GRAPHITE_SNOW_WORD: Record<string, string> = { dirty: "dirty", icy: "icy", transformed: "old", man_made: "man-made" };
+
+/**
+ * Why today calls for a graphite base, or null: a race plan always (its maker
+ * uses it under every race wax); an everyday plan only on GRAPHITE_SNOW,
+ * since a second ironed layer is otherwise more work for little gain.
+ */
+export function graphiteWanted(req: Request): "race" | SnowType | null {
+  if (req.mode === "race") return "race";
+  const t = req.conditions.snow_type;
+  return t && GRAPHITE_SNOW.includes(t) ? t : null;
+}
+
+/** The plan's one line on why the graphite goes on first (the owner asked for the explanation). */
+export function graphiteNote(why: "race" | SnowType): string {
+  const first = "Graphite base: iron it in first, then the day's glide wax on top.";
+  if (why === "race") return `${first} It seals off the old wax, helps the day's wax hold and repels dirt; its maker puts it under every race wax.`;
+  return `${first} On ${GRAPHITE_SNOW_WORD[why] ?? why} snow its hard, dirt-repelling layer keeps the glide longer and helps the day's wax hold.`;
+}
+
+/** The base layer as a graphite wax from the box; null when none of them scores (fluoro, for one). */
+function graphiteLayer(
+  graphite: Candidate[],
+  weights: Map<string, number>,
+  req: Request,
+  history: HistoryRow[],
+  why: "race" | SnowType,
+): LayerPlan | null {
+  const top = Math.max(1, ...weights.values());
+  const picks = graphite
+    .map((p) => scoreProduct(p, "base", new Map([...weights, [p.category, top]]), req, history))
+    .filter((x): x is Pick => x !== null)
+    .sort((a, b) => b.score - a.score || (a.product.id < b.product.id ? -1 : 1));
+  const pick = picks[0];
+  if (!pick) return null;
+  pick.reasons.unshift("graphite base, under the day's glide wax");
+  return { role: "base", zone: "glide", categories: [pick.product.category], pick, boxFits: true, market: [], bestMatch: true, others: [], note: graphiteNote(why) };
+}
+
 /** The layers chosen mostly by temperature; base, cleaning and top coats are often all-round. */
 export const TEMP_CRITICAL = ["temperature", "kick", "cover"];
 
@@ -517,9 +565,25 @@ export function recommend(
   const c = req.conditions;
   if (c.snow_temp_c === null && c.air_temp_c === null) warnings.push("No temperature: waxes are chosen without a temperature match.");
 
-  const layers: LayerPlan[] = layersFor(rules, req).map(({ role, weights, notes }) => {
+  // A graphite base under the day's glide wax, when the box has one and today calls for it.
+  const graphiteWhy = graphiteWanted(req);
+  const graphiteBox = graphiteWhy ? box.filter((p) => p.graphite_base && p.amount_left !== "empty") : [];
+  const useGraphite = graphiteBox.length > 0;
+  const planned = layersFor(rules, req);
+  if (useGraphite && !planned.some((l) => l.role === "base")) {
+    planned.push({ role: "base", weights: new Map(), notes: [] });
+    planned.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+  }
+
+  const layers: LayerPlan[] = planned.map(({ role, weights, notes }) => {
+    if (useGraphite && role === "base") {
+      const g = graphiteLayer(graphiteBox, weights, req, history, graphiteWhy!);
+      if (g) return g;
+    }
     const rank = (list: Candidate[]) =>
       list
+        // The graphite goes under the day's wax, never in its place.
+        .filter((p) => !(useGraphite && p.graphite_base))
         .map((p) => scoreProduct(p, role, weights, req, history))
         .filter((x): x is Pick => x !== null)
         // Ties are broken by the wax's id: a fixed order that says nothing about
