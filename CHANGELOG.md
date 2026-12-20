@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 20 December 2026
 
+- **Three more base waxes.** Star MAP200 and Dominator RENEW G are now
+  suggested as a base under the day's glide wax, and HWK Prototyp W19 Powder
+  Black is in the shared wax list (0 to +10 °C, for wet snow), marked the
+  same way.
+
 - **Seven more base waxes.** Star MAP Black, Vola Graphite LM, Rode Racing
   Glide Graphite, Rex Original Black Glider and NF SISU Black, Vauhti RACE
   LDR Black and Dominator Graphite Zoom are now suggested as a base under
