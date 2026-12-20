@@ -5,8 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
 import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
-import { formatPace, paceInput } from "@/lib/history/pace";
-import { FilteredBest, FilteredLasted, FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
+import { FilteredBest, FilteredLasted, FilteredPace, FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
 import {
   ENOUGH_POINTS,
   forecastCheck,
@@ -73,6 +72,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const held = holdUp(sessions, zone);
   const lasting = lasted(sessions, zone, Infinity);
   const paces = paceOnWax(sessions, zone);
+  const pacesByRating = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, paceOnWax(sessions, zone, 8, n)]));
   const kicks = zone === "grip" ? kickFelt(sessions) : [];
   const venues = topVenues(sessions);
   const days = seasonDays(sessions);
@@ -223,21 +223,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
         // The skier's own moving pace from Strava (the owner's request, 12 December 2026).
         <InsightFold id="pace-h" title="Pace on each wax">
           <Intro>The average moving pace, as entered from Strava, on freshly waxed days; fastest first. Pace also depends on the course and how hard you
-              skied, so compare days that were alike.</Intro>
-          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
-            {paces.map((p) => (
-              <li key={p.name} className="flex items-baseline justify-between gap-3 p-3">
-                <span className="min-w-0 font-semibold">{p.name}</span>
-                <span className="shrink-0 text-right text-sm">
-                  <span className="font-medium">{formatPace(p.average)}</span>
-                  <span className="block text-muted">
-                    {p.sessions > 1 ? `fastest ${paceInput(p.fastest, "min_km")} /km · ` : ""}
-                    {p.sessions} {p.sessions === 1 ? "session" : "sessions"}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
+              skied, so compare days that were alike. Tap a rating to see the pace on days given that {word} rating only.</Intro>
+          <FilteredPace all={paces} byRating={pacesByRating} />
         </InsightFold>
       )}
 

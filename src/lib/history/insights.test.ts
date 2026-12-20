@@ -126,6 +126,9 @@ test("pace on each wax: fastest average first, later days and no-pace days left 
     { name: "Blue", average: 285, fastest: 270, sessions: 2 },
     { name: "Green", average: 315, fastest: 300, sessions: 2 },
   ]);
+  const rated = [s("f", -5, 5, ["Blue"], { pace_s_per_km: 250 }), s("g", -5, 3, ["Green"], { pace_s_per_km: 260 }), ...rows];
+  assert.deepEqual(paceOnWax(rated, "glide", 8, 5), [{ name: "Blue", average: 250, fastest: 250, sessions: 1 }]);
+  assert.deepEqual(paceOnWax(rated, "glide", 8, 1), []);
 });
 
 test("how the kick felt with each grip wax: counts, classic only", async () => {

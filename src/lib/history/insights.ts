@@ -233,11 +233,13 @@ export type PaceOnWax = { name: string; average: number; fastest: number; sessio
  * zone that have one. Fastest average first, then most sessions. Pace also
  * depends on the course and the effort, which the page says.
  */
-export function paceOnWax(sessions: InsightSession[], zone: Zone, limit = 8): PaceOnWax[] {
+export function paceOnWax(sessions: InsightSession[], zone: Zone, limit = 8, rating: number | null = null): PaceOnWax[] {
   const by = new Map<string, number[]>();
   for (const s of sessions) {
     const pace = s.pace_s_per_km == null ? NaN : Number(s.pace_s_per_km);
     if (s.carry_day || !(pace > 0)) continue;
+    // The list's filter: only the days given this rating in this zone.
+    if (rating !== null && ratingFor(s, zone) !== rating) continue;
     for (const name of new Set(s.waxes.filter((w) => w.zone === zone).map((w) => w.name))) {
       by.set(name, [...(by.get(name) ?? []), pace]);
     }
