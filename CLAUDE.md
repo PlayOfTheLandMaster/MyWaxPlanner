@@ -997,11 +997,16 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   The layer's note explains why (the owner asked for the explanation), it is
   then left out of every other layer, and with none in the box nothing is
   offered to buy. Mark a wax only from its maker's own words.
-  **Eight are marked** (`20261288000000`, the owner's picks from the
+  **Eleven are marked** (`20261288000000`, the owner's picks from the
   makers' wording, which the migration quotes): Skigo FFT Graphite, Star MAP
   Black, Vola Graphite LM, Rode Racing Glide Graphite, Rex Original Black
   and NF SISU Black, Vauhti RACE LDR Black (molybdenum, so the plan says
-  "Base wax", not "Graphite base") and Dominator Graphite Zoom. Swix
+  "Base wax", not "Graphite base") and Dominator Graphite Zoom; then
+  `20261289000000` (the owner's request, same day) Star MAP200, Dominator
+  RENEW G and HWK's new Prototyp W19 Powder Black (0 to +10 °C, HWK's
+  general range: it prints no Nordic one). A marked wax whose name lacks
+  "graphite" is called a base wax on the plan, though MAP200 and RENEW G hold
+  graphite: the word is only the plan's label. Swix
   Marathon Black and TS10 Black ("alone or as a base") were left out at the
   owner's choice; Start's site was unreachable. **A marked wax with a
   printed range is the base only on a day its range reaches**
