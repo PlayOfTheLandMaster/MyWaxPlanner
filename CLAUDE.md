@@ -1474,8 +1474,12 @@ on, so it is **switched off by default and made to come out cleanly**:
   four pairs, 20 shared waxes and about 80 rated days, loaded into the
   **local** database only by `load.sh`. Its seed is fixed, so a reload gives
   the same season. **Peter Lougheed (Pocaterra) is classic only** (the
-  owner's word): no skate day may go there. Never load it into the live
-  project.
+  owner's word): no skate day may go there. **On the live site it is only
+  in the owner's demonstration account** (the owner's request of 20
+  December 2026; its address is kept out of the repository: ask the owner,
+  or find the account holding about 85 rated jobs and four pairs), loaded by `live.sql`, which
+  builds the same season inside the database and refuses an account that
+  already has skis or wax jobs. Never load it into anyone else's account.
 
 - **Claude Code has a browser of its own: the Playwright MCP server** in
   `.mcp.json`, started by `scripts/playwright-mcp.sh` (pinned version,
