@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 20 December 2026
 
+- **How long each wax lasted filters by its score too.** The key reads
+  Lasted, 1 to 5; a tap on 5 lists every wax that had a day that lasted 5,
+  the most such days first. Show all goes back to the best eight.
 - **Your best wax for each snow temperature filters by rating too.** A tap
   on 5 lists, for each temperature, every wax that had a day rated 5 there,
   the most such days first; Show all goes back to the best wax per band.

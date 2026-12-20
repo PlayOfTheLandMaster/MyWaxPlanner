@@ -6,7 +6,7 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
 import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
 import { formatPace, paceInput } from "@/lib/history/pace";
-import { FilteredBest, FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
+import { FilteredBest, FilteredLasted, FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
 import {
   ENOUGH_POINTS,
   forecastCheck,
@@ -71,7 +71,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const best = bestByBand(sessions, zone);
   const used = usage(sessions, zone);
   const held = holdUp(sessions, zone);
-  const lasting = lasted(sessions, zone);
+  const lasting = lasted(sessions, zone, Infinity);
   const paces = paceOnWax(sessions, zone);
   const kicks = zone === "grip" ? kickFelt(sessions) : [];
   const venues = topVenues(sessions);
@@ -214,21 +214,8 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
       {lasting.length > 0 && (
         // The rating card's Lasted row (the workflow review, item 17).
         <InsightFold id="lasted-h" title="How long each wax lasted">
-          <Intro>The average Lasted score, 1 to 5, from the rating after skiing.</Intro>
-          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
-            {lasting.map((l) => (
-              <li key={l.name} className="flex items-baseline justify-between gap-3 p-3">
-                <span className="min-w-0 font-semibold">{l.name}</span>
-                <span className="shrink-0 text-right text-sm">
-                  <span className="font-medium">{l.average}/5</span>
-                  <span className="text-muted">
-                    {" "}
-                    · {l.sessions} {l.sessions === 1 ? "session" : "sessions"}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Intro>The average Lasted score, 1 to 5, from the rating after skiing. Tap a score to see every wax that had a day at it.</Intro>
+          <FilteredLasted lasting={lasting} />
         </InsightFold>
       )}
 

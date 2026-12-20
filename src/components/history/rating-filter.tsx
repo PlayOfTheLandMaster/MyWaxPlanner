@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { withRating, type BandBest, type WaxSpread, type Zone } from "@/lib/history/insights";
+import { lastedAt, withRating, type BandBest, type Lasted, type WaxSpread, type Zone } from "@/lib/history/insights";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import type { WaxRange } from "@/lib/history/insight-charts";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
@@ -75,6 +75,46 @@ export function FilteredBest({ best }: { best: BandBest[] }) {
           );
         })}
       </ul>
+    </>
+  );
+}
+
+/**
+ * How long each wax lasted. With no score picked, the best eight by average, as
+ * before; with one, every wax that had a day at that Lasted score.
+ */
+export function FilteredLasted({ lasting }: { lasting: Lasted[] }) {
+  const [only, setOnly] = useState<number | null>(null);
+  const shown = only === null ? lasting.slice(0, 8) : lastedAt(lasting, only);
+  return (
+    <>
+      <Legend only={only} onPick={setOnly} label="Lasted" />
+      {shown.length === 0 ? (
+        <p className="py-3 text-sm text-muted">No days that lasted {only}.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+          {shown.map((l) => (
+            <li key={l.name} className="flex items-baseline justify-between gap-3 p-3">
+              <span className="min-w-0 font-semibold">{l.name}</span>
+              <span className="shrink-0 text-right text-sm">
+                {only === null ? (
+                  <>
+                    <span className="font-medium">{l.average}/5</span>
+                    <span className="text-muted">
+                      {" "}
+                      · {l.sessions} {l.sessions === 1 ? "session" : "sessions"}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-muted">
+                    {l.counts[only]} of {l.sessions} {l.sessions === 1 ? "day" : "days"} lasted {only}
+                  </span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

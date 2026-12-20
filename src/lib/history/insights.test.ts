@@ -104,9 +104,13 @@ test("how long each wax lasted: best first, later days and unrated left out", as
     s("e", -5, 4, ["Red"]),
   ];
   assert.deepEqual(lasted(rows, "glide"), [
-    { name: "Blue", average: 4.5, sessions: 2 },
-    { name: "Green", average: 3, sessions: 2 },
+    { name: "Blue", average: 4.5, sessions: 2, counts: [0, 0, 0, 0, 1, 1] },
+    { name: "Green", average: 3, sessions: 2, counts: [0, 0, 1, 0, 1, 0] },
   ]);
+  const { lastedAt } = await import("./insights");
+  assert.deepEqual(lastedAt(lasted(rows, "glide"), 4).map((l) => l.name), ["Blue", "Green"]);
+  assert.deepEqual(lastedAt(lasted(rows, "glide"), 2).map((l) => l.name), ["Green"]);
+  assert.deepEqual(lastedAt(lasted(rows, "glide"), 3), []);
 });
 
 test("pace on each wax: fastest average first, later days and no-pace days left out", async () => {
