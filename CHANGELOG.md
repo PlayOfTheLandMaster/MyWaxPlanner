@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 20 December 2026
 
+- **Insights' rating charts filter by rating.** On "How each wax rated, by
+  snow temperature" and "Where each glide (or grip) wax really works", a tap
+  on a rating in the key shows only the sessions with that rating; a second
+  tap, or Show all, brings back the rest. Each wax now has the temperature
+  scale under its own row, rather than once at the foot of the chart.
 - **Three more base waxes.** Star MAP200 and Dominator RENEW G are now
   suggested as a base under the day's glide wax, and HWK Prototyp W19 Powder
   Black is in the shared wax list (0 to +10 °C, for wet snow), marked the
