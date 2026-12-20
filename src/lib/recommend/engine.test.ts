@@ -524,3 +524,37 @@ test("a layer's note is the one written for its wax's category", () => {
   assert.equal(noteFor(notes, "hydrocarbon"), null);
   assert.equal(noteFor(notes, "paste_glider"), "Quick option without an iron");
 });
+
+test("a graphite base goes under the day's glide wax: always in a race plan, on dirty, icy, old or man-made snow in an everyday one", () => {
+  const graphite = wax("FFT Graphite Glider", "hydrocarbon", null, null, { graphite_base: true, layer_roles: ["base"] });
+  const violet = wax("Violet", "hydrocarbon", -8, -2);
+  const box = [graphite, violet];
+  const roles = (r: ReturnType<typeof recommend>) => r.layers.filter((l) => l.zone === "glide").map((l) => `${l.role}:${l.pick?.product.name ?? "-"}`);
+
+  // Everyday, fine snow: one glide layer, and the graphite is never the day's wax.
+  const plain = recommend(req({ snow: -5, type: "fine_grained" }), rules, box, [], [], allTools);
+  assert.deepEqual(roles(plain), ["temperature:Violet"]);
+
+  // Everyday, each trigger snow: graphite first, the day's wax on top, and the plan says why.
+  for (const type of ["dirty", "icy", "transformed", "man_made"] as const) {
+    const r = recommend(req({ snow: -5, type }), rules, box, [], [], allTools);
+    assert.deepEqual(roles(r), ["base:FFT Graphite Glider", "temperature:Violet"], type);
+    const base = r.layers.find((l) => l.role === "base")!;
+    assert.match(base.note ?? "", /^Graphite base: iron it in first, then the day's glide wax on top\./);
+    const steps = r.procedure.flatMap((s) => s.steps.map((x) => x.text));
+    const first = steps.findIndex((x) => x.includes("FFT Graphite Glider"));
+    const second = steps.findIndex((x) => x.includes("Violet"));
+    assert.ok(first >= 0 && second > first, steps.join("\n"));
+  }
+  assert.match(recommend(req({ snow: -5, type: "transformed" }), rules, box, [], [], allTools).layers[0].note ?? "", /On old snow/);
+
+  // Race: always, in place of a base/prep wax the rules would have picked.
+  const prep = wax("Base prep", "base_prep", null, null);
+  const race = recommend(req({ mode: "race", snow: -5, type: "fine_grained" }), rules, [...box, prep], [], [], allTools);
+  assert.equal(race.layers.find((l) => l.role === "base")?.pick?.product.name, "FFT Graphite Glider");
+  assert.match(race.layers.find((l) => l.role === "base")!.note ?? "", /every race wax/);
+
+  // No graphite in the box: nothing changes, and nothing is pressed to buy.
+  const none = recommend(req({ snow: -5, type: "dirty" }), rules, [violet], [graphite], [], allTools);
+  assert.deepEqual(roles(none), ["temperature:Violet"]);
+});
