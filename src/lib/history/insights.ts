@@ -33,7 +33,9 @@ export type Zone = "glide" | "grip";
 export type WaxPoint = { session: string; temp: number; rating: number };
 export type WaxSpread = { name: string; points: WaxPoint[]; average: number };
 export type Band = { key: string; label: string; min: number; max: number };
-export type BandBest = { band: Band; name: string; average: number; sessions: number } | { band: Band; name: null };
+/** A wax's days in one band: its average, and how many days had each rating (`counts[n]`, 1 to 5). */
+export type BandWax = { name: string; average: number; sessions: number; counts: number[] };
+export type BandBest = ({ band: Band; name: string; average: number; sessions: number } | { band: Band; name: null }) & { waxes: BandWax[] };
 export type Usage = { name: string; sessions: number };
 
 /** Snow temperature bands, coldest first. min is inclusive, max exclusive. */
@@ -140,11 +142,27 @@ export function bestByBand(sessions: InsightSession[], zone: Zone): BandBest[] {
         by.set(name, [...(by.get(name) ?? []), ratingFor(s, zone)!]);
       }
     }
-    const ranked = [...by.entries()]
-      .map(([name, r]) => ({ name, average: round1(r.reduce((a, b) => a + b, 0) / r.length), sessions: r.length }))
+    const waxes: BandWax[] = [...by.entries()]
+      .map(([name, r]) => ({
+        name,
+        average: round1(r.reduce((a, b) => a + b, 0) / r.length),
+        sessions: r.length,
+        counts: [0, 1, 2, 3, 4, 5].map((n) => r.filter((x) => x === n).length),
+      }))
       .sort((a, b) => b.average - a.average || b.sessions - a.sessions || a.name.localeCompare(b.name));
-    return ranked[0] ? { band, ...ranked[0] } : { band, name: null };
+    const top = waxes[0];
+    return top ? { band, name: top.name, average: top.average, sessions: top.sessions, waxes } : { band, name: null, waxes };
   });
+}
+
+/**
+ * The waxes of one band with a day at this rating, most such days first (the
+ * Insights list's filter: tap 5, see which waxes gave a 5 at that temperature).
+ */
+export function withRating(b: BandBest, rating: number): BandWax[] {
+  return b.waxes
+    .filter((w) => w.counts[rating] > 0)
+    .sort((x, y) => y.counts[rating] - x.counts[rating] || y.average - x.average || x.name.localeCompare(y.name));
 }
 
 /** How many sessions used each wax in this zone, rated or not; most used first. */
