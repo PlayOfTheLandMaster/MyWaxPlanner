@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { lastedAt, withRating, type BandBest, type Lasted, type WaxSpread, type Zone } from "@/lib/history/insights";
+import { lastedAt, withRating, type BandBest, type Lasted, type PaceOnWax, type WaxSpread, type Zone } from "@/lib/history/insights";
 import { RATING_WORDS } from "@/lib/history/vocab";
+import { formatPace, paceInput } from "@/lib/history/pace";
 import type { WaxRange } from "@/lib/history/insight-charts";
 import { Legend, SpreadChart } from "@/components/history/spread-chart";
 import { WaxRangeChart } from "@/components/history/insight-charts";
@@ -110,6 +111,40 @@ export function FilteredLasted({ lasting }: { lasting: Lasted[] }) {
                     {l.counts[only]} of {l.sessions} {l.sessions === 1 ? "day" : "days"} lasted {only}
                   </span>
                 )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/**
+ * Pace on each wax. It has no score of its own, so its key is the day's rating
+ * in this zone: tap 5 for the pace on the days rated 5 only. `byRating[n]` is
+ * the list worked out on the server for rating n, `all` for every day.
+ */
+export function FilteredPace({ all, byRating }: { all: PaceOnWax[]; byRating: Record<number, PaceOnWax[]> }) {
+  const [only, setOnly] = useState<number | null>(null);
+  const shown = only === null ? all : (byRating[only] ?? []);
+  return (
+    <>
+      <Legend only={only} onPick={setOnly} />
+      {shown.length === 0 ? (
+        <p className="py-3 text-sm text-muted">No pace entered on days rated {only}.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
+          {shown.map((p) => (
+            <li key={p.name} className="flex items-baseline justify-between gap-3 p-3">
+              <span className="min-w-0 font-semibold">{p.name}</span>
+              <span className="shrink-0 text-right text-sm">
+                <span className="font-medium">{formatPace(p.average)}</span>
+                <span className="block text-muted">
+                  {p.sessions > 1 ? `fastest ${paceInput(p.fastest, "min_km")} /km · ` : ""}
+                  {p.sessions} {p.sessions === 1 ? "session" : "sessions"}
+                  {only === null ? "" : ` rated ${only}`}
+                </span>
               </span>
             </li>
           ))}

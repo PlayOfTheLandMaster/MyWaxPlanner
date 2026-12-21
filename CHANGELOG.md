@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 20 December 2026
 
+- **Pace on each wax filters by rating too.** Pace has no score of its own,
+  so the key is the day's rating: a tap on 5 shows each wax's pace on the
+  days rated 5 only. Show all goes back to every day.
 - **How long each wax lasted filters by its score too.** The key reads
   Lasted, 1 to 5; a tap on 5 lists every wax that had a day that lasted 5,
   the most such days first. Show all goes back to the best eight.
