@@ -106,7 +106,7 @@ export function RateForm({
         )}
         {/* One more row of 1 to 5 (the owner's call): how well the wax held up,
             which the suggestions and Insights now use. */}
-        <Rating name="durability_rating" legend="Lasted" hint="How well the wax held up through the ski" />
+        <Rating name="durability_rating" legend="Lasted" hint="How well the wax or skin held up throughout the ski" />
 
       {(hasLayers || askSnow) && (
         <>

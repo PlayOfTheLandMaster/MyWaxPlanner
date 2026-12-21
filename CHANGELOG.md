@@ -5,6 +5,12 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 21 December 2026
+
+- **Lasted mentions skins.** The rating card's Lasted row now reads "How
+  well the wax or skin held up throughout the ski", since a skin ski is
+  rated there too.
+
 ## 20 December 2026
 
 - **Pace on each wax filters by rating too.** Pace has no score of its own,
