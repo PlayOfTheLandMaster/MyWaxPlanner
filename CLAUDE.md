@@ -1006,7 +1006,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Admin is one page of links** (`/account/admin`, the owner's request, 22
   December 2026), opened from Account. Invitations and Wax details moved
   there from Account, so each has one place. A new admin-only thing gets a row
-  there. The page's own check is a courtesy; the database's rules refuse.
+  there, except Picture for everyone, which stays on each wax's page only:
+  its row could only open the wax box, and the owner took it off. The page's own check is a courtesy; the database's rules refuse.
 - **Admin's counts come through one door, `admin_usage()`**
   (`20261294000000`, the owner's request), a security definer function that
   checks the admin itself. No admin read policy was added to anyone's tables:

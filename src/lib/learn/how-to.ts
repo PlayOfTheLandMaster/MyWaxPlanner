@@ -164,7 +164,7 @@ export const GUIDE: GuideSection[] = [
     id: "admin",
     title: "For the admin",
     steps: [
-      "Account → Admin shows how many people have joined and how much they use the app (Each account lists them one by one, numbers only), and has a link to everything below. Feedback there lists what people sent from the foot of a page, newest first; tap the X to delete one.",
+      "Account → Admin shows how many people have joined and how much they use the app (Each account lists them one by one, numbers only), and has links to the admin's screens. Feedback there lists what people sent from the foot of a page, newest first; tap the X to delete one.",
       "Venues the admin adds go on the shared list for every user. A shared venue added by mistake can be deleted (Delete, then Delete again); everyone's sessions there keep its name.",
       "To invite someone, open Account → Admin → Invitations, add their email address, then tap Copy link and send it to them.",
       "They open the link, tap New here? Create an account, and use the address you added. Any other address is refused.",
