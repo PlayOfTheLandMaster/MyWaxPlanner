@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { panel } from "@/components/fold";
-import { SkierAvatar } from "@/components/skier-avatar";
+import { SkierAvatar, skierTile } from "@/components/skier-avatar";
 import { BackLink } from "@/components/nav-trail";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -121,7 +121,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
               href={`/wax-box/skis?skier=${o.id ?? "all"}`}
               aria-current={pick === o.id ? "true" : undefined}
               aria-label={o.name}
-              className={`rounded-xl p-1 active:bg-tile ${pick === o.id ? "bg-tile" : ""}`}
+              className={skierTile(pick === o.id)}
             >
               <SkierAvatar name={o.name} photo={o.photo_url} selected={pick === o.id} group={o.id === undefined} />
             </Link>

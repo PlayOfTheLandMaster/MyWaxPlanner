@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { SkierAvatar } from "@/components/skier-avatar";
+import { SkierAvatar, skierTile } from "@/components/skier-avatar";
 import type { SkierContext } from "@/lib/skiers/current";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
@@ -133,7 +133,7 @@ export async function HistoryFilters({
               href={link({ skier: o.id })}
               aria-current={skier === o.id ? "true" : undefined}
               aria-label={o.name}
-              className={`rounded-xl p-1 active:bg-tile ${skier === o.id ? "bg-tile" : ""}`}
+              className={skierTile(skier === o.id)}
             >
               <SkierAvatar name={o.name} photo={o.photo} selected={skier === o.id} group={o.id === "all"} />
             </Link>
