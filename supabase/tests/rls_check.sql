@@ -466,6 +466,10 @@ insert into public.organization_staff (organization_id, name, role)
 select pg_temp.expect((select count(*) from public.organization_staff) = 1, 'A can add staff to their organization');
 select pg_temp.expect_error($$update public.organization_staff set organization_id = gen_random_uuid()$$,
   'staff cannot be moved to another organization');
+select pg_temp.expect_error($$update public.organization_staff set user_id = '00000000-0000-0000-0000-00000000000b'$$,
+  'nobody can change who added a staff person');
+update public.organization_staff set name = 'Wax tech A2', role = 'coach', email = 'staff@example.com', phone = '1';
+select pg_temp.expect((select name = 'Wax tech A2' and role = 'coach' from public.organization_staff), 'A can edit their staff');
 insert into public.trips (id, name, kind, starts_on, organization_id)
   values ('00000000-0000-0000-0000-0000000000f3', 'Race A', 'race', current_date, '00000000-0000-0000-0000-0000000000f2');
 insert into public.trip_skiers (trip_id, skier_id) values ('00000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000f1');
@@ -532,6 +536,12 @@ update public.skiers set feedback_consent = true where id = '00000000-0000-0000-
 insert into public.feedback_requests (id, session_id, skier_id)
   values ('00000000-0000-0000-0000-0000000000f6', '00000000-0000-0000-0000-0000000000f5', '00000000-0000-0000-0000-0000000000f1');
 select pg_temp.expect((select count(*) from public.feedback_requests) = 1, 'A can make a feedback link for a consenting skier');
+select pg_temp.expect_error($$update public.feedback_requests set used_at = null$$,
+  'nobody signed in can make a used link unused');
+select pg_temp.expect_error($$update public.feedback_requests set token = 'chosen-by-hand-not-random-at-all'$$,
+  'nobody can choose a link''s token');
+update public.feedback_requests set expires_at = expires_at - interval '1 day';
+select pg_temp.expect((select expires_at < now() + interval '13 days 1 hour' from public.feedback_requests), 'A can close their link early');
 select pg_temp.expect_error($$insert into public.feedback_responses (request_id, user_id, session_id, skier_id, glide)
   select id, user_id, session_id, skier_id, 3 from public.feedback_requests$$,
   'nobody signed in writes an answer directly');
