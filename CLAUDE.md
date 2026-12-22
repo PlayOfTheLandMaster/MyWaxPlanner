@@ -1102,8 +1102,9 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   nothing away. On the live database an account calling it directly could
   have handed its own organization to another, until `20261291000000` (22
   December 2026, the owner's yes) revoked all and granted only what the app
-  uses. **`organization_staff` and `feedback_requests` have the same wider
-  grant** and wait for the owner's yes; their row rules still hold.
+  uses; `20261292000000` did the same for `organization_staff` and
+  `feedback_requests`. A new column the app must update there needs its own
+  `grant update (column)`, or the save says "permission denied".
 - **`rls_check.sql` was stopping before the organization rules** (found the
   same day): a wrong number type and two rows with no owner. Read
   its exit code, not its last lines: it must end with 0, no FAIL.

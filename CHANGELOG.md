@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Staff and skier feedback links are held to what the app does with them**
+  (migration `20261292000000`), as organizations were earlier the same day.
+  Nothing in the app changes.
 - **Fewer video topics** (Learn → Videos, Add a video): Base prep, Glide,
   Grip, Skins, Brushing, Structure, Storage and Tools. Grip – klister and Race
   prep are gone; Cleaning is now Base prep. No saved video changed.
