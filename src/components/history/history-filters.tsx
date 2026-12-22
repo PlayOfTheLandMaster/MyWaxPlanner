@@ -158,7 +158,8 @@ export async function HistoryFilters({
         </summary>
         {/* A plain GET form: the filters become the page address, so the back
             button and bookmarks just work. */}
-        <form method="get" action={path} className="flex flex-col gap-3 p-4 pt-0">
+        {/* Keyed on the filters in use: Clear changes only the address, and the ticks would have stayed. */}
+        <form key={toQuery({ ...f, skier: undefined })} method="get" action={path} className="flex flex-col gap-3 p-4 pt-0">
           {keep.map(([k, v], i) => (
             <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
           ))}

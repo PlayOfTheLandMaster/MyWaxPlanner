@@ -175,7 +175,8 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         source={source}
         venue={recordVenue}
         me={who.me}
-        skierName={who.current?.name ?? null}
+        // A copy is for the skier of the job it came from, whoever is picked on Today.
+        skierName={source ? (owner ? ownerName : null) : (who.current?.name ?? null)}
         expert={isExpert(who.style)}
         owner={owner}
         ownerName={ownerName}
@@ -272,8 +273,8 @@ async function Record({
               : "Enter the waxes you applied. Rate the job after skiing. The app doesn't suggest waxes here."}
         </p>
       </div>
-      {/* Under the title and its note: who this wax job is for, then the day. */}
-      <SkierBanner />
+      {/* Under the title and its note: who this wax job is for, then the day. Not on a copy, whose skier cannot change. */}
+      {!source && <SkierBanner />}
       {when}
       <Link href="/history/new?record=1&later=1" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
         Not skiing on it today? Wax for a future ski
@@ -302,8 +303,8 @@ async function Record({
         // A past day keeps its own draft, so today's half-done job is not mixed into it.
         draftName={`record:${owner ?? "me"}:${source?.id ?? "blank"}${past ? `:${past.day}:${past.part}` : ""}`}
         extraHidden={past ? { past: "1" } : undefined}
-        // A new day or part: the form starts again from it.
-        key={past ? `${past.day}|${past.part}` : "today"}
+        // A new skier, day or part: the form starts again from it.
+        key={`${owner ?? "me"}|${past ? `${past.day}|${past.part}` : "today"}`}
       />
     </>
   );

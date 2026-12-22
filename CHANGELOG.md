@@ -7,6 +7,12 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Changing the skier changes the form below at once** on Plan a guided wax
+  session (their skis, last wax type and wax box), Record a wax job and Wax
+  for a future ski. The form kept the previous skier's choices. A half-filled
+  wax job is kept for its own skier and is back when they are picked again.
+  A wax job copied from an earlier one no longer shows a skier picker, which
+  did nothing there. History's Clear also unticks the boxes in Filter.
 - **Edit this organization** is now right under its name, and so is Edit this
   trip or Edit this race. The form was a closed row called Details at the very
   foot of the page, where it was not found.

@@ -141,6 +141,9 @@ async function Step({
     (ski !== null || (owner === "other" || pairsFor.length === 0)) &&
     (technique !== "classic" || gripType !== null);
   const go = one(p.go) === "1" && ready;
+  // The fields keep what they were first drawn with, so a new skier draws them
+  // afresh: their skis, last wax type and box (the owner's report, 22 December 2026).
+  const fieldsKey = `${who.key}|${owner}`;
 
   const built = go
     ? await buildRecommendation(supabase, c, { technique: technique!, gripType: technique === "classic" ? (gripType ?? "waxable") : null, mode, family, ski, box })
@@ -183,7 +186,9 @@ async function Step({
         <h1 className="text-2xl font-bold">{isExpert(who.style) ? "Plan a wax session" : "Plan a guided wax session"}</h1>
         <p className="text-sm text-muted">Choose your skis, then RECOMMEND.</p>
       </div>
-      <SkierBanner override={ownerName} />
+      {/* Picking a skier here opens this screen afresh for them: with the last
+          choices left in the address, it went on showing the previous skier's. */}
+      <SkierBanner override={ownerName} returnTo={`/plan/${id}${draft ? `?c=${encodeURIComponent(one(p.c) ?? "")}` : ""}`} />
 
       <section className="rounded-xl border border-line bg-surface p-4 text-sm" aria-label="Conditions">
         <p className="font-semibold">
@@ -227,6 +232,7 @@ async function Step({
             <input type="hidden" name="go" value="1" />
             {draft && <input type="hidden" name="c" value={one(p.c)} />}
             <SkiFields
+              key={fieldsKey}
               skis={skis}
               skiers={skiers.map((k) => ({ id: k.id, name: k.name }))}
               me={who.me}
@@ -254,6 +260,7 @@ async function Step({
           <input type="hidden" name="go" value="1" />
           {draft && <input type="hidden" name="c" value={one(p.c)} />}
           <SkiFields
+            key={fieldsKey}
             skis={skis}
             skiers={skiers.map((k) => ({ id: k.id, name: k.name }))}
             me={who.me}
