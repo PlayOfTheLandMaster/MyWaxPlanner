@@ -4,7 +4,7 @@ import { useState } from "react";
 
 // A long tick group folded into one pull-down row (the owner's request, 22
 // December 2026): History's Filter grew too tall once a skier had many
-// venues and pairs. It is a <details>, not a <select multiple>, so picking
+// venues, pairs and brands. It is a <details>, not a <select multiple>, so picking
 // several still means "any of them", the ticks stay real checkboxes in the
 // GET form while folded, and the iPad shows no picker of its own. The row
 // says what is ticked, so the fold need not be opened to check.
