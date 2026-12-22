@@ -16,6 +16,7 @@ import { similarQuery } from "@/lib/history/similar";
 import { loadOrganizations } from "@/lib/organizations/load";
 import { waxedByNames } from "@/lib/history/waxed-by";
 import { CarryTicks } from "./carry-ticks";
+import { TickPulldown } from "./tick-pulldown";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -187,8 +188,8 @@ export async function HistoryFilters({
           )}
           <Ticks name="technique" legend="Technique" values={f.technique} options={TECHNIQUES.map((t) => [t, TECHNIQUE_LABELS[t]])} />
           <Ticks name="mode" legend="Race or recreational" values={f.mode} options={MODES.map((m) => [m, MODE_LABELS[m]])} />
-          <Ticks name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
-          <Ticks name="ski" legend="Skis" values={f.ski} options={(skis.data ?? []).map((k) => [k.id, k.name])} />
+          <TickPulldown name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
+          <TickPulldown name="ski" legend="Skis" values={f.ski} options={(skis.data ?? []).map((k) => [k.id, k.name])} />
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-semibold">Snow temperature</legend>
             <div className="grid grid-cols-2 gap-3">
@@ -203,7 +204,7 @@ export async function HistoryFilters({
             </div>
             <p className="text-sm text-muted">For example −10 to −5.</p>
           </fieldset>
-          <Ticks name="snow" legend="Snow type" values={f.snow} options={SNOW_TYPES.map((t) => [t, SNOW_TYPE_LABELS[t]])} />
+          <TickPulldown name="snow" legend="Snow type" values={f.snow} options={SNOW_TYPES.map((t) => [t, SNOW_TYPE_LABELS[t]])} />
           <Ticks name="snowhum" legend="Snow humidity" values={f.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
           <Ticks name="airhum" legend="Air humidity" values={f.airhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
           <Ticks name="brand" legend="Brand used" values={f.brand} options={brandNames.map((b) => [b, b])} />
