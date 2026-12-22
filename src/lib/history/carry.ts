@@ -12,6 +12,11 @@ export const REWAX_AT_RATING = 2;
 /** How far back Record on skis previously waxed looks for a wax job (the owner's call: 30 days since 22 December 2026; it was 10). */
 export const CARRY_WINDOW_DAYS = 30;
 
+/** The words for the nth ski on one pair today (2 → "second"). */
+export function skiOrdinal(n: number): string {
+  return ["first", "second", "third", "fourth", "fifth"][n - 1] ?? `${n}th`;
+}
+
 /** The original wax job a day carries on from: itself, unless it is already a later day. */
 export function rootOf(s: { id: string; carried_from: string | null }): string {
   return s.carried_from ?? s.id;
@@ -70,15 +75,21 @@ export function pairKey(r: { skier_id: string | null; ski_id: string | null }): 
   return `${r.skier_id ?? "me"}|${r.ski_id ?? "none"}`;
 }
 
-export type CarryPair = { row: CarryRow; nextDay: number; rewax: boolean };
+/**
+ * `again` counts the rated sessions the pair already has today: 1 or more
+ * makes the card a second (third…) ski today on the same wax (the owner's
+ * request, 22 December 2026), not a later day of its own.
+ */
+export type CarryPair = { row: CarryRow; nextDay: number; rewax: boolean; again: number };
 export type CarryGroup = { skierId: string | null; name: string; pairs: CarryPair[] };
 
 /**
  * Each pair's latest finished wax job from the window, grouped by skier: the
  * account holder first, then skiers A–Z, pairs A–Z ("Skis not chosen" last).
- * A pair last skied today is left out: today's session is still today's.
- * `busyToday` holds the pairs (`pairKey`) with a session today in any state,
- * rated or not, so a pair is not offered a second day 3 beside an unrated one. The
+ * A pair skied and rated earlier today is offered again, as a second ski today
+ * (`again`). `busyToday` holds the pairs (`pairKey`) with a session today not
+ * rated yet, so a pair is not offered a second day 3 beside an unrated one, and
+ * a double tap cannot make two. The
  * newest row of a pair may itself be a later day; it carries on from the same
  * original wax job. `daysOf` gives the days already skied on each original.
  */
@@ -90,17 +101,19 @@ export function carryGroups(
   busyToday: Set<string> = new Set(),
 ): CarryGroup[] {
   const latest = new Map<string, CarryRow>();
+  const todays = new Map<string, number>();
+  for (const r of rows) if (isToday(r.occurred_at)) todays.set(pairKey(r), (todays.get(pairKey(r)) ?? 0) + 1);
   for (const r of [...rows].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))) {
     const key = pairKey(r);
     if (!latest.has(key)) latest.set(key, r);
   }
   const groups = new Map<string, CarryGroup>();
   for (const r of latest.values()) {
-    if (isToday(r.occurred_at) || busyToday.has(pairKey(r)) || !r.waxes) continue;
+    if (busyToday.has(pairKey(r)) || !r.waxes) continue;
     const next = nextDay(daysOf.get(rootOf(r)) ?? []);
     const key = r.skier_id ?? "me";
     const g = groups.get(key) ?? { skierId: r.skier_id, name: r.skier_id ? (r.skier_name ?? "A skier") : me, pairs: [] };
-    g.pairs.push({ row: r, nextDay: next, rewax: rewaxAdvised(next, [r.glide_rating, r.grip_rating, r.durability_rating ?? null]) });
+    g.pairs.push({ row: r, nextDay: next, rewax: rewaxAdvised(next, [r.glide_rating, r.grip_rating, r.durability_rating ?? null]), again: todays.get(pairKey(r)) ?? 0 });
     groups.set(key, g);
   }
   const byName = (a: CarryPair, b: CarryPair) =>
@@ -118,18 +131,21 @@ export type CarryRefusal = { reason: "rewaxed" } | { reason: "today"; sessionId:
  * Refused when the pair was waxed afresh after it (that wax is no longer on
  * the skis: the owner made a "Day 2" of a 29 November wax on skis re-waxed on
  * 4 December), or when the pair already has a session today (returned, to
- * open instead). Null means allowed. For a day recorded afterwards, `isToday`
- * means that day and `until` is its start: a re-wax after it does not count,
- * as the old wax was still on the skis that day.
+ * open instead). A session today that is already rated (`status`
+ * completed) does not refuse: a second ski the same day is its own session
+ * (the owner's request, 22 December 2026). Null means allowed. For a day
+ * recorded afterwards, `isToday` means that day and `until` is its start: a
+ * re-wax after it does not count, as the old wax was still on the skis that
+ * day, and any session that day refuses, rated or not.
  */
 export function carryRefusal(
   rootId: string,
   rootAt: string,
-  pairRows: { id: string; occurred_at: string; carried_from: string | null }[],
+  pairRows: { id: string; occurred_at: string; carried_from: string | null; status?: string }[],
   isToday: (iso: string) => boolean,
   until?: string,
 ): CarryRefusal | null {
-  const today = pairRows.find((r) => isToday(r.occurred_at));
+  const today = pairRows.find((r) => isToday(r.occurred_at) && (until !== undefined || r.status !== "completed"));
   if (today) return { reason: "today", sessionId: today.id };
   const before = (iso: string) => until === undefined || Date.parse(iso) < Date.parse(until);
   if (pairRows.some((r) => r.id !== rootId && r.carried_from === null && r.occurred_at > rootAt && before(r.occurred_at))) return { reason: "rewaxed" };

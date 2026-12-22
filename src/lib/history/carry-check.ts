@@ -18,9 +18,9 @@ export async function loadCarryRefusal(
     const { data } = await supabase.from("wax_sessions").select("occurred_at").eq("id", rootId).maybeSingle();
     if (data) rootAt = data.occurred_at as string;
   }
-  let q = supabase.from("wax_sessions").select("id, occurred_at, carried_from").gte("occurred_at", rootAt);
+  let q = supabase.from("wax_sessions").select("id, occurred_at, carried_from, status").gte("occurred_at", rootAt);
   q = s.ski_id ? q.eq("ski_id", s.ski_id) : q.is("ski_id", null);
   q = s.skier_id ? q.eq("skier_id", s.skier_id) : q.is("skier_id", null);
   const { data } = await q;
-  return carryRefusal(rootId, rootAt, (data ?? []) as { id: string; occurred_at: string; carried_from: string | null }[], isToday, until);
+  return carryRefusal(rootId, rootAt, (data ?? []) as { id: string; occurred_at: string; carried_from: string | null; status: string }[], isToday, until);
 }
