@@ -7,6 +7,12 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **An Admin page**, opened from Account: feedback, invitations, shared waxes,
+  videos, notes and venues in one place. Invitations and Wax details moved
+  there from Account.
+- **Feedback on this page**, at the foot of every page: a short form that suits
+  the page. It arrives on Admin → Feedback, where each message can be deleted.
+  Show the feedback link on Your Preferences hides it; it is on to start with.
 - **Staff and skier feedback links are held to what the app does with them**
   (migration `20261292000000`), as organizations were earlier the same day.
   Nothing in the app changes.

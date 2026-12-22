@@ -22,7 +22,7 @@ export async function addInvite(_prev: InviteState, form: FormData): Promise<Inv
     if (error.code === "23505") return { error: `${email} is already on the list.` };
     return { error: `Could not add: ${error.message}` };
   }
-  revalidatePath("/account");
+  revalidatePath("/account/admin");
   return { added: email };
 }
 
@@ -32,5 +32,5 @@ export async function removeInvite(email: string) {
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");
   await supabase.from("signup_invites").delete().eq("email", email);
-  revalidatePath("/account");
+  revalidatePath("/account/admin");
 }

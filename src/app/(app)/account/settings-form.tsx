@@ -33,6 +33,7 @@ export function SettingsForm({
   seasonStart,
   settings,
   waxesFor,
+  feedbackLink,
 }: {
   /** The photo control, saved on pick (it is not part of this form's Save). */
   photo: ReactNode;
@@ -49,6 +50,8 @@ export function SettingsForm({
   settings: { hideDiscontinued: boolean; fluoroFreeOnly: boolean; otherBrands: boolean };
   /** The welcome screen's answer; null when never asked. */
   waxesFor: WaxesFor | null;
+  /** Whether "Feedback on this page" shows. */
+  feedbackLink: boolean;
 }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, {});
   return (
@@ -178,21 +181,19 @@ export function SettingsForm({
               ],
             ] as const
           ).map(([name, on, title, note]) => (
-            // A switch drawn over a real checkbox, so the form sends it as before.
-            <label key={name} className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 active:bg-tile">
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{title}</span>
-                <span className="block text-sm text-muted">{note}</span>
-              </span>
-              <input type="checkbox" role="switch" name={name} defaultChecked={on} className="peer sr-only" />
-              <span
-                aria-hidden
-                className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:top-[3px] after:left-[3px] after:size-[22px] after:rounded-full after:bg-surface after:shadow after:transition-all peer-checked:bg-accent peer-checked:after:left-[23px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
-              />
-            </label>
+            <Switch key={name} name={name} on={on} title={title} note={note} />
           ))}
         </div>
         <p className="text-sm text-muted">These change what the app suggests, never your wax box.</p>
+      </section>
+
+      <section aria-labelledby="feedback-h" className="flex flex-col gap-2">
+        <h2 id="feedback-h" className={heading}>
+          Feedback
+        </h2>
+        <div className={panel}>
+          <Switch name="feedback_link" on={feedbackLink} title="Show the feedback link" note="Feedback on this page, at the foot of every page." />
+        </div>
       </section>
 
       {state.error && (
@@ -216,5 +217,22 @@ export function SettingsForm({
         </button>
       </div>
     </form>
+  );
+}
+
+/** A switch drawn over a real checkbox, so the form sends it as any tick box. */
+function Switch({ name, on, title, note }: { name: string; on: boolean; title: string; note: string }) {
+  return (
+    <label className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 active:bg-tile">
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm text-muted">{note}</span>
+      </span>
+      <input type="checkbox" role="switch" name={name} defaultChecked={on} className="peer sr-only" />
+      <span
+        aria-hidden
+        className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:top-[3px] after:left-[3px] after:size-[22px] after:rounded-full after:bg-surface after:shadow after:transition-all peer-checked:bg-accent peer-checked:after:left-[23px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+      />
+    </label>
   );
 }

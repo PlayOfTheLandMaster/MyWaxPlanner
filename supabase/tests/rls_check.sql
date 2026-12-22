@@ -574,6 +574,26 @@ select pg_temp.expect((select not feedback_consent from public.skiers where id =
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect((select count(*) from public.feedback_responses) = 0, 'B cannot read A''s feedback answers');
 
+-- ------------------------------------------- feedback about the app
+-- B is not an admin; A was made one above.
+insert into public.app_feedback (page, kind, about, message) values ('today', 'idea', 'Weather', 'More wind');
+select pg_temp.expect((select count(*) from public.app_feedback) = 0, 'someone who is not an admin cannot read feedback, even their own');
+select pg_temp.expect_error($$insert into public.app_feedback (user_id, page, kind, message)
+  values ('00000000-0000-0000-0000-00000000000a', 'today', 'idea', 'x')$$, 'nobody can send feedback as someone else');
+select pg_temp.expect_error($$insert into public.app_feedback (email, page, kind, message)
+  values ('a@example.test', 'today', 'idea', 'x')$$, 'nobody can write the sender''s email');
+select pg_temp.expect_error($$update public.app_feedback set message = 'x'$$, 'nobody can change feedback once sent');
+delete from public.app_feedback;
+update public.profiles set feedback_link = false where id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.expect((select feedback_link = false from public.profiles), 'B can turn the feedback link off');
+reset role;
+select pg_temp.expect((select user_id = '00000000-0000-0000-0000-00000000000b' from public.app_feedback),
+  'the database names the sender, and only an admin can delete');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect((select count(*) from public.app_feedback) = 1, 'an admin can read feedback');
+delete from public.app_feedback;
+select pg_temp.expect((select count(*) from public.app_feedback) = 0, 'an admin can delete feedback');
+
 -- ---------------------------------------------------------------- anon
 reset role;
 select set_config('role', 'anon', true);
@@ -609,5 +629,7 @@ select pg_temp.expect_error($$select 1 from public.feedback_requests limit 1$$,
   'a signed-out visitor cannot read feedback links');
 select pg_temp.expect_error($$select 1 from public.feedback_responses limit 1$$,
   'a signed-out visitor cannot read feedback answers');
+select pg_temp.expect_error($$select 1 from public.app_feedback limit 1$$,
+  'a signed-out visitor cannot read app feedback');
 
 rollback;
