@@ -152,6 +152,13 @@ type SessionFormProps = Parameters<typeof SessionFormInner>[0];
  * it when there is one. Leaving for another tab used to lose everything.
  */
 export function SessionForm(props: Omit<SessionFormProps, "draft" | "draftReady">) {
+  // One form per draft name, which names the skier: picking another skier draws
+  // a new form (theirs, with their own draft). It kept the previous skier's
+  // skis and waxes, and could have saved them as the new skier's draft.
+  return <DraftedForm key={props.draftName ?? "none"} {...props} />;
+}
+
+function DraftedForm(props: Omit<SessionFormProps, "draft" | "draftReady">) {
   const { draftName } = props;
   const [draft, setDraft] = useState<Draft | null | undefined>(undefined);
   useEffect(() => {

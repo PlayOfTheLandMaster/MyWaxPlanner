@@ -542,6 +542,15 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   and the table alike; a length typed in metres is refused, not guessed.
   The box keeps the number keypad (`inputMode="numeric"`): a length is
   never negative. It shows on the Skis list line and as a chart column.
+- **A form that lists a skier's things is keyed on the skier.** A pick in the
+  banner redraws the page but React keeps a client form's state, so the
+  planner's skis screen went on showing the last skier's skis and wax type,
+  and Record a wax job was built the same way (the owner's report, 22
+  December 2026). The skis screen keys `SkiFields` on the skier and its
+  banner's `returnTo` drops the old choices from the address; `SessionForm`
+  is keyed on its draft's name, which holds the skier, so each keeps their
+  own draft; History's filter form is keyed on its query, for Clear. A new
+  screen with a picker and a form does the same.
 - **Every ski field is saved with a capital first letter** (`capitalise`
   in `lib/skis/input.ts`, the owner's rule): name, maker, model, base,
   grind, flex and notes; the rest is kept as typed ("RCS" stays). It is done
