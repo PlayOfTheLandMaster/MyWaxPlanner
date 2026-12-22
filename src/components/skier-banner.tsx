@@ -33,7 +33,7 @@ export async function SkierBanner({
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-2 text-sm [&::-webkit-details-marker]:hidden">
         {/* Whose skis: their photo (or an outline) with the name under it. */}
         <span className="shrink-0 whitespace-nowrap text-muted">{everyone || override ? "Showing" : "Waxing for"}</span>
-        <SkierAvatar name={name === FALLBACK ? "My skis" : name} photo={photo} size="sm" selected group={everyone} />
+        <SkierAvatar name={name === FALLBACK ? "My skis" : name} photo={photo} size="sm" named group={everyone} />
         {name !== picked && <span className="text-muted">(you&apos;re waxing for {current ? picked : "yourself"})</span>}
         <span className="text-link underline group-open:hidden">Change</span>
         <span className="hidden text-link underline group-open:inline">Close</span>

@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **The picked skier stands out** wherever skiers are picked by photo: a solid
+  blue tile with a tick on the photo, where it was a faint tile and a thin ring.
 - **Record on previously waxed skis** is the new name of Record on skis
   previously waxed, on Today and on its own screen.
 - **The plan's headings are reworded** (the owner's words): Your plan is

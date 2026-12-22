@@ -1691,6 +1691,9 @@ each time, so a change to it takes effect once merged.
   photo cards) and 50 px (`sm`: the banner, Today, the Account list), 25 %
   bigger than first built; the name's width grows with them. On a 390 px
   phone the picker fits two to a row, which is fine. A new place that names or picks a skier uses it too.
+  **The picked one is a tile filled with the accent, with a tick on the photo**
+  (`skierTile`, the owner's request of 22 December 2026: a faint tile and a
+  thin ring could barely be told).
   `loadSkierContext` signs every skier's photo and the account holder's
   (`mePhoto`) once per request, so a screen never signs its own. The photos
   are private to the account (`skier-photos`, owner-folder policies like

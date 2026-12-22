@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { setCurrentSkier } from "@/lib/skiers/actions";
 import { SHOW_ALL_UP_TO, quickPicks, remember, search } from "@/lib/skiers/quick";
-import { SkierAvatar } from "./skier-avatar";
+import { SkierAvatar, skierTile } from "./skier-avatar";
 import { textBox } from "@/components/ui";
 
 const RECENT_KEY = "wax.recentSkiers";
@@ -82,7 +82,7 @@ export function SkierPicker({
         value={k.id}
         aria-pressed={on}
         aria-label={k.name}
-        className={`rounded-xl p-1 active:bg-tile ${on ? "bg-tile" : ""}`}
+        className={skierTile(on)}
       >
         <SkierAvatar name={k.name} photo={k.photo_url} selected={on} />
       </button>
