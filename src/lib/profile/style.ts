@@ -11,7 +11,7 @@ export const STYLE_LABELS: Record<WaxingStyle, { title: string; detail: string }
     detail: "Suggested waxes for the conditions, with step-by-step instructions.",
   },
   expert: {
-    title: "I know what I’m doing",
+    title: "Expert Mode - I know what I’m doing",
     detail: "Pick your own waxes and record them; suggestions stay one tap away.",
   },
 };

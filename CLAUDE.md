@@ -430,7 +430,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   in the morning and skate in the afternoon at one venue, and the two cards
   looked the same (the owner's point). A new list of sessions does the same.
 - **Guided or expert** (`profiles.waxing_style`) is asked, never guessed from
-  behaviour. Null means not chosen and behaves as guided.
+  behaviour. Null means not chosen and behaves as guided. The pill on Today
+  switches it in one tap (the owner's idea, 22 December 2026; it led to
+  Account), with ⇄ to say so, and reads Guided mode or Expert mode; the
+  choice's full name is **Expert Mode - I know what I'm doing**, their words.
 - **Optional checklist steps never keep the checklist open.** `progress().todo`
   counts required steps only; the "x of y done" count shows every step.
 - **Each pair of skis is rated on its own.** Copy to other skis makes one
@@ -1692,7 +1695,8 @@ each time, so a change to it takes effect once merged.
   bigger than first built; the name's width grows with them. On a 390 px
   phone the picker fits two to a row, which is fine. A new place that names or picks a skier uses it too.
   **The picked one is a tile filled with the accent, with a tick on the photo**
-  (`skierTile`, the owner's request of 22 December 2026: a faint tile and a
+  (`selected` on a `skierTile`; a skier only named takes `named`, or the ring
+  and tick, made for the fill, float on nothing, as Today's did for a day; the owner's request of 22 December 2026: a faint tile and a
   thin ring could barely be told).
   `loadSkierContext` signs every skier's photo and the account holder's
   (`mePhoto`) once per request, so a screen never signs its own. The photos
