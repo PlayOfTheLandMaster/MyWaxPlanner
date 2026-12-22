@@ -44,10 +44,11 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const f = parseFilters(await searchParams);
   const supabase = await createClient();
   const now = new Date();
-  // No skier in the address means Everyone (the owner's call; it was the
-  // skier picked on Today).
+  // No skier in the address means the skier picked on Today (the owner's call,
+  // 22 December 2026, reversing the earlier Everyone); the photos still offer
+  // Everyone and each skier.
   const who = await loadSkierContext();
-  const skier = f.skier ?? (who.skiers.length > 0 ? "all" : undefined);
+  const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
 
   const query = historyQuery(
