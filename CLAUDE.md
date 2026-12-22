@@ -496,8 +496,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `SkierPicker`, so a pick there changes Today's too and a squad of 15
   is four recent picks and a search: with the owner picked, Anna's skis
   were missing and the only way to her was a link back to Today; and
-  the skied pairs' heading is **Waxed and already skied on**, the owner's
-  words, not the name), to pick the pair (`carryGroups`; a pair with a session today not yet rated is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; a pair rated earlier today is offered as **Today: second ski** (`again`, the owner's request of 22 December 2026), its own session numbered as the next day, while a past day still takes one session a pair; it replaced a link that
+  the skied pairs' heading is **Previously waxed**, the owner's
+  words of 22 December 2026 (it was "Waxed and already skied on"), not the name), to pick the pair (`carryGroups`; a pair with a session today not yet rated is left out, `busyToday`, or an unrated day 3 beside a rated day 2 offered "Day 4"; a pair rated earlier today is offered as **Today: second ski** (`again`, the owner's request of 22 December 2026), its own session numbered as the next day, while a past day still takes one session a pair; it replaced a link that
   guessed the latest wax job of the skier picked on Today, wrong with two
   pairs); and a button on a finished session; later days shown apart in Insights (`rated` and `usage` skip
   them, `holdUp` shows them); no limit, but re-waxing suggested past day 5 or
