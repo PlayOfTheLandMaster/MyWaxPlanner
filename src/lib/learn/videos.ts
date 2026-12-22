@@ -1,29 +1,27 @@
 // The Learn library: YouTube videos with Finn's notes. Pure helpers here;
 // reading and saving happen in the pages and actions.
 
+// The owner's eight (22 December 2026). The database also allows grip_klister
+// and race_prep, which are no longer offered; no video used them.
 export const TOPICS = [
   "cleaning",
   "glide",
   "grip_hardwax",
-  "grip_klister",
   "skins",
   "brushing",
   "structure",
-  "race_prep",
   "storage",
   "tools",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export const TOPIC_LABELS: Record<Topic, string> = {
-  cleaning: "Cleaning",
-  glide: "Glide waxing",
-  grip_hardwax: "Grip", // the owner's label; the key stays grip_hardwax
-  grip_klister: "Grip – klister",
+  cleaning: "Base prep", // the owner's labels; the keys stay as saved
+  glide: "Glide",
+  grip_hardwax: "Grip",
   skins: "Skins",
-  brushing: "Brushing & roto",
-  structure: "Structure & rills",
-  race_prep: "Race prep",
+  brushing: "Brushing",
+  structure: "Structure",
   storage: "Storage",
   tools: "Tools",
 };

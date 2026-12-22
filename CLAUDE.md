@@ -1088,7 +1088,7 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   advisor flags the function as callable by signed-in users: intended, it
   only answers about the caller's own rows.
 - **An organization is archived, never deleted** (no delete grant; `update`
-  is granted column by column in the migration, never `user_id`; see below). Archived ones leave the
+  is granted column by column, never `user_id`). Archived ones leave the
   lists and filters and keep their memberships and trips.
 - **A membership's `user_id` is the skier's owner**, enforced by the
   composite foreign key to `skiers (id, user_id)`; trips and trip_skiers do
@@ -1097,13 +1097,16 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
 - **Edit this organization, trip or race is a fold right under the name** on
   its page. It was called Details, at the foot, below every skier and staff
   row, and the owner thought nothing could be edited (22 December 2026).
-- **The live grant on `organizations` is wider than that migration says**
-  (found 22 December 2026): hosted Supabase grants signed-in users every
-  column of a new table, so `user_id` can be updated there. An account could
-  hand its own organization to another by calling the database directly; it
-  cannot read or change anyone else's. The fix (revoke update, then grant the
-  columns again, `logo_path` included) is offered and waits for the owner's
-  yes. A migration that means a column grant must revoke first.
+- **A column grant needs a `revoke` first.** Hosted Supabase grants signed-in
+  users everything on a new table, so `grant update (name, …)` alone takes
+  nothing away. On the live database an account calling it directly could
+  have handed its own organization to another, until `20261291000000` (22
+  December 2026, the owner's yes) revoked all and granted only what the app
+  uses. **`organization_staff` and `feedback_requests` have the same wider
+  grant** and wait for the owner's yes; their row rules still hold.
+- **`rls_check.sql` was stopping before the organization rules** (found the
+  same day): a wrong number type and two rows with no owner. Read
+  its exit code, not its last lines: it must end with 0, no FAIL.
 - **Trips and organizations are on the Team tab** (`/team`, the UX plan's
   layout 3, the owner's answer 4 B, 13 December 2026): coming-up trips,
   then active organizations, each list with its + New. It lights for
@@ -1466,9 +1469,11 @@ on, so it is **switched off by default and made to come out cleanly**:
   (`lib/learn/glossary.ts`), the same for everyone, with no table and nothing
   to edit on screen; terms are added there by a change, as they come up.
 - **Video topics: change the label, never the key.** `TOPIC_LABELS` is what
-  people read ("Grip" for `grip_hardwax`, the owner's word); the keys are in
-  the database's check and every saved video, and a test keeps the two lists
-  equal.
+  people read ("Grip" for `grip_hardwax`, "Base prep" for `cleaning`); the
+  keys are in the database's check and every saved video. The list is the
+  owner's eight (22 December 2026). The check still allows `grip_klister` and
+  `race_prep`, no longer offered and used by no video; a test checks that
+  every topic offered is one it allows.
 - **The how-to guide is `src/lib/learn/how-to.ts`**, and the shareable Claude
   Docs copy (artifact L54pdhQXd8XPcuqfVHq2Kh) is edited by hand to match.
   Update both when a screen changes.

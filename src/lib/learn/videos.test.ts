@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { formatTime, parseTime, parseYouTube, TOPICS } from "./videos";
+import { formatTime, parseTime, parseYouTube, TOPICS, TOPIC_LABELS } from "./videos";
 
 test("YouTube links of every shape", () => {
   const id = "dQw4w9WgXcQ";
@@ -25,8 +25,16 @@ test("times", () => {
   assert.equal(formatTime(3723), "1:02:03");
 });
 
-test("topics match the database", () => {
+test("the topics are the owner's eight, in order", () => {
+  assert.deepEqual(
+    TOPICS.map((t) => TOPIC_LABELS[t]),
+    ["Base prep", "Glide", "Grip", "Skins", "Brushing", "Structure", "Storage", "Tools"],
+  );
+});
+
+test("the database accepts every topic", () => {
   const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261120000000_learn_videos.sql"), "utf8");
   const block = sql.slice(sql.indexOf("topic text not null check (topic in ("), sql.indexOf("))", sql.indexOf("topic text not null")));
-  assert.deepEqual([...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]), [...TOPICS]);
+  const allowed = [...block.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(TOPICS.filter((t) => !allowed.includes(t)), []);
 });
