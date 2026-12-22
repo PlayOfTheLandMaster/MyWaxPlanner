@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **History's Filter has pull-downs for Venue, Skis and Snow type.** With
+  many venues and pairs the tick lists made the Filter very long. Each is
+  now one row that says what is picked ("Any", a name, or "3 picked") and
+  opens to its ticks; picking several still means any of them.
 - **Chart columns are remembered on the account.** History's and Wax box →
   Skis' column choices were kept in each browser's own storage, so the
   installed app and Chrome on the same iPad each had their own. They are
