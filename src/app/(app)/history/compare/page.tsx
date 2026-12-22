@@ -94,7 +94,8 @@ type PickRow = {
 async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; who: SkierContext; note?: string }) {
   const supabase = await createClient();
   const now = new Date();
-  const skier = f.skier ?? (who.skiers.length > 0 ? "all" : undefined);
+  // As on History: Today's skier unless the address names another, or Everyone.
+  const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
   const { data, error } = await historyQuery(supabase, PICKER_COLUMNS, f, skier, now, who.seasonStart, orgSkiers, waxedSessions).limit(300);
   if (error) return <p role="alert" className="text-sm text-danger">Could not read your history: {error.message}</p>;

@@ -349,8 +349,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   season / Last 30 days / All time tabs were removed, the owner's call), and
   the fold's own row names the period in use. **Whose sessions is a row of photos
   above Filter**, as on the Skis tab (the owner's request): Everyone, the
-  account holder, then each skier; none in the address means Everyone (the owner's call;
-  it was Today's skier).
+  account holder, then each skier; none in the address means the skier
+  picked on Today (the owner's call, 22 December 2026; it was Everyone
+  from 12 to 22 December, and Today's skier before that). Wax box → Skis
+  still starts on Everyone.
   It replaced the "Waxing for" banner and Filter's Whose skis, rides through
   Apply Filter and Clear as a hidden `skier`, and is not counted in
   Filter (n) (`activeCount` skips it). A ticked group sends
@@ -1754,7 +1756,7 @@ chose the box's own marks only. Ask before adding either.
   scan). `HistoryFilters` is the photo row, the Filter fold and the
   "Filtered by" summary for both pages; the picker's list is
   `historyQuery`, so it shows what History's chart would (rated only,
-  Everyone unless a skier is picked; it once showed Today's skier's last 60,
+  Today's skier unless another, or Everyone, is picked; it once showed Today's skier's last 60,
   planned ones included). The filters and `ids` share the address; a
   session ticked earlier that the filters now hide is listed first under
   "Ticked already", so a filter never drops a tick, and `CarryTicks` sends

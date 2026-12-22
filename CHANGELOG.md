@@ -5,6 +5,12 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 22 December 2026
+
+- **History opens on Today's skier.** With Anna picked on Today, History
+  and Compare show Anna's sessions; tap Everyone, or another photo, to see
+  others'.
+
 ## 21 December 2026
 
 - **Lasted mentions skins.** The rating card's Lasted row now reads "How

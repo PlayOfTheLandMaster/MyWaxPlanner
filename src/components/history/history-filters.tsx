@@ -40,7 +40,7 @@ export async function HistoryFilters({
   keep = [],
 }: {
   f: Filters;
-  /** The resolved skier: the address's, else Everyone ("all") when the account waxes for others. */
+  /** The resolved skier: the address's, else the one picked on Today when the account waxes for others. */
   skier: string | undefined;
   who: SkierContext;
   now: Date;
@@ -118,7 +118,7 @@ export async function HistoryFilters({
       )}
       {/* Whose sessions, as on Wax box → Skis (the owner's request): a row of
           photos above the filter, Everyone first. With none picked in the
-          address, Everyone (the owner's call). It only chooses what History
+          address, the skier picked on Today (the owner's call). It only chooses what History
           shows; who is being waxed for is still picked on Today. */}
       {who.skiers.length > 0 && (
         <nav aria-label="Whose sessions" className="flex flex-wrap gap-2">
