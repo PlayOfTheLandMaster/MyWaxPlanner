@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import type React from "react";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { sortRows, type Cell, type ChartRow, type ColumnSet } from "@/lib/chart/columns";
+import type { ChartPref } from "@/lib/chart/prefs";
+import { saveChartPref } from "@/app/(app)/chart-actions";
 
 // A chart of rows with chosen columns: Wax box → Skis → Chart (the owner's
 // request) and History. Which columns show, and in what order, is chosen
@@ -11,7 +13,10 @@ import { sortRows, type Cell, type ChartRow, type ColumnSet } from "@/lib/chart/
 // headings, which already sort and scroll) and remembered on this device; a
 // heading sorts. The fixed columns stay put while the rest scrolls sideways.
 
-// Remembered on this device: which columns show, and their order (localStorage).
+// Remembered on the account (`accountPref`, the owner's request of 22
+// December 2026: Chrome and the installed app kept separate choices), with a
+// copy on this device (localStorage) so the chart draws at once. The
+// account's copy wins when the page opens.
 function deviceStore<T>(key: string, read: (saved: unknown) => T, fallback: T) {
   let cacheRaw: string | null = null;
   let cacheValue = fallback;
@@ -43,6 +48,24 @@ function deviceStore<T>(key: string, read: (saved: unknown) => T, fallback: T) {
         window.removeEventListener("storage", fn);
       };
     },
+    /** Puts the account's copy on the device before the first client read, so the page draws with it (no flash, no hydration mismatch). */
+    seed(value: T) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        cacheRaw = JSON.stringify(value);
+        cacheValue = value;
+      }
+    },
+    /** What this device has kept, or null when it has kept nothing. */
+    stored(): unknown {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    },
     save(value: T) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
@@ -68,6 +91,9 @@ function storesFor(set: ColumnSet, key: string) {
   return s;
 }
 
+// Which account copy each chart has already been seeded with on this page load.
+const seeded = new Map<string, string>();
+
 export type Sort = { key: string; dir: "asc" | "desc" };
 
 export function DataChart({
@@ -80,6 +106,7 @@ export function DataChart({
   stickyClass,
   renderCell,
   rowHref,
+  accountPref = null,
 }: {
   set: ColumnSet;
   /** Where this device keeps the choice: `${storeKey}Columns` and `${storeKey}Order`. */
@@ -96,11 +123,46 @@ export function DataChart({
   renderCell?: (key: string, cell: NonNullable<Cell>, row: ChartRow) => React.ReactNode | undefined;
   /** Where tapping a row goes, if anywhere. */
   rowHref?: (row: ChartRow) => string;
+  /** The choice saved on the account, read by the page; null when it has none. */
+  accountPref?: ChartPref | null;
 }) {
   const { shown: shownStore, order: orderStore } = storesFor(set, storeKey);
   const router = useRouter();
-  const shown = useSyncExternalStore(shownStore.subscribe, shownStore.snapshot, shownStore.server);
-  const saved = useSyncExternalStore(orderStore.subscribe, orderStore.snapshot, orderStore.server);
+  // The account's choice, made whole by the chart's own rules; the server draws with it too.
+  const fromAccount = useMemo(
+    () =>
+      accountPref
+        ? {
+            shown: accountPref.columns ? set.readColumns(accountPref.columns) : set.first,
+            order: accountPref.order ? set.readOrder(accountPref.order) : set.defaultOrder,
+          }
+        : null,
+    [accountPref, set],
+  );
+  const seedKey = fromAccount ? JSON.stringify(fromAccount) : "";
+  if (typeof window !== "undefined" && fromAccount && seeded.get(storeKey) !== seedKey) {
+    seeded.set(storeKey, seedKey);
+    shownStore.seed(fromAccount.shown);
+    orderStore.seed(fromAccount.order);
+  }
+  const shown = useSyncExternalStore(shownStore.subscribe, shownStore.snapshot, () => fromAccount?.shown ?? set.first);
+  const saved = useSyncExternalStore(orderStore.subscribe, orderStore.snapshot, () => fromAccount?.order ?? set.defaultOrder);
+
+  // An account with no choice yet takes this device's, once, so a choice made before this change is not lost.
+  useEffect(() => {
+    if (accountPref) return;
+    const columns = shownStore.stored();
+    const order = orderStore.stored();
+    if (columns == null && order == null) return;
+    saveChartPref(storeKey, { columns: shownStore.snapshot(), order: orderStore.snapshot() }).catch(() => {});
+  }, [accountPref, storeKey, shownStore, orderStore]);
+
+  // Keeps a change on this device and on the account.
+  const remember = (next: { shown?: string[]; order?: string[] }) => {
+    if (next.shown) shownStore.save(next.shown);
+    if (next.order) orderStore.save(next.order);
+    saveChartPref(storeKey, { columns: next.shown ?? shown, order: next.order ?? saved }).catch(() => {});
+  };
   // While a row is being dragged, the order as it would land.
   const [dragging, setDragging] = useState<{ key: string; order: string[] } | null>(null);
   const order = dragging?.order ?? saved;
@@ -112,7 +174,7 @@ export function DataChart({
 
   const toggle = (key: string) => {
     const next = shown.includes(key) ? shown.filter((k) => k !== key) : [...shown, key];
-    shownStore.save(set.readColumns(next.length ? next : set.first));
+    remember({ shown: set.readColumns(next.length ? next : set.first) });
   };
   // The place in the order under the finger: the first row whose middle is below it.
   const placeAt = (y: number) => {
@@ -165,14 +227,14 @@ export function DataChart({
                         if (next.join() !== dragging.order.join()) setDragging({ key: k, order: next });
                       }}
                       onPointerUp={() => {
-                        if (dragging) orderStore.save(dragging.order);
+                        if (dragging) remember({ order: dragging.order });
                         setDragging(null);
                       }}
                       onPointerCancel={() => setDragging(null)}
                       onKeyDown={(e) => {
                         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
                         e.preventDefault();
-                        orderStore.save(set.moveColumn(saved, k, e.key === "ArrowUp" ? i - 1 : i + 1));
+                        remember({ order: set.moveColumn(saved, k, e.key === "ArrowUp" ? i - 1 : i + 1) });
                       }}
                     >
                       ⋮⋮
@@ -187,16 +249,13 @@ export function DataChart({
             })}
           </ul>
           <div className="flex gap-4 text-sm">
-            <button type="button" onClick={() => shownStore.save(set.defaultOrder)} className="min-h-11 text-link underline">
+            <button type="button" onClick={() => remember({ shown: set.defaultOrder })} className="min-h-11 text-link underline">
               Show all
             </button>
             {/* Back to the first columns, in the usual order. */}
             <button
               type="button"
-              onClick={() => {
-                shownStore.save(set.first);
-                orderStore.save(set.defaultOrder);
-              }}
+              onClick={() => remember({ shown: set.first, order: set.defaultOrder })}
               className="min-h-11 text-link underline"
             >
               Reset

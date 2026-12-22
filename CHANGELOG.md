@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Chart columns are remembered on the account.** History's and Wax box →
+  Skis' column choices were kept in each browser's own storage, so the
+  installed app and Chrome on the same iPad each had their own. They are
+  now saved on the account (`profiles.chart_prefs`), the same everywhere;
+  a choice made before this is copied up the first time a chart opens.
 - **Record on skis previously waxed looks back 30 days.** It listed only
   pairs waxed in the last 10 days, so skiing on a wax from a few weeks ago
   had to go through the old session's page instead.

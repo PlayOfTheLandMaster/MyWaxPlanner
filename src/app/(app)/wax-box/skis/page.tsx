@@ -15,6 +15,7 @@ import { SKI_CATEGORY_LABELS, TECHNIQUE_LABELS, type SkiCategory, type Technique
 import { BrandLogo } from "@/components/brand-logo";
 import { cookies } from "next/headers";
 import { SkiChart } from "@/components/ski-chart";
+import { loadChartPref } from "@/lib/chart/prefs-load";
 import { RememberSkisView } from "@/components/remember-skis-view";
 import { loadChartRows } from "@/lib/skis/chart-load";
 import { btnLink, pageMain } from "@/components/ui";
@@ -136,6 +137,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
         // Wider than the page's column, centred on the screen: a chart of many columns needs the room.
         <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
           <SkiChart
+            accountPref={await loadChartPref("wax.skiChart")}
             rows={await loadChartRows(
               supabase,
               shownSkis.map((k) => ({

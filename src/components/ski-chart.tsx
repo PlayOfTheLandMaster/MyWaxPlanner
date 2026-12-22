@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SKI_COLUMNS, type ChartRow } from "@/lib/skis/chart";
+import type { ChartPref } from "@/lib/chart/prefs";
 import { DataChart } from "./data-chart";
 import { LocalTime } from "./local-time";
 
@@ -11,7 +12,7 @@ import { LocalTime } from "./local-time";
 // Their widths are fixed so the second can sit beside the first.
 const WIDTHS: Record<string, string> = { skier: "w-28 min-w-28", ski: "w-40 min-w-40" };
 
-export function SkiChart({ rows }: { rows: ChartRow[] }) {
+export function SkiChart({ rows, accountPref }: { rows: ChartRow[]; accountPref: ChartPref | null }) {
   return (
     <DataChart
       set={SKI_COLUMNS}
@@ -20,6 +21,7 @@ export function SkiChart({ rows }: { rows: ChartRow[] }) {
       initialSort={{ key: "skier", dir: "asc" }}
       fixedNote="Skier and Ski stay first."
       widths={WIDTHS}
+      accountPref={accountPref}
       stickyClass={(key, shown) =>
         key === "skier" ? "sticky left-0 z-10" : key === "ski" ? `sticky z-10 ${shown.includes("skier") ? "left-28" : "left-0"}` : ""
       }
