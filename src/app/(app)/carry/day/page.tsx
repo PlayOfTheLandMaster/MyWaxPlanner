@@ -43,7 +43,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/carry/day">["s
   const part = readPart(sp.part);
   const back = (
     <Link href={`/carry?day=${day}`} className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline">
-      ← Record on skis previously waxed
+      ← Record on previously waxed skis
     </Link>
   );
   if (!pick) {

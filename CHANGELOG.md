@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Record on previously waxed skis** is the new name of Record on skis
+  previously waxed, on Today and on its own screen.
 - **The plan's headings are reworded** (the owner's words): Your plan is
   **Recommended**, and the full plan's Glide and Grip are **Other glide
   recommendations** and **Other grip recommendations**.

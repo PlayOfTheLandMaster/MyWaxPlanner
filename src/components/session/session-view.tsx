@@ -159,7 +159,7 @@ export async function SessionView({
 
   return (
     <>
-      {/* Picked on Record on skis previously waxed and still untouched: the
+      {/* Picked on Record on previously waxed skis and still untouched: the
           back arrow undoes the pick and returns to the list, so a wrong pair is
           not left with a session (the owner's call; it was a separate "Undo and
           pick again" button). Otherwise the ordinary way back. */}
