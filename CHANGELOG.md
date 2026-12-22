@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **An organization's owner can no longer be changed** by calling the
+  database directly (migration `20261291000000`). Nobody could see or change
+  anyone else's before; nothing in the app changes. The privacy check runs
+  to its end again.
 - **You pick the skis each time** on Plan a guided wax session: the list
   starts on Select ski, from Today and after changing the skier. Recreational
   or Race, the glide wax type and the wax box are still filled in from last

@@ -17,6 +17,8 @@ begin;
 -- a shared venue. Catalogue rows have to be written this way, which is itself
 -- part of what is being checked further down.
 -- Sign-up is by invitation, enforced on auth.users itself.
+-- Only these two, whatever the local copy holds (undone at the end like the rest).
+delete from public.signup_invites;
 insert into public.signup_invites (email) values ('a@example.test'), ('b@example.test');
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.test'),
@@ -418,9 +420,9 @@ select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0
   'someone who is not an admin cannot set a picture for everyone');
 -- The wax spreadsheet's one door (set_wax_details): an admin for shared waxes,
 -- the owner for a typed-in one, nobody else.
-select pg_temp.expect_error($$select public.set_wax_details('00000000-0000-0000-0000-0000000000c1', 120, '{}', '{}', 'unknown')$$,
+select pg_temp.expect_error($$select public.set_wax_details('00000000-0000-0000-0000-0000000000c1', 120::smallint, '{}', '{}', 'unknown')$$,
   'someone who is not an admin cannot change a shared wax''s details');
-select pg_temp.expect_error($$select public.set_wax_details('00000000-0000-0000-0000-0000000000c2', 120, '{}', '{}', 'unknown')$$,
+select pg_temp.expect_error($$select public.set_wax_details('00000000-0000-0000-0000-0000000000c2', 120::smallint, '{}', '{}', 'unknown')$$,
   'nobody can change the details of someone else''s typed-in wax');
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
@@ -432,7 +434,7 @@ select pg_temp.expect((select photo_path from public.products where id = '000000
   'an admin can give a shared wax a picture for everyone');
 select pg_temp.expect_error($$select public.set_catalogue_photo('00000000-0000-0000-0000-0000000000c2', null)$$,
   'an admin cannot give a typed-in wax a picture for everyone');
-select public.set_wax_details('00000000-0000-0000-0000-0000000000c1', 130, '{falling}', '{dry}', 'fluoro_free');
+select public.set_wax_details('00000000-0000-0000-0000-0000000000c1', 130::smallint, '{falling}', '{dry}', 'fluoro_free');
 select pg_temp.expect((select iron_temp_c = 130 and snow_types = '{falling}' and fluoro_status = 'fluoro_free'
                        from public.products where id = '00000000-0000-0000-0000-0000000000c1'),
   'an admin can fill in a shared wax''s details');
@@ -451,7 +453,7 @@ select pg_temp.expect((select count(*) from storage.objects
 -- ------------------------------------------- organizations and trips
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
-insert into public.skiers (id, name) values ('00000000-0000-0000-0000-0000000000f1', 'Org skier A')
+insert into public.skiers (id, user_id, name) values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', 'Org skier A')
   on conflict do nothing;
 insert into public.organizations (id, name, kind) values ('00000000-0000-0000-0000-0000000000f2', 'Club A', 'club');
 select pg_temp.expect((select count(*) from public.organizations where id = '00000000-0000-0000-0000-0000000000f2') = 1,
@@ -496,7 +498,7 @@ select pg_temp.expect((select count(*) from public.organization_staff) = 0, 'B c
 select pg_temp.expect_error($$insert into public.organization_staff (organization_id, name)
   values ('00000000-0000-0000-0000-0000000000f2', 'Intruder')$$, 'B cannot add staff to A''s organization');
 select pg_temp.expect((select count(*) from public.skiers where contact_email = 'a@example.com') = 0, 'B cannot read A''s skiers'' contact details');
-insert into public.skiers (id, name) values ('00000000-0000-0000-0000-0000000000f4', 'Org skier B');
+insert into public.skiers (id, user_id, name) values ('00000000-0000-0000-0000-0000000000f4', '00000000-0000-0000-0000-00000000000b', 'Org skier B');
 select pg_temp.expect_error($$insert into public.skier_organizations (skier_id, organization_id)
   values ('00000000-0000-0000-0000-0000000000f4', '00000000-0000-0000-0000-0000000000f2')$$,
   'B cannot put their skier in A''s organization');
