@@ -593,6 +593,14 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect((select count(*) from public.app_feedback) = 1, 'an admin can read feedback');
 delete from public.app_feedback;
 select pg_temp.expect((select count(*) from public.app_feedback) = 0, 'an admin can delete feedback');
+select pg_temp.expect((select skiers >= 1 and organizations = 0 and email = 'a@example.test' from public.admin_usage()
+                       where user_id = '00000000-0000-0000-0000-00000000000a'),
+  'an admin can see how much an account has, archived organizations left out');
+select pg_temp.expect((select count(*) from public.admin_usage() where user_id = '00000000-0000-0000-0000-00000000000b') = 1,
+  'an admin sees every account''s counts');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$select * from public.admin_usage()$$, 'someone who is not an admin cannot see usage');
 
 -- ---------------------------------------------------------------- anon
 reset role;
@@ -631,5 +639,7 @@ select pg_temp.expect_error($$select 1 from public.feedback_responses limit 1$$,
   'a signed-out visitor cannot read feedback answers');
 select pg_temp.expect_error($$select 1 from public.app_feedback limit 1$$,
   'a signed-out visitor cannot read app feedback');
+select pg_temp.expect_error($$select * from public.admin_usage()$$,
+  'a signed-out visitor cannot see usage');
 
 rollback;

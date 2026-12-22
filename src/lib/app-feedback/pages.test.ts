@@ -17,7 +17,7 @@ test("every screen has its own form, except the admin's", () => {
   const all = screens(join(process.cwd(), "src/app/(app)"));
   assert.ok(all.length > 40);
   assert.deepEqual(all.filter((p) => pageFor(p)?.key === "other"), []);
-  assert.deepEqual(all.filter((p) => pageFor(p) === null).sort(), ["/account/admin", "/account/admin/feedback", "/account/waxes"]);
+  assert.deepEqual(all.filter((p) => pageFor(p) === null).sort(), ["/account/admin", "/account/admin/feedback", "/account/admin/usage", "/account/waxes"]);
 });
 
 test("a fixed address is not taken for an id", () => {

@@ -8,6 +8,7 @@ import { pageMain } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
 import { scanAvailable } from "@/lib/wax-scan/available";
+import { loadUsage } from "@/lib/admin/load";
 import { Invitations } from "./invitations";
 
 export const metadata: Metadata = { title: "Admin · My Wax Planner" };
@@ -34,13 +35,47 @@ export default function AdminPage() {
 async function Admin() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) notFound();
-  const [feedback, scan] = await Promise.all([
+  const [usage, feedback, scan] = await Promise.all([
+    loadUsage(supabase),
     supabase.from("app_feedback").select("id", { count: "exact", head: true }),
     scanAvailable(supabase),
   ]);
   const n = feedback.count ?? 0;
   return (
     <>
+      <section aria-labelledby="usage" className="flex flex-col gap-2">
+        <h2 id="usage" className="text-xl font-semibold">
+          Sign-ups and use
+        </h2>
+        <div className={panel}>
+          {usage ? (
+            <>
+              <Figures
+                items={[
+                  [usage.totals.accounts, "Accounts"],
+                  [usage.totals.joined30, "Joined in the last 30 days"],
+                  [usage.totals.used7, "Used in the last 7 days"],
+                ]}
+              />
+              <Figures
+                items={[
+                  [usage.totals.skis, "Pairs of skis"],
+                  [usage.totals.waxes, "Waxes in boxes"],
+                  [usage.totals.waxJobs, "Wax jobs"],
+                  [usage.totals.skiers, "Skiers added"],
+                  [usage.totals.organizations, "Organizations"],
+                ]}
+              />
+              <Row href="/account/admin/usage" title="Each account" detail="Joined, last used, and their counts" />
+            </>
+          ) : (
+            <p role="alert" className="px-4 py-3 text-sm text-danger">
+              The counts could not be loaded. Reload the page to try again.
+            </p>
+          )}
+        </div>
+      </section>
+
       <section aria-labelledby="people" className="flex flex-col gap-2">
         <h2 id="people" className="text-xl font-semibold">
           People
@@ -86,5 +121,19 @@ async function Admin() {
         </div>
       </section>
     </>
+  );
+}
+
+/** A row of numbers, each with its words under it. */
+function Figures({ items }: { items: [number, string][] }) {
+  return (
+    <dl className="grid grid-cols-3 gap-x-3 gap-y-4 px-4 py-3">
+      {items.map(([n, label]) => (
+        <div key={label} className="flex flex-col-reverse justify-end">
+          <dt className="text-sm text-muted">{label}</dt>
+          <dd className="font-display text-3xl font-semibold">{n}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
