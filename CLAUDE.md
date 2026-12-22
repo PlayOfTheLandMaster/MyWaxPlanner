@@ -389,8 +389,12 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   December 2026, in the UX plan's Phase 3; until then nothing was
   pre-filled and "Same as last time" was a button). When the screen opens
   with nothing chosen, `lastChoice` (`lib/plan/last.ts`) supplies the last
-  session's pair (or technique), mode, glide wax type and wax box for the
+  session's mode, glide wax type and wax box (technique too, for a skier with
+  no pairs) for the
   skier the plan is for, and a line says so ("Filled in from last time").
+  **Never the pair of skis** (the owner's call, 22 December 2026): the list
+  starts on Select ski, from Today and after changing skier alike, and
+  Technique is shown only when there is no pair to pick.
   Each choice can still be changed. With no last session the choices start
   empty, as before. RECOMMEND waits for: a pair of skis when the skier has any
   (Classic or Skate stands in only when there is no pair to pick, or for

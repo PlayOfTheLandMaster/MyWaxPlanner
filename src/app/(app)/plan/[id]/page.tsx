@@ -83,7 +83,7 @@ async function Step({
 
   // Filled in from the last session for this skier (the owner's choice 1 B,
   // 13 December 2026, reversing "nothing pre-filled"): when the screen opens
-  // with nothing chosen, the last session's skis, mode, glide wax type and box
+  // with nothing chosen, the last session's mode, glide wax type and box
   // arrive chosen, so RECOMMEND is one tap. Each can still be changed. A
   // failed read only leaves the choices empty, as before.
   const untouched = !one(p.ski) && !one(p.technique) && !one(p.mode) && !one(p.family) && !one(p.box) && !one(p.go);
@@ -93,7 +93,7 @@ async function Step({
   if (untouched && lastOwner !== "other") {
     let q = supabase
       .from("wax_sessions")
-      .select("ski_id, technique, mode, recommendation:recommendations (family, wax_box_id)")
+      .select("technique, mode, recommendation:recommendations (family, wax_box_id)")
       .order("occurred_at", { ascending: false })
       .limit(1);
     q = lastOwner === "me" ? q.is("skier_id", null) : q.eq("skier_id", lastOwner);
@@ -253,7 +253,7 @@ async function Step({
         <div className={fold}>
         {same && (
           <p className="mx-4 mt-4 text-sm text-muted">
-            Filled in from last time: <span className="font-medium text-ink">{same.label}</span>. Change anything, then RECOMMEND.
+            Filled in from last time: <span className="font-medium text-ink">{same.label}</span>. {pairsFor.length > 0 ? "Select the skis" : "Change anything"}, then RECOMMEND.
           </p>
         )}
         <form method="get" className="flex flex-col gap-4 p-4">

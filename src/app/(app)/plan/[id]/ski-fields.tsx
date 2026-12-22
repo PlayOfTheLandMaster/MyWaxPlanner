@@ -26,7 +26,7 @@ const choice =
  * skate skis have no grip, so the grip choice only appears for classic. Hidden
  * fields are not submitted, so nothing stale is sent.
  *
- * The page fills these from the skier's last session (the owner's choice
+ * The page fills these, but never the pair, from the skier's last session (the owner's choice
  * 1 B, 13 December 2026); RECOMMEND stays dimmed until every choice on the
  * screen is made, a pair of skis included when the skier has any. The page
  * checks the same on the server. Recreational or Race leads, as a large
@@ -185,7 +185,8 @@ export function SkiFields({
             : ""}
           {ski.grind ? ` · ${ski.grind} grind` : ""}
         </p>
-      ) : (
+      ) : pairs.length > 0 ? null : (
+        // Only with no pair to pick: a pair answers both.
         <>
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-sm font-medium">Technique</legend>

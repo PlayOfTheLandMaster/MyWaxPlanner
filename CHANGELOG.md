@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **You pick the skis each time** on Plan a guided wax session: the list
+  starts on Select ski, from Today and after changing the skier. Recreational
+  or Race, the glide wax type and the wax box are still filled in from last
+  time.
 - **Changing the skier changes the form below at once** on Plan a guided wax
   session (their skis, last wax type and wax box), Record a wax job and Wax
   for a future ski. The form kept the previous skier's choices. A half-filled
