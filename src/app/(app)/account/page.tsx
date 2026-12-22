@@ -1,4 +1,3 @@
-import { CopyLink } from "./copy-link";
 import { SubmitButton } from "@/components/submit-button";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -11,13 +10,12 @@ import { currentUser } from "@/lib/auth/current-user";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { SkierAvatar } from "@/components/skier-avatar";
 import { panel } from "@/components/fold";
+import { Row, rowClass } from "@/components/row";
+import { isAdmin } from "@/lib/learn/load";
 import { signOut } from "../../login/actions";
 import { SkierForm } from "./skier-form";
 import { addSkier } from "./skier-actions";
 import { setWaxingStyle } from "./actions";
-import { removeInvite } from "./invite-actions";
-import { InviteForm } from "./invite-form";
-import { ConfirmDelete } from "@/components/confirm-delete";
 import { STYLE_LABELS, WAXING_STYLES, readStyle } from "@/lib/profile/style";
 import { birthYears, describeBody, type Body } from "@/lib/skiers/body";
 import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
@@ -193,11 +191,9 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
           <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
           <Row href="/account/password" title="Change password" />
-          <WaxDetailsLink />
+          <AdminLink />
         </div>
       </section>
-
-      <Invitations />
 
       {/* The owner's request: the app's tech stack and security summary, at the
           foot of Account. Files in public/docs, behind sign-in like every page
@@ -226,32 +222,6 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
   );
 }
 
-const rowClass = "flex min-h-14 items-center gap-3 px-4 py-2 active:bg-tile";
-
-/** One row of a panel: a title, an optional line under it, and an arrow. A PDF opens in a new tab, as a file, not a page of the app. */
-function Row({ href, title, detail, file }: { href: string; title: string; detail?: string; file?: boolean }) {
-  const inner = (
-    <>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold">{title}</span>
-        {detail && <span className="truncate text-sm text-muted">{detail}</span>}
-      </span>
-      <span aria-hidden className="text-xl text-muted">
-        ›
-      </span>
-    </>
-  );
-  return file ? (
-    <a href={href} target="_blank" rel="noopener" className={rowClass}>
-      {inner}
-    </a>
-  ) : (
-    <Link href={href} className={rowClass}>
-      {inner}
-    </Link>
-  );
-}
-
 /** A skier's row: the photo and name open their details; Skis opens their pairs in the Wax box. */
 function SkierRow({ href, skisHref, photo, name, line }: { href: string; skisHref: string; photo: string | null; name: string; line: string }) {
   return (
@@ -273,82 +243,8 @@ function SkierRow({ href, skisHref, photo, name, line }: { href: string; skisHre
   );
 }
 
-/** Admins only: the wax spreadsheet, for filling in iron, snow types, humidity and fluoro. */
-async function WaxDetailsLink() {
-  const supabase = await createClient();
-  const { data: admin } = await supabase.from("app_admins").select("user_id").maybeSingle();
-  if (!admin) return null;
-  return (
-    <Row href="/account/waxes" title="Wax details" detail="Admin · the shared waxes, as a spreadsheet" />
-  );
-}
-
-/**
- * Admins only: who may create an account. Sign-up is by invitation, enforced
- * by the database, so an address has to be on this list before its owner can
- * sign up. Nothing shows for anyone else: the list is not theirs to read.
- */
-async function Invitations() {
-  const supabase = await createClient();
-  const { data: admin } = await supabase.from("app_admins").select("user_id").maybeSingle();
-  if (!admin) return null;
-  const { data, error } = await supabase.from("signup_invites").select("email, note, created_at, used_at").order("created_at", { ascending: false });
-  // A failed read would show an empty list and an open "Invite someone", as if nobody had been invited.
-  if (error) {
-    return (
-      <section className="rounded-2xl border border-line bg-surface p-4" aria-labelledby="invites">
-        <h2 id="invites" className="font-display text-lg font-semibold">
-          Invitations
-        </h2>
-        <p role="alert" className="text-sm text-danger">
-          The invitation list could not be loaded. Reload the page to try again.
-        </p>
-      </section>
-    );
-  }
-  const invites = (data ?? []) as { email: string; note: string | null; created_at: string; used_at: string | null }[];
-  const waiting = invites.filter((i) => !i.used_at).length;
-  return (
-    <details className="group rounded-2xl border border-line bg-surface" aria-labelledby="invites">
-      <summary className="flex min-h-16 cursor-pointer items-center px-4 py-2 active:bg-tile">
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span id="invites" className="font-display text-lg font-semibold">
-            Invitations
-          </span>
-          <span className="truncate text-sm text-muted">
-            Admin · {invites.length} {invites.length === 1 ? "address" : "addresses"}
-            {waiting > 0 ? `, ${waiting} not joined yet` : ""}
-          </span>
-        </span>
-      </summary>
-      <div className="flex flex-col gap-2 px-4 pb-4">
-      <p className="text-sm text-muted">
-        Only these email addresses can create an account. Add someone, then send them this link; they tap Create an account and
-        use the address you added. Existing accounts are not affected.
-      </p>
-      <CopyLink />
-      {invites.length > 0 && (
-        <ul className="my-3 flex flex-col divide-y divide-line">
-          {invites.map((i) => (
-            <li key={i.email} className="flex min-h-11 items-center justify-between gap-3 py-1">
-              <span className="min-w-0">
-                <span className="block truncate font-medium">{i.email}</span>
-                <span className="block truncate text-sm text-muted">
-                  {[i.used_at ? "Joined" : "Not joined yet", i.note].filter(Boolean).join(" · ")}
-                </span>
-              </span>
-              {!i.used_at && <ConfirmDelete action={removeInvite.bind(null, i.email)} label={i.email} />}
-            </li>
-          ))}
-        </ul>
-      )}
-      <details open={invites.length === 0}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">Invite someone</summary>
-        <div className="pt-2">
-          <InviteForm />
-        </div>
-      </details>
-      </div>
-    </details>
-  );
+/** The admin's own screen (the owner's request, 22 December 2026): Invitations and Wax details moved there. */
+async function AdminLink() {
+  if (!(await isAdmin(await createClient()))) return null;
+  return <Row href="/account/admin" title="Admin" detail="Feedback, invitations, shared waxes, videos and venues" />;
 }

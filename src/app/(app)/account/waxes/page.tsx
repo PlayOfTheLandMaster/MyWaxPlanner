@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Wax details · My Wax Planner" };
 export default function WaxDetailsPage({ searchParams }: PageProps<"/account/waxes">) {
   return (
     <main className={pageMain}>
-      <BackLink fallback="/account" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      <BackLink fallback="/account/admin" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax details</h1>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Sheet searchParams={searchParams} />

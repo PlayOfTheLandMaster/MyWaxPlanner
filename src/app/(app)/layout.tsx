@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/current-user";
 import { BottomTabs, BottomTabsFallback } from "@/components/bottom-tabs";
+import { PageFeedback } from "@/components/feedback/page-feedback";
+import { loadFeedbackLink } from "@/lib/app-feedback/load";
 import { UpdateBar } from "@/components/update-bar";
 import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { showsTeam } from "@/lib/profile/waxes-for";
@@ -23,6 +25,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<p className="p-4 text-muted">Loading…</p>}>
           <RequireUser>{children}</RequireUser>
         </Suspense>
+        {/* Last on every screen, and nothing waits for it. */}
+        <Suspense fallback={null}>
+          <Feedback />
+        </Suspense>
       </div>
       <Suspense fallback={<BottomTabsFallback />}>
         <Tabs />
@@ -30,6 +36,11 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <UpdateBar />
     </>
   );
+}
+
+/** "Feedback on this page", unless turned off in Your Preferences. */
+async function Feedback() {
+  return (await loadFeedbackLink()) ? <PageFeedback /> : null;
 }
 
 /** The tab bar, without Team for someone who waxes only their own skis. */

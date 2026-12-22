@@ -178,7 +178,7 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   project therefore refuses its own first sign-up until an address is inserted
   by hand (README, Set up).
   **Nothing emails an invitation**: adding an address only allows it, and the
-  admin sends the link (Copy link on the Invitations card, `SIGN_UP_LINK`).
+  admin sends the link (Copy link on Admin → Invitations, `SIGN_UP_LINK`).
   That link must keep the `www`: on 6 December 2026 mywaxplanner.com had no
   DNS record, and a friend who typed it without `www` got "server can't be
   found". The fix is the owner's, in Vercel → Settings → Domains.
@@ -652,7 +652,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   December 2026, the "Account redesign" canvas): Account opens with a card
   of you (photo, name, email, Edit your details), then How you wax as two
   filled choices, Skiers as one panel of rows (+ Add a skier last; each row
-  keeps a Skis link), Settings, Invitations folded (admin), About this app
+  keeps a Skis link), Settings (with Admin last, for the admin), About this app
   as rows (How to use moved there) and Sign out. **Your Preferences is its
   own screen**, `/account/preferences`, grouped You / Skiing / Suggestions
   with the three settings as switches over real checkboxes and a sticky
@@ -994,7 +994,22 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   refusal for a non-admin is proved in `rls_check.sql`. Its migration was
   applied in two calls (column and bucket, then the function), the known
   timeout for both in one.
-- **Account → Wax details is the admin's spreadsheet** (`/account/waxes`,
+- **Admin is one page of links** (`/account/admin`, the owner's request, 22
+  December 2026), opened from Account. Invitations and Wax details moved
+  there from Account, so each has one place. A new admin-only thing gets a row
+  there. The page's own check is a courtesy; the database's rules refuse.
+- **Feedback on this page is last on every screen** (the same request;
+  `components/feedback`, drawn by the `(app)` layout, on a solid card; the
+  admin's own screens have none). The words are per page in
+  `lib/app-feedback/pages.ts`: a new screen needs an entry, and a test names
+  any without one. Its table is `app_feedback`; `feedback_requests` and
+  `feedback_responses` are skiers' answers about their skis, another thing.
+  Only an admin reads or deletes, so the insert must not `.select()`. The
+  database fills in the sender. **On is the default for now, and may become
+  off** (the owner's word): change `FEEDBACK_LINK_DEFAULT`, nothing else.
+  Your Preferences stores null when the switch equals the default, so
+  people who never chose follow the change.
+- **Admin → Wax details is the admin's spreadsheet** (`/account/waxes`,
   the enhancement batch's item 2): shared waxes, and a tab for the admin's own
   typed-in ones; four cells per row (iron, snow types, snow humidity, fluoro),
   saved as each changes, through `set_wax_details()` (`20261253000000`),

@@ -8,6 +8,7 @@ import { readBody } from "@/lib/skiers/body";
 import { readName } from "@/lib/profile/name";
 import { readStyle, type WaxingStyle } from "@/lib/profile/style";
 import { seasonStart } from "@/lib/history/filters";
+import { storedFeedbackLink } from "@/lib/app-feedback/link";
 import { safeBack } from "@/lib/nav/trail";
 
 export type SettingsState = { error?: string; saved?: boolean };
@@ -35,6 +36,7 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
       hide_discontinued: form.get("hide_discontinued") === "on",
       fluoro_free_only: form.get("fluoro_free_only") === "on",
       other_brands: form.get("other_brands") === "on",
+      feedback_link: storedFeedbackLink(form.get("feedback_link") === "on"),
       // Only when one was picked: an older account that never answered stays unanswered.
       ...(readWaxesFor(form.get("waxes_for")) ? { waxes_for: readWaxesFor(form.get("waxes_for")) } : {}),
       ...name,
