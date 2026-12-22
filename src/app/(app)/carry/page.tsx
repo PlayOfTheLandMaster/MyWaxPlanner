@@ -18,10 +18,10 @@ import { addDays, dayLabel, pastDays, readPastDay, PAST_DAYS } from "@/lib/histo
 import { NavSelect } from "./nav-select";
 import { pageMain } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Record on skis previously waxed · My Wax Planner" };
+export const metadata: Metadata = { title: "Record on previously waxed skis · My Wax Planner" };
 
 /**
- * Record on skis previously waxed (the owner's idea, opened from Today): the
+ * Record on previously waxed skis (the owner's idea, opened from Today): the
  * pairs waxed in the last 30 days of the skier picked on Today, and only
  * theirs (the owner's call: the list once showed every skier's pairs). The
  * skier photos at the top pick who that is, here and on Today alike (the
@@ -37,7 +37,7 @@ export default function CarryPage({ searchParams }: PageProps<"/carry">) {
         ← Today
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">Record on skis previously waxed</h1>
+        <h1 className="text-2xl font-bold">Record on previously waxed skis</h1>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Pairs searchParams={searchParams} />

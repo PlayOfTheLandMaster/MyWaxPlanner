@@ -9,7 +9,7 @@ import { copyPayload, type CopySource } from "./copy";
 export const REWAX_AFTER_DAYS = 5;
 /** A glide, grip or Lasted rating at or under this suggests re-waxing too (Lasted: the workflow review, item 17). */
 export const REWAX_AT_RATING = 2;
-/** How far back Record on skis previously waxed looks for a wax job (the owner's call: 30 days since 22 December 2026; it was 10). */
+/** How far back Record on previously waxed skis looks for a wax job (the owner's call: 30 days since 22 December 2026; it was 10). */
 export const CARRY_WINDOW_DAYS = 30;
 
 /** The words for the nth ski on one pair today (2 → "second"). */
@@ -69,7 +69,7 @@ export function carryPayload(src: CopySource & { ski_id: string | null }, venueI
   };
 }
 
-/** A finished session, as Record on skis previously waxed reads it (wax_session_list). */
+/** A finished session, as Record on previously waxed skis reads it (wax_session_list). */
 export type CarryRow = {
   id: string;
   occurred_at: string;
@@ -170,7 +170,7 @@ export function carryRefusal(
 }
 
 /**
- * Whether a session made by picking a pair on Record on skis previously waxed
+ * Whether a session made by picking a pair on Record on previously waxed skis
  * can still be undone: under way, not done skiing, and either a later day
  * (`carry_day`) or a wax job waxed for a future ski that "Skied today"
  * started (waxed on an earlier day than its session, at least 12 hours before).

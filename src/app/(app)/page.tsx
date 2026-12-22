@@ -409,7 +409,7 @@ async function RatingReminder() {
 }
 
 /**
- * Record on skis previously waxed (the owner's idea): when the skier picked
+ * Record on previously waxed skis (the owner's idea): when the skier picked
  * above has a pair waxed in the last 30 days (not today), a button to the
  * list of those pairs (theirs only), where one is picked and today's session
  * made on that wax, not re-waxed.
@@ -443,7 +443,7 @@ async function CarryLink({ day, skierId }: { day: string; skierId: string | null
       href="/carry"
       className="-mt-2 flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 font-semibold text-link active:bg-tile"
     >
-      Record on skis previously waxed
+      Record on previously waxed skis
     </Link>
   );
 }
