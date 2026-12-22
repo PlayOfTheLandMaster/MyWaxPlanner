@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Edit this organization** is now right under its name, and so is Edit this
+  trip or Edit this race. The form was a closed row called Details at the very
+  foot of the page, where it was not found.
 - **A tap on Guided mode or Expert mode on Today switches to the other.** It
   led to Account before. On Account and the welcome screen the choice now
   reads "Expert Mode - I know what I'm doing".

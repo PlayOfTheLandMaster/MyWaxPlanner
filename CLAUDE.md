@@ -1081,6 +1081,9 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   composite foreign key to `skiers (id, user_id)`; trips and trip_skiers do
   the same. The account holder ("me") is not a `skiers` row, so is in no
   organization and on no trip.
+- **Edit this organization, trip or race is a fold right under the name** on
+  its page. It was called Details, at the foot, below every skier and staff
+  row, and the owner thought nothing could be edited (22 December 2026).
 - **Trips and organizations are on the Team tab** (`/team`, the UX plan's
   layout 3, the owner's answer 4 B, 13 December 2026): coming-up trips,
   then active organizations, each list with its + New. It lights for
