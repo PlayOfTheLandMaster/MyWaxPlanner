@@ -7,8 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
-- **Brand used in History's Filter is a pull-down too**, moved up beside Venue and Skis (it sat at the foot of the Filter and was missed), like Venue, Skis
-  and Snow type.
+- **Brand used in History's Filter is a pull-down too**, and sits beside
+  Venue and Skis: at the foot of the Filter, below the humidity groups, it
+  was missed.
 - **History's Filter has pull-downs for Venue, Skis and Snow type.** With
   many venues and pairs the tick lists made the Filter very long. Each is
   now one row that says what is picked ("Any", a name, or "3 picked") and
