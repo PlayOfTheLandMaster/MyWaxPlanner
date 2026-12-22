@@ -154,7 +154,7 @@ You need a free [Supabase](https://supabase.com) project and Node.js 22 or later
    ```sql
    insert into public.signup_invites (email) values ('you@example.com');
    ```
-   After you have created your account (step 7), make yourself the admin who manages invitations:
+   After you have created your account (step 7), make yourself the admin (Account then has an **Admin** row, with invitations and the rest):
    ```sql
    insert into public.app_admins (user_id)
    select id from auth.users where email = 'you@example.com';
@@ -252,7 +252,7 @@ npm test            # the pure-logic tests (lib/**/*.test.ts); no database neede
 npm run seed        # load the catalogue (see above)
 ```
 
-**Privacy rules check.** [`supabase/tests/rls_check.sql`](supabase/tests/rls_check.sql) signs in as two made-up users and checks about 150 rules: what each can do with their own data, that neither can see or change the other's, and that nobody can sign up without an invitation or manage invitations without being an admin. It undoes everything when it finishes. Run it only against a local database (`npx supabase start`, which needs Docker), never against your live project:
+**Privacy rules check.** [`supabase/tests/rls_check.sql`](supabase/tests/rls_check.sql) signs in as two made-up users and checks about 170 rules: what each can do with their own data, that neither can see or change the other's, and that nobody can sign up without an invitation or manage invitations without being an admin. It undoes everything when it finishes. Run it only against a local database (`npx supabase start`, which needs Docker), never against your live project:
 
 ```bash
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/rls_check.sql
@@ -271,6 +271,9 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=
 | `src/lib/profile/` | Your name, and how you wax (guided or expert) |
 | `src/lib/history/` | History: the list's query, the spreadsheet, Share, Compare, Insights, Record a wax job and Copy to other skis |
 | `src/lib/invites/` | The app's half of sign-up by invitation |
+| `src/app/(app)/account/admin/`, `src/lib/admin/` | The Admin page, its counts, the feedback list and the invitations |
+| `src/lib/app-feedback/`, `src/components/feedback/` | Feedback on this page: each page's questions, the form, and whether the link shows. Not `src/lib/feedback/`, which is a skier's answers about their skis |
+| `src/lib/organizations/`, `src/lib/trips/` | Organizations, their skiers and staff; trips, races and the wax jobs grid |
 | `src/lib/nav/trail.ts` | Where each back link goes |
 | `src/lib/supabase/` | The two Supabase connections: `client.ts` for the browser, `server.ts` for the server. Both obey the privacy rules; `createServiceClient()` in `server.ts` does not, and nothing in the app uses it yet |
 | `src/components/` | The bottom tab bar, the Waxes / Tools / Skis switcher, the skier picker, the getting-started checklist, the session page and the two-tap Delete |
