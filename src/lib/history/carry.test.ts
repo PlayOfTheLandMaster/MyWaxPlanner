@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryGroups, carryPayload, carryRefusal, nextDay, pairKey, rewaxAdvised, rootOf, type CarryRow } from "./carry";
+import { carryGroups, carryPayload, carryRefusal, skiOrdinal, nextDay, pairKey, rewaxAdvised, rootOf, type CarryRow } from "./carry";
 
 test("a later day always points at the original wax job", () => {
   assert.equal(rootOf({ id: "a", carried_from: null }), "a");
@@ -58,7 +58,7 @@ const row = (o: Partial<CarryRow>): CarryRow => ({
   waxes: "Swix LF8", glide_rating: 5, grip_rating: null, carried_from: null, carry_day: null, ...o,
 });
 
-test("each pair's latest wax job, grouped by skier with the account holder first, today's left out", () => {
+test("each pair's latest wax job, grouped by skier with the account holder first, one rated today offered again", () => {
   const rows = [
     row({ id: "a1", occurred_at: "2026-12-01T16:00:00Z" }),
     row({ id: "a2", occurred_at: "2026-12-03T16:00:00Z", carried_from: "a1", carry_day: 2 }),
@@ -69,7 +69,11 @@ test("each pair's latest wax job, grouped by skier with the account holder first
   const isToday = (iso: string) => iso.startsWith("2026-12-04");
   const groups = carryGroups(rows, isToday, new Map([["a1", [2]]]), "Finn P.");
   assert.deepEqual(groups.map((g) => g.name), ["Finn P.", "Anna E.", "Ben K."]);
-  assert.deepEqual(groups[0].pairs.map((p) => [p.row.id, p.nextDay]), [["a2", 3]], "the newest day of the pair, and Carbonlite (today) left out");
+  assert.deepEqual(
+    groups[0].pairs.map((p) => [p.row.id, p.nextDay, p.again]),
+    [["b", 2, 1], ["a2", 3, 0]],
+    "the newest day of the pair, and Carbonlite, rated today, as a second ski",
+  );
   assert.equal(groups[1].pairs[0].rewax, true, "a rating of 2 suggests re-waxing");
 });
 
@@ -96,6 +100,11 @@ test("a later day is refused on a wax job the pair was re-waxed after, or with a
   assert.equal(carryRefusal("dec4", rows[1].occurred_at, rows, isToday), null);
   const withToday = [...rows, { id: "d3", occurred_at: "2026-12-06T16:56:00Z", carried_from: "dec4" }];
   assert.deepEqual(carryRefusal("dec4", rows[1].occurred_at, withToday, isToday), { reason: "today", sessionId: "d3" });
+  // Rated already: a second ski today is allowed, but never on a day recorded afterwards.
+  const ratedToday = [...rows, { id: "d3", occurred_at: "2026-12-06T16:56:00Z", carried_from: "dec4", status: "completed" }];
+  assert.equal(carryRefusal("dec4", rows[1].occurred_at, ratedToday, isToday), null);
+  assert.deepEqual(carryRefusal("dec4", rows[1].occurred_at, ratedToday, isToday, "2026-12-06T07:00:00Z"), { reason: "today", sessionId: "d3" });
+  assert.equal(skiOrdinal(2), "second");
 });
 
 test("a day recorded afterwards ignores a re-wax after it", () => {

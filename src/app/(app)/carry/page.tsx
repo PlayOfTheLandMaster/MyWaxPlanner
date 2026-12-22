@@ -9,7 +9,7 @@ import { loadSnowCheck } from "@/lib/snow/load";
 import { recordBlocker, RECORD_BLOCKED } from "@/lib/snow/check";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
-import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, undoable, type CarryRow } from "@/lib/history/carry";
+import { CARRY_WINDOW_DAYS, carryGroups, pairKey, rootOf, skiOrdinal, undoable, type CarryRow } from "@/lib/history/carry";
 import { LocalTime } from "@/components/local-time";
 import { SkierPicker } from "@/components/skier-picker";
 import { carryOver, skiOnItToday, undoPick } from "../history/actions";
@@ -118,18 +118,20 @@ async function Pairs({ searchParams }: { searchParams: PageProps<"/carry">["sear
       daysOf.set(k, [...(daysOf.get(k) ?? []), d.carry_day as number | null]);
     }
   }
-  // Pairs with a session that day in any state (an unrated day 3 included): not offered again.
+  // Pairs with a session that day not rated yet (an unrated day 3): not offered
+  // again. A rated one today is offered as a second ski today (the owner's
+  // request); a past day still takes one session a pair.
   const { data: recent, error: recentError } = await supabase
     .from("wax_session_list")
-    .select("occurred_at, ski_id, skier_id")
+    .select("occurred_at, ski_id, skier_id, status")
     .gte("occurred_at", new Date(Date.parse(`${onDay}T00:00:00Z`) - 86_400_000).toISOString())
     .lt("occurred_at", upTo);
   // Each of these reads decides what is offered: a failed one would quietly
   // drop a section and leave "No skis waxed lately", so it is said instead.
   if (recentError) throw new Error(`Could not read today's sessions: ${recentError.message}`);
   const busy = new Set(
-    ((recent ?? []) as { occurred_at: string; ski_id: string | null; skier_id: string | null }[])
-      .filter((r) => isOn(r.occurred_at))
+    ((recent ?? []) as { occurred_at: string; ski_id: string | null; skier_id: string | null; status: string }[])
+      .filter((r) => isOn(r.occurred_at) && (!!past || r.status !== "completed"))
       .map(pairKey),
   );
   const groups = carryGroups(rows, isOn, daysOf, who.me, busy);
@@ -295,13 +297,13 @@ async function Pairs({ searchParams }: { searchParams: PageProps<"/carry">["sear
                   <span className="flex w-full items-baseline justify-between gap-3">
                     <span className="min-w-0 truncate font-medium">{p.row.ski_name ?? "Skis not chosen"}</span>
                     <span className="shrink-0 rounded-full bg-tile px-2 text-xs">
-                      {chip}: day {p.nextDay}
+                      {p.again > 0 ? `${chip}: ${skiOrdinal(p.again + 1)} ski` : `${chip}: day ${p.nextDay}`}
                     </span>
                   </span>
                   <span className="text-sm">{p.row.waxes}</span>
                   <span className="text-sm text-muted">
-                    {p.row.carry_day ? `Last skied on it (day ${p.row.carry_day}) ` : "Waxed "}
-                    <LocalTime iso={p.row.occurred_at} format="date" />
+                    {p.again > 0 ? "Skied on it earlier today" : p.row.carry_day ? `Last skied on it (day ${p.row.carry_day}) ` : "Waxed "}
+                    {p.again === 0 && <LocalTime iso={p.row.occurred_at} format="date" />}
                     {p.row.glide_rating ? ` · glide ${p.row.glide_rating}/5` : ""}
                   </span>
                   {p.rewax && <span className="text-sm text-danger">Re-waxing is recommended: it is past day 5, or the last rating (glide, grip or Lasted) was low.</span>}

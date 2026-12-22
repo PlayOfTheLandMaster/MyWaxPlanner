@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **A second ski on the same pair the same day.** Once the first ski is
+  rated, Record on skis previously waxed lists the pair again as "Today:
+  second ski", a session of its own with that time's conditions and rating.
 - **Brand used in History's Filter is a pull-down too**, and sits beside
   Venue and Skis: at the foot of the Filter, below the humidity groups, it
   was missed.
