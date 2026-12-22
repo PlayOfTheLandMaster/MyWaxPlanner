@@ -390,8 +390,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   pre-filled and "Same as last time" was a button). When the screen opens
   with nothing chosen, `lastChoice` (`lib/plan/last.ts`) supplies the last
   session's mode, glide wax type and wax box (technique too, for a skier with
-  no pairs) for the
-  skier the plan is for, and a line says so ("Filled in from last time").
+  no pairs) for the skier the plan is for, and a line says so ("Filled in
+  from last time").
   **Never the pair of skis** (the owner's call, 22 December 2026): the list
   starts on Select ski, from Today and after changing skier alike, and
   Technique is shown only when there is no pair to pick.
@@ -1088,7 +1088,7 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   advisor flags the function as callable by signed-in users: intended, it
   only answers about the caller's own rows.
 - **An organization is archived, never deleted** (no delete grant; `update`
-  is granted column by column, never `user_id`). Archived ones leave the
+  is granted column by column in the migration, never `user_id`; see below). Archived ones leave the
   lists and filters and keep their memberships and trips.
 - **A membership's `user_id` is the skier's owner**, enforced by the
   composite foreign key to `skiers (id, user_id)`; trips and trip_skiers do
@@ -1097,6 +1097,13 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
 - **Edit this organization, trip or race is a fold right under the name** on
   its page. It was called Details, at the foot, below every skier and staff
   row, and the owner thought nothing could be edited (22 December 2026).
+- **The live grant on `organizations` is wider than that migration says**
+  (found 22 December 2026): hosted Supabase grants signed-in users every
+  column of a new table, so `user_id` can be updated there. An account could
+  hand its own organization to another by calling the database directly; it
+  cannot read or change anyone else's. The fix (revoke update, then grant the
+  columns again, `logo_path` included) is offered and waits for the owner's
+  yes. A migration that means a column grant must revoke first.
 - **Trips and organizations are on the Team tab** (`/team`, the UX plan's
   layout 3, the owner's answer 4 B, 13 December 2026): coming-up trips,
   then active organizations, each list with its + New. It lights for
@@ -1509,6 +1516,13 @@ on, so it is **switched off by default and made to come out cleanly**:
 
 ## Testing a change in a browser
 
+- **To test a signed-in flow, use the local copy**, not only a rendered
+  component. If Docker is down, start `dockerd`, then the stopped
+  `supabase_*_mywaxplanner` containers (or `npx supabase start`); apply any
+  newer migration files; `npm run build`; `npx next start -p 3100`; sign in
+  as the demo season below. Open-Meteo is not reachable here, so open the
+  skis screen with a made-up draft (`encodeDraft`) and Record a wax job with
+  a past `day`. Remove what a test added, and stop the containers after.
 - **The demo season is kept for the owner's promotional screenshots**
   (`scripts/demo-season/`, 19 December 2026): Sam T., `season@test.local`,
   four pairs, 20 shared waxes and about 80 rated days, loaded into the
@@ -1711,9 +1725,10 @@ each time, so a change to it takes effect once merged.
   bigger than first built; the name's width grows with them. On a 390 px
   phone the picker fits two to a row, which is fine. A new place that names or picks a skier uses it too.
   **The picked one is a tile filled with the accent, with a tick on the photo**
-  (`selected` on a `skierTile`; a skier only named takes `named`, or the ring
-  and tick, made for the fill, float on nothing, as Today's did for a day; the owner's request of 22 December 2026: a faint tile and a
-  thin ring could barely be told).
+  (`selected` on a `skierTile`; the owner's request of 22 December 2026: a
+  faint tile and a thin ring could barely be told). A skier only named, with
+  nothing to pick, takes `named` instead: `selected` there drew a tick and an
+  unseen ring on Today for a few hours.
   `loadSkierContext` signs every skier's photo and the account holder's
   (`mePhoto`) once per request, so a screen never signs its own. The photos
   are private to the account (`skier-photos`, owner-folder policies like
