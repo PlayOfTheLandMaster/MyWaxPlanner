@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **The plan's headings are reworded** (the owner's words): Your plan is
+  **Recommended**, and the full plan's Glide and Grip are **Other glide
+  recommendations** and **Other grip recommendations**.
 - **"Previously waxed"** is the heading of the skied pairs on Record on skis
   previously waxed (it was "Waxed and already skied on").
 - **The re-waxing advice names its reason** on Record on skis previously

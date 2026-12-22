@@ -421,7 +421,7 @@ function RecommendationView({
   return (
     <section aria-labelledby="rec" className="flex flex-col gap-4">
       <h2 id="rec" className="text-xl font-bold">
-        Your plan
+        Recommended
       </h2>
       <Answer layers={r.layers} />
       {/* Which temperature the waxes were matched on, and why (the workflow review): air unless the snow was measured. */}
@@ -451,7 +451,7 @@ function RecommendationView({
         if (!layers.length) return null;
         return (
           <div key={zone} className="flex flex-col gap-2">
-            <h3 className="font-semibold">{zone === "glide" ? "Glide" : "Grip"}</h3>
+            <h3 className="font-semibold">{zone === "glide" ? "Other glide recommendations" : "Other grip recommendations"}</h3>
             <ol className="flex flex-col gap-2">
               {layers.map((l) => (
                 <li key={l.role} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3">

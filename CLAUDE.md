@@ -583,7 +583,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   shown and the one saved agree. Fluoro-free only holds every plan to the
   race rule (fluoro refused, Don't know flagged). Brands off limits the
   waxes to buy to brands in the wax box, whatever box is picked. The plan
-  names any setting away from its default under Your plan, with Change.
+  names any setting away from its default under Recommended (it was Your plan), with Change.
   No grip setting (the owner's call).
 - **Named wax boxes are subsets of the wax box, never a second box**
   (`wax_boxes`, `wax_box_items`, `20261254000000`, the enhancement batch's
