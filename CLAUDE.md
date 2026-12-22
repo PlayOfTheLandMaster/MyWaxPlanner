@@ -998,6 +998,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   December 2026), opened from Account. Invitations and Wax details moved
   there from Account, so each has one place. A new admin-only thing gets a row
   there. The page's own check is a courtesy; the database's rules refuse.
+- **Admin's counts come through one door, `admin_usage()`**
+  (`20261294000000`, the owner's request), a security definer function that
+  checks the admin itself. No admin read policy was added to anyone's tables:
+  it returns counts, the account holder's name and email, and when they
+  joined and last used the app, never what is in an account. Keep it so. The
+  advisor flags it as callable by signed-in users: intended, it refuses
+  them (`rls_check.sql`). A later day on the same wax is not counted as a wax
+  job, and an archived organization is not counted.
 - **Feedback on this page is last on every screen** (the same request;
   `components/feedback`, drawn by the `(app)` layout, on a solid card; the
   admin's own screens have none). The words are per page in
@@ -1264,9 +1272,10 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
 
 The owner's plan for charging, once skiers, clubs and shops work (10
 December 2026). Nothing is built; it is recorded so the code is shaped for
-it. First step when asked: record each account's and organization's plan
-and count what it uses, shown to the admin only, refusing nothing and
-charging nothing, so the owner can study how it is used.
+it. The first step, begun 22 December 2026, refuses nothing and charges
+nothing: each account's use is counted on the Admin page (`admin_usage()`).
+Still to do when asked: record each account's and organization's plan, and
+count an organization's skiers and staff.
 
 - **The plans:** Individual (yearly, with a free trial), Family (yearly, up
   to six family members), Club (yearly, one tier up to 100 members, another

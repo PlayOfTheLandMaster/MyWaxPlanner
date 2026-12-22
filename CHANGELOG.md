@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Sign-up and usage counts on the Admin page**: accounts, how many joined
+  and used the app lately, and totals of skis, waxes, wax jobs, skiers and
+  organizations. **Each account** lists the same per person. Numbers only:
+  what is in someone's account stays private to them.
 - **An Admin page**, opened from Account: feedback, invitations, shared waxes,
   videos, notes and venues in one place. Invitations and Wax details moved
   there from Account.
