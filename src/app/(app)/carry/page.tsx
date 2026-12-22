@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Record on skis previously waxed · M
 
 /**
  * Record on skis previously waxed (the owner's idea, opened from Today): the
- * pairs waxed in the last 10 days of the skier picked on Today, and only
+ * pairs waxed in the last 30 days of the skier picked on Today, and only
  * theirs (the owner's call: the list once showed every skier's pairs). The
  * skier photos at the top pick who that is, here and on Today alike (the
  * owner's request: with the account holder picked, Anna's skis were missing

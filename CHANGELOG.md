@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Record on skis previously waxed looks back 30 days.** It listed only
+  pairs waxed in the last 10 days, so skiing on a wax from a few weeks ago
+  had to go through the old session's page instead.
 - **History opens on Today's skier.** With Anna picked on Today, History
   and Compare show Anna's sessions; tap Everyone, or another photo, to see
   others'.

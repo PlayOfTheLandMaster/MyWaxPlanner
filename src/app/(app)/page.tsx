@@ -410,7 +410,7 @@ async function RatingReminder() {
 
 /**
  * Record on skis previously waxed (the owner's idea): when the skier picked
- * above has a pair waxed in the last 10 days (not today), a button to the
+ * above has a pair waxed in the last 30 days (not today), a button to the
  * list of those pairs (theirs only), where one is picked and today's session
  * made on that wax, not re-waxed.
  */

@@ -477,7 +477,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   change. The owner chose: on Today a **Record on skis previously waxed** button (the owner's
   wording; it was "Ski on skis already waxed", then "Record another ski on
   skis already waxed", then "Record on skis already waxed")
-  to `/carry`, which lists the pairs waxed in the last 10 days of the
+  to `/carry`, which lists the pairs waxed in the last 30 days (the owner's call, 22 December 2026; it was 10) of the
   skier picked on Today only (the owner's call; it once listed every
   skier's, grouped; the skier photos at the top are Today's own picker,
   `SkierPicker`, so a pick there changes Today's too and a squad of 15

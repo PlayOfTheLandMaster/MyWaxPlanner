@@ -9,8 +9,8 @@ import { copyPayload, type CopySource } from "./copy";
 export const REWAX_AFTER_DAYS = 5;
 /** A glide, grip or Lasted rating at or under this suggests re-waxing too (Lasted: the workflow review, item 17). */
 export const REWAX_AT_RATING = 2;
-/** How far back Record on skis previously waxed looks for a wax job (the owner's call: up to 10 days). */
-export const CARRY_WINDOW_DAYS = 10;
+/** How far back Record on skis previously waxed looks for a wax job (the owner's call: 30 days since 22 December 2026; it was 10). */
+export const CARRY_WINDOW_DAYS = 30;
 
 /** The original wax job a day carries on from: itself, unless it is already a later day. */
 export function rootOf(s: { id: string; carried_from: string | null }): string {
