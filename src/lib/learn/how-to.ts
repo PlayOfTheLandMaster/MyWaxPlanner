@@ -125,7 +125,7 @@ export const GUIDE: GuideSection[] = [
     title: "Organizations, trips and races",
     intro: "For a coach or wax technician with skiers from several clubs, teams or shops.",
     steps: [
-      "Organizations, trips and races are on the Team tab. Tap + New organization. Give it a name and a type (Club, Team, Shop, School or Other); the city, a contact and notes are optional.",
+      "Organizations, trips and races are on the Team tab. Tap + New organization. Give it a name and a type (Club, Team, Shop, School or Other); the city, a contact and notes are optional. To change any of it later, or add a logo, open its page and tap Edit this organization, under its name; a trip or race has Edit this trip or Edit this race in the same place.",
       "To add new skiers, open the organization's page and tap + Add new skiers as a spreadsheet. Type a row per skier (Tab moves right, Enter moves down), or copy rows from Excel, Numbers or Google Sheets and paste them into the first box. Then tap Save. Anything wrong is outlined in red with the reason underneath, and stays in the grid while the rest are saved. On a phone it is a form, one skier at a time.",
       "If a name is already on your account, the row asks which it is: Same person uses that skier and fills in only what was blank; Someone else adds a new skier.",
       "To add the skiers' skis, tap + Add skis as a spreadsheet on the organization's page. Type or paste a row per pair: the skier, Classic or skate, the grip type for classic (Waxable, Skin, Zero or Hairies) and the maker; the model, length and notes are optional. A pair left unnamed is called by its maker and kind, such as Fischer skate. Tap Save. On a phone it is a form, one pair at a time.",
@@ -156,7 +156,7 @@ export const GUIDE: GuideSection[] = [
       "For a whole day of a trip, open the trip and tap Ask the skiers for feedback. Pick the day, and Everyone or one organization, then tap Make links. Each skier gets a row with their own link, Share, Copy link and a QR code; a skier who has answered shows their answer, and one who has not agreed says so.",
       "The skiers' answers are columns in History's chart (Skier's glide, Skier's grip, Skier's comment, under Columns) and in the spreadsheet download. Filter by Glide or Grip and by Organization as before; an answer that became a job's rating is filtered like any rating.",
       "The skier can tap Don't ask me for feedback again at the foot of their page. That unticks their agreement, and no new link can be made for them.",
-      "An organization's logo, added under Details on its page (PNG, JPG or WebP, up to 2 MB), is shown at the top of the skier's page with its name.",
+      "An organization's logo, added under Edit this organization on its page (PNG, JPG or WebP, up to 2 MB), is shown at the top of the skier's page with its name.",
     ],
   },
   {

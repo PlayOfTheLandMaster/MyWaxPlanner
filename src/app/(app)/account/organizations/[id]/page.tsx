@@ -77,6 +77,20 @@ async function Organization({
         </div>
       </div>
 
+      {/* Under the name: as "Details" at the foot of the page it was not found (the owner, 22 December 2026). */}
+      <details className="rounded-2xl border border-line bg-surface" open={q.edit === "1"}>
+        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Edit this organization</summary>
+        <div className="px-4 pb-4">
+          {(org.contact_name || org.contact_email || org.contact_phone) && (
+            <p className="mb-3 text-sm text-muted">{[org.contact_name, org.contact_email, org.contact_phone].filter(Boolean).join(" · ")}</p>
+          )}
+          <OrgForm save={updateOrganization.bind(null, id)} initial={org} submitLabel="Save" />
+          <div className="mt-4 border-t border-line pt-4">
+            <OrgLogo organizationId={id} userId={org.user_id} url={logo} />
+          </div>
+        </div>
+      </details>
+
       {q.saved === "new" && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           <strong>Organization added.</strong> Now add its skiers under Skiers.
@@ -269,19 +283,6 @@ async function Organization({
           </li>
         </ul>
       </section>
-
-      <details className="rounded-2xl border border-line bg-surface" open={q.edit === "1"}>
-        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold">Details</summary>
-        <div className="px-4 pb-4">
-          {(org.contact_name || org.contact_email || org.contact_phone) && (
-            <p className="mb-3 text-sm text-muted">{[org.contact_name, org.contact_email, org.contact_phone].filter(Boolean).join(" · ")}</p>
-          )}
-          <OrgForm save={updateOrganization.bind(null, id)} initial={org} submitLabel="Save" />
-          <div className="mt-4 border-t border-line pt-4">
-            <OrgLogo organizationId={id} userId={org.user_id} url={logo} />
-          </div>
-        </div>
-      </details>
 
       <form action={setArchived.bind(null, id, !org.archived_at)} className="flex flex-col gap-1">
         <SubmitButton

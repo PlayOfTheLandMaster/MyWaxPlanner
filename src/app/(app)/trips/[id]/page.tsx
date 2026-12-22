@@ -81,6 +81,21 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
         {t.notes && <p className="mt-1 whitespace-pre-wrap text-sm">{t.notes}</p>}
       </div>
 
+      {/* Under the name: as "Details" at the foot of the page it was not found (the owner, 22 December 2026). */}
+      <details className="rounded-2xl border border-line bg-surface">
+        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Edit this {t.kind === "race" ? "race" : "trip"}</summary>
+        <div className="px-4 pb-4">
+          <TripForm
+            save={updateTrip.bind(null, id)}
+            initial={t}
+            submitLabel="Save"
+            venues={venues}
+            organizations={orgs.filter((o) => !o.archived_at || o.id === t.organization_id)}
+            today={dayIn(new Date(), tz)}
+          />
+        </div>
+      </details>
+
       {q.saved === "new" && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           <strong>{TRIP_KIND_LABELS[t.kind as TripKind] ?? "Trip"} added.</strong> Now add its skiers.
@@ -230,20 +245,6 @@ async function Trip({ params, searchParams }: { params: PageProps<"/trips/[id]">
           </ul>
         </section>
       )}
-
-      <details className="rounded-2xl border border-line bg-surface">
-        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold">Details</summary>
-        <div className="px-4 pb-4">
-          <TripForm
-            save={updateTrip.bind(null, id)}
-            initial={t}
-            submitLabel="Save"
-            venues={venues}
-            organizations={orgs.filter((o) => !o.archived_at || o.id === t.organization_id)}
-            today={dayIn(new Date(), tz)}
-          />
-        </div>
-      </details>
 
       <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-2">
         <span className="text-sm text-muted">Deleting keeps its wax jobs.</span>
