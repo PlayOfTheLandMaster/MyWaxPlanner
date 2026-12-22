@@ -337,12 +337,21 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `lib/history/chart.ts`, `components/history/history-chart.tsx`): a row
   per session, eight columns to start (Date, Venue, Skis, Snow °C, Glide,
   Grip, the owner's six, and Strava and Pace, added at the owner's request
-  on 12 December 2026), the rest under Columns, remembered on the device
+  on 12 December 2026), the rest under Columns, remembered on the account
   (`wax.historyChart…`). Date stays put while the rest scrolls; a heading
   sorts; a tap on a row opens the session. Both charts are `DataChart`
   (`components/data-chart.tsx`, column rules in `lib/chart/columns.ts`):
   change the shared part there, not in one chart. Rows have no X: a row in a
   table is too easy to hit, so delete is on the session's page.
+  **Column choices live on the account** (`profiles.chart_prefs`,
+  `20261290000000`, the owner's request of 22 December 2026; rules in
+  `lib/chart/prefs.ts`, saved by `saveChartPref`): the installed app and
+  Chrome on one iPad keep separate browser storage, so a choice kept only
+  in localStorage showed in one and not the other. The device keeps a copy
+  so the chart draws at once; the account's copy is seeded into it before
+  the first client read (no flash), and wins. An account with none takes
+  the device's once, so an earlier choice is not lost. A new chart's
+  `storeKey` must be added to `CHART_KEYS`, or its choice is never saved.
   **Filter is a checklist**: ticks in one group mean any of them (`.in()`,
   brands `.overlaps()`), the groups all apply; the snow range stays two
   number boxes; Period is one-choice, chosen only in the fold (the This
@@ -515,7 +524,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   A skin ski's Grip layer 1 always reads **Skin** (the owner's call),
   waxed or not; skin care and anything else on the grip zone follow it.
   **Columns are reordered in the Columns fold, by a grip on each row**
-  (`readOrder`, `moveColumn`, saved on the device as `wax.skiChartOrder`),
+  (`readOrder`, `moveColumn`, saved as `wax.skiChartOrder`, on the account and the device as below),
   not by dragging the headings: the owner chose this over a press-and-hold on
   a heading, which already sorts on a tap and scrolls on a swipe. Skier and
   Ski stay first, as the sticky pair. The grip alone is `touch-action: none`,

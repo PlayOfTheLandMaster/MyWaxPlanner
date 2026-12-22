@@ -10,6 +10,7 @@ import { historyQuery } from "@/lib/history/query";
 import { ExportLink } from "@/components/history/export-link";
 import { HistoryFilters } from "@/components/history/history-filters";
 import { HistoryChart } from "@/components/history/history-chart";
+import { loadChartPref } from "@/lib/chart/prefs-load";
 import { historyRow, initialSort, type HistoryRow } from "@/lib/history/chart";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
@@ -89,7 +90,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
         <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
-          <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} />
+          <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} accountPref={await loadChartPref("wax.historyChart")} />
         </div>
       )}
 
