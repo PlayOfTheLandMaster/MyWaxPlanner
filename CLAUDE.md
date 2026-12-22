@@ -98,7 +98,7 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   Use a name rather than copying its classes, and add only layout classes
   beside it (`${btn} w-full`). Components that act are in `components/`:
   `SubmitButton` (any submit that waits), `ConfirmDelete`, `PasswordInput`,
-  `SkierAvatar`, `ThumbImg`. Lists and folds are `panel`, `fold` and
+  `SkierAvatar`, `ThumbImg`, `Row` (one tappable row of a panel). Lists and folds are `panel`, `fold` and
   `foldHead` in `components/fold.ts`.
 - **Colours are tokens** in `globals.css`, each with a light and a dark value
   (the app follows the device's setting). A hardcoded colour is a bug, except
@@ -127,6 +127,8 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
 - **Touch:** every tap target is at least 44 px (`min-h-11`), and every
   pressable thing has an `active:` state, because a touchscreen has no hover.
   Text boxes and pull-downs are 40 px (the owner's choice).
+- **A new screen needs its own feedback questions**: a line in
+  `lib/app-feedback/pages.ts` (a test names any screen without one).
 - **Check it:** render a new screen at 390 px and 1440 px, light and dark,
   before pushing (Testing a change in a browser, below).
 
@@ -195,7 +197,9 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   `/login` and `/auth/…` are open (`isPublicPath`); a new public page must be
   added there, or signed-out visitors are sent away from it.
 - **Admins are rows in `app_admins`**, which only the service role can change.
-  They manage the Learn library and the invitation list.
+  What they can do is on Account → Admin (Product rules, below). Being an
+  admin does not open anyone's data: no policy lets one read another
+  account's skis, waxes or sessions, only counts (`admin_usage()`).
 - **Every new table needs explicit `grant`s** as well as policies; without them
   PostgREST says "permission denied", which no policy explains.
 - **Add a case to `rls_check.sql`** for every new table: an allow and a deny.
@@ -204,10 +208,13 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   for that reason. Where a refusal is possible, add `.select("id")` and check
   that a row came back (`removeVenue`).
 
-- **Hosted Supabase grants anon everything on a new table.** It happened
-  twice (`20261201000000`, then `20261244000000` for signup_invites and
-  device_forecasts). RLS kept the rows safe, but revoke anon in the same
-  migration that creates a table.
+- **Hosted Supabase grants anon and signed-in users everything on a new
+  table.** It happened twice for anon (`20261201000000`, then
+  `20261244000000` for signup_invites and device_forecasts), and the
+  signed-in half was missed until 22 December 2026. RLS kept the rows safe.
+  A migration that creates a table starts its grants with
+  `revoke all … from anon, authenticated`, then grants what the app uses
+  (copy `20261293000000_app_feedback.sql`).
 - **Browser security headers live in `next.config.ts`** (`headers()`): no
   framing, nosniff, a referrer policy, HSTS, and a CSP limited to
   `frame-ancestors`, `base-uri`, `form-action` and `object-src`. Scripts are
@@ -224,8 +231,10 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   31 tables, all with RLS, no table granted to anon, the logo bucket the
   one public one, and the three feedback functions the only ones anon may
   call. Its second edition (`security-summary-2026-12-10b.pdf`, the same
-  day) adds the password rules and re-checked the same. The 8 December edition did the same after wax boxes and the
-  settings. Each is printed by Chromium's
+  day) adds the password rules and re-checked the same. The 8 December
+  edition did the same after wax boxes and the settings. **None covers 22
+  December**: the tighter grants, `app_feedback` (a 32nd table) and
+  `admin_usage()`; the next edition should. Each is printed by Chromium's
   `page.pdf({ preferCSSPageSize: true, printBackground: true })`, and a
   table that crosses a page keeps its heading row in `<thead>`.
 - **Passwords: 10 characters and no leaked ones, set live by the owner**
@@ -1268,11 +1277,11 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   is not in the box is saved by name for that job only, `custom_product` (3);
   the security summary PDF is redone once Part 3 ships (4).
 
-## Plans and fees (to come, not built)
+## Plans and fees (to come; only the counting is built)
 
 The owner's plan for charging, once skiers, clubs and shops work (10
-December 2026). Nothing is built; it is recorded so the code is shaped for
-it. The first step, begun 22 December 2026, refuses nothing and charges
+December 2026), recorded so the code is shaped for it. No plan, limit or
+payment is built. The first step, begun 22 December 2026, refuses nothing and charges
 nothing: each account's use is counted on the Admin page (`admin_usage()`).
 Still to do when asked: record each account's and organization's plan, and
 count an organization's skiers and staff.
