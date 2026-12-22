@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **The re-waxing advice names its reason** on Record on skis previously
+  waxed ("your last glide rating was 2/5", or "this would be day 6 on the
+  same wax"): one line giving both reasons read as if a wax skied once were
+  past day 5.
 - **A second ski on the same pair the same day.** Once the first ski is
   rated, Record on skis previously waxed lists the pair again as "Today:
   second ski", a session of its own with that time's conditions and rating.

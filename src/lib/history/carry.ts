@@ -29,7 +29,23 @@ export function nextDay(existing: (number | null)[]): number {
 
 /** Whether the app should suggest re-waxing before skiing on this wax job again. */
 export function rewaxAdvised(day: number, lastRatings: (number | null)[]): boolean {
-  return day > REWAX_AFTER_DAYS || lastRatings.some((r) => typeof r === "number" && r <= REWAX_AT_RATING);
+  return rewaxReason(day, lastRatings) !== null;
+}
+
+/**
+ * Why re-waxing is suggested, in words, or null when it is not. Names only
+ * the reason that applies (the owner's request, 22 December 2026: one line
+ * giving both read as if a wax skied once were past day 5). `lastRatings` is
+ * glide, grip, Lasted, in that order.
+ */
+export function rewaxReason(day: number, lastRatings: (number | null)[]): string | null {
+  const names = ["glide", "grip", "Lasted"];
+  const low = lastRatings
+    .map((r, i) => (typeof r === "number" && r <= REWAX_AT_RATING ? `${names[i]} rating was ${r}/5` : null))
+    .filter((x): x is string => x !== null);
+  if (low.length) return `your last ${low.join(" and ")}.`;
+  if (day > REWAX_AFTER_DAYS) return `this would be day ${day} on the same wax.`;
+  return null;
 }
 
 /**
@@ -80,7 +96,7 @@ export function pairKey(r: { skier_id: string | null; ski_id: string | null }): 
  * makes the card a second (third…) ski today on the same wax (the owner's
  * request, 22 December 2026), not a later day of its own.
  */
-export type CarryPair = { row: CarryRow; nextDay: number; rewax: boolean; again: number };
+export type CarryPair = { row: CarryRow; nextDay: number; rewax: boolean; rewaxWhy: string | null; again: number };
 export type CarryGroup = { skierId: string | null; name: string; pairs: CarryPair[] };
 
 /**
@@ -111,9 +127,10 @@ export function carryGroups(
   for (const r of latest.values()) {
     if (busyToday.has(pairKey(r)) || !r.waxes) continue;
     const next = nextDay(daysOf.get(rootOf(r)) ?? []);
+    const why = rewaxReason(next, [r.glide_rating, r.grip_rating, r.durability_rating ?? null]);
     const key = r.skier_id ?? "me";
     const g = groups.get(key) ?? { skierId: r.skier_id, name: r.skier_id ? (r.skier_name ?? "A skier") : me, pairs: [] };
-    g.pairs.push({ row: r, nextDay: next, rewax: rewaxAdvised(next, [r.glide_rating, r.grip_rating, r.durability_rating ?? null]), again: todays.get(pairKey(r)) ?? 0 });
+    g.pairs.push({ row: r, nextDay: next, rewax: why !== null, rewaxWhy: why, again: todays.get(pairKey(r)) ?? 0 });
     groups.set(key, g);
   }
   const byName = (a: CarryPair, b: CarryPair) =>
