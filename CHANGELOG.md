@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Fewer video topics** (Learn → Videos, Add a video): Base prep, Glide,
+  Grip, Skins, Brushing, Structure, Storage and Tools. Grip – klister and Race
+  prep are gone; Cleaning is now Base prep. No saved video changed.
 - **An organization's owner can no longer be changed** by calling the
   database directly (migration `20261291000000`). Nobody could see or change
   anyone else's before; nothing in the app changes. The privacy check runs

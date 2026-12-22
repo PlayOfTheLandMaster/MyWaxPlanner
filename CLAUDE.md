@@ -1469,9 +1469,11 @@ on, so it is **switched off by default and made to come out cleanly**:
   (`lib/learn/glossary.ts`), the same for everyone, with no table and nothing
   to edit on screen; terms are added there by a change, as they come up.
 - **Video topics: change the label, never the key.** `TOPIC_LABELS` is what
-  people read ("Grip" for `grip_hardwax`, the owner's word); the keys are in
-  the database's check and every saved video, and a test keeps the two lists
-  equal.
+  people read ("Grip" for `grip_hardwax`, "Base prep" for `cleaning`); the
+  keys are in the database's check and every saved video. The list is the
+  owner's eight (22 December 2026). The check still allows `grip_klister` and
+  `race_prep`, no longer offered and used by no video; a test checks that
+  every topic offered is one it allows.
 - **The how-to guide is `src/lib/learn/how-to.ts`**, and the shareable Claude
   Docs copy (artifact L54pdhQXd8XPcuqfVHq2Kh) is edited by hand to match.
   Update both when a screen changes.
