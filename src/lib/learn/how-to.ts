@@ -13,7 +13,7 @@ export const GUIDE: GuideSection[] = [
     steps: [
       "Forgot your password? On the sign-in screen tap Forgot password?, enter your email, tap Send the link and open the link you're sent on the same device and browser (no email after a few minutes? Look in spam, then tap Resend the link). It opens Set a new password. To change it while signed in: Account → Change password. Tap Show at the end of a password box to see what you typed.",
       "A new account starts on a welcome screen: Who do you wax for? (My own skis, or A team, club or shop) and How much help do you want? My own skis hides the Team tab, with its trips and organizations; change it on Account → Your Preferences.",
-      "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or I know what I'm doing (you enter your own).",
+      "Choose how you wax in Account: Guide me (the app suggests waxes and walks you through them) or Expert Mode - I know what I'm doing (you enter your own). To switch quickly, tap Guided mode or Expert mode at the top of Today.",
       "Pick your Home Venue. Its forecast and conditions are on Today.",
       "Add skiers you wax for, if any. The line under Today's title shows who you're waxing for; tap the photo to pick someone else. Give each skier a photo on their page in Account (and yourself one under Your Preferences): it shows, with the name under it, wherever you pick whose skis.",
       "Add your skis in Wax box → Skis. A known maker's logo appears beside each pair.",

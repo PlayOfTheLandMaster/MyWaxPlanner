@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **A tap on Guided mode or Expert mode on Today switches to the other.** It
+  led to Account before. On Account and the welcome screen the choice now
+  reads "Expert Mode - I know what I'm doing".
+- **Today's "Waxing for" photo has its blue ring back**, without the tick the
+  picked-skier change had put on it by mistake.
 - **The picked skier stands out** wherever skiers are picked by photo: a solid
   blue tile with a tick on the photo, where it was a faint tile and a thin ring.
 - **Record on previously waxed skis** is the new name of Record on skis

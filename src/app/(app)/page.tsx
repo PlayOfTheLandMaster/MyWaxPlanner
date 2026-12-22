@@ -24,6 +24,8 @@ import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { firstToDo, progress, setupSteps } from "@/lib/setup/steps";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { isExpert } from "@/lib/profile/style";
+import { SubmitButton } from "@/components/submit-button";
+import { setWaxingStyle } from "./account/actions";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { CARRY_WINDOW_DAYS } from "@/lib/history/carry";
 import { addDays } from "@/lib/history/past-day";
@@ -148,8 +150,8 @@ async function Today() {
       )}
       {/* Who is waxing, and in which mode. Tapping the photo opens the
           picker here (the owner's request), so changing skier never leaves
-          Today. The mode is the account holder's, set in Account, so the pill
-          leads there. */}
+          Today. The mode is the account holder's: a tap on the pill switches
+          it here (the owner's idea, 22 December 2026; it led to Account). */}
       <div className="-mt-2 flex flex-wrap items-start gap-2 text-sm">
         {who.skiers.length > 0 ? (
           // Keyed on the picked skier, so the picker folds shut again once a pick lands.
@@ -161,7 +163,7 @@ async function Today() {
                   name={who.current ? who.current.name : who.me === FALLBACK ? "My skis" : who.me}
                   photo={who.current ? who.current.photo_url : who.mePhoto}
                   size="sm"
-                  selected
+                  named
                 />
               </span>
               <span className="text-link underline group-open:hidden">Change</span>
@@ -178,19 +180,20 @@ async function Today() {
               name={who.me === FALLBACK ? "My skis" : who.me}
               photo={who.mePhoto}
               size="sm"
-              selected
+              named
             />
           </span>
         )}
-        <Link
-          href="/account"
-          className="inline-flex min-h-11 items-center"
-          aria-label={`${expert ? "Expert" : "Guided"} mode. Change in Account`}
-        >
-          <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 font-semibold active:bg-tile">
+        <form action={setWaxingStyle.bind(null, expert ? "guided" : "expert")}>
+          <SubmitButton
+            pendingLabel="Switching…"
+            aria-label={expert ? "Expert mode. Switch to Guided mode" : "Guided mode. Switch to Expert mode"}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-accent bg-surface px-4 font-semibold active:bg-tile"
+          >
             {expert ? "Expert mode" : "Guided mode"}
-          </span>
-        </Link>
+            <span aria-hidden className="text-link">⇄</span>
+          </SubmitButton>
+        </form>
       </div>
 
       {/* The checklist covers the account's first pair; this is a skier

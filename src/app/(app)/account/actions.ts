@@ -47,13 +47,15 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
   redirect(safeBack(form.get("back"), "/account"));
 }
 
-/** "How you wax": guided or expert. One tap, saved at once. */
+/** "How you wax": guided or expert. One tap, saved at once, on Account and by the pill on Today. */
 export async function setWaxingStyle(style: WaxingStyle) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");
   if (!readStyle(style)) return;
-  await supabase.from("profiles").update({ waxing_style: style }).eq("id", data.user.id);
+  const { data: saved, error } = await supabase.from("profiles").update({ waxing_style: style }).eq("id", data.user.id).select("id");
+  // A switch that did not save must not look like a tap that missed.
+  if (error || !saved?.length) throw new Error(`Could not change how you wax: ${error?.message ?? "no profile was updated"}`);
   revalidatePath("/");
   revalidatePath("/account");
 }
