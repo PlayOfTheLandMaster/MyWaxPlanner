@@ -10,7 +10,7 @@ const deg = (n: number) => {
 };
 
 /**
- * One line under "Your plan": which temperature the picks were matched on,
+ * One line under "Recommended" (it was "Your plan"): which temperature the picks were matched on,
  * and why. Air unless the skier measured the snow and the wax has a snow
  * range (temperatureBasis); the line says so, and how to match on snow.
  */
