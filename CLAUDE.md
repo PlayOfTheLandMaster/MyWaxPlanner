@@ -353,8 +353,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   the device's once, so an earlier choice is not lost. A new chart's
   `storeKey` must be added to `CHART_KEYS`, or its choice is never saved.
   **Filter is a checklist**: ticks in one group mean any of them (`.in()`,
-  brands `.overlaps()`), the groups all apply; Venue, Skis and Snow type,
-  the long groups, fold into a pull-down row that names what is ticked
+  brands `.overlaps()`), the groups all apply; Venue, Skis, Snow type and
+  Brand used, the long groups, fold into a pull-down row that names what is ticked
   (`TickPulldown`, the owner's request of 22 December 2026): a
   `<details>`, not a `<select multiple>`, so several still mean any and
   the ticks stay in the GET form while folded; the snow range stays two

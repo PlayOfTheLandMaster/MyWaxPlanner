@@ -190,6 +190,8 @@ export async function HistoryFilters({
           <Ticks name="mode" legend="Race or recreational" values={f.mode} options={MODES.map((m) => [m, MODE_LABELS[m]])} />
           <TickPulldown name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
           <TickPulldown name="ski" legend="Skis" values={f.ski} options={(skis.data ?? []).map((k) => [k.id, k.name])} />
+          {/* Beside Venue and Skis, the other long pull-downs: at the foot of the fold, below the humidity groups, it was missed. */}
+          <TickPulldown name="brand" legend="Brand used" values={f.brand} options={brandNames.map((b) => [b, b])} />
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-semibold">Snow temperature</legend>
             <div className="grid grid-cols-2 gap-3">
@@ -207,7 +209,6 @@ export async function HistoryFilters({
           <TickPulldown name="snow" legend="Snow type" values={f.snow} options={SNOW_TYPES.map((t) => [t, SNOW_TYPE_LABELS[t]])} />
           <Ticks name="snowhum" legend="Snow humidity" values={f.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
           <Ticks name="airhum" legend="Air humidity" values={f.airhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
-          <Ticks name="brand" legend="Brand used" values={f.brand} options={brandNames.map((b) => [b, b])} />
           <Ticks name="glide" legend="Glide rating" values={f.glide.map(String)} options={["5", "4", "3", "2", "1"].map((r) => [r, r])} />
           <Ticks name="grip" legend="Grip rating" values={f.grip.map(String)} options={["5", "4", "3", "2", "1"].map((r) => [r, r])} />
           <Ticks name="kick" legend="Kick" values={f.kick} options={KICK_FEELS.map((k) => [k, KICK_FEEL_LABELS[k]])} />
