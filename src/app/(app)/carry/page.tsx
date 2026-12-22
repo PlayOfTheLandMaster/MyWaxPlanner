@@ -306,7 +306,7 @@ async function Pairs({ searchParams }: { searchParams: PageProps<"/carry">["sear
                     {p.again === 0 && <LocalTime iso={p.row.occurred_at} format="date" />}
                     {p.row.glide_rating ? ` · glide ${p.row.glide_rating}/5` : ""}
                   </span>
-                  {p.rewax && <span className="text-sm text-danger">Re-waxing is recommended: it is past day 5, or the last rating (glide, grip or Lasted) was low.</span>}
+                  {p.rewaxWhy && <span className="text-sm text-danger">Re-waxing is recommended: {p.rewaxWhy}</span>}
                 </PairCard>
               </li>
             ))}

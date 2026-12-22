@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { carryGroups, carryPayload, carryRefusal, skiOrdinal, nextDay, pairKey, rewaxAdvised, rootOf, type CarryRow } from "./carry";
+import { carryGroups, carryPayload, carryRefusal, skiOrdinal, nextDay, pairKey, rewaxAdvised, rewaxReason, rootOf, type CarryRow } from "./carry";
 
 test("a later day always points at the original wax job", () => {
   assert.equal(rootOf({ id: "a", carried_from: null }), "a");
@@ -18,6 +18,10 @@ test("re-waxing is suggested after five days, or after a poor rating", () => {
   assert.equal(rewaxAdvised(6, [5]), true);
   assert.equal(rewaxAdvised(2, [2]), true);
   assert.equal(rewaxAdvised(2, [null]), false);
+  assert.equal(rewaxReason(2, [2, null, null]), "your last glide rating was 2/5.");
+  assert.equal(rewaxReason(2, [5, 1, 2]), "your last grip rating was 1/5 and Lasted rating was 2/5.");
+  assert.equal(rewaxReason(6, [5]), "this would be day 6 on the same wax.");
+  assert.equal(rewaxReason(3, [4, null, 3]), null);
 });
 
 test("the new day keeps the waxes and skis but takes today's date and venue, and nothing of the event", () => {
