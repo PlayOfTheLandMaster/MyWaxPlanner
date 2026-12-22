@@ -289,7 +289,7 @@ async function Pairs({ searchParams }: { searchParams: PageProps<"/carry">["sear
         <section key={g.skierId ?? "me"} aria-label={g.name} className="flex flex-col gap-2">
           {/* One skier's pairs only (the one picked on Today), so the heading
               says what these are, not whose (the owner's wording). */}
-          <h2 className="font-semibold">Waxed and already skied on</h2>
+          <h2 className="font-semibold">Previously waxed</h2>
           <ul className="flex flex-col gap-2">
             {g.pairs.map((p) => (
               <li key={p.row.id}>

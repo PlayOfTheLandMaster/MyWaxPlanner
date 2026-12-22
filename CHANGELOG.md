@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **"Previously waxed"** is the heading of the skied pairs on Record on skis
+  previously waxed (it was "Waxed and already skied on").
 - **The re-waxing advice names its reason** on Record on skis previously
   waxed ("your last glide rating was 2/5", or "this would be day 6 on the
   same wax"): one line giving both reasons read as if a wax skied once were
