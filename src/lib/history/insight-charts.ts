@@ -84,7 +84,7 @@ export type WaxRange = {
 /**
  * Each wax's printed air range beside the days it was used, by the air on
  * the day and the rating. `outside` counts days beyond the printed range.
- * Coldest range first; waxes with no printed range last.
+ * Most days first, as the owner's prototype drew them.
  */
 export function waxRanges(sessions: InsightSession[], zone: Zone, limit = 12): WaxRange[] {
   const by = new Map<string, WaxRange>();
@@ -101,12 +101,70 @@ export function waxRanges(sessions: InsightSession[], zone: Zone, limit = 12): W
   const list = [...by.values()];
   for (const w of list) w.outside = w.range ? w.points.filter((p) => p.air < w.range![0] || p.air > w.range![1]).length : 0;
   return list
-    .sort((a, b) => b.points.length - a.points.length)
-    .slice(0, limit)
-    .sort(
-      (a, b) =>
-        (a.range ? a.range[0] + a.range[1] : Infinity) - (b.range ? b.range[0] + b.range[1] : Infinity) || a.name.localeCompare(b.name),
-    );
+    .sort((a, b) => b.points.length - a.points.length || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
+
+/** One whole degree on a wax's line; `days` is 0 where nothing was rated and the line fills it in. */
+export type LinePoint = { t: number; y: number; days: number };
+/** One stretch of the curve between two rated degrees, as a Bézier; `gap` when degrees between them had no rating. */
+export type LineRun = { a: number; b: number; ya: number; yb: number; ca: number; cb: number; gap: boolean };
+
+/**
+ * A wax's ratings as one smooth line, a value for each whole degree (the
+ * owner's design, 23 December 2026). Days count at their own degree in full,
+ * half as much one degree away and a quarter two away, so one odd day makes
+ * no spike; the owner asked for less smoothing than the first try (3, 2, 1).
+ * The curve is a monotone cubic, so it never swings past the values it joins.
+ */
+export function ratingLine(points: { air: number; rating: number }[]): { points: LinePoint[]; runs: LineRun[] } {
+  const by = new Map<number, number[]>();
+  for (const p of points) {
+    const t = Math.round(p.air) || 0; // no −0
+    by.set(t, [...(by.get(t) ?? []), p.rating]);
+  }
+  const ts = [...by.keys()].sort((a, b) => a - b);
+  const ys = ts.map((t) => {
+    let sum = 0;
+    let weight = 0;
+    for (const u of ts) {
+      const away = Math.abs(u - t);
+      if (away > 2) continue;
+      for (const r of by.get(u)!) {
+        sum += r / 2 ** away;
+        weight += 1 / 2 ** away;
+      }
+    }
+    return sum / weight;
+  });
+  const n = ts.length;
+  const grad = ts.slice(1).map((t, i) => (ys[i + 1] - ys[i]) / (t - ts[i]));
+  const slope = ts.map((t, i) => {
+    if (n < 2) return 0;
+    if (i === 0) return grad[0];
+    if (i === n - 1) return grad[n - 2];
+    const [p, q] = [grad[i - 1], grad[i]];
+    if (p * q <= 0) return 0;
+    const [h, k] = [t - ts[i - 1], ts[i + 1] - t];
+    return Math.sign(p) * Math.min(Math.abs(p * k + q * h) / (h + k), 3 * Math.abs(p), 3 * Math.abs(q));
+  });
+  const out: LinePoint[] = [];
+  const runs: LineRun[] = [];
+  ts.forEach((t, i) => {
+    if (i > 0) {
+      const a = ts[i - 1];
+      const h = t - a;
+      const run = { a, b: t, ya: ys[i - 1], yb: ys[i], ca: ys[i - 1] + (slope[i - 1] * h) / 3, cb: ys[i] - (slope[i] * h) / 3, gap: h > 1 };
+      runs.push(run);
+      for (let u = a + 1; u < t; u++) {
+        const q = (u - a) / h;
+        const p = 1 - q;
+        out.push({ t: u, y: p ** 3 * run.ya + 3 * p * p * q * run.ca + 3 * p * q * q * run.cb + q ** 3 * run.yb, days: 0 });
+      }
+    }
+    out.push({ t, y: ys[i], days: by.get(t)!.length });
+  });
+  return { points: out, runs };
 }
 
 export type KickMiss = { session: string; wax: string; offset: number; feel: "good" | "slipping" | "icing" };

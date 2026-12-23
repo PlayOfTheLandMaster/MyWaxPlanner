@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
-import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, spreads, usage, type Zone } from "@/lib/history/insights";
-import { FilteredBest, FilteredLasted, FilteredPace, FilteredRanges, FilteredSpread } from "@/components/history/rating-filter";
+import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, usage, type Zone } from "@/lib/history/insights";
+import { FilteredBest, FilteredLasted, FilteredPace } from "@/components/history/rating-filter";
+import { WaxLines } from "@/components/history/wax-lines";
 import {
   ENOUGH_POINTS,
   forecastCheck,
@@ -32,7 +33,6 @@ import {
   venueColour,
 } from "@/components/history/insight-charts";
 import { forecastFinding, kickFinding, paceFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
-import { temp } from "@/lib/history/share";
 import { BackLink } from "@/components/nav-trail";
 import { SkierBanner } from "@/components/skier-banner";
 import { pageMain } from "@/components/ui";
@@ -66,7 +66,6 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const zone: Zone = p.zone === "grip" && hasClassic ? "grip" : "glide";
   const word = zone === "glide" ? "glide" : "grip";
   const ratedCount = rated(sessions, zone).length;
-  const spread = spreads(sessions, zone);
   const best = bestByBand(sessions, zone);
   const used = usage(sessions, zone);
   const held = holdUp(sessions, zone);
@@ -112,52 +111,26 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
         </InsightFold>
       )}
 
+      {rangePoints >= ENOUGH_POINTS && (
+        // One line per wax, on the air temperature only: the owner's design of 23
+        // December 2026, in place of two charts of dots (one on snow, one on air).
+        <InsightFold id="line-h" title={`How each ${word} wax rated, by air temperature`}>
+          <Intro>
+            One line per {word} wax: its average {word} rating, 1 to 5, at each air temperature on freshly waxed days. The pale band is the air range
+            printed on the wax. Tap or slide along a line to read it.
+          </Intro>
+          <WaxLines waxes={ranges} />
+          <Finding>{rangeFinding(ranges, word)}</Finding>
+        </InsightFold>
+      )}
+
       {ratedCount < ENOUGH ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">
-          The charts need {ENOUGH} sessions rated for {word} with a snow temperature; you have {ratedCount}.{" "}
-          {ENOUGH - ratedCount === 1 ? "One more" : `${ENOUGH - ratedCount} more`} and they appear here.
+          Your best wax for each snow temperature needs {ENOUGH} sessions rated for {word} with a snow temperature; you have {ratedCount}.{" "}
+          {ENOUGH - ratedCount === 1 ? "One more" : `${ENOUGH - ratedCount} more`} and it appears here.
         </p>
       ) : (
         <>
-          <InsightFold id="spread-h" title="How each wax rated, by snow temperature">
-            <Intro>One dot per freshly waxed session, showing its {word} rating, 1 to 5. Tap a rating to see only those sessions.</Intro>
-            <FilteredSpread spread={spread} zone={zone} />
-            <details className="rounded-xl border border-line bg-surface">
-              <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium">Show as a table</summary>
-              <table className="mx-4 mb-4 w-[calc(100%-2rem)] text-sm">
-                <thead>
-                  <tr className="text-left text-muted">
-                    <th className="py-1 font-normal">Wax</th>
-                    <th className="py-1 font-normal">Snow</th>
-                    <th className="py-1 text-right font-normal">Rating</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {spread.flatMap((w) =>
-                    w.points.map((pt) => (
-                      <tr key={`${w.name}-${pt.session}`} className="border-t border-line">
-                        <td className="py-1 pr-2">{w.name}</td>
-                        <td className="py-1 pr-2 whitespace-nowrap">{temp(pt.temp)}</td>
-                        <td className="py-1 text-right">{pt.rating}/5</td>
-                      </tr>
-                    )),
-                  )}
-                </tbody>
-              </table>
-            </details>
-          </InsightFold>
-
-          {rangePoints >= ENOUGH_POINTS && (
-            <InsightFold id="range-h" title={`Where each ${word} wax really works`}>
-              <Intro>
-                Each row is a {word} wax. The pale bar is the air range printed on it; the dots are the freshly waxed days it was used, placed at the
-                air temperature on the day and coloured by the {word} rating. Tap a rating to see only those days.
-              </Intro>
-              <FilteredRanges waxes={ranges} zone={zone} />
-              <Finding>{rangeFinding(ranges, word)}</Finding>
-            </InsightFold>
-          )}
-
           <InsightFold id="best-h" title={`Your best ${word} wax for each snow temperature`}>
             <Intro>Tap a rating to see every wax that had a day at that rating, at each temperature.</Intro>
             <FilteredBest best={best} />

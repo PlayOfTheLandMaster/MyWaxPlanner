@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bandOf, bestByBand, rated, withRating, spreads, tempDomain, usage, type InsightSession } from "./insights";
+import { bandOf, bestByBand, rated, withRating, usage, type InsightSession } from "./insights";
 
 const s = (id: string, temp: number | null, glide: number | null, glideWaxes: string[], extra: Partial<InsightSession> = {}): InsightSession => ({
   id,
@@ -23,13 +23,6 @@ const history = [
 
 test("only rated sessions with a snow temperature are charted", () => {
   assert.deepEqual(rated(history, "glide").map((x) => x.id), ["a", "b", "c", "d"]);
-});
-
-test("each wax's spread, most-rated first, points coldest first", () => {
-  const w = spreads(history, "glide");
-  assert.deepEqual(w.map((x) => x.name), ["Swix V20 Green", "Vauhti UP Polar", "Rex Blue"]); // one rating each: the better one first
-  assert.deepEqual(w[0].points.map((p) => p.temp), [-6, -5, -2]);
-  assert.equal(w[0].average, 3.7);
 });
 
 test("bands: bounds are min-inclusive", () => {
@@ -70,13 +63,6 @@ test("usage counts every session, rated or not", () => {
     { name: "Rex Blue", sessions: 3 },
     { name: "Vauhti UP Polar", sessions: 1 },
   ].sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name)));
-});
-
-test("the temperature axis is padded and spans at least ten degrees", () => {
-  const [lo, hi] = tempDomain(spreads(history, "glide"));
-  assert.ok(lo <= -8 && hi >= 1);
-  assert.ok(hi - lo >= 10);
-  assert.deepEqual(tempDomain([]), [-20, 5]);
 });
 
 test("later days on a wax job stay out of the fresh charts and show in how a wax held up", async () => {
