@@ -7,13 +7,16 @@ in the pull requests on GitHub.
 
 ## 23 December 2026
 
-- **One line per wax on Insights.** How each wax rated is now a short chart per
+- **One line per wax on Insights.** Glide wax ratings (and Grip wax ratings)
+  is now a short chart per
   wax, one smooth line of its average rating at each air temperature over the
   range printed on it, for glide and grip. It replaces the two charts of dots,
   and their filter by rating goes with them.
 - **A small dot marks each temperature you rated** on a wax's line, so real
   days stand out from the dashed, filled-in parts. Tapping the line shows
   the rating at that temperature, and the wax's total days stay in view.
+- **Which skate pair to take has slightly smoother lines.** The averages are
+  the same; only the corners are rounded.
 - **Does the glide rating match the stopwatch? is gone from Insights.** Pace
   on each wax is still there.
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { fold, foldHead } from "@/components/fold";
 import {
   seasons,
+  smoothCurve,
   type DayPoint,
   type ForecastCheck,
   type KickMiss,
@@ -226,6 +227,20 @@ export function SeasonChart({ days, venues }: { days: DayPoint[]; venues: string
   );
 }
 
+/** The averages of bands with two days or more, joined with their corners rounded (the owner's request, 23 December 2026). */
+function bandCurve(bands: PairPoints["bands"], f: { x: (v: number) => number; y: (v: number) => number }): string {
+  const kept = bands.filter((b) => b.days >= 2).map((b) => ({ t: b.from + 1.5, y: b.average }));
+  const curve = smoothCurve(kept.map((b) => b.t), kept.map((b) => b.y));
+  return kept
+    .map((b, i) => {
+      if (i === 0) return `M${f.x(b.t)},${f.y(b.y)}`;
+      const a = kept[i - 1];
+      const third = (b.t - a.t) / 3;
+      return `C${f.x(a.t + third)},${f.y(curve[i - 1].ca)} ${f.x(b.t - third)},${f.y(curve[i - 1].cb)} ${f.x(b.t)},${f.y(b.y)}`;
+    })
+    .join(" ");
+}
+
 /** Glide rating against the air, a colour per skate pair, with each pair's 3-degree averages joined. */
 export function SkatePairsChart({ pairs }: { pairs: PairPoints[] }) {
   const airs = pairs.flatMap((p) => p.points.map((q) => q.air));
@@ -244,12 +259,9 @@ export function SkatePairsChart({ pairs }: { pairs: PairPoints[] }) {
       {(f) => (
         <>
           {pairs.map((p, i) => (
-            <polyline
+            <path
               key={`l${p.ski}`}
-              points={p.bands
-                .filter((b) => b.days >= 2)
-                .map((b) => `${f.x(b.from + 1.5)},${f.y(b.average)}`)
-                .join(" ")}
+              d={bandCurve(p.bands, f)}
               fill="none"
               style={{ stroke: SERIES[i] }}
               strokeWidth={2}

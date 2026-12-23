@@ -105,6 +105,29 @@ export function waxRanges(sessions: InsightSession[], zone: Zone, limit = 12): W
     .slice(0, limit);
 }
 
+/**
+ * The Bézier handles (a third and two thirds along) of a smooth curve through
+ * the points, one pair per stretch. A monotone cubic: it goes through every
+ * value and never swings past the two it joins.
+ */
+export function smoothCurve(ts: number[], ys: number[]): { ca: number; cb: number }[] {
+  const n = ts.length;
+  const grad = ts.slice(1).map((t, i) => (ys[i + 1] - ys[i]) / (t - ts[i]));
+  const slope = ts.map((t, i) => {
+    if (n < 2) return 0;
+    if (i === 0) return grad[0];
+    if (i === n - 1) return grad[n - 2];
+    const [p, q] = [grad[i - 1], grad[i]];
+    if (p * q <= 0) return 0;
+    const [h, k] = [t - ts[i - 1], ts[i + 1] - t];
+    return Math.sign(p) * Math.min(Math.abs(p * k + q * h) / (h + k), 3 * Math.abs(p), 3 * Math.abs(q));
+  });
+  return ts.slice(1).map((t, i) => {
+    const h = t - ts[i];
+    return { ca: ys[i] + (slope[i] * h) / 3, cb: ys[i + 1] - (slope[i + 1] * h) / 3 };
+  });
+}
+
 /** One whole degree on a wax's line; `days` is 0 where nothing was rated and the line fills it in. */
 export type LinePoint = { t: number; y: number; days: number };
 /** One stretch of the curve between two rated degrees, as a Bézier; `gap` when degrees between them had no rating. */
@@ -115,7 +138,7 @@ export type LineRun = { a: number; b: number; ya: number; yb: number; ca: number
  * owner's design, 23 December 2026). Days count at their own degree in full,
  * half as much one degree away and a quarter two away, so one odd day makes
  * no spike; the owner asked for less smoothing than the first try (3, 2, 1).
- * The curve is a monotone cubic, so it never swings past the values it joins.
+ * The curve (smoothCurve) never swings past the values it joins.
  */
 export function ratingLine(points: { air: number; rating: number }[]): { points: LinePoint[]; runs: LineRun[] } {
   const by = new Map<number, number[]>();
@@ -137,24 +160,14 @@ export function ratingLine(points: { air: number; rating: number }[]): { points:
     }
     return sum / weight;
   });
-  const n = ts.length;
-  const grad = ts.slice(1).map((t, i) => (ys[i + 1] - ys[i]) / (t - ts[i]));
-  const slope = ts.map((t, i) => {
-    if (n < 2) return 0;
-    if (i === 0) return grad[0];
-    if (i === n - 1) return grad[n - 2];
-    const [p, q] = [grad[i - 1], grad[i]];
-    if (p * q <= 0) return 0;
-    const [h, k] = [t - ts[i - 1], ts[i + 1] - t];
-    return Math.sign(p) * Math.min(Math.abs(p * k + q * h) / (h + k), 3 * Math.abs(p), 3 * Math.abs(q));
-  });
+  const curve = smoothCurve(ts, ys);
   const out: LinePoint[] = [];
   const runs: LineRun[] = [];
   ts.forEach((t, i) => {
     if (i > 0) {
       const a = ts[i - 1];
       const h = t - a;
-      const run = { a, b: t, ya: ys[i - 1], yb: ys[i], ca: ys[i - 1] + (slope[i - 1] * h) / 3, cb: ys[i] - (slope[i] * h) / 3, gap: h > 1 };
+      const run = { a, b: t, ya: ys[i - 1], yb: ys[i], ...curve[i - 1], gap: h > 1 };
       runs.push(run);
       for (let u = a + 1; u < t; u++) {
         const q = (u - a) / h;

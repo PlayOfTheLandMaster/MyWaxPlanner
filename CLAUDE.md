@@ -1841,7 +1841,8 @@ chose the box's own marks only. Ask before adding either.
 - **A wax's range on these charts is the air range printed on it**
   (`published_temp_*` for an air brand); a wax with none draws no band. Your
   best wax for each snow temperature still uses the snow; leave it so.
-- **How each wax rated is one line per wax, on air temperature only** (the
+- **Glide wax ratings (and Grip wax ratings) is one line per wax, on air
+  temperature only** (the
   owner's design, 23 December 2026, from a prototype; `ratingLine`,
   `WaxLines`). It replaced two charts of dots, one on snow and one on air.
   The owner's calls: a short chart per wax stacked on one scale (92 px, at the
@@ -1858,6 +1859,9 @@ chose the box's own marks only. Ask before adding either.
 - **The forecast's air is read by id, not embedded**: a session has two
   conditions rows on composite keys, and PostgREST cannot pick one by the
   column name (it said "Could not find a relationship").
+- **Which skate pair to take joins its averages with a slight curve**
+  (`smoothCurve`, the owner's request, 23 December 2026): only the corners
+  are rounded; it still goes through each 3-degree average.
 - **No chart of pace against the glide rating** (Does the glide rating match
   the stopwatch?): the owner had it removed on 23 December 2026. Pace on each
   wax stays.
