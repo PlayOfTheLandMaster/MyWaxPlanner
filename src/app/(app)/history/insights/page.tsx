@@ -111,7 +111,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
       {rangePoints >= ENOUGH_POINTS && (
         // One line per wax, on the air temperature only: the owner's design of 23
         // December 2026, in place of two charts of dots (one on snow, one on air).
-        <InsightFold id="line-h" title={`How each ${word} wax rated, by air temperature`}>
+        <InsightFold id="line-h" title={`${zone === "glide" ? "Glide" : "Grip"} wax ratings`}>
           <Intro>
             One line per {word} wax: its average {word} rating, 1 to 5, at each air temperature on freshly waxed days. The pale band is the air range
             printed on the wax. Tap or slide along a line to read it.

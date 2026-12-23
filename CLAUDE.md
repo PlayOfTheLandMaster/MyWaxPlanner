@@ -1841,7 +1841,8 @@ chose the box's own marks only. Ask before adding either.
 - **A wax's range on these charts is the air range printed on it**
   (`published_temp_*` for an air brand); a wax with none draws no band. Your
   best wax for each snow temperature still uses the snow; leave it so.
-- **How each wax rated is one line per wax, on air temperature only** (the
+- **Glide wax ratings (and Grip wax ratings) is one line per wax, on air
+  temperature only** (the
   owner's design, 23 December 2026, from a prototype; `ratingLine`,
   `WaxLines`). It replaced two charts of dots, one on snow and one on air.
   The owner's calls: a short chart per wax stacked on one scale (92 px, at the

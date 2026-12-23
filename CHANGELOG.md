@@ -7,7 +7,8 @@ in the pull requests on GitHub.
 
 ## 23 December 2026
 
-- **One line per wax on Insights.** How each wax rated is now a short chart per
+- **One line per wax on Insights.** Glide wax ratings (and Grip wax ratings)
+  is now a short chart per
   wax, one smooth line of its average rating at each air temperature over the
   range printed on it, for glide and grip. It replaces the two charts of dots,
   and their filter by rating goes with them.
