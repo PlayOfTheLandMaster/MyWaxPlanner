@@ -5,11 +5,9 @@ import {
   type DayPoint,
   type ForecastCheck,
   type KickMiss,
-  type PaceGlide,
   type PairPoints,
   type SkinOrWax,
 } from "@/lib/history/insight-charts";
-import { paceInput } from "@/lib/history/pace";
 
 // The Insights charts (insight-charts.ts has the sums). Plain SVG drawn on the
 // server: a viewBox 360 wide, scaled to the card. Series
@@ -384,47 +382,6 @@ export function ForecastChart({ check, venues }: { check: ForecastCheck; venues:
               cy={f.y(p.actual)}
               color={venueColour(venues, p.venue)}
               title={`Forecast ${deg(p.forecast)}C, on the day ${deg(p.actual)}C${p.venue ? `, ${p.venue}` : ""}`}
-            />
-          ))}
-        </>
-      )}
-    </Plot>
-  );
-}
-
-/** Moving pace against the glide rating on skate days; faster is higher, the line joins each rating's average. */
-export function PaceGlideChart({ data }: { data: PaceGlide }) {
-  const paces = data.points.map((p) => p.pace);
-  const lo = Math.floor(Math.min(...paces) / 15) * 15;
-  const hi = Math.ceil(Math.max(...paces) / 15) * 15;
-  const step = hi - lo > 120 ? 30 : 15;
-  return (
-    <Plot
-      x={[0.5, 5.5]}
-      y={[lo, hi]}
-      xTicks={[1, 2, 3, 4, 5]}
-      xFormat={(v) => `Glide ${v}`}
-      yTicks={ticks(lo, hi, step)}
-      yFormat={(v) => paceInput(v, "min_km")}
-      invertY
-      xLabel="Glide rating given after skiing (pace in min/km, faster higher)"
-      label={`Pace against glide rating on ${data.points.length} skate days`}
-    >
-      {(f) => (
-        <>
-          <polyline
-            points={data.byRating.map((r) => `${f.x(r.rating)},${f.y(r.average)}`).join(" ")}
-            fill="none"
-            style={{ stroke: SERIES[0] }}
-            strokeWidth={2}
-          />
-          {data.points.map((p) => (
-            <Dot
-              key={p.session}
-              cx={f.x(p.rating + jitter(p.session, 0.4))}
-              cy={f.y(p.pace)}
-              color={SERIES[0]}
-              title={`Glide ${p.rating}/5, ${paceInput(p.pace, "min_km")} /km`}
             />
           ))}
         </>

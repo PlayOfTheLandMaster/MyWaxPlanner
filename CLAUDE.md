@@ -1858,6 +1858,9 @@ chose the box's own marks only. Ask before adding either.
 - **The forecast's air is read by id, not embedded**: a session has two
   conditions rows on composite keys, and PostgREST cannot pick one by the
   column name (it said "Could not find a relationship").
+- **No chart of pace against the glide rating** (Does the glide rating match
+  the stopwatch?): the owner had it removed on 23 December 2026. Pace on each
+  wax stays.
 - Series colours are `--series-1` to `--series-3`, only on charts, each
   with a key in words.
 

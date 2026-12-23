@@ -5,7 +5,6 @@ import {
   forecastCheck,
   kickMisses,
   offFrom,
-  paceByGlide,
   ratingLine,
   seasonDays,
   seasons,
@@ -128,19 +127,6 @@ test("the forecast check counts days within 2 degrees", () => {
   assert.equal(c.within2, 1);
   assert.equal(c.farOff, 1);
   assert.equal(c.farOffGlide, 1);
-});
-
-test("pace by glide is skate only and averages each rating", () => {
-  const p = paceByGlide([
-    s("a", { glide_rating: 5, pace_s_per_km: 200 }),
-    s("b", { glide_rating: 5, pace_s_per_km: 220 }),
-    s("c", { glide_rating: 2, pace_s_per_km: 260 }),
-    s("d", { technique: "classic", glide_rating: 2, pace_s_per_km: 400 }),
-  ]);
-  assert.deepEqual(p.byRating, [
-    { rating: 2, average: 260, days: 1 },
-    { rating: 5, average: 210, days: 2 },
-  ]);
 });
 
 test("the season's line names the places", () => {
