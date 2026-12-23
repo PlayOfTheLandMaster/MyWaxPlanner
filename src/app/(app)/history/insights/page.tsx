@@ -11,7 +11,6 @@ import {
   ENOUGH_POINTS,
   forecastCheck,
   kickMisses,
-  paceByGlide,
   seasonDays,
   skatePairs,
   skinOrWax,
@@ -26,13 +25,12 @@ import {
   KICK_KEY,
   Key,
   KickChart,
-  PaceGlideChart,
   SeasonChart,
   SkatePairsChart,
   SkinOrWaxChart,
   venueColour,
 } from "@/components/history/insight-charts";
-import { forecastFinding, kickFinding, paceFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
+import { forecastFinding, kickFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
 import { BackLink } from "@/components/nav-trail";
 import { SkierBanner } from "@/components/skier-banner";
 import { pageMain } from "@/components/ui";
@@ -81,7 +79,6 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const kickDays = zone === "grip" ? kickMisses(sessions) : [];
   const skin = zone === "grip" ? skinOrWax(sessions) : null;
   const forecast = forecastCheck(sessions);
-  const paceGlide = zone === "glide" ? paceByGlide(sessions) : { points: [], byRating: [] };
   const venueKey = venues.map((v) => ({ label: v, color: venueColour(venues, v) }));
 
   return (
@@ -198,14 +195,6 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
           <Intro>The average moving pace, as entered from Strava, on freshly waxed days; fastest first. Pace also depends on the course and how hard you
               skied, so compare days that were alike. Tap a rating to see the pace on days given that {word} rating only.</Intro>
           <FilteredPace all={paces} byRating={pacesByRating} />
-        </InsightFold>
-      )}
-
-      {paceGlide.points.length >= ENOUGH_POINTS && paceGlide.byRating.length >= 2 && (
-        <InsightFold id="stopwatch-h" title="Does the glide rating match the stopwatch?">
-          <Intro>Skate days only: the moving pace entered from Strava against the glide rating given afterwards. Faster is higher; the line joins the average pace for each rating.</Intro>
-          <PaceGlideChart data={paceGlide} />
-          <Finding>{paceFinding(paceGlide)}</Finding>
         </InsightFold>
       )}
 

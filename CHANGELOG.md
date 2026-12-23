@@ -14,6 +14,8 @@ in the pull requests on GitHub.
 - **A small dot marks each temperature you rated** on a wax's line, so real
   days stand out from the dashed, filled-in parts. Tapping the line shows
   the rating at that temperature, and the wax's total days stay in view.
+- **Does the glide rating match the stopwatch? is gone from Insights.** Pace
+  on each wax is still there.
 
 ## 22 December 2026
 

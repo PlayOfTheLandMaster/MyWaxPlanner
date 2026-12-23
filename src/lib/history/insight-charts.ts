@@ -237,20 +237,3 @@ export function forecastCheck(sessions: InsightSession[]): ForecastCheck {
     glide: rated.length ? mean(rated.map((s) => s.glide_rating!)) : null,
   };
 }
-
-export type PaceGlide = {
-  points: { session: string; rating: number; pace: number }[];
-  byRating: { rating: number; average: number; days: number }[];
-};
-
-/** Skate days only: the moving pace typed in, against the glide rating given. */
-export function paceByGlide(sessions: InsightSession[]): PaceGlide {
-  const points = sessions
-    .filter((s) => fresh(s) && s.technique === "skate" && s.glide_rating != null && s.pace_s_per_km != null)
-    .map((s) => ({ session: s.id, rating: s.glide_rating!, pace: s.pace_s_per_km! }));
-  const byRating = [1, 2, 3, 4, 5]
-    .map((r) => ({ rating: r, ps: points.filter((p) => p.rating === r).map((p) => p.pace) }))
-    .filter((r) => r.ps.length)
-    .map((r) => ({ rating: r.rating, average: Math.round(r.ps.reduce((a, b) => a + b, 0) / r.ps.length), days: r.ps.length }));
-  return { points, byRating };
-}

@@ -2,8 +2,7 @@
 // words. Only what the numbers show: no advice, and nothing about a wax that
 // the dots do not carry.
 import { temp } from "./share";
-import { paceInput } from "./pace";
-import type { DayPoint, ForecastCheck, KickMiss, PaceGlide, PairPoints, SkinOrWax, WaxRange } from "./insight-charts";
+import type { DayPoint, ForecastCheck, KickMiss, PairPoints, SkinOrWax, WaxRange } from "./insight-charts";
 
 const avg = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10;
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
@@ -66,10 +65,4 @@ export function forecastFinding(c: ForecastCheck): string {
   const base = `${c.within2} of ${c.points.length} forecasts were within 2 °C of the day.`;
   if (!c.farOff || c.farOffGlide == null || c.glide == null) return base;
   return `${base} On the ${days(c.farOff)} it was off by more than 3 °C, the glide rating averaged ${c.farOffGlide}, against ${c.glide} overall.`;
-}
-
-export function paceFinding(p: PaceGlide): string {
-  const lo = p.byRating[0];
-  const hi = p.byRating.at(-1)!;
-  return `A glide of ${hi.rating} averaged ${paceInput(hi.average, "min_km")} /km and a glide of ${lo.rating} ${paceInput(lo.average, "min_km")} /km. Pace also depends on the course and how hard you skied.`;
 }
