@@ -13,26 +13,24 @@ import { formatPace, paceInput } from "@/lib/history/pace";
  * A tap on a rating shows only the days with that rating; All, or a second tap,
  * shows every day again (the owner's request). Plain numbers: it had a coloured
  * dot per rating, which read as the legend of a chart that is not there.
+ * `label` is for screen readers only: the line above says it (the owner's call).
  */
 function RatingPick({ only, onPick, label = "Show days rated" }: { only: number | null; onPick: (n: number | null) => void; label?: string }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-1">
-      <span className="text-sm text-muted">{label}</span>
-      <div className="flex flex-wrap gap-1">
-        {[null, 1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n ?? "all"}
-            type="button"
-            aria-pressed={only === n}
-            onClick={() => onPick(only === n ? null : n)}
-            className={`min-h-11 min-w-11 rounded-full border px-3 text-sm font-semibold active:opacity-70 ${
-              only === n ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-ink"
-            }`}
-          >
-            {n ?? "All"}
-          </button>
-        ))}
-      </div>
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+      {[null, 1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n ?? "all"}
+          type="button"
+          aria-pressed={only === n}
+          onClick={() => onPick(only === n ? null : n)}
+          className={`min-h-11 min-w-11 rounded-full border px-3 text-sm font-semibold active:opacity-70 ${
+            only === n ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-ink"
+          }`}
+        >
+          {n ?? "All"}
+        </button>
+      ))}
     </div>
   );
 }
