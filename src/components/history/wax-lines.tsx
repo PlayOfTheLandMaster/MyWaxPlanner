@@ -16,7 +16,9 @@ const LEFT = 18;
 const PAD = 12;
 
 const deg = (t: number) => `${t > 0 ? "+" : t < 0 ? "−" : ""}${Math.abs(t)}°`;
-const from = (p: LinePoint) => (p.days ? `${p.days} ${p.days === 1 ? "day" : "days"}` : "estimated");
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+// "1 of 5 days": a bare "1 day" in the total's place read as the total changing (the owner's report).
+const from = (p: LinePoint, total: number) => (p.days ? `${p.days} of ${days(total)}` : "estimated");
 
 export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
   const box = useRef<HTMLDivElement>(null);
@@ -77,8 +79,8 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
                   <span className="font-semibold">{w.name}</span>
                   <span className={`shrink-0 tabular-nums ${read ? "font-semibold" : "text-muted"}`}>
                     {read
-                      ? `${deg(read.t)} · ${read.y.toFixed(1)} · ${from(read)}`
-                      : `${w.points.length} ${w.points.length === 1 ? "day" : "days"} · avg ${average.toFixed(1)}`}
+                      ? `${deg(read.t)} · ${read.y.toFixed(1)} · ${from(read, w.points.length)}`
+                      : `${days(w.points.length)} · avg ${average.toFixed(1)}`}
                   </span>
                 </p>
                 <svg
