@@ -10,34 +10,29 @@ import { formatPace, paceInput } from "@/lib/history/pace";
 // on every rating.
 
 /**
- * The rating key, and a filter: a tap on a rating shows only the sessions with
- * that rating, a second tap (or Show all) shows them all again (the owner's request).
+ * A tap on a rating shows only the days with that rating; All, or a second tap,
+ * shows every day again (the owner's request). Plain numbers: it had a coloured
+ * dot per rating, which read as the legend of a chart that is not there.
  */
-function Legend({ only, onPick, label = "Rating" }: { only: number | null; onPick: (n: number | null) => void; label?: string }) {
+function RatingPick({ only, onPick, label = "Show days rated" }: { only: number | null; onPick: (n: number | null) => void; label?: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
-      <span className="pr-1">{label}</span>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <button
-          key={n}
-          type="button"
-          aria-pressed={only === n}
-          onClick={() => onPick(only === n ? null : n)}
-          className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 active:bg-tile ${
-            only === n ? "bg-tile font-semibold text-ink" : only === null ? "" : "opacity-40"
-          }`}
-        >
-          <svg aria-hidden width="14" height="14" viewBox="0 0 14 14">
-            <circle cx="7" cy="7" r="6" style={{ fill: `var(--rate-${n})` }} />
-          </svg>
-          {n}
-        </button>
-      ))}
-      {only !== null && (
-        <button type="button" onClick={() => onPick(null)} className="inline-flex min-h-11 items-center px-2 text-accent underline active:opacity-70">
-          Show all
-        </button>
-      )}
+    <div role="group" aria-label={label} className="flex flex-col gap-1">
+      <span className="text-sm text-muted">{label}</span>
+      <div className="flex flex-wrap gap-1">
+        {[null, 1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n ?? "all"}
+            type="button"
+            aria-pressed={only === n}
+            onClick={() => onPick(only === n ? null : n)}
+            className={`min-h-11 min-w-11 rounded-full border px-3 text-sm font-semibold active:opacity-70 ${
+              only === n ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-ink"
+            }`}
+          >
+            {n ?? "All"}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -50,7 +45,7 @@ export function FilteredBest({ best }: { best: BandBest[] }) {
   const [only, setOnly] = useState<number | null>(null);
   return (
     <>
-      <Legend only={only} onPick={setOnly} />
+      <RatingPick only={only} onPick={setOnly} />
       <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
         {best.map((b) => {
           const picked = only === null ? [] : withRating(b, only);
@@ -99,7 +94,7 @@ export function FilteredLasted({ lasting }: { lasting: Lasted[] }) {
   const shown = only === null ? lasting.slice(0, 8) : lastedAt(lasting, only);
   return (
     <>
-      <Legend only={only} onPick={setOnly} label="Lasted" />
+      <RatingPick only={only} onPick={setOnly} label="Show days that lasted" />
       {shown.length === 0 ? (
         <p className="py-3 text-sm text-muted">No days that lasted {only}.</p>
       ) : (
@@ -131,7 +126,7 @@ export function FilteredLasted({ lasting }: { lasting: Lasted[] }) {
 }
 
 /**
- * Pace on each wax. It has no score of its own, so its key is the day's rating
+ * Pace on each wax. It has no score of its own, so it filters on the day's rating
  * in this zone: tap 5 for the pace on the days rated 5 only. `byRating[n]` is
  * the list worked out on the server for rating n, `all` for every day.
  */
@@ -140,7 +135,7 @@ export function FilteredPace({ all, byRating }: { all: PaceOnWax[]; byRating: Re
   const shown = only === null ? all : (byRating[only] ?? []);
   return (
     <>
-      <Legend only={only} onPick={setOnly} />
+      <RatingPick only={only} onPick={setOnly} />
       {shown.length === 0 ? (
         <p className="py-3 text-sm text-muted">No pace entered on days rated {only}.</p>
       ) : (

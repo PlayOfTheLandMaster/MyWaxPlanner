@@ -12,7 +12,7 @@ import {
 
 // The Insights charts (insight-charts.ts has the sums). Plain SVG drawn on the
 // server: a viewBox 360 wide, scaled to the card. Series
-// colours are the --series tokens, ratings the --rate ramp; every chart has a
+// colours are the --series tokens; every chart has a
 // key in words, so no colour has to be read alone.
 
 const W = 360;

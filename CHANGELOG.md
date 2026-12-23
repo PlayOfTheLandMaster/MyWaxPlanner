@@ -15,6 +15,9 @@ in the pull requests on GitHub.
 - **A small dot marks each temperature you rated** on a wax's line, so real
   days stand out from the dashed, filled-in parts. Tapping the line shows
   the rating at that temperature, and the wax's total days stay in view.
+- **The coloured rating dots are gone from Insights' lists.** They looked like
+  a legend. Tapping a rating still shows only the days given it, now with
+  plain buttons: All and 1 to 5.
 - **Which skate pair to take has slightly smoother lines.** The averages are
   the same; only the corners are rounded.
 - **Does the glide rating match the stopwatch? is gone from Insights.** Pace
