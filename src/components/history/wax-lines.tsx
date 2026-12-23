@@ -17,8 +17,9 @@ const PAD = 12;
 
 const deg = (t: number) => `${t > 0 ? "+" : t < 0 ? "−" : ""}${Math.abs(t)}°`;
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-// "1 of 5 days": a bare "1 day" in the total's place read as the total changing (the owner's report).
-const from = (p: LinePoint, total: number) => (p.days ? `${p.days} of ${days(total)}` : "estimated");
+// The reading takes the average's place and the wax's total stays (the owner's call). No count of the days at that
+// degree: it was nearly always 1. "~" is a degree not rated; a longer word wrapped the heading on a phone.
+const reading = (p: LinePoint) => `${p.days ? "" : "~"}${p.y.toFixed(1)} at ${deg(p.t)}`;
 
 export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
   const box = useRef<HTMLDivElement>(null);
@@ -77,10 +78,9 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
               <div key={w.name} className="py-2">
                 <p className="flex justify-between gap-3 text-sm">
                   <span className="font-semibold">{w.name}</span>
-                  <span className={`shrink-0 tabular-nums ${read ? "font-semibold" : "text-muted"}`}>
-                    {read
-                      ? `${deg(read.t)} · ${read.y.toFixed(1)} · ${from(read, w.points.length)}`
-                      : `${days(w.points.length)} · avg ${average.toFixed(1)}`}
+                  {/* As wide as the longest reading, so a long name never wraps on a tap and moves the line under the finger. */}
+                  <span className="min-w-40 shrink-0 text-right tabular-nums text-muted">
+                    {days(w.points.length)} · {read ? <b className="font-semibold text-ink">{reading(read)}</b> : `avg ${average.toFixed(1)}`}
                   </span>
                 </p>
                 <svg
@@ -137,7 +137,7 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
         </figcaption>
       </figure>
       <p className="text-sm text-muted">
-        Each dot is a temperature you rated. Dashed: none rated there, so it is filled in from your ratings on each side. The line is lightly
+        Each dot is a temperature you rated. Dashed: none rated there, so it is filled in from your ratings on each side (shown with a ~). The line is lightly
         smoothed: each dot also counts days one or two degrees away, but less.
       </p>
       <details className="rounded-xl border border-line bg-surface">

@@ -11,9 +11,9 @@ in the pull requests on GitHub.
   wax, one smooth line of its average rating at each air temperature over the
   range printed on it, for glide and grip. It replaces the two charts of dots,
   and their filter by rating goes with them.
-- **Reading a wax's line says "1 of 5 days"**, not "1 day", which looked as if
-  the wax's total had changed. A small dot marks each temperature you rated,
-  so real days stand out from the dashed, filled-in parts.
+- **A small dot marks each temperature you rated** on a wax's line, so real
+  days stand out from the dashed, filled-in parts. Tapping the line shows
+  the rating at that temperature, and the wax's total days stay in view.
 
 ## 22 December 2026
 
