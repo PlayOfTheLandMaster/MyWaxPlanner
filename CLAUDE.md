@@ -1863,7 +1863,14 @@ chose the box's own marks only. Ask before adding either.
   are rounded; it still goes through each 3-degree average.
 - **The rating filter is plain number buttons, All and 1 to 5** (`RatingPick`,
   23 December 2026). It had a coloured dot per rating, left from the charts
-  of dots, and the owner read it as a legend with nothing to explain.
+  of dots, and the owner read it as a legend with nothing to explain. No
+  label beside the buttons either: the intro says what a tap does.
+- **Places are a list, not a colour each, on How far off the forecast was**
+  (`forecastPlaces`, the owner's yes, 23 December 2026): a skier with a dozen
+  places would get a dozen colours. Each says which way the day usually
+  turned out; misses both ways read "either way", never averaged to "about
+  right"; under three days is Other places. The season at a glance keeps
+  its two colours, with Other places (grey) in its key.
 - **No chart of pace against the glide rating** (Does the glide rating match
   the stopwatch?): the owner had it removed on 23 December 2026. Pace on each
   wax stays.

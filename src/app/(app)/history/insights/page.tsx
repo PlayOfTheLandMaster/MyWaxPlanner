@@ -6,10 +6,12 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { loadInsightSessions } from "@/lib/history/insights-load";
 import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, usage, type Zone } from "@/lib/history/insights";
 import { FilteredBest, FilteredLasted, FilteredPace } from "@/components/history/rating-filter";
+import { ForecastByPlace } from "@/components/history/forecast-places";
 import { WaxLines } from "@/components/history/wax-lines";
 import {
   ENOUGH_POINTS,
   forecastCheck,
+  forecastPlaces,
   kickMisses,
   seasonDays,
   skatePairs,
@@ -19,7 +21,6 @@ import {
 } from "@/lib/history/insight-charts";
 import {
   Finding,
-  ForecastChart,
   InsightFold,
   Intro,
   KICK_KEY,
@@ -80,6 +81,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const skin = zone === "grip" ? skinOrWax(sessions) : null;
   const forecast = forecastCheck(sessions);
   const venueKey = venues.map((v) => ({ label: v, color: venueColour(venues, v) }));
+  if (days.some((d) => !d.venue || !venues.includes(d.venue))) venueKey.push({ label: "Other places", color: venueColour(venues, null) });
 
   return (
     <div className="flex flex-col gap-6">
@@ -238,8 +240,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
             The forecast air temperature, when the wax was chosen, against the one on the day. On the dashed line the forecast was exactly right; the
             shaded strip is within 2 °C.
           </Intro>
-          {venues.length > 1 && <Key items={venueKey} />}
-          <ForecastChart check={forecast} venues={venues} />
+          <ForecastByPlace check={forecast} places={forecastPlaces(forecast.points)} />
           <Finding>{forecastFinding(forecast)}</Finding>
         </InsightFold>
       )}

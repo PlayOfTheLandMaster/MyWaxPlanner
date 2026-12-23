@@ -2,7 +2,7 @@
 // words. Only what the numbers show: no advice, and nothing about a wax that
 // the dots do not carry.
 import { temp } from "./share";
-import type { DayPoint, ForecastCheck, KickMiss, PairPoints, SkinOrWax, WaxRange } from "./insight-charts";
+import type { DayPoint, ForecastCheck, ForecastPlace, KickMiss, PairPoints, SkinOrWax, WaxRange } from "./insight-charts";
 
 const avg = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10;
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
@@ -65,4 +65,10 @@ export function forecastFinding(c: ForecastCheck): string {
   const base = `${c.within2} of ${c.points.length} forecasts were within 2 °C of the day.`;
   if (!c.farOff || c.farOffGlide == null || c.glide == null) return base;
   return `${base} On the ${days(c.farOff)} it was off by more than 3 °C, the glide rating averaged ${c.farOffGlide}, against ${c.glide} overall.`;
+}
+
+/** What the list of places says for one of them. */
+export function placeWords(p: Pick<ForecastPlace, "off" | "way">): string {
+  if (p.off === 0) return "about right";
+  return p.way ? `about ${p.off}° ${p.way} than forecast` : `about ${p.off}° off, either way`;
 }
