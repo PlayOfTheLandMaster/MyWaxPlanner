@@ -1608,8 +1608,7 @@ on, so it is **switched off by default and made to come out cleanly**:
   `esbuild`) and opened from a file in Chromium settles it in a minute.
 - **A chart or layout change: render it before pushing.** `renderToStaticMarkup`
   of the component with sample data, the built CSS from `.next/static`, and a
-  screenshot in light and dark mode (the rating blues run the other way in
-  dark mode, so "darker is better" is only true in light).
+  screenshot in light and dark mode.
 
 ## The weekly Android check
 
@@ -1862,6 +1861,9 @@ chose the box's own marks only. Ask before adding either.
 - **Which skate pair to take joins its averages with a slight curve**
   (`smoothCurve`, the owner's request, 23 December 2026): only the corners
   are rounded; it still goes through each 3-degree average.
+- **The rating filter is plain number buttons, All and 1 to 5** (`RatingPick`,
+  23 December 2026). It had a coloured dot per rating, left from the charts
+  of dots, and the owner read it as a legend with nothing to explain.
 - **No chart of pace against the glide rating** (Does the glide rating match
   the stopwatch?): the owner had it removed on 23 December 2026. Pace on each
   wax stays.
