@@ -1467,6 +1467,11 @@ on, so it is **switched off by default and made to come out cleanly**:
   row changes (a wax's amount). On /carry it matters most: its cards create
   a session, and a double tap could make two. A new plain `<button
   type="submit">` that waits on the server uses it too.
+- **Nothing may appear above a list somebody is tapping down.** On Tools the
+  first tick finishes Getting started's last step, and its card arrived above
+  the list: Back to Today landed where the next tool had been, and a second
+  tap left the page (the owner's report, 22 December 2026). `SetupNext` sits
+  below the list there. Its other pages have one choice, not a list to tick.
 - **A failure must not look like an empty list.** The Sessions tab once said
   "No sessions under way" when its read failed, which reads as sessions lost.
   Check `error` on every read whose emptiness is shown: throw when the screen

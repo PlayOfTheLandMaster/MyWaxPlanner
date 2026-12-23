@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **Ticking your first tool no longer sends you to Today.** The Getting started
+  card now appears below the tools, so its Back to Today button cannot slide
+  under your finger while you tick.
 - **A new Security summary (PDF)** on Account, re-checked against the live
   database: it covers the Admin page's counts, Feedback on this page and the
   tighter permissions. The review found leftover default permissions on 14

@@ -28,7 +28,6 @@ export default function ToolsPage({ searchParams }: PageProps<"/wax-box/tools">)
       <BackLink fallback="/wax-box" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">Wax box</h1>
       <WaxBoxNav current="tools" />
-      <SetupNext step="tools" searchParams={searchParams} />
       <p className="text-sm text-muted">
         Tick the tools you own. Waxing plans will only ask you to use tools that are ticked, and leave out any marked Needs
         replacing.
@@ -36,6 +35,10 @@ export default function ToolsPage({ searchParams }: PageProps<"/wax-box/tools">)
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Checklist />
       </Suspense>
+      {/* Below the list, not above it: the first tick finishes this step, and
+          the card then pushed the list down so its Back to Today button landed
+          under the next tap (the owner's report). */}
+      <SetupNext step="tools" searchParams={searchParams} />
     </main>
   );
 }
