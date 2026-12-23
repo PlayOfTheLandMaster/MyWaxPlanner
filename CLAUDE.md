@@ -1849,7 +1849,12 @@ chose the box's own marks only. Ask before adding either.
   little less smoothing than first drawn: a day counts half as much
   one degree away and a quarter two away. Dashed means nothing was rated there,
   and a small dot marks each degree that was (the owner's yes, same day).
-  The curve is monotone, so it cannot show a peak the averages do not have.
+  The curve is monotone, so it cannot show a peak the averages do not have,
+  and it stops at the coldest and warmest degree rated: gaps are filled in,
+  nothing is guessed beyond them.
+  Reading a degree swaps the average for "3.7 at −9°" ("~3.7" on a dash) and
+  keeps the wax's total days in place (the owner's call). It once counted the
+  days at that degree; that was nearly always 1, and the owner had it removed.
 - **The forecast's air is read by id, not embedded**: a session has two
   conditions rows on composite keys, and PostgREST cannot pick one by the
   column name (it said "Could not find a relationship").
