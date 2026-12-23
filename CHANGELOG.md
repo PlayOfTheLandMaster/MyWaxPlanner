@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **The Pictures for everyone row is off the Admin page.** Picture for everyone is
+  still on a shared wax's own page.
 - **Sign-up and usage counts on the Admin page**: accounts, how many joined
   and used the app lately, and totals of skis, waxes, wax jobs, skiers and
   organizations. **Each account** lists the same per person. Numbers only:

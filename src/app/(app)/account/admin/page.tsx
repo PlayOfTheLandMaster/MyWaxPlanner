@@ -96,7 +96,6 @@ async function Admin() {
         </h2>
         <div className={panel}>
           <Row href="/account/waxes" title="Wax details" detail="Iron, snow types, humidity and fluoro" />
-          <Row href="/wax-box" title="Pictures for everyone" detail="Open a wax, then Picture for everyone" />
           {scan && <Row href="/wax-box/scan" title="Scan a group of waxes" detail="On trial" />}
         </div>
       </section>
