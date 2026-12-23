@@ -16,7 +16,9 @@ const LEFT = 18;
 const PAD = 12;
 
 const deg = (t: number) => `${t > 0 ? "+" : t < 0 ? "−" : ""}${Math.abs(t)}°`;
-const from = (p: LinePoint) => (p.days ? `${p.days} ${p.days === 1 ? "day" : "days"}` : "estimated");
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+// "1 of 5 days": a bare "1 day" in the total's place read as the total changing (the owner's report).
+const from = (p: LinePoint, total: number) => (p.days ? `${p.days} of ${days(total)}` : "estimated");
 
 export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
   const box = useRef<HTMLDivElement>(null);
@@ -77,8 +79,8 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
                   <span className="font-semibold">{w.name}</span>
                   <span className={`shrink-0 tabular-nums ${read ? "font-semibold" : "text-muted"}`}>
                     {read
-                      ? `${deg(read.t)} · ${read.y.toFixed(1)} · ${from(read)}`
-                      : `${w.points.length} ${w.points.length === 1 ? "day" : "days"} · avg ${average.toFixed(1)}`}
+                      ? `${deg(read.t)} · ${read.y.toFixed(1)} · ${from(read, w.points.length)}`
+                      : `${days(w.points.length)} · avg ${average.toFixed(1)}`}
                   </span>
                 </p>
                 <svg
@@ -117,6 +119,12 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
                   {read && <line x1={x(read.t)} x2={x(read.t)} y1={TOP} y2={BOTTOM} style={{ stroke: "var(--muted)" }} />}
                   <path d={path(true)(w)} fill="none" strokeWidth={2.5} strokeDasharray="5 4" style={{ stroke: "var(--series-1)" }} />
                   <path d={path(false)(w)} fill="none" strokeWidth={2.5} strokeLinecap="round" style={{ stroke: "var(--series-1)" }} />
+                  {/* A rated degree with gaps on both sides was lost in the dashes without its dot. */}
+                  {pts
+                    .filter((p) => p.days)
+                    .map((p) => (
+                      <circle key={p.t} cx={x(p.t)} cy={y(p.y)} r={3} style={{ fill: "var(--series-1)" }} />
+                    ))}
                   {dot && <circle cx={x(dot.t)} cy={y(dot.y)} r={5} strokeWidth={2} style={{ fill: "var(--series-1)", stroke: "var(--surface)" }} />}
                 </svg>
               </div>
@@ -129,8 +137,8 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
         </figcaption>
       </figure>
       <p className="text-sm text-muted">
-        Solid line: temperatures you rated. Dashed: none rated there, so it is filled in from each side. The line is lightly smoothed: each point also
-        counts days one or two degrees away, but less.
+        Each dot is a temperature you rated. Dashed: none rated there, so it is filled in from your ratings on each side. The line is lightly
+        smoothed: each dot also counts days one or two degrees away, but less.
       </p>
       <details className="rounded-xl border border-line bg-surface">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium active:bg-tile">Show as a table</summary>
