@@ -65,7 +65,7 @@ export const GUIDE: GuideSection[] = [
     id: "later",
     title: "Wax for a future ski",
     steps: [
-      "Waxed skis for a day you don't know yet? On Today, under When will you ski?, tap Not sure yet, then Record waxes for a later ski. No location or Skiing Conditions are needed.",
+      "Waxed skis for a day you don't know yet? On Today, under When will you ski?, tap Not sure yet, then Record waxes for a later ski. No location or Skiing Conditions are needed. In Expert mode, Tomorrow and Pick a day… offer the same button, with what the app would suggest for that day under it.",
       "Enter when you waxed, the skis and what went on, then Save. It waits on the Sessions tab under Waxed, not skied on yet, and the Skis chart shows it as the pair's last waxing.",
       "On the day you ski it, set Today's location and Skiing Conditions, open it on the Sessions tab and tap Skied today. It takes that day's location and forecast; after skiing, tap I'm Done Skiing and rate it.",
       "Waxed the pair again before skiing it? The older job drops off the Sessions tab by itself.",
