@@ -1847,7 +1847,8 @@ chose the box's own marks only. Ask before adding either.
   The owner's calls: a short chart per wax stacked on one scale (92 px, at the
   card's real width, so an iPad does not stretch it), smooth lines, and a
   little less smoothing than first drawn: a day counts half as much
-  one degree away and a quarter two away. Dashed means nothing was rated there.
+  one degree away and a quarter two away. Dashed means nothing was rated there,
+  and a small dot marks each degree that was (the owner's yes, same day).
   The curve is monotone, so it cannot show a peak the averages do not have.
 - **The forecast's air is read by id, not embedded**: a session has two
   conditions rows on composite keys, and PostgREST cannot pick one by the

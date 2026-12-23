@@ -119,6 +119,12 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
                   {read && <line x1={x(read.t)} x2={x(read.t)} y1={TOP} y2={BOTTOM} style={{ stroke: "var(--muted)" }} />}
                   <path d={path(true)(w)} fill="none" strokeWidth={2.5} strokeDasharray="5 4" style={{ stroke: "var(--series-1)" }} />
                   <path d={path(false)(w)} fill="none" strokeWidth={2.5} strokeLinecap="round" style={{ stroke: "var(--series-1)" }} />
+                  {/* A rated degree with gaps on both sides was lost in the dashes without its dot. */}
+                  {pts
+                    .filter((p) => p.days)
+                    .map((p) => (
+                      <circle key={p.t} cx={x(p.t)} cy={y(p.y)} r={3} style={{ fill: "var(--series-1)" }} />
+                    ))}
                   {dot && <circle cx={x(dot.t)} cy={y(dot.y)} r={5} strokeWidth={2} style={{ fill: "var(--series-1)", stroke: "var(--surface)" }} />}
                 </svg>
               </div>
@@ -131,8 +137,8 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
         </figcaption>
       </figure>
       <p className="text-sm text-muted">
-        Solid line: temperatures you rated. Dashed: none rated there, so it is filled in from each side. The line is lightly smoothed: each point also
-        counts days one or two degrees away, but less.
+        Each dot is a temperature you rated. Dashed: none rated there, so it is filled in from your ratings on each side. The line is lightly
+        smoothed: each dot also counts days one or two degrees away, but less.
       </p>
       <details className="rounded-xl border border-line bg-surface">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium active:bg-tile">Show as a table</summary>

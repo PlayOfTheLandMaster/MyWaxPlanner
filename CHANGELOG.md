@@ -12,7 +12,8 @@ in the pull requests on GitHub.
   range printed on it, for glide and grip. It replaces the two charts of dots,
   and their filter by rating goes with them.
 - **Reading a wax's line says "1 of 5 days"**, not "1 day", which looked as if
-  the wax's total had changed.
+  the wax's total had changed. A small dot marks each temperature you rated,
+  so real days stand out from the dashed, filled-in parts.
 
 ## 22 December 2026
 
