@@ -642,4 +642,19 @@ select pg_temp.expect_error($$select 1 from public.app_feedback limit 1$$,
 select pg_temp.expect_error($$select * from public.admin_usage()$$,
   'a signed-out visitor cannot see usage');
 
+-- Row Level Security does not stop a TRUNCATE, and hosted Supabase grants it on a
+-- new table, so no table may leave it (or REFERENCES or TRIGGER) with a user.
+reset role;
+do $$
+declare left_over text;
+begin
+  select string_agg(distinct c.relname, ', ') into left_over
+  from pg_class c, unnest(array['anon', 'authenticated']) r, unnest(array['TRUNCATE', 'REFERENCES', 'TRIGGER']) p
+  where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v') and has_table_privilege(r, c.oid, p);
+  if left_over is not null then
+    raise exception 'FAIL: leftover default permissions on %', left_over;
+  end if;
+  raise notice 'ok: no table keeps the default truncate, references or trigger permissions';
+end $$;
+
 rollback;

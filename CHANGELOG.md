@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 22 December 2026
 
+- **A new Security summary (PDF)** on Account, re-checked against the live
+  database: it covers the Admin page's counts, Feedback on this page and the
+  tighter permissions. The review found leftover default permissions on 14
+  tables, never usable from the app, and they are gone.
 - **The Pictures for everyone row is off the Admin page.** Picture for everyone is
   still on a shared wax's own page.
 - **Sign-up and usage counts on the Admin page**: accounts, how many joined
