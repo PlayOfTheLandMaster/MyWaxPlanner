@@ -1859,6 +1859,9 @@ chose the box's own marks only. Ask before adding either.
 - **The forecast's air is read by id, not embedded**: a session has two
   conditions rows on composite keys, and PostgREST cannot pick one by the
   column name (it said "Could not find a relationship").
+- **Which skate pair to take joins its averages with a slight curve**
+  (`smoothCurve`, the owner's request, 23 December 2026): only the corners
+  are rounded; it still goes through each 3-degree average.
 - **No chart of pace against the glide rating** (Does the glide rating match
   the stopwatch?): the owner had it removed on 23 December 2026. Pace on each
   wax stays.

@@ -15,6 +15,8 @@ in the pull requests on GitHub.
 - **A small dot marks each temperature you rated** on a wax's line, so real
   days stand out from the dashed, filled-in parts. Tapping the line shows
   the rating at that temperature, and the wax's total days stay in view.
+- **Which skate pair to take has slightly smoother lines.** The averages are
+  the same; only the corners are rounded.
 - **Does the glide rating match the stopwatch? is gone from Insights.** Pace
   on each wax is still there.
 

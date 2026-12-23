@@ -10,6 +10,7 @@ import {
   seasons,
   skatePairs,
   skinOrWax,
+  smoothCurve,
   topVenues,
   waxRanges,
 } from "./insight-charts";
@@ -179,4 +180,13 @@ test("waxes come most days first", () => {
     waxRanges(rows, "glide").map((x) => x.name),
     ["Twice", "Once"],
   );
+});
+
+test("a smooth curve is flat at a peak and never passes the values it joins", () => {
+  const ys = [3, 5, 4];
+  const [up, down] = smoothCurve([0, 3, 6], ys);
+  assert.equal(up.cb, 5);
+  assert.equal(down.ca, 5);
+  for (const v of [up.ca, down.cb]) assert.ok(v >= 3 && v <= 5);
+  assert.deepEqual(smoothCurve([0], [3]), []);
 });
