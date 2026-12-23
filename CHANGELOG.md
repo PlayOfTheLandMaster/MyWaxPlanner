@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 23 December 2026
 
+- **Insights' two buttons say Glide and Grip** (they were Glide wax and Grip wax).
 - **The season at a glance is the last section on Insights** (it was the first).
 - **When will you ski? comes first in Expert mode too**, above Record a wax
   job, and sets the buttons below it. Tomorrow or a later day offers Record
