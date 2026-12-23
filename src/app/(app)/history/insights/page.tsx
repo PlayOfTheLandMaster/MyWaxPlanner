@@ -101,15 +101,6 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
         </nav>
       )}
 
-      {days.length >= ENOUGH_POINTS && (
-        <InsightFold id="season-h" title="The season at a glance">
-          <Intro>One dot per day skied, at the air temperature on the day. Summers are cut out.</Intro>
-          {venues.length > 1 && <Key items={venueKey} />}
-          <SeasonChart days={days} venues={venues} />
-          <Finding>{seasonFinding(days, venues)}</Finding>
-        </InsightFold>
-      )}
-
       {rangePoints >= ENOUGH_POINTS && (
         // One line per wax, on the air temperature only: the owner's design of 23
         // December 2026, in place of two charts of dots (one on snow, one on air).
@@ -260,6 +251,16 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               </li>
             ))}
           </ul>
+        </InsightFold>
+      )}
+
+      {/* Last: the owner's call, 23 December 2026. */}
+      {days.length >= ENOUGH_POINTS && (
+        <InsightFold id="season-h" title="The season at a glance">
+          <Intro>One dot per day skied, at the air temperature on the day. Summers are cut out.</Intro>
+          {venues.length > 1 && <Key items={venueKey} />}
+          <SeasonChart days={days} venues={venues} />
+          <Finding>{seasonFinding(days, venues)}</Finding>
         </InsightFold>
       )}
 
