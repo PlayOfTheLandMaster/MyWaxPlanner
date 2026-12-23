@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 23 December 2026
 
+- **The season at a glance is the last section on Insights** (it was the first).
 - **When will you ski? comes first in Expert mode too**, above Record a wax
   job, and sets the buttons below it. Tomorrow or a later day offers Record
   waxes for a later ski, with the app's suggestion for that day under it.

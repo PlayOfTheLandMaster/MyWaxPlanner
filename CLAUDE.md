@@ -1875,7 +1875,8 @@ chose the box's own marks only. Ask before adding either.
   places would get a dozen colours. Each says which way the day usually
   turned out; misses both ways read "either way", never averaged to "about
   right"; under three days is Other places. The season at a glance keeps
-  its two colours, with Other places (grey) in its key.
+  its two colours, with Other places (grey) in its key, and is the last
+  section on the page (the owner's call, same day).
 - **No chart of pace against the glide rating** (Does the glide rating match
   the stopwatch?): the owner had it removed on 23 December 2026. Pace on each
   wax stays.
