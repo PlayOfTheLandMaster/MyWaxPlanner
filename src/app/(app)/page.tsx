@@ -136,7 +136,25 @@ async function Today() {
       label={label}
       unsureLabel="Record waxes for a later ski"
       className={className}
+      recordsOwn={expert}
     />
+  );
+  // For an expert these two are for today only, so they go inside the day's choice.
+  const carry = (
+    <Suspense fallback={null}>
+      <CarryLink day={today.day} skierId={who.current?.id ?? null} />
+    </Suspense>
+  );
+  // While Today's button waits for today's conditions, a wax job skied on an
+  // earlier day can still be recorded: that day's conditions are asked on the
+  // form (the owner's request, 9 December).
+  const earlierDay = (
+    <Link
+      href={`/history/new?record=1&day=${addDays(today.day, -1)}`}
+      className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
+    >
+      Record a wax job from an earlier day
+    </Link>
   );
 
   return (
@@ -278,32 +296,46 @@ async function Today() {
         )}
       </div>
 
-      {/* At the bottom: location, weather and the snow are set first, then the wax. */}
+      {/* At the bottom: location, weather and the snow are set first, then the
+          day, then the wax. */}
       {expert ? (
         // An expert picks their own waxes: the main button records them, and
-        // the app's suggestion is the last link on the page.
-        <>
-          {blocked ? (
-            // Shown, but not yet a link: the line under it says what comes first.
-            // Dark text on the tile, not muted grey: the owner found grey too faint to read.
-            <div className="flex flex-col items-center gap-1">
-              <span
-                aria-disabled
-                className="flex min-h-14 w-full items-center justify-center rounded-xl border border-accent bg-tile px-4 text-lg font-bold text-ink"
+        // the app's suggestion is the last link on the page. The day sets all
+        // of it, as for a guided waxer (the owner's yes, 23 December 2026).
+        withDays(
+          <div className="flex flex-col gap-5">
+            {blocked ? (
+              // Shown, but not yet a link: the line under it says what comes first.
+              // Dark text on the tile, not muted grey: the owner found grey too faint to read.
+              <div className="flex flex-col items-center gap-1">
+                <span
+                  aria-disabled
+                  className="flex min-h-14 w-full items-center justify-center rounded-xl border border-accent bg-tile px-4 text-lg font-bold text-ink"
+                >
+                  Record a wax job
+                </span>
+                <span className="text-sm text-ink">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
+              </div>
+            ) : (
+              <Link
+                href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
+                className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
               >
                 Record a wax job
-              </span>
-              <span className="text-sm text-ink">{RECORD_BLOCKED[blocked].replace(" on Today first.", " above first.")}</span>
-            </div>
-          ) : (
-          <Link
-              href={venue ? `/history/new?record=1&venue=${venue.id}` : "/history/new?record=1"}
-              className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-on-accent active:opacity-70"
-            >
-              Record a wax job
-            </Link>
-          )}
-        </>
+              </Link>
+            )}
+            {carry}
+            {blocked ? (
+              earlierDay
+            ) : (
+              <PlanLink venue={venue} className="inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
+                What would the app suggest?
+              </PlanLink>
+            )}
+          </div>,
+          "What would the app suggest for {day}?",
+          `${mainBtn} w-full`,
+        )
       ) : (
         // Waits for Today's Skiing Conditions, like Record (the owner's call):
         // with them saved, the button opens the planner on the skis, and the
@@ -330,9 +362,7 @@ async function Today() {
           `${mainBtn} w-full`,
         )
       )}
-      <Suspense fallback={null}>
-        <CarryLink day={today.day} skierId={who.current?.id ?? null} />
-      </Suspense>
+      {!expert && carry}
       {/* Today's buttons never add the skier's name (the owner's call): the
           "Waxing for" photo above already says whose skis these are. */}
       {/* A guided waxer's way to record a wax job, the last thing on Today
@@ -346,31 +376,7 @@ async function Today() {
           Record a missing wax job
         </Link>
       )}
-      {/* While the buttons above wait for today's conditions, a wax job
-          skied on an earlier day can still be recorded: that day's
-          conditions are asked on the form (the owner's request, 9 December). */}
-      {blocked && (
-        <Link
-          href={`/history/new?record=1&day=${addDays(today.day, -1)}`}
-          className="-mt-2 inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline"
-        >
-          Record a wax job from an earlier day
-        </Link>
-      )}
-      {/* An expert's way to the app's suggestion, the last thing on Today
-          (the owner's call), as Record a missing wax job is a guided waxer's. */}
-      {expert &&
-        withDays(
-          blocked ? (
-            <span className="text-center text-sm text-muted">For today, save Today&apos;s Skiing Conditions above first.</span>
-          ) : (
-            <PlanLink venue={venue} className="inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline">
-              What would the app suggest?
-            </PlanLink>
-          ),
-          "What would the app suggest for {day}?",
-          "inline-flex min-h-11 items-center justify-center self-center text-sm text-link underline",
-        )}
+      {!expert && blocked && earlierDay}
     </>
   );
 }

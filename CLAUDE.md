@@ -320,8 +320,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   point at each other, a loop the owner found.
 - **A plan can be for a later day** (the owner's idea and choice, 19
   December 2026; `SkiDayChoice`, `lib/plan/ski-day.ts`, `/plan/ahead`):
-  "When will you ski?" above Today's main button (and above an expert's What
-  would the app suggest?) offers Today, Tomorrow and Pick a day…, up to six
+  "When will you ski?" above Today's main button, guided and expert alike,
+  offers Today, Tomorrow and Pick a day…, up to six
   days ahead (`AHEAD_DAYS`, as far as `forecast_days` 7 reaches). Today is the
   default and keeps Today's own button exactly as it was. A later day swaps in
   a button that opens `/plan/ahead`, a route handler (an HTTP redirect, not a
@@ -335,6 +335,11 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   sit on a card: no text on the background photo. The button is a plain
   `<a>`: the client router does not follow a route handler's redirect as a
   page.
+  **For an expert it sets every button under it** (`recordsOwn`, the owner's
+  yes, 23 December 2026): it sat below Record a wax job, which looked as if it
+  obeyed it. A later day leads with Record waxes for a later ski, with the
+  app's suggestion for that day a link under it; Record a wax job and Record
+  on previously waxed skis show for Today only.
   **Its fourth chip, Not sure yet, is Wax for a future ski** (the owner's
   call, 19 December: the two read as one function, "simplicity is always
   best"): it swaps in Record waxes for a later ski, opening

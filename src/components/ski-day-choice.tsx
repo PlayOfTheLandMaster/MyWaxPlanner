@@ -7,6 +7,7 @@ import type { SkiDay } from "@/lib/plan/ski-day";
 const chip = "min-h-11 rounded-full border px-4 text-sm font-semibold active:opacity-70";
 const off = "border-line bg-surface text-ink";
 const on = "border-accent bg-accent text-on-accent";
+const textLink = "inline-flex min-h-11 items-center justify-center text-center text-sm text-link underline";
 /** Not a date, so it can share `picked` with the days. */
 const UNSURE = "unsure";
 
@@ -24,6 +25,11 @@ const UNSURE = "unsure";
  * venue there is no forecast to plan a later day on, so only Today and
  * Not sure yet are offered.
  *
+ * An expert has the question in the same place (the owner's yes, 23 December
+ * 2026; it sat under Record a wax job, which looked as if it obeyed it and
+ * did not): a later day leads with Record waxes for a later ski, and the
+ * app's suggestion for that day is a link under it (`recordsOwn`).
+ *
  * The later day's button is a plain <a>: it opens a route handler
  * (/plan/ahead) that looks up the forecast and redirects, which the client
  * router does not follow as a page.
@@ -35,6 +41,7 @@ export function SkiDayChoice({
   label,
   unsureLabel,
   className,
+  recordsOwn = false,
 }: {
   days: SkiDay[];
   venueId: string | null;
@@ -45,6 +52,8 @@ export function SkiDayChoice({
   /** The Not sure yet button's words. */
   unsureLabel: string;
   className: string;
+  /** An expert, who picks their own waxes. */
+  recordsOwn?: boolean;
 }) {
   const [picked, setPicked] = useState(days[0].date);
   const [going, setGoing] = useState(false);
@@ -64,7 +73,13 @@ export function SkiDayChoice({
     setMore(false);
   };
   const chipFor = (d: SkiDay) => (
-    <button key={d.date} type="button" aria-pressed={picked === d.date} onClick={() => pick(d.date)} className={`${chip} ${picked === d.date ? on : off}`}>
+    <button
+      key={d.date}
+      type="button"
+      aria-pressed={picked === d.date}
+      onClick={() => pick(d.date)}
+      className={`${chip} ${picked === d.date ? on : off}`}
+    >
       {d.label}
     </button>
   );
@@ -89,28 +104,33 @@ export function SkiDayChoice({
             Not sure yet
           </button>
         </div>
-        {more && venueId && (
-          <div className="flex flex-wrap gap-2">
-            {later.map(chipFor)}
-          </div>
-        )}
+        {more && venueId && <div className="flex flex-wrap gap-2">{later.map(chipFor)}</div>}
       </div>
       {picked === days[0].date ? (
         today
-      ) : unsure ? (
-        <div className="flex flex-col items-center gap-1">
-          <Link href="/history/new?record=1&later=1" className={className}>
-            {unsureLabel}
-          </Link>
-          <span className="text-center text-sm text-muted">Enter the waxes you put on. The weather is added on the day you ski.</span>
-        </div>
       ) : (
-        <div className="flex flex-col items-center gap-1">
-          <a href={`/plan/ahead?venue=${venueId}&date=${day.date}`} onClick={() => setGoing(true)} className={className}>
-            {going ? "Getting the forecast…" : label.replace("{day}", day.short)}
-          </a>
-          <span className="text-sm text-muted">Uses the forecast for {day.short} morning.</span>
-        </div>
+        <>
+          {(unsure || recordsOwn) && (
+            <div className="flex flex-col items-center gap-1">
+              <Link href="/history/new?record=1&later=1" className={className}>
+                {unsureLabel}
+              </Link>
+              <span className="text-center text-sm text-muted">Enter the waxes you put on. The weather is added on the day you ski.</span>
+            </div>
+          )}
+          {!unsure && (
+            <div className="flex flex-col items-center gap-1">
+              <a
+                href={`/plan/ahead?venue=${venueId}&date=${day.date}`}
+                onClick={() => setGoing(true)}
+                className={recordsOwn ? textLink : className}
+              >
+                {going ? "Getting the forecast…" : label.replace("{day}", day.short)}
+              </a>
+              <span className="text-sm text-muted">Uses the forecast for {day.short} morning.</span>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
