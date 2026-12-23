@@ -232,9 +232,13 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   one public one, and the three feedback functions the only ones anon may
   call. Its second edition (`security-summary-2026-12-10b.pdf`, the same
   day) adds the password rules and re-checked the same. The 8 December
-  edition did the same after wax boxes and the settings. **None covers 22
-  December**: the tighter grants, `app_feedback` (a 32nd table) and
-  `admin_usage()`; the next edition should. Each is printed by Chromium's
+  edition did the same after wax boxes and the settings. The 22 December
+  edition (`security-summary-2026-12-22.pdf`) covers the tighter grants,
+  `app_feedback` (a 32nd table) and `admin_usage()`, says what the admin can
+  see, and that whoever manages the hosting could reach the data. It lists
+  one thing to tidy: signed-in users still hold TRUNCATE, REFERENCES and
+  TRIGGER on 14 older tables (and the `wax_session_list` view). RLS does not
+  stop a TRUNCATE, but nothing reachable through the API can run one. Each is printed by Chromium's
   `page.pdf({ preferCSSPageSize: true, printBackground: true })`, and a
   table that crosses a page keeps its heading row in `<thead>`.
 - **Passwords: 10 characters and no leaked ones, set live by the owner**
