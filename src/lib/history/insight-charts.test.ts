@@ -6,6 +6,7 @@ import {
   kickMisses,
   offFrom,
   paceByGlide,
+  ratingLine,
   seasonDays,
   seasons,
   skatePairs,
@@ -148,4 +149,48 @@ test("the season's line names the places", () => {
     { session: "b", date: "2025-12-02", air: 0, venue: "B" },
   ];
   assert.equal(seasonFinding(days, ["A", "B"]), "2 days skied, from −10 °C to 0 °C. On average A was −10 °C and B was 0 °C.");
+});
+
+test("a wax's line: averages at each degree, gaps filled in, never beyond the ratings", () => {
+  const { points, runs } = ratingLine([
+    { air: -10.2, rating: 4 },
+    { air: -9.8, rating: 2 },
+    { air: -5, rating: 5 },
+    { air: -4, rating: 3 },
+  ]);
+  assert.deepEqual(
+    points.map((p) => [p.t, p.days]),
+    [
+      [-10, 2],
+      [-9, 0],
+      [-8, 0],
+      [-7, 0],
+      [-6, 0],
+      [-5, 1],
+      [-4, 1],
+    ],
+  );
+  assert.equal(points[0].y, 3); // two days at one degree, nothing near
+  assert.ok(Math.abs(points[5].y - (5 + 3 / 2) / 1.5) < 1e-9); // the day a degree away counts half
+  assert.deepEqual(
+    runs.map((r) => r.gap),
+    [true, false],
+  );
+  for (const p of points.slice(0, 6)) assert.ok(p.y >= 3 && p.y <= points[5].y);
+});
+
+test("a wax's line: one temperature is a point, and just below zero is 0", () => {
+  const { points, runs } = ratingLine([{ air: -0.3, rating: 4 }]);
+  assert.deepEqual(points, [{ t: 0, y: 4, days: 1 }]);
+  assert.ok(Object.is(points[0].t, 0));
+  assert.equal(runs.length, 0);
+});
+
+test("waxes come most days first", () => {
+  const w = (name: string) => [{ zone: "glide" as const, name }];
+  const rows = [s("1", { air_temp_c: -9, waxes: w("Once") }), s("2", { air_temp_c: -3, waxes: w("Twice") }), s("3", { air_temp_c: -2, waxes: w("Twice") })];
+  assert.deepEqual(
+    waxRanges(rows, "glide").map((x) => x.name),
+    ["Twice", "Once"],
+  );
 });

@@ -1,34 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { lastedAt, withRating, type BandBest, type Lasted, type PaceOnWax, type WaxSpread, type Zone } from "@/lib/history/insights";
+import { lastedAt, withRating, type BandBest, type Lasted, type PaceOnWax } from "@/lib/history/insights";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { formatPace, paceInput } from "@/lib/history/pace";
-import type { WaxRange } from "@/lib/history/insight-charts";
-import { Legend, SpreadChart } from "@/components/history/spread-chart";
-import { WaxRangeChart } from "@/components/history/insight-charts";
 
-// The two Insights charts of dots coloured by rating, each with its key as a
-// filter: a tap on 5 shows only the sessions rated 5. The choice lives on the
-// screen only, so each chart starts on every rating.
+// The Insights lists that can be narrowed to one rating: a tap on 5 shows only
+// the days rated 5. The choice lives on the screen only, so each list starts
+// on every rating.
 
-export function FilteredSpread({ spread, zone }: { spread: WaxSpread[]; zone: Zone }) {
-  const [only, setOnly] = useState<number | null>(null);
+/**
+ * The rating key, and a filter: a tap on a rating shows only the sessions with
+ * that rating, a second tap (or Show all) shows them all again (the owner's request).
+ */
+function Legend({ only, onPick, label = "Rating" }: { only: number | null; onPick: (n: number | null) => void; label?: string }) {
   return (
-    <>
-      <Legend only={only} onPick={setOnly} />
-      <SpreadChart spread={spread} zone={zone} only={only} />
-    </>
-  );
-}
-
-export function FilteredRanges({ waxes, zone }: { waxes: WaxRange[]; zone: Zone }) {
-  const [only, setOnly] = useState<number | null>(null);
-  return (
-    <>
-      <Legend only={only} onPick={setOnly} />
-      <WaxRangeChart waxes={waxes} zone={zone} only={only} />
-    </>
+    <div className="flex flex-wrap items-center gap-x-1 text-sm text-muted">
+      <span className="pr-1">{label}</span>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={only === n}
+          onClick={() => onPick(only === n ? null : n)}
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 active:bg-tile ${
+            only === n ? "bg-tile font-semibold text-ink" : only === null ? "" : "opacity-40"
+          }`}
+        >
+          <svg aria-hidden width="14" height="14" viewBox="0 0 14 14">
+            <circle cx="7" cy="7" r="6" style={{ fill: `var(--rate-${n})` }} />
+          </svg>
+          {n}
+        </button>
+      ))}
+      {only !== null && (
+        <button type="button" onClick={() => onPick(null)} className="inline-flex min-h-11 items-center px-2 text-accent underline active:opacity-70">
+          Show all
+        </button>
+      )}
+    </div>
   );
 }
 

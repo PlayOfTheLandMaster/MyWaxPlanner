@@ -5,6 +5,13 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 23 December 2026
+
+- **One line per wax on Insights.** How each wax rated is now a short chart per
+  wax, one smooth line of its average rating at each air temperature over the
+  range printed on it, for glide and grip. It replaces the two charts of dots,
+  and their filter by rating goes with them.
+
 ## 22 December 2026
 
 - **Ticking your first tool no longer sends you to Today.** The Getting started

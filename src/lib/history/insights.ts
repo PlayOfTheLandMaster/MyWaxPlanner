@@ -30,8 +30,6 @@ export type InsightSession = {
 
 export type Zone = "glide" | "grip";
 
-export type WaxPoint = { session: string; temp: number; rating: number };
-export type WaxSpread = { name: string; points: WaxPoint[]; average: number };
 export type Band = { key: string; label: string; min: number; max: number };
 /** A wax's days in one band: its average, and how many days had each rating (`counts[n]`, 1 to 5). */
 export type BandWax = { name: string; average: number; sessions: number; counts: number[] };
@@ -104,26 +102,6 @@ export function holdUp(sessions: InsightSession[], zone: Zone, limit = 8): HoldU
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Each wax's ratings across snow temperatures, most-rated first; at most `limit` waxes. */
-export function spreads(sessions: InsightSession[], zone: Zone, limit = 8): WaxSpread[] {
-  const by = new Map<string, WaxPoint[]>();
-  for (const s of rated(sessions, zone)) {
-    for (const name of new Set(s.waxes.filter((w) => w.zone === zone).map((w) => w.name))) {
-      const list = by.get(name) ?? [];
-      list.push({ session: s.id, temp: Number(s.snow_temp_c), rating: ratingFor(s, zone)! });
-      by.set(name, list);
-    }
-  }
-  return [...by.entries()]
-    .map(([name, points]) => ({
-      name,
-      points: points.sort((a, b) => a.temp - b.temp),
-      average: round1(points.reduce((t, p) => t + p.rating, 0) / points.length),
-    }))
-    .sort((a, b) => b.points.length - a.points.length || b.average - a.average || a.name.localeCompare(b.name))
-    .slice(0, limit);
-}
-
 export function bandOf(temp: number): Band {
   return BANDS.find((b) => temp >= b.min && temp < b.max)!;
 }
@@ -178,17 +156,6 @@ export function usage(sessions: InsightSession[], zone: Zone, limit = 10): Usage
     .map(([name, n]) => ({ name, sessions: n }))
     .sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name))
     .slice(0, limit);
-}
-
-/** The temperature axis: whole degrees, padded, always including 0 when near it. */
-export function tempDomain(spread: WaxSpread[]): [number, number] {
-  const temps = spread.flatMap((w) => w.points.map((p) => p.temp));
-  if (temps.length === 0) return [-20, 5];
-  let lo = Math.floor(Math.min(...temps)) - 2;
-  let hi = Math.ceil(Math.max(...temps)) + 2;
-  if (hi < 2 && hi > -6) hi = 2;
-  if (hi - lo < 10) lo = hi - 10;
-  return [lo, hi];
 }
 
 /** `counts[n]`: how many of the days had a Lasted score of n, 1 to 5. */
