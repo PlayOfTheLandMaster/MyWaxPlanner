@@ -1842,6 +1842,11 @@ chose the box's own marks only. Ask before adding either.
   list on the same topic, glide or grip (the owner's option 2), not in a
   block of their own. Each says what it found in one line
   (`insight-findings.ts`): what the numbers show, never advice.
+- **The two buttons at the top are Glide and Grip** (the owner's words, 23
+  December 2026; they were Glide wax and Grip wax), and they pick the wax,
+  not the technique: Glide counts glide waxes from skate and classic days
+  alike. Skate and Classic were considered and dropped the same day, as those
+  names would be wrong unless each button also filtered the days.
 - **A wax's range on these charts is the air range printed on it**
   (`published_temp_*` for an air brand); a wax with none draws no band. Your
   best wax for each snow temperature still uses the snow; leave it so.
