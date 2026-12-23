@@ -95,7 +95,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
               aria-current={zone === z ? "page" : undefined}
               className={`flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm ${zone === z ? "bg-surface font-semibold shadow-sm" : "text-muted"}`}
             >
-              {z === "glide" ? "Glide wax" : "Grip wax"}
+              {z === "glide" ? "Glide" : "Grip"}
             </Link>
           ))}
         </nav>
