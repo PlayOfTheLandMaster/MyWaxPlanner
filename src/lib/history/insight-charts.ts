@@ -250,3 +250,30 @@ export function forecastCheck(sessions: InsightSession[]): ForecastCheck {
     glide: rated.length ? mean(rated.map((s) => s.glide_rating!)) : null,
   };
 }
+
+/** `off` is whole degrees: 0 for about right. `way` is null when it misses on both sides. */
+export type ForecastPlace = { venue: string; days: number; off: number; way: "colder" | "warmer" | null };
+export type ForecastPlaces = { places: ForecastPlace[]; other: { days: number } | null };
+
+/**
+ * How the day turned out against the forecast at each place, furthest off
+ * first. A place with fewer than three days goes into `other`: too few to say.
+ * Misses that go both ways are never averaged away to "about right".
+ */
+export function forecastPlaces(points: ForecastPoint[]): ForecastPlaces {
+  const by = new Map<string, number[]>();
+  for (const p of points) if (p.venue) by.set(p.venue, [...(by.get(p.venue) ?? []), p.actual - p.forecast]);
+  const kept = [...by].filter(([, d]) => d.length >= ENOUGH_POINTS);
+  const places = kept.map(([venue, d]): ForecastPlace => {
+    const lean = d.reduce((a, b) => a + b, 0) / d.length;
+    const miss = d.reduce((a, b) => a + Math.abs(b), 0) / d.length;
+    if (miss <= 1) return { venue, days: d.length, off: 0, way: null };
+    // It leans one way when most of the miss is on that side.
+    if (Math.abs(lean) >= 1 && Math.abs(lean) >= miss / 2)
+      return { venue, days: d.length, off: Math.round(Math.abs(lean)), way: lean < 0 ? "colder" : "warmer" };
+    return { venue, days: d.length, off: Math.round(miss), way: null };
+  });
+  places.sort((a, b) => b.off - a.off || b.days - a.days || a.venue.localeCompare(b.venue));
+  const rest = points.length - places.reduce((n, p) => n + p.days, 0);
+  return { places, other: rest > 0 ? { days: rest } : null };
+}

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   bandAverages,
   forecastCheck,
+  forecastPlaces,
   kickMisses,
   offFrom,
   ratingLine,
@@ -14,7 +15,7 @@ import {
   topVenues,
   waxRanges,
 } from "./insight-charts";
-import { kickFinding, rangeFinding, seasonFinding } from "./insight-findings";
+import { kickFinding, placeWords, rangeFinding, seasonFinding } from "./insight-findings";
 import type { InsightSession } from "./insights";
 
 const s = (id: string, extra: Partial<InsightSession>): InsightSession => ({
@@ -189,4 +190,22 @@ test("a smooth curve is flat at a peak and never passes the values it joins", ()
   assert.equal(down.ca, 5);
   for (const v of [up.ca, down.cb]) assert.ok(v >= 3 && v <= 5);
   assert.deepEqual(smoothCurve([0], [3]), []);
+});
+
+test("each place says which way the forecast misses, the furthest off first", () => {
+  const at = (venue: string | null, ...offs: number[]) => offs.map((o, i) => ({ session: `${venue}${i}`, forecast: -5, actual: -5 + o, venue }));
+  const r = forecastPlaces([
+    ...at("Right", 0, 1, -1),
+    ...at("Cold", -3, -4, -2),
+    ...at("Warm", 2, 2, 1),
+    ...at("Both", 4, -4, 4, -4),
+    ...at("Once", 9),
+    ...at(null, 1),
+  ]);
+  assert.deepEqual(
+    r.places.map((p) => `${p.venue}: ${placeWords(p)}`),
+    ["Both: about 4° off, either way", "Cold: about 3° colder than forecast", "Warm: about 2° warmer than forecast", "Right: about right"],
+  );
+  assert.deepEqual(r.other, { days: 2 });
+  assert.deepEqual(forecastPlaces([]), { places: [], other: null });
 });

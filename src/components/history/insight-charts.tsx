@@ -141,9 +141,9 @@ function Plot({
   );
 }
 
-function Dot({ cx, cy, color, title }: { cx: number; cy: number; color: string; title: string }) {
+function Dot({ cx, cy, color, title, faded = false }: { cx: number; cy: number; color: string; title: string; faded?: boolean }) {
   return (
-    <circle cx={cx} cy={cy} r={4.5} style={{ fill: color, stroke: "var(--surface)" }} strokeWidth={1.5}>
+    <circle cx={cx} cy={cy} r={4.5} style={{ fill: color, stroke: "var(--surface)" }} strokeWidth={1.5} opacity={faded ? 0.15 : 1}>
       <title>{title}</title>
     </circle>
   );
@@ -357,7 +357,7 @@ export function SkinOrWaxChart({ rows }: { rows: SkinOrWax[] }) {
 }
 
 /** Forecast air against the air on the day; the dashed line is exactly right, the strip within 2 degrees. */
-export function ForecastChart({ check, venues }: { check: ForecastCheck; venues: string[] }) {
+export function ForecastChart({ check, faded }: { check: ForecastCheck; faded: (venue: string | null) => boolean }) {
   const all = check.points.flatMap((p) => [p.forecast, p.actual]);
   const lo = Math.floor(Math.min(...all) / 5) * 5;
   const hi = Math.ceil(Math.max(...all) / 5) * 5;
@@ -387,12 +387,14 @@ export function ForecastChart({ check, venues }: { check: ForecastCheck; venues:
             style={{ fill: "var(--tile)" }}
           />
           <line x1={f.x(lo)} y1={f.y(lo)} x2={f.x(hi)} y2={f.y(hi)} style={{ stroke: "var(--muted)" }} strokeDasharray="3 3" />
-          {check.points.map((p) => (
+          {/* The faded days first, so the place picked is drawn on top of them. */}
+          {[...check.points].sort((a, b) => Number(faded(b.venue)) - Number(faded(a.venue))).map((p) => (
             <Dot
               key={p.session}
               cx={f.x(p.forecast)}
               cy={f.y(p.actual)}
-              color={venueColour(venues, p.venue)}
+              color={SERIES[0]}
+              faded={faded(p.venue)}
               title={`Forecast ${deg(p.forecast)}C, on the day ${deg(p.actual)}C${p.venue ? `, ${p.venue}` : ""}`}
             />
           ))}
