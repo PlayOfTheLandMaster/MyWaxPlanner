@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 23 December 2026
 
+- **The how-to guide no longer mentions the glide rating against pace chart**, which Insights dropped.
 - **Insights' two buttons say Glide and Grip** (they were Glide wax and Grip wax).
 - **The season at a glance is the last section on Insights** (it was the first).
 - **When will you ski? comes first in Expert mode too**, above Record a wax
