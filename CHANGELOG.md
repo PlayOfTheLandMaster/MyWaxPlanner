@@ -5,6 +5,11 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 28 December 2026
+
+- **How to use My Wax Planner is a fifth of its old length**: about 1,000 words
+  instead of over 5,000, with six short steps at most in each part.
+
 ## 23 December 2026
 
 - **The how-to guide no longer mentions the glide rating against pace chart**, which Insights dropped.
