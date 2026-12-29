@@ -1492,6 +1492,16 @@ never looks the weather up again at a scan. A wax job for a day not chosen yet
 (`awaiting_ski`) has none, and the page says so.
 The date printed on the label is the day it was waxed (the owner's answer, same
 day); the page shows both days.
+**Room for the shop's own Customer ID and Transaction number** (the owner's idea,
+same day; not built, the design below is proposed, not yet agreed): seen only by
+the shop's account, signed in. **Never inside the QR code**, which any phone can
+read in full: they sit in the database beside the wax job, and the public page is
+never sent them. Both optional plain text (their formats are unknown). The
+customer ID belongs to the skier in that organization, so it is typed once; the
+transaction number belongs to the wax job. Ways to meet a shop's system, simplest
+first: type or scan the number in; search by either; both as columns in a
+spreadsheet; a web address the shop sets, with a place for the number, as an Open
+in our system button; a direct connection only once a real shop names its system.
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
