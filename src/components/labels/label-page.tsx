@@ -13,6 +13,7 @@ export function LabelPage({
   venue,
   conditions,
   ahead,
+  expected = null,
   note,
 }: {
   shop: { name: string; website: string | null };
@@ -24,6 +25,8 @@ export function LabelPage({
   conditions: LabelView["conditions"];
   /** Waxed before the day it is for, so the figures are a forecast. */
   ahead: boolean;
+  /** The air temperature it was waxed for, in place of a day and its conditions. */
+  expected?: number | null;
   note?: string;
 }) {
   const air = conditions?.air_temp_c ?? null;
@@ -45,10 +48,17 @@ export function LabelPage({
       </section>
       <section aria-labelledby="day" className="border-t border-line pt-4">
         <h2 id="day" className="text-lg font-semibold">
-          Waxed for these conditions
+          {day === null && expected !== null ? "Waxed for about" : "Waxed for these conditions"}
         </h2>
-        {day === null ? (
-          <p>The day to ski has not been chosen yet.</p>
+        {day === null && expected !== null ? (
+          <>
+            <p className="mt-1 mb-2 flex items-baseline gap-2">
+              <span className="font-display text-5xl font-bold">{temp(Number(expected))}</span> air
+            </p>
+            <TinBand c={Number(expected)} />
+          </>
+        ) : day === null ? (
+          <p>No day or temperature was noted.</p>
         ) : (
           <>
             <p>{day}</p>

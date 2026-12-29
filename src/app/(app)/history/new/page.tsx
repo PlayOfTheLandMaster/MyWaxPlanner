@@ -5,7 +5,9 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadFormOptions, loadSession } from "@/lib/history/load";
 import { SessionForm, type SessionInitial } from "../session-form";
+import { blankAt } from "./blank";
 import { saveSession } from "../actions";
+import { ShopWaxJob } from "./shop-job";
 import { RecordForm } from "../record-form";
 import { SkierBanner } from "@/components/skier-banner";
 import { loadSkierContext } from "@/lib/skiers/current";
@@ -43,10 +45,8 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
   const record = sp.record === "1";
   // Waxed, not skied on yet (the owner's request): no venue, forecast or
   // Today's conditions, so none of Record's waiting applies.
-  // A shop never knows the day or the place, so every wax job of its is one
-  // (the owner's request, 29 December 2026).
   const shop = await loadShop();
-  const later = record && (sp.later === "1" || (shop !== null && from === undefined));
+  const later = record && sp.later === "1";
   const supabase = await createClient();
   const [allOptions, source, who, venues, today, snowCheck, tz] = await Promise.all([
     loadFormOptions(supabase),
@@ -114,6 +114,18 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
       }
     : undefined;
 
+  // A shop's own form: the customer first, and no day, place or weather.
+  if (shop)
+    return (
+      <ShopWaxJob
+        supabase={supabase}
+        shop={shop}
+        sp={sp}
+        options={allOptions}
+        source={source && initial ? { id: source.id, skier_id: source.skier_id, initial } : null}
+      />
+    );
+
   // Record a wax job starts only once Today has a location and Today's
   // Skiing Conditions for it (the owner's rule); Today holds its buttons back
   // too, and this covers a bookmark or a back button.
@@ -123,12 +135,10 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         <div>
           <BackLink fallback="/" />
           <h1 className="text-2xl font-bold">
-            {shop ? "Record a wax job" : who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
+            {who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
           </h1>
           <p className="text-sm text-muted">
-            {shop
-              ? "Pick the customer, then their skis, and enter what went on."
-              : "For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and tap Skied today: it takes that day’s location and conditions, and you rate it after skiing."}
+            For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and tap Skied today: it takes that day’s location and conditions, and you rate it after skiing.
           </p>
         </div>
         <SkierBanner />
@@ -313,32 +323,6 @@ async function Record({
       />
     </>
   );
-}
-
-/** A fresh session for now at a venue (none for a job not skied yet), nothing else chosen. */
-function blankAt(venueId: string | null): SessionInitial {
-  return {
-    occurred_at: new Date().toISOString(),
-    status: "planned",
-    technique: "",
-    ski_id: null,
-    mode: "recreational",
-    venue_id: venueId,
-    event_name: null,
-    event_distance_km: null,
-    event_result: null,
-    finish_notes: null,
-    finish_tags: [],
-    glide_rating: null,
-    grip_rating: null,
-    durability_rating: null,
-    durability_km: null,
-    durability_hours: null,
-    kick_feel: null,
-    notes: null,
-    actual: null,
-    layers: [],
-  };
 }
 
 // A picked choice is filled with the accent, as on the rating card.

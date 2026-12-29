@@ -39,6 +39,9 @@ import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
 import { LabelCard } from "./label-card";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { temp } from "@/lib/history/share";
+import { loadShop } from "@/lib/shop/load";
 import { ShopNumbers } from "./shop-numbers";
 import { StravaCard } from "./strava-card";
 import { formatPace } from "@/lib/history/pace";
@@ -84,7 +87,7 @@ export async function SessionView({
   from: "session" | "history";
 }) {
   const supabase = await createClient();
-  const [s, user, who] = await Promise.all([loadSession(supabase, id), currentUser(), loadSkierContext()]);
+  const [s, user, who, shop] = await Promise.all([loadSession(supabase, id), currentUser(), loadSkierContext(), loadShop()]);
   // An expert records their own waxes: no step-by-step list.
   const expert = isExpert(who.style);
   if (!s || !user) notFound();
@@ -94,7 +97,10 @@ export async function SessionView({
     : [];
   const urlFor = new Map(photoUrls.map((u) => [u.path, u.signedUrl]));
 
-  const stage = stageOf(s, new Date());
+  // A shop's wax job is finished once waxed (the owner's rule): the skiing and the rating are the customer's.
+  const stage = shop && s.waxed_at ? "done" : stageOf(s, new Date());
+  // Taken in, not waxed yet: Save for later. Its form is the only thing to do with it.
+  if (shop && s.awaiting_ski && !s.waxed_at) return <UnfinishedJob id={s.id} title={[s.skier?.name, s.ski?.name].filter(Boolean).join(" · ")} />;
   // A session from the reader's today has no later day to carry on to yet.
   const tz = await readerTimeZone();
   const todayDay = dayIn(new Date(), tz);
@@ -103,7 +109,7 @@ export async function SessionView({
   // job, nor when it already has a session today (the owner made a Day 2 of
   // a 29 November wax beside today's Day 3 of the 4 December one).
   const carry =
-    stage === "done" && s.layers.length > 0 && !fromToday
+    stage === "done" && !shop && s.layers.length > 0 && !fromToday
       ? await loadCarryRefusal(supabase, s, (iso) => dayIn(new Date(iso), tz) === todayDay)
       : null;
   const planned = stage !== "done";
@@ -148,6 +154,8 @@ export async function SessionView({
     />
   );
 
+  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />;
+
   const doneLine = s.done_at ? (
     <form action={unmarkDone.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
       <span>
@@ -181,7 +189,9 @@ export async function SessionView({
 
       {saved && saved !== "picked" && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-          {saved === "plan"
+          {saved === "shop"
+            ? `Wax job saved.${shop?.labels ? " Print the label and you're done." : " You're done."}`
+            : saved === "plan"
             ? "Plan saved. Wax with the steps below; after skiing, rate it here."
             : saved === "rated"
               ? "Thanks — your ratings are saved."
@@ -200,7 +210,9 @@ export async function SessionView({
         <div>
           <p className="text-sm text-muted">
             {/* What is happening now, in the owner's redesign's words. */}
-            {s.awaiting_ski
+            {shop && stage === "done"
+              ? "Waxed "
+              : s.awaiting_ski
               ? "Not skied yet · waxed "
               : stage === "rate"
                 ? "Skied · "
@@ -209,11 +221,11 @@ export async function SessionView({
                   : planned
                     ? "Waxing now · "
                     : ""}
-            <LocalTime iso={s.occurred_at} />
+            <LocalTime iso={(shop && s.waxed_at) || s.occurred_at} />
           </p>
           <h1 className="text-2xl font-bold">
             {/* Not skied yet: no venue, so the pair names it. */}
-            {s.event_name ?? s.venue?.name ?? (s.awaiting_ski ? s.ski?.name : null) ?? `${TECHNIQUE_LABELS[s.technique]} session`}
+            {(shop && s.skier?.name) || (s.event_name ?? s.venue?.name ?? (s.awaiting_ski ? s.ski?.name : null) ?? `${TECHNIQUE_LABELS[s.technique]} session`)}
           </h1>
           {s.carry_day && (
             // A later day on an earlier wax job, not re-waxed (the owner's idea).
@@ -229,10 +241,13 @@ export async function SessionView({
             </p>
           )}
           <p className="text-muted">
-            {[s.skier ? `${s.skier.name}'s skis` : null, TECHNIQUE_LABELS[s.technique], MODE_LABELS[s.mode], s.ski?.name, s.event_name ? s.venue?.name : null]
+            {[s.skier && !shop ? `${s.skier.name}'s skis` : null, TECHNIQUE_LABELS[s.technique], MODE_LABELS[s.mode], s.ski?.name, s.event_name ? s.venue?.name : null]
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {(s.expected_temp_c !== null || s.hot_box) && (
+            <p>{[s.expected_temp_c !== null ? `For about ${temp(Number(s.expected_temp_c))}` : null, s.hot_box ? "Hot Box" : null].filter(Boolean).join(" · ")}</p>
+          )}
           {s.waxed_by && <p className="text-sm text-muted">Waxed by {s.waxed_by}</p>}
           {s.mode === "race" && (s.event_distance_km || s.event_result) && (
             <p className="text-sm">{[s.event_distance_km ? `${s.event_distance_km} km` : null, s.event_result].filter(Boolean).join(" · ")}</p>
@@ -295,6 +310,16 @@ export async function SessionView({
       {stage === "ski" && s.layers.length > 0 && <OnTheSkis layers={s.layers} />}
 
 
+      {/* A shop's next step is the label, then the next customer. */}
+      {shop && stage === "done" && (
+        <>
+          {!s.carry_day && s.layers.length > 0 && labelCard}
+          <Link href="/history/new?record=1" className={saved === "shop" && !shop.labels ? mainBtn : `${btnSecondaryLink} w-full`}>
+            Record the next wax job
+          </Link>
+        </>
+      )}
+
       {/* The two ways on from a finished session, worded by the one difference
           the owner found unclear: re-waxing or not. A line under each says what
           happens. */}
@@ -302,7 +327,7 @@ export async function SessionView({
         <div className="flex flex-col gap-1">
           <Link
             href={`/history/new?record=1&from=${s.id}`}
-            className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"
+            className={shop ? btnSecondaryLink : "flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-on-accent active:opacity-70"}
           >
             Wax the same way again
           </Link>
@@ -320,7 +345,7 @@ export async function SessionView({
           These skis already have a session today: open it
         </Link>
       )}
-      {stage === "done" && s.layers.length > 0 && !fromToday && !carry && (
+      {stage === "done" && !shop && s.layers.length > 0 && !fromToday && !carry && (
         <form action={carryOver.bind(null, s.id, "session")} className="flex flex-col gap-1">
           <button
             type="submit"
@@ -340,7 +365,7 @@ export async function SessionView({
           >
             <span aria-hidden>↗</span> Share a summary
           </Link>
-          {s.layers.length > 0 && (
+          {s.layers.length > 0 && !shop && (
             <Link
               href={`/session/${s.id}/copy`}
               className={btnSecondaryLink}
@@ -353,15 +378,13 @@ export async function SessionView({
 
       {/* Skier feedback by link (Part 3): once the skis have been out, for one of
           the account's skiers (never the account holder's own skis). */}
-      {s.skier_id && s.waxed_at && !s.awaiting_ski && stage !== "wax" && (
+      {s.skier_id && !shop && s.waxed_at && !s.awaiting_ski && stage !== "wax" && (
         <FeedbackCard supabase={supabase} sessionId={s.id} skierId={s.skier_id} timeZone={tz} />
       )}
 
       {/* The shop's label for these skis, once waxed. Not on a later day: the
           label is the waxing's. The card draws nothing for an account not allowed labels. */}
-      {s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && (
-        <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />
-      )}
+      {!shop && s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && labelCard}
       {/* From the start, as the paperwork comes in with the skis. */}
       {!s.carry_day && <ShopNumbers supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />}
 
@@ -408,6 +431,8 @@ export async function SessionView({
         </>
       ) : (
         <>
+          {/* A shop is asked for no rating, so it sees one only once there is one. */}
+          {(!shop || s.glide_rating !== null || s.grip_rating !== null || s.durability_rating !== null || s.notes) && (
           <section className={card} aria-labelledby="how">
             <h2 id="how" className="font-semibold">
               How it went
@@ -446,13 +471,14 @@ export async function SessionView({
             {formatPace(s.pace_s_per_km) && <p className="text-sm">Pace {formatPace(s.pace_s_per_km)}</p>}
             {s.notes && <p className="whitespace-pre-line text-sm">{s.notes}</p>}
           </section>
+          )}
 
           {/* The activity in Strava: a button, and a fold to add or change the link (the owner's request). */}
-          <StravaCard sessionId={s.id} link={s.strava_url} />
+          {!shop && <StravaCard sessionId={s.id} link={s.strava_url} />}
 
           {/* Rated: folded to one line, so How it went leads. */}
           {s.layers.length > 0 && (
-            <details className="rounded-xl border border-line bg-surface">
+            <details open={shop !== null} className="rounded-xl border border-line bg-surface">
               <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">
                 Waxes - {s.layers.length} {s.layers.length === 1 ? "layer" : "layers"} applied
               </summary>
@@ -589,6 +615,24 @@ export async function SessionView({
           </button>
         </form>
       </details>
+    </>
+  );
+}
+
+/** A shop's wax job saved for later: straight to its form, or deleted. */
+function UnfinishedJob({ id, title }: { id: string; title: string }) {
+  return (
+    <>
+      <BackLink fallback="/plan" fallbackLabel="My Sessions" className="inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      <h1 className="text-2xl font-bold">{title || "Wax job"}</h1>
+      <p className={card}>This wax job is not finished yet.</p>
+      <Link href={`/history/${id}/edit`} className={mainBtn}>
+        Finish this wax job
+      </Link>
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2">
+        <span className="text-sm text-muted">Not needed after all?</span>
+        <ConfirmDelete action={deleteSession.bind(null, id, "/plan")} label="this wax job" />
+      </div>
     </>
   );
 }

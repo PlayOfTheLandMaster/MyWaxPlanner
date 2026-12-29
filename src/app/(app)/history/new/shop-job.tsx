@@ -1,0 +1,208 @@
+import Link from "next/link";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { BackLink } from "@/components/nav-trail";
+import { CustomerPick } from "@/components/shop/customer-pick";
+import { btn, btnLink, textBox } from "@/components/ui";
+import { fold } from "@/components/fold";
+import { AddCustomerForm } from "@/app/(app)/account/organizations/customer-forms";
+import { addCustomerAndWax } from "@/app/(app)/account/organizations/customer-actions";
+import type { FormOptions } from "@/lib/history/load";
+import { customersHref, type Shop } from "@/lib/shop/load";
+import { withCustomerId } from "@/lib/shop/customer-id";
+import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
+import { allRows } from "@/lib/supabase/all-rows";
+import { skisOf } from "@/lib/skis/owner";
+import { blankAt } from "./blank";
+import { SessionForm, type SessionInitial } from "../session-form";
+import { saveShopJob } from "../shop-actions";
+
+type Params = Record<string, string | string[] | undefined>;
+type Customer = { skier_id: string; customer_id: string | null; skier: { name: string } | null };
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : (v ?? "")).trim().slice(0, NUMBER_MAX);
+const label = "flex flex-col gap-1 text-sm font-medium";
+const card = `${fold} flex flex-col gap-4 p-4`;
+// As printed on the shop's own paperwork: no capitals or corrections of the phone's.
+const number = { maxLength: NUMBER_MAX, autoComplete: "off", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, className: textBox } as const;
+
+/**
+ * Record a wax job, for a shop (step 2 of shop accounts, CLAUDE.md): who it is
+ * for comes first, by Customer ID and Transaction number, then the job itself.
+ * `source` is an earlier job to repeat, whose customer is then already known.
+ */
+export async function ShopWaxJob({
+  supabase,
+  shop,
+  sp,
+  options,
+  source,
+}: {
+  supabase: SupabaseClient;
+  shop: Shop;
+  sp: Params;
+  options: FormOptions;
+  source: { id: string; skier_id: string | null; initial: SessionInitial } | null;
+}) {
+  const title = <h1 className="text-2xl font-bold">Record a wax job</h1>;
+  if (!shop.org) {
+    return (
+      <>
+        <BackLink fallback="/" />
+        {title}
+        <section className={card}>
+          <p>Add your shop first. Its customers and wax jobs are kept under it.</p>
+          <Link href={customersHref(shop)} className={btnLink}>
+            Add your shop
+          </Link>
+        </section>
+      </>
+    );
+  }
+  const typed = one(sp.customer_id);
+  const tx = one(sp.tx);
+  const picked = source?.skier_id ?? one(sp.customer);
+  const start = `/history/new?${new URLSearchParams({ record: "1", ...(tx && { tx }) })}`;
+
+  let customer: Customer | null = null;
+  let matches: Customer[] = [];
+  if (UUID.test(picked)) {
+    const { data, error } = await supabase
+      .from("skier_organizations")
+      .select("skier_id, customer_id, skier:skiers (name)")
+      .eq("organization_id", shop.org.id)
+      .eq("skier_id", picked)
+      .maybeSingle();
+    if (error) throw new Error(`Could not read the customer: ${error.message}`);
+    customer = data as unknown as Customer | null;
+  } else if (typed) {
+    const r = await withCustomerId(supabase, shop.org.id, typed);
+    if ("error" in r) throw new Error(r.error);
+    matches = r.found.map((f) => ({ skier_id: f.skier_id, customer_id: f.customer_id, skier: { name: f.name } }));
+    if (matches.length === 1) customer = matches[0];
+  }
+
+  if (customer) {
+    const id = customer.skier_id;
+    const name = customer.skier?.name ?? "Customer";
+    const skis = skisOf(options.skis, id);
+    // Typed at the start, for a customer who had none: kept with this job.
+    const newId = !customer.customer_id && typed ? typed : null;
+    const only = skis.length === 1 ? skis[0] : null;
+    const initial: SessionInitial = source?.initial ?? {
+      ...blankAt(null),
+      occurred_at: new Date().toISOString(),
+      ...(only && { ski_id: only.id, technique: only.technique }),
+    };
+    return (
+      <>
+        <div>
+          <BackLink fallback="/">✕ Cancel</BackLink>
+          {title}
+        </div>
+        <CustomerCard name={name} customerId={customer.customer_id ?? newId} change={source ? null : start} note={newId ? "This Customer ID is saved with the wax job." : null} />
+        <SessionForm
+          options={{ ...options, skis }}
+          save={saveShopJob.bind(null, null)}
+          initial={{ ...initial, venue_id: null }}
+          submitLabel="Finish"
+          cancelHref="/"
+          hidden={{ record: "1", later: "1", ...(newId && { new_customer_id: newId }) }}
+          shop={{ transaction: tx, expected: null, hotBox: false, finished: false }}
+          skiOwner={id}
+          skiOwnerName={name}
+          draftName={`shop:${id}:${source?.id ?? tx}`}
+        />
+      </>
+    );
+  }
+
+  const asked = sp.customer_id !== undefined || (picked !== "" && !source);
+  if (!asked) {
+    return (
+      <>
+        <div>
+          <BackLink fallback="/" />
+          {title}
+        </div>
+        <form action="/history/new" className={card}>
+          <input type="hidden" name="record" value="1" />
+          <label className={label}>
+            Customer ID
+            <input name="customer_id" {...number} />
+            <span className="font-normal text-muted">Type or scan it. Leave it empty to pick a name or add a new customer.</span>
+          </label>
+          <label className={label}>
+            Transaction number
+            <input name="tx" defaultValue={tx} {...number} />
+            <span className="font-normal text-muted">Optional.</span>
+          </label>
+          <button type="submit" className={btn}>
+            Continue
+          </button>
+        </form>
+      </>
+    );
+  }
+
+  const all = matches.length > 0 ? { data: matches, error: null } : await allRows<Customer>((a, b) =>
+    supabase.from("skier_organizations").select("skier_id, customer_id, skier:skiers (name)").eq("organization_id", shop.org!.id).order("skier_id").range(a, b).returns<Customer[]>(),
+  );
+  if (all.error) throw new Error(`Could not read your customers: ${all.error.message}`);
+  const people = (all.data ?? [])
+    .map((c) => ({
+      id: c.skier_id,
+      name: c.skier?.name ?? "Customer",
+      customer_id: c.customer_id,
+      // The typed number goes along only for somebody who has none.
+      href: `/history/new?${new URLSearchParams({ record: "1", customer: c.skier_id, ...(tx && { tx }), ...(typed && !c.customer_id && { customer_id: typed }) })}`,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <>
+      <div>
+        <Link href={start} className="inline-flex min-h-11 items-center text-sm text-link underline">
+          ← Customer ID
+        </Link>
+        {title}
+      </div>
+      {matches.length > 1 ? (
+        <p role="status" className={`${fold} p-4`}>
+          More than one customer has the ID {typed}. Pick the right one.
+        </p>
+      ) : (
+        <section aria-labelledby="new-h" className="flex flex-col gap-2">
+          <h2 id="new-h">New customer</h2>
+          <div className={card}>
+            {typed && <p role="status">No customer has the ID {typed} yet. Add them here.</p>}
+            <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx)} customerId={typed} submitLabel="Add and continue" />
+          </div>
+        </section>
+      )}
+      {people.length > 0 && (
+        <section aria-labelledby="pick-h" className="flex flex-col gap-2">
+          <h2 id="pick-h">{matches.length > 1 ? "Customers" : "Or pick a customer"}</h2>
+          <CustomerPick customers={people} />
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Whose job this is, at the head of the form. */
+export function CustomerCard({ name, customerId, change, note }: { name: string; customerId: string | null; change: string | null; note?: string | null }) {
+  return (
+    <section aria-label="Customer" className={`${fold} flex items-center gap-3 px-4 py-3`}>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-xl font-semibold wrap-anywhere">{name}</p>
+        <p className="text-sm wrap-anywhere text-muted">{customerId ? `Customer ID ${customerId}` : "No Customer ID"}</p>
+        {note && <p className="text-sm text-muted">{note}</p>}
+      </div>
+      {change && (
+        <Link href={change} className="inline-flex min-h-11 shrink-0 items-center px-2 text-link underline">
+          Change
+        </Link>
+      )}
+    </section>
+  );
+}

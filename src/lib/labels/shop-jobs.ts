@@ -47,6 +47,8 @@ export type ShopJob = {
   glide_rating: number | null;
   grip_rating: number | null;
   notes: string | null;
+  expected_temp_c: number | null;
+  hot_box: boolean;
   venue_label: string | null;
   ski: { name: string } | null;
   venue: { name: string } | null;
@@ -93,6 +95,8 @@ export const JOB_HEADERS = [
   "Glide rating",
   "Grip rating",
   "Notes",
+  "Expected °C",
+  "Hot Box",
 ] as const;
 
 /** The spreadsheet's rows, oldest first. The shop's numbers are text, so 0042 keeps its zeros. */
@@ -117,6 +121,8 @@ export function jobRows(jobs: ShopJob[], customerIds: Map<string, string>, timeZ
       j.glide_rating,
       j.grip_rating,
       j.notes,
+      j.expected_temp_c === null ? null : Number(j.expected_temp_c),
+      j.hot_box ? "Yes" : null,
     ]);
 }
 

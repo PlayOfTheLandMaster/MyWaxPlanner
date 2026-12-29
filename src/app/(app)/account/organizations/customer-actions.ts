@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { idTaken } from "@/lib/shop/customer-id";
 import { createClient } from "@/lib/supabase/server";
 import { readNumber } from "@/lib/labels/shop-jobs";
 import { nameKey, uniqueName } from "@/lib/skiers/rows";
@@ -16,25 +17,10 @@ async function signedIn() {
   return { supabase, userId: data.user.id };
 }
 
-/** Why this Customer ID cannot be used: somebody else in the shop has it. Null when it is free. */
-async function idTaken(supabase: SupabaseClient, shopId: string, value: string, except?: string): Promise<string | null> {
-  const { data, error } = await supabase
-    .from("skier_organizations")
-    .select("skier_id, customer_id, skier:skiers (name)")
-    .eq("organization_id", shopId)
-    // Whatever its capitals; the wildcards are plain characters here.
-    .ilike("customer_id", value.replace(/[\\%_]/g, "\\$&"));
-  if (error) return `Could not check the Customer ID: ${error.message}`;
-  const other = (data ?? []).find((r) => r.skier_id !== except);
-  if (!other) return null;
-  return `${value} is already ${(other.skier as unknown as { name: string } | null)?.name ?? "another customer"}'s Customer ID.`;
-}
-
 const typed = (form: FormData, key: string, max: number) => String(form.get(key) ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
 /** A new customer: a skier on the account, in the shop, with the shop's own number for them. */
-export async function addCustomer(shopId: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
-  const { supabase, userId } = await signedIn();
+async function createCustomer(supabase: SupabaseClient, userId: string, shopId: string, form: FormData): Promise<{ error: string } | { id: string; name: string }> {
   const first = typed(form, "first_name", 40);
   const last = typed(form, "last_name", 60);
   if (!first) return { error: "Add their first name." };
@@ -56,7 +42,21 @@ export async function addCustomer(shopId: string, _prev: CustomerFormState, form
     return { error: `Could not add: ${joined.error.message}` };
   }
   revalidatePath("/", "layout");
-  return { done: `${name} is added. Tap their name to add skis, or add the next.` };
+  return { id: made.data.id as string, name };
+}
+
+export async function addCustomer(shopId: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
+  const { supabase, userId } = await signedIn();
+  const r = await createCustomer(supabase, userId, shopId, form);
+  return "error" in r ? { error: r.error } : { done: `${r.name} is added. Tap their name to add skis, or add the next.` };
+}
+
+/** A new customer at the start of a wax job, which then carries on with them. */
+export async function addCustomerAndWax(shopId: string, transaction: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
+  const { supabase, userId } = await signedIn();
+  const r = await createCustomer(supabase, userId, shopId, form);
+  if ("error" in r) return { error: r.error };
+  redirect(`/history/new?${new URLSearchParams({ record: "1", customer: r.id, tx: transaction })}`);
 }
 
 /** Changes a customer's ID; empty clears it. */

@@ -1469,19 +1469,34 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **Customers takes Team's place** and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
-  screens check it; the Shop numbers card and the database do not yet.
+  screens, the wax job and the Shop numbers card check it (`idTaken`); the database does not.
 - **Two pictures, for shops only** (`organizations.icon_path`, `20261306000000`, the owner's
   yes): the logo for labels, their page and Customers, and an optional round icon for
   small circles. On a label, a logo twice as wide as it is tall stands alone
   (`standsAlone`): it holds the name. **A real shop's logo is never committed**, not as a
   sample or a fixture; the shop uploads its own.
 - Lists start on Everyone (`listKey`): nobody is picked on Today.
-- **Step 2, the shop's wax job, is next**: Customer ID and Transaction number first;
-  a known customer's skis to pick from, or add them; Suggest on each layer; an
-  optional Expected temperature, for the label's page; Save opens Print the label,
-  and the job is finished. Also **Hot Box** (the owner's idea, same day): skis stored
-  warm after waxing, at least 24 hours, for the most wax taken in; a step to tick on
-  the wax job, not a wax.
+- **Step 2, the shop's wax job, is built** (`20261307000000`, `history/new/shop-job.tsx`,
+  `history/shop-actions.ts`, `lib/shop/wax-job.ts`): Customer ID and Transaction number
+  first (exact match, whatever its capitals), or a name, or a new customer; then their
+  skis, the waxes and Finish, which makes the label and opens the page that prints it.
+  - **Finished means finished** (the owner's rule, same day): a shop's job is done once
+    waxed. It is saved `completed` with no rating, so it is in History and never on
+    Sessions, and **no shop screen asks for a rating**, Strava, a feedback link or a day
+    skied. `awaiting_ski` stays true, as no day is known. Sessions lists only jobs
+    **Saved for later** (`waxed_at` null): skis taken in, not waxed yet.
+  - **Suggest** is one layer's answer from the planner itself, at the optional Expected
+    temperature (`expected_temp_c`, air), from the shop's box only. The engine is untouched.
+    A grip layer needs a snow type too, so it takes `guessSnowType` from the temperature
+    alone and its note says which snow it assumed.
+  - **Hot Box** (`hot_box`, the owner's idea): stored warm at least 24 hours after waxing.
+    A tick on the job, not a wax. It and the temperature show on the label's page.
+  - **Find by number and the Excel download are on History for a shop** (the owner's
+    call, same day), never on Customers: there the box read as the start of a new wax job.
+    Other accounts keep them on the organization's page.
+  - The shop's form is also its Edit. An older job with a day and a place keeps the full
+    form, or its place and conditions would be lost. An edit carries ratings through hidden
+    boxes, so step 3's answers survive one.
 - **Step 3**: whoever scans the label may rate the first day, glide and grip, with no
   account, once and never changed; they may say when and where they skied.
 

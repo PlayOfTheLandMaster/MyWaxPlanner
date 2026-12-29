@@ -10,7 +10,10 @@ import { btn, textBox } from "@/components/ui";
 import { DownloadJobs } from "./download-jobs";
 import { loadSay } from "@/lib/shop/load";
 
-/** A shop's wax jobs by its own numbers: find one, or take them all as a spreadsheet. For accounts that may make ski labels. */
+/**
+ * A shop's wax jobs by its own numbers: find one, or take them all as a spreadsheet. For accounts that may make ski labels.
+ * A shop account has it on History (the owner's call, 29 December 2026): on Customers it read as the start of a new wax job.
+ */
 export async function ShopJobs({
   supabase,
   organizationId,
@@ -20,6 +23,7 @@ export async function ShopJobs({
   find,
   today,
   timeZone,
+  onHistory = false,
 }: {
   supabase: SupabaseClient;
   organizationId: string;
@@ -29,14 +33,16 @@ export async function ShopJobs({
   find: string;
   today: string;
   timeZone: string;
+  onHistory?: boolean;
 }) {
   const say = await loadSay();
-  const here = `/account/organizations/${organizationId}`;
+  const org = `/account/organizations/${organizationId}`;
+  const here = onHistory ? "/history" : org;
   const found = find ? await findByNumber(supabase, organizationId, members, find) : null;
   return (
     <section aria-labelledby="jobs" className="flex flex-col gap-2">
       <h2 id="jobs" className="text-xl font-semibold">
-        Wax jobs
+        {onHistory ? "Find a past wax job" : "Wax jobs"}
       </h2>
       <div className={panel}>
         <form action={here} className="flex flex-col gap-2 p-4">
@@ -60,7 +66,7 @@ export async function ShopJobs({
                 Skis
               </Link>
               <Link href={`/history?skier=${m.skier_id}&period=all`} className="inline-flex min-h-11 items-center text-link underline">
-                Rated wax jobs
+                {onHistory ? "Wax jobs" : "Rated wax jobs"}
               </Link>
             </div>
           </div>
@@ -93,8 +99,8 @@ export async function ShopJobs({
         <details>
           <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Download as an Excel file</summary>
           <div className="flex flex-col gap-3 px-4 pb-4">
-            <p className="text-sm text-muted">Every wax job on these days, rated or not, with your numbers and each {say("skier's")} full name.</p>
-            <DownloadJobs href={`${here}/export`} from={`${today.slice(0, 8)}01`} to={today} />
+            <p className="text-sm text-muted">Every wax job on these days{onHistory ? "" : ", rated or not"}, with your numbers and each {say("skier's")} full name.</p>
+            <DownloadJobs href={`${org}/export`} from={`${today.slice(0, 8)}01`} to={today} />
           </div>
         </details>
       </div>

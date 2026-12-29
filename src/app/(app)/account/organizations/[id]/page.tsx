@@ -139,7 +139,8 @@ async function Organization({
         </p>
       )}
 
-      {labels && (
+      {/* A shop account has these on History: here they read as the start of a new wax job (the owner, 29 December 2026). */}
+      {labels && !isShop && (
         <ShopJobs
           supabase={supabase}
           organizationId={id}

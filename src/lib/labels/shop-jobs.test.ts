@@ -14,6 +14,8 @@ const job = (o: Partial<ShopJob> = {}): ShopJob => ({
   waxed_by: "Kim",
   glide_rating: null,
   grip_rating: null,
+  expected_temp_c: null,
+  hot_box: false,
   notes: null,
   venue_label: null,
   ski: { name: "Fischer skate" },

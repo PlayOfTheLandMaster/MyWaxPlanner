@@ -45,6 +45,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       wax={
         <>
           <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} />
+          {v.hot_box && <p>Hot Box: stored warm for at least 24 hours after waxing, so the base takes in more wax.</p>}
           {v.mine && v.wax_private && (
             <p className="rounded-lg bg-tile p-3 text-sm">You see the waxes because this is your label. Anyone else sees “Wax: Private”.</p>
           )}
@@ -52,6 +53,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       }
       day={v.ski_day && labelDay(v.ski_day, v.time_zone)}
       venue={v.venue}
+      expected={v.expected_temp_c}
       ahead={Boolean(v.waxed_at && v.ski_day && labelDay(v.ski_day, v.time_zone, false) !== waxedOn && v.ski_day > v.waxed_at)}
       conditions={v.conditions}
     />

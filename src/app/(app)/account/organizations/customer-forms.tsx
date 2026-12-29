@@ -34,7 +34,7 @@ function Said({ state, pending }: { state: CustomerFormState; pending: boolean }
 }
 
 /** Add a customer: empties itself after each, for several in a row, and keeps what was typed when refused. */
-export function AddCustomerForm({ save }: { save: Save }) {
+export function AddCustomerForm({ save, customerId, submitLabel = "Add customer" }: { save: Save; /** Already typed or scanned. */ customerId?: string; submitLabel?: string }) {
   const ref = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState<CustomerFormState, FormData>(async (prev, form) => {
     const r = await save(prev, form);
@@ -58,11 +58,11 @@ export function AddCustomerForm({ save }: { save: Save }) {
       </div>
       <label className={label}>
         Customer ID
-        <input {...id} />
+        <input {...id} defaultValue={customerId} />
         <span className="font-normal text-muted">Your own number for them, typed or scanned. Optional.</span>
       </label>
       <button type="submit" disabled={pending} className={btn}>
-        {pending ? "Adding…" : "Add customer"}
+        {pending ? "Adding…" : submitLabel}
       </button>
       <Said state={state} pending={pending} />
     </form>

@@ -16,6 +16,10 @@ export type LabelView = {
   initials: string;
   time_zone: string;
   waxed_at: string | null;
+  /** The air temperature a shop waxed for, when it noted one: it knows no day or place. */
+  expected_temp_c: number | null;
+  /** Stored warm after waxing, at least 24 hours. */
+  hot_box: boolean;
   /** Null while the day to ski is not chosen. */
   ski_day: string | null;
   venue: string | null;

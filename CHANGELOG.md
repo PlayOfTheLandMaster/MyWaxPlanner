@@ -7,6 +7,12 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Shop accounts, step 2: the shop's own wax job.** It starts with the Customer ID and
+  Transaction number, then the customer's skis and the waxes, with Suggest on each
+  layer, an optional expected temperature and a Hot Box tick. Finish opens Print label,
+  and the job is over: it goes to History, with nothing left to ski or rate. Save for
+  later keeps it on Sessions, which lists only unfinished jobs. Find by number and the
+  Excel download move from Customers to History for a shop.
 - **A shop can have two pictures**: its logo, and a round icon for the circle on Today.
   A wide logo now fills the top of a ski label in place of the typed name, and heads
   the page the label opens.

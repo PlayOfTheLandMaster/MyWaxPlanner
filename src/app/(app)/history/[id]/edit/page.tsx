@@ -8,6 +8,9 @@ import { formOwner, skisOf } from "@/lib/skis/owner";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { SessionForm, type SessionInitial } from "../../session-form";
 import { saveSession } from "../../actions";
+import { saveShopJob } from "../../shop-actions";
+import { CustomerCard } from "../../new/shop-job";
+import { loadShop } from "@/lib/shop/load";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Edit session · My Wax Planner" };
@@ -37,7 +40,7 @@ async function Edit({
     Boolean,
   );
   const supabase = await createClient();
-  const [session, allOptions, who] = await Promise.all([loadSession(supabase, id), loadFormOptions(supabase), loadSkierContext()]);
+  const [session, allOptions, who, shop] = await Promise.all([loadSession(supabase, id), loadFormOptions(supabase), loadSkierContext(), loadShop()]);
   if (!session) notFound();
   // Only the skis of the person this session is for.
   const owner = formOwner(allOptions.skis, session, null);
@@ -60,6 +63,37 @@ async function Edit({
       scrape_brush_steps: l.scrape_brush_steps ?? "",
     })),
   };
+
+  // A shop's wax job, finished or saved for later, has the shop's own form. An older one with a day and a place keeps the full form.
+  if (shop?.org && session.awaiting_ski) {
+    const finished = session.waxed_at !== null;
+    const { data: place, error } = owner
+      ? await supabase.from("skier_organizations").select("customer_id").eq("organization_id", shop.org.id).eq("skier_id", owner).maybeSingle()
+      : { data: null, error: null };
+    if (error) throw new Error(`Could not read the customer: ${error.message}`);
+    return (
+      <>
+        <div>
+          <BackLink fallback={finished ? `/session/${id}` : "/plan"} />
+          <h1 className="text-2xl font-bold">{finished ? "Edit this wax job" : "Finish this wax job"}</h1>
+        </div>
+        <CustomerCard name={ownerName} customerId={(place?.customer_id as string | null) ?? null} change={null} />
+        <SessionForm
+          options={options}
+          save={saveShopJob.bind(null, id)}
+          // Taken in earlier, waxed now.
+          initial={{ ...initial, venue_id: null, occurred_at: finished ? session.occurred_at : new Date().toISOString() }}
+          submitLabel={finished ? "Save changes" : "Finish"}
+          cancelHref={`/session/${id}`}
+          hidden={{ record: "1", later: "1" }}
+          shop={{ transaction: session.transaction_no ?? "", expected: session.expected_temp_c, hotBox: session.hot_box, finished }}
+          skiOwner={owner}
+          skiOwnerName={ownerName}
+          draftName={`edit:${id}`}
+        />
+      </>
+    );
+  }
 
   return (
     <>

@@ -5,7 +5,7 @@ import type { Membership } from "@/lib/organizations/load";
 import { contains, containing, inRange, waxedOn, wideRange, type ShopJob } from "./shop-jobs";
 
 const COLUMNS =
-  "id, occurred_at, waxed_at, awaiting_ski, technique, skier_id, transaction_no, waxed_by, glide_rating, grip_rating, notes, venue_label, ski:skis (name), venue:venues (name), skier:skiers (name, first_name, last_name), layers:wax_session_layers (zone, position, layer_role, custom_product, product:products (name, brand:brands (name)))";
+  "id, occurred_at, waxed_at, awaiting_ski, technique, skier_id, transaction_no, waxed_by, glide_rating, grip_rating, notes, expected_temp_c, hot_box, venue_label, ski:skis (name), venue:venues (name), skier:skiers (name, first_name, last_name), layers:wax_session_layers (zone, position, layer_role, custom_product, product:products (name, brand:brands (name)))";
 
 /** Its skiers' wax jobs, and any other whose label carries its name. A later day on the same wax is not a wax job. */
 async function belongs(supabase: SupabaseClient, organizationId: string, members: Membership[]) {
