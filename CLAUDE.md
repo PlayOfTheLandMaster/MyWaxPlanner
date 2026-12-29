@@ -1462,6 +1462,11 @@ applied, for anyone who scans it, and never the skier. All of it as text in the
 code would print too fine for a 25 mm label. This widens "only the shop's name
 and logo", above, for these labels alone. A dated label is one for each wax
 job, printed again at the next waxing, not one for each pair.
+A shop can mark the wax **private** (the owner's rule, same day): a casual scan
+then reads "Wax: Private", with the conditions and the shop still shown, and the
+shop, signed in, sees the waxes. The page must never be sent them: private is
+decided on the server, not hidden on the screen. Taken as one choice for the
+whole wax job, changeable after printing, since the page is read at each scan.
 
 So a code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.
