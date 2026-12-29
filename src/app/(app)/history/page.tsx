@@ -12,7 +12,10 @@ import { HistoryFilters } from "@/components/history/history-filters";
 import { HistoryChart } from "@/components/history/history-chart";
 import { loadChartPref } from "@/lib/chart/prefs-load";
 import { historyRow, initialSort, type HistoryRow } from "@/lib/history/chart";
-import { skiersInOrganizations } from "@/lib/organizations/load";
+import { loadMemberships, skiersInOrganizations } from "@/lib/organizations/load";
+import { ShopJobs } from "@/components/organizations/shop-jobs";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { dayIn } from "@/lib/venues/today";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
 import { btnSecondaryLink, pageMain } from "@/components/ui";
@@ -62,13 +65,14 @@ export default function HistoryPage({ searchParams }: PageProps<"/history">) {
 }
 
 async function History({ searchParams }: { searchParams: PageProps<"/history">["searchParams"] }) {
-  const f = parseFilters(await searchParams);
+  const q = await searchParams;
+  const f = parseFilters(q);
   const supabase = await createClient();
   const now = new Date();
   // No skier in the address means the skier picked on Today (the owner's call,
   // 22 December 2026, reversing the earlier Everyone); the photos still offer
   // Everyone and each skier.
-  const who = await loadSkierContext();
+  const [who, shop] = await Promise.all([loadSkierContext(), loadShop()]);
   const skier = f.skier ?? (who.listKey);
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
 
@@ -97,15 +101,22 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
 
   return (
     <div className="flex flex-col gap-4">
+      {shop?.org && <PastJobs orgId={shop.org.id} find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""} who={who} />}
       <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" />
 
       {rows.length === 0 ? (
         n > 0 || f.period !== "all" ? (
           <p className="rounded-xl border border-line bg-surface p-4 text-muted">No sessions match. Try fewer filters or a longer period.</p>
         ) : (
+          shop ? (
+            <EmptyState href="/history/new?record=1" label="Record a wax job">
+              No finished wax jobs yet. Each one lands here once you tap Finish.
+            </EmptyState>
+          ) : (
           <EmptyState href="/" label="Start on Today">
             No rated sessions yet. Each wax job lands here once it is rated; after a few, the filters turn this into your own wax chart.
           </EmptyState>
+          )
         )
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
@@ -121,9 +132,29 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
         <Link href="/history/insights" className={btnSecondaryLink}>
           Insights
         </Link>
-        {rows.length > 0 && <ExportLink href={`/history/export${toQuery(f, { skier })}`} />}
+        {/* A shop has its own Excel file above, with its numbers in it. */}
+        {rows.length > 0 && !shop && <ExportLink href={`/history/export${toQuery(f, { skier })}`} />}
       </div>
     </div>
   );
 }
 
+
+/** A shop's own search and spreadsheet, above its finished jobs. */
+async function PastJobs({ orgId, find, who }: { orgId: string; find: string; who: Awaited<ReturnType<typeof loadSkierContext>> }) {
+  const supabase = await createClient();
+  const [members, tz] = await Promise.all([loadMemberships(supabase, orgId), readerTimeZone()]);
+  return (
+    <ShopJobs
+      supabase={supabase}
+      organizationId={orgId}
+      members={members}
+      names={new Map(who.skiers.map((k) => [k.id, k.name]))}
+      me={who.me}
+      find={find}
+      today={dayIn(new Date(), tz)}
+      timeZone={tz}
+      onHistory
+    />
+  );
+}

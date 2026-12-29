@@ -36,7 +36,7 @@ async function Under() {
       empty={
         shop ? (
           <EmptyState href="/history/new?record=1" label="Record a wax job">
-            Every wax job is finished. One saved for later waits here; finished ones are in History, and under Customers.
+            Every wax job is finished. One saved for later waits here; finished ones are in History.
           </EmptyState>
         ) : (
           <EmptyState href="/" label="Start on Today">
