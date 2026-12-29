@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Admin → Each account shows each account's plan, with a Free account tick**
+  for anyone who should never pay. Nothing is limited or charged yet; this is
+  the first step of the paid plans.
+- **Scan a group of waxes shows on Add a wax, greyed and marked Paid feature.**
 - **The how-to guide has the owner's own edits**, from a printed copy: clearer
   page names, the wax job steps in the order they are done, and two feedback
   steps taken out (the app says when a skier's consent is missing).

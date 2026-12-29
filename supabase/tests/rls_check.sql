@@ -602,6 +602,21 @@ reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect_error($$select * from public.admin_usage()$$, 'someone who is not an admin cannot see usage');
 
+-- ------------------------------------------------------ account plans
+select pg_temp.expect_error($$insert into public.account_plans (user_id, free)
+  values ('00000000-0000-0000-0000-00000000000b', true)$$, 'nobody can make their own account free');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.account_plans (user_id, free) values
+  ('00000000-0000-0000-0000-00000000000a', true), ('00000000-0000-0000-0000-00000000000b', false);
+update public.account_plans set free = true where user_id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.expect((select count(*) from public.account_plans where free) = 2, 'an admin can make an account free and read every plan');
+select pg_temp.expect_error($$update public.account_plans set plan = 'shop'$$, 'even an admin cannot set a paid plan');
+select pg_temp.expect_error($$delete from public.account_plans$$, 'nobody can delete a plan');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.account_plans) = 1, 'someone who is not an admin reads only their own plan');
+update public.account_plans set free = false;
+select pg_temp.expect((select free from public.account_plans), 'someone who is not an admin cannot change their plan');
+
 -- ---------------------------------------------------------------- anon
 reset role;
 select set_config('role', 'anon', true);
@@ -639,6 +654,8 @@ select pg_temp.expect_error($$select 1 from public.feedback_responses limit 1$$,
   'a signed-out visitor cannot read feedback answers');
 select pg_temp.expect_error($$select 1 from public.app_feedback limit 1$$,
   'a signed-out visitor cannot read app feedback');
+select pg_temp.expect_error($$select 1 from public.account_plans limit 1$$,
+  'a signed-out visitor cannot read account plans');
 select pg_temp.expect_error($$select * from public.admin_usage()$$,
   'a signed-out visitor cannot see usage');
 

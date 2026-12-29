@@ -16,3 +16,19 @@ export async function deleteFeedback(id: string) {
   revalidatePath("/account/admin");
   revalidatePath("/account/admin/feedback");
 }
+
+/**
+ * Makes an account free, or not. An account has no row until its first tick,
+ * so this updates, then adds one if there was none (an upsert would need
+ * permission to change user_id). The database refuses anyone but an admin.
+ */
+export async function setAccountFree(userId: string, free: boolean) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("account_plans").update({ free }).eq("user_id", userId).select("user_id");
+  if (error) throw new Error(`Could not save: ${error.message}`);
+  if (!data?.length) {
+    const { error: added } = await supabase.from("account_plans").insert({ user_id: userId, free });
+    if (added) throw new Error(`Could not save: ${added.message}`);
+  }
+  revalidatePath("/account/admin/usage");
+}
