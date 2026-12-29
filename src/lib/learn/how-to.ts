@@ -91,7 +91,7 @@ export const GUIDE: GuideSection[] = [
     title: "Venues",
     steps: [
       "In Account → Venues, tap Add a venue and choose the country and province or state.",
-      "Search for the ski area or the nearest town, then tap Use and save. A search takes a few seconds.",
+      "Search for the ski area or the nearest town, then tap Use and save. Not there? Search the whole map.",
       "Venues you add are yours alone. Hide takes a shared one off your lists.",
     ],
   },

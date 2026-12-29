@@ -71,7 +71,8 @@ export function placeOf(region: string | null): Place {
   let country: string | null = null;
   let province: string | null = null;
   for (const raw of [...parts].reverse()) {
-    const p = raw.toLowerCase();
+    // "Québec" as the map writes it is the Quebec of the table.
+    const p = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     if (!country && COUNTRY_ALIASES[p]) {
       country = COUNTRY_ALIASES[p];
       continue;

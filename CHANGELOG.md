@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Add a venue knows Canada's cross-country ski areas.** A search looks in our
+  own list first and answers at once, by name, old name or nearest town
+  ("Gatineau Park", "Hardwood Hills", "Rossland"). Not here? Search the whole
+  map does what every search did before.
+
 - **Venues is a spreadsheet**, like History: sort by any heading, choose the
   columns, and filter by name, area or whose it is. It also counts your
   sessions at each venue. Hidden venues are under Filter → Hidden.

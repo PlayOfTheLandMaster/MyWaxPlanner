@@ -2,13 +2,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
-import { ForecastError, searchPlaces } from "@/lib/weather/forecast";
+import { fillElevations, ForecastError, searchPlaces, searchVariants, type Place } from "@/lib/weather/forecast";
+import { areaOf, findSkiAreas } from "@/lib/venues/ski-areas";
 import { VenueForm } from "../venue-form";
 import { AreaFields } from "./area-fields";
-import { SearchButton } from "./search-button";
+import { SearchButton, WideSearch } from "./search-button";
 import { countryCode, provinceName } from "@/lib/venues/search-area";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
+import { panel } from "@/components/fold";
 import { pageMain, textBox } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add a venue · My Wax Planner" };
@@ -33,11 +35,27 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
   // Where Add a venue was opened from: Plan a wax session, Today's Set location, or Venues.
   const from = one(p.back);
   const back = from === "plan" ? "/plan/start" : from === "today" ? "/" : "/venues";
-  let results: Awaited<ReturnType<typeof searchPlaces>> = [];
+  // Our own list of Canadian ski areas answers at once; the whole map is
+  // asked when the list has nothing, or when it is asked for (wide=1).
+  const listed: Place[] = q
+    ? findSkiAreas(searchVariants(q), { country, province }).map((a) => ({
+        name: a.name,
+        detail: areaOf(a),
+        kind: null,
+        latitude: a.latitude,
+        longitude: a.longitude,
+        elevation_m: null,
+        source: "osm",
+      }))
+    : [];
+  if (listed.length) await fillElevations(listed);
+  const wide = one(p.wide) === "1" || listed.length === 0;
+  let results: Place[] = [];
   let error: string | null = null;
-  if (q) {
+  if (q && wide) {
     try {
-      results = await searchPlaces(q, { country, province });
+      const names = new Set(listed.map((l) => l.name.toLowerCase()));
+      results = (await searchPlaces(q, { country, province })).filter((r) => !names.has(r.name.toLowerCase()));
     } catch (e) {
       error = e instanceof ForecastError ? e.message : "The place search failed.";
     }
@@ -85,43 +103,20 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
       </form>
 
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      {q && !error && results.length === 0 && (
+      {q && wide && !error && results.length === 0 && (
         <p className="text-sm text-muted">
-          No places found{country || province ? " in that area" : ""}. Try the Nordic centre&apos;s full name (e.g. &ldquo;Sovereign
+          {listed.length > 0 ? "Nothing more found" : "No places found"}{country || province ? " in that area" : ""}. Try the Nordic centre&apos;s full name (e.g. &ldquo;Sovereign
           Lake Nordic&rdquo;), the nearest town, Any for the area, or enter the position below.
         </p>
       )}
-      {results.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {results.map((r) => {
-            const params = new URLSearchParams({
-              name: r.name,
-              region: r.detail,
-              lat: String(r.latitude),
-              lon: String(r.longitude),
-              ...(r.elevation_m !== null ? { elev: String(r.elevation_m) } : {}),
-            });
-            return (
-              <li key={`${r.latitude},${r.longitude}`}>
-                <Link
-                  href={`/venues/new?${params}${base}`}
-                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 active:bg-tile"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{r.name}</span>
-                    <span className="block truncate text-sm text-muted">
-                      {[r.kind, r.near ? `near ${r.near}` : null, r.detail, r.elevation_m !== null ? `${r.elevation_m} m` : null]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-sm text-link">Use</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      {listed.length > 0 && <Results places={listed} base={base} />}
+      {!wide && (
+        // A plain link: the whole page loads, so its button can say it is searching.
+        <WideSearch
+          href={`/venues/new?${new URLSearchParams({ q: q ?? "", wide: "1", ...(country ? { country } : {}), ...(province ? { province } : {}) })}${base}`}
+        />
       )}
+      {results.length > 0 && <Results places={results} base={base} />}
 
       <section className="rounded-xl border border-line bg-surface p-4">
         {/* Keyed by the chosen place so picking a search result refills the form. */}
@@ -132,5 +127,34 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
         <a href="https://open-meteo.com/" className="underline">Open-Meteo</a> (GeoNames). Forecasts: Open-Meteo.
       </p>
     </>
+  );
+}
+
+function Results({ places, base }: { places: Place[]; base: string }) {
+  return (
+    <ul className={panel}>
+      {places.map((r) => {
+        const params = new URLSearchParams({
+          name: r.name,
+          region: r.detail,
+          lat: String(r.latitude),
+          lon: String(r.longitude),
+          ...(r.elevation_m !== null ? { elev: String(r.elevation_m) } : {}),
+        });
+        return (
+          <li key={`${r.name},${r.latitude},${r.longitude}`}>
+            <Link href={`/venues/new?${params}${base}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 active:bg-tile">
+              <span className="min-w-0">
+                <span className="block truncate font-medium">{r.name}</span>
+                <span className="block truncate text-sm text-muted">
+                  {[r.kind, r.near ? `near ${r.near}` : null, r.detail, r.elevation_m !== null ? `${r.elevation_m} m` : null].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm text-link">Use</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

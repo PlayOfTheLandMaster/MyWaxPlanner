@@ -1110,7 +1110,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **Venues is a `DataChart`** (the owner's request, 29 December 2026;
   `lib/venues/chart.ts`, `venues-chart.tsx`): yours and shared in one chart,
   filtered on the page. Home sits second so Make home is in view on a phone.
-  Hidden ones show only with Hidden ticked, where Show again is.
+  Hidden ones show only with Hidden ticked, where Show again is. Its Filter
+  has Country and Province or state (the owner's request, same day), read from
+  each venue's Area by `placeOf`; only places in the list are offered.
 - **Venues the admin adds are shared; everyone else's are their own.** A
   trigger (`share_admin_venue`) clears `user_id` on an admin's insert, and a
   second insert policy allows exactly that. It follows the admin role, not an
@@ -1441,6 +1443,19 @@ on, so it is **switched off by default and made to come out cleanly**:
 
 ## Venue search (OpenStreetMap)
 
+- **Our own list of Canadian ski areas is searched first** (the owner's yes,
+  29 December 2026; `lib/venues/ski-areas.ts`, the rows in
+  `ski-areas-canada.ts`), and the whole map only when it has nothing or the
+  skier taps Not here? Search the whole map (`wide=1`). It is code, not a
+  table: nothing on Venues shows an area until somebody adds it. **Every
+  position is from OpenStreetMap** (its search, or the mapped trails nearby),
+  which allows this with the credit on the page; the height is looked up at
+  the search, as for any result.
+  OpenSkiMap was only a checklist of names: 107 of its 165 named Canadian
+  areas come from Skimap.org, whose terms are unknown, so take nothing else
+  from it. An area with neither a named place nor trails on the map was left
+  out rather than put at its town. Nordic Pulse's list is not to be copied
+  without its permission. Add an old name or a club to `also`.
 - **Nominatim allows one request a second.** The search once sent five at
   once; from Vercel's shared servers the extras were refused, and a refused
   search reads as "nothing found". `osmSlot()` in `lib/weather/forecast.ts`

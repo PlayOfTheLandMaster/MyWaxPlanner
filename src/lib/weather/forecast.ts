@@ -432,14 +432,15 @@ async function searchGeonames(text: string, area: SearchArea = {}): Promise<Plac
 }
 
 /** Ground elevation for places that came without one, in one request. */
-async function fillElevations(places: Place[]): Promise<void> {
+/** Heights for places that have none, from Open-Meteo; a height never changes, so the answer is kept. */
+export async function fillElevations(places: Place[]): Promise<void> {
   const missing = places.filter((p) => p.elevation_m === null);
   if (!missing.length) return;
   const url = new URL("https://api.open-meteo.com/v1/elevation");
   url.searchParams.set("latitude", missing.map((p) => p.latitude).join(","));
   url.searchParams.set("longitude", missing.map((p) => p.longitude).join(","));
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(url, { cache: "force-cache", signal: AbortSignal.timeout(4000) });
     if (!res.ok) return;
     const data = (await res.json()) as { elevation?: number[] };
     data.elevation?.forEach((e, i) => {
