@@ -58,7 +58,7 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const p = await searchParams;
   const supabase = await createClient();
   const who = await loadSkierContext();
-  const skier = who.skiers.length > 0 ? who.key : undefined;
+  const skier = who.listKey;
   const sessions = await loadInsightSessions(supabase, skier);
 
   const hasClassic = sessions.some((s) => s.technique === "classic" && s.waxes.some((w) => w.zone === "grip"));

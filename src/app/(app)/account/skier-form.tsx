@@ -7,6 +7,7 @@ import { BodyFields } from "@/components/body-fields";
 import type { Body } from "@/lib/skiers/body";
 import { splitName } from "@/lib/profile/name";
 import { btn } from "@/components/ui";
+import { useIsShop, useSay } from "@/components/shop/say";
 
 type ContactInitial = {
   first_name: string | null;
@@ -36,6 +37,8 @@ export function SkierForm({
   /** Editing: Save returns to the previous page, else here. Adding stays put, for adding a team quickly. */
   backTo?: string;
 }) {
+  const say = useSay();
+  const shop = useIsShop();
   const formRef = useRef<HTMLFormElement>(null);
   // Stored as "Anna S."; edited as its two parts.
   const parts = splitName(initial?.name);
@@ -71,7 +74,7 @@ export function SkierForm({
           maxLength={40}
           defaultValue={first}
           placeholder="First name, e.g. Emma"
-          aria-label="Skier's first name"
+          aria-label={say("Skier's first name")}
           className={field}
         />
         <input
@@ -80,7 +83,7 @@ export function SkierForm({
           maxLength={60}
           defaultValue={last}
           placeholder="Last name, or its initial"
-          aria-label="Skier's last name, or its initial"
+          aria-label={say("Skier's last name, or its initial")}
           className={field}
         />
       </div>
@@ -88,7 +91,7 @@ export function SkierForm({
         name="notes"
         maxLength={500}
         defaultValue={initial?.notes ?? ""}
-        placeholder="Notes (optional), e.g. U14, light skier"
+        placeholder={shop ? "Notes (optional)" : "Notes (optional), e.g. U14, light skier"}
         aria-label="Notes"
         className={field}
       />
@@ -126,7 +129,7 @@ export function SkierForm({
       </button>
       {state.error && (
         <p role="alert" className="text-sm text-danger">
-          {state.error}
+          {say(state.error)}
         </p>
       )}
       {state.added && (

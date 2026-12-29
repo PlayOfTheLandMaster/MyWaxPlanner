@@ -8,6 +8,7 @@ import { saveSettings, type SettingsState } from "./actions";
 import { BodyFields } from "@/components/body-fields";
 import type { Body } from "@/lib/skiers/body";
 import { mainBtn, stickyBar } from "@/components/ui";
+import { useIsShop } from "@/components/shop/say";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -53,6 +54,7 @@ export function SettingsForm({
   /** Whether "Feedback on this page" shows. */
   feedbackLink: boolean;
 }) {
+  const shop = useIsShop();
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, {});
   return (
     <form
@@ -93,7 +95,8 @@ export function SettingsForm({
             </div>
             <BodyFields initial={me} years={years} />
           </div>
-          <fieldset className={cell}>
+          {shop && <input type="hidden" name="waxes_for" value={waxesFor ?? "team"} />}
+          <fieldset className={cell} hidden={shop} disabled={shop}>
             {/* The welcome screen's first question (the UX plan's layout 5). */}
             <legend className="float-left text-sm font-medium">Who do you wax for?</legend>
             <div className="clear-both grid grid-cols-2 gap-2">

@@ -4,6 +4,7 @@ import { startTransition, useActionState } from "react";
 import type { OrgFormState } from "./actions";
 import { ORG_KINDS, ORG_KIND_LABELS } from "@/lib/organizations/vocab";
 import type { Organization } from "@/lib/organizations/load";
+import { useIsShop } from "@/components/shop/say";
 import { btn } from "@/components/ui";
 
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -19,6 +20,7 @@ export function OrgForm({
   initial?: Organization;
   submitLabel: string;
 }) {
+  const shop = useIsShop();
   const [state, action, pending] = useActionState<OrgFormState, FormData>(save, {});
   return (
     <form
@@ -33,22 +35,26 @@ export function OrgForm({
       <label className={label}>
         Name
         <input name="name" maxLength={80} defaultValue={initial?.name ?? ""} className={field} autoComplete="off" />
-        <span className="font-normal text-muted">For example Rossland Nordic or U16 Provincial Team.</span>
+        <span className="font-normal text-muted">{shop ? "As your customers know it." : "For example Rossland Nordic or U16 Provincial Team."}</span>
       </label>
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium">Type</legend>
-        <div className="flex flex-wrap gap-2">
-          {ORG_KINDS.map((k) => (
-            <label
-              key={k}
-              className="flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent"
-            >
-              <input type="radio" name="kind" value={k} defaultChecked={(initial?.kind ?? "club") === k} className="sr-only" />
-              {ORG_KIND_LABELS[k]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {shop ? (
+        <input type="hidden" name="kind" value="shop" />
+      ) : (
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Type</legend>
+          <div className="flex flex-wrap gap-2">
+            {ORG_KINDS.map((k) => (
+              <label
+                key={k}
+                className="flex min-h-11 items-center rounded-lg border border-line px-4 text-sm font-semibold has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent"
+              >
+                <input type="radio" name="kind" value={k} defaultChecked={(initial?.kind ?? "club") === k} className="sr-only" />
+                {ORG_KIND_LABELS[k]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <label className={label}>
         City <span className="font-normal text-muted">(optional)</span>
         <input name="city" maxLength={80} defaultValue={initial?.city ?? ""} className={field} />
@@ -81,7 +87,7 @@ export function OrgForm({
       </button>
       {state.error && (
         <p role="alert" className="text-sm text-danger">
-          Not saved yet. {state.error}
+          Not saved yet. {shop ? state.error.replace("organization", "shop") : state.error}
         </p>
       )}
       {state.saved && !pending && (

@@ -25,6 +25,8 @@ import { loadMyPayments } from "@/lib/payments/load";
 import { loadMyPlan } from "@/lib/plans/load";
 import { PLAN_LABELS } from "@/lib/plans/plan";
 import { pageMain } from "@/components/ui";
+import { customersHref, loadShop } from "@/lib/shop/load";
+import { LabelsPitch } from "@/components/shop/labels-pitch";
 
 export const metadata: Metadata = { title: "Account · My Wax Planner" };
 
@@ -48,7 +50,8 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
   const q = await searchParams;
   const start = q.start;
   const supabase = await createClient();
-  const [user, who, profile, skis, orgs, memberships] = await Promise.all([
+  const [shop, user, who, profile, skis, orgs, memberships] = await Promise.all([
+    loadShop(),
     currentUser(),
     // The skiers with their photos signed, and the account holder's photo.
     loadSkierContext(),
@@ -90,6 +93,9 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </span>
       </section>
 
+      {/* A shop always picks its own waxes, and its customers have a tab of their own. */}
+      {!shop && (
+      <>
       <section aria-labelledby="style" className="flex flex-col gap-2">
         <h2 id="style" className="scroll-mt-4 text-xl font-semibold">
           How you wax
@@ -187,6 +193,8 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           Your athletes or your kids. When you add skis, choose whose they are. Your wax box and tools are shared across them.
         </p>
       </section>
+      </>
+      )}
 
       <section aria-labelledby="settings-h" className="flex flex-col gap-2">
         <h2 id="settings-h" className="text-xl font-semibold">
@@ -194,12 +202,18 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </h2>
         <div className={panel}>
           <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
-          <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
+          {shop ? (
+            <Row href={customersHref(shop)} title="Your shop" detail="Its name, logo, customers and staff" />
+          ) : (
+            <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
+          )}
           <Row href="/account/password" title="Change password" />
           <PlanLink />
           <AdminLink />
         </div>
       </section>
+
+      {shop && !shop.labels && <LabelsPitch />}
 
       {/* The owner's request: the app's tech stack and security summary, at the
           foot of Account. Files in public/docs, behind sign-in like every page

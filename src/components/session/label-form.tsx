@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { startTransition, useActionState } from "react";
 import type { LabelFormState } from "@/app/(app)/session/label-actions";
 import { btn, textBox } from "@/components/ui";
@@ -17,6 +18,7 @@ export function LabelForm({
   submitLabel: string;
 }) {
   const [state, action, pending] = useActionState<LabelFormState, FormData>(save, {});
+  const say = useSay();
   return (
     <form
       noValidate
@@ -38,7 +40,7 @@ export function LabelForm({
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Skier&apos;s initials
+        {say("Skier's initials")}
         <input name="initials" maxLength={12} defaultValue={initial.initials} autoComplete="off" autoCapitalize="characters" className={textBox} />
         <span className="font-normal text-muted">Only initials are shown, never a name.</span>
       </label>

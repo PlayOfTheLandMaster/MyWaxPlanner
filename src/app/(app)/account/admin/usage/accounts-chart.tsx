@@ -11,7 +11,7 @@ import type { ChartPref } from "@/lib/chart/prefs";
 import { PLAN_LABELS } from "@/lib/plans/plan";
 import { AccountTick } from "./account-tick";
 
-const ticksNow = (accounts: Account[]) => new Map<string, AccountTicks>(accounts.map((a) => [a.user_id, { free: a.free, labels: a.labels }]));
+const ticksNow = (accounts: Account[]) => new Map<string, AccountTicks>(accounts.map((a) => [a.user_id, { free: a.free, shop: a.shop, labels: a.labels }]));
 
 /**
  * Every account in one chart, drawn as History is, with its filters. All the
@@ -72,6 +72,11 @@ export function AccountsChart({ accounts, now, accountPref }: { accounts: Accoun
                 <Tick key={k} label={label} checked={f.free.includes(k)} onChange={() => change({ free: flip(f.free, k) })} />
               ))}
             </Group>
+            <Group title="Shop">
+              {[["yes", "Shops"], ["no", "Not shops"]].map(([k, label]) => (
+                <Tick key={k} label={label} checked={f.shop.includes(k)} onChange={() => change({ shop: flip(f.shop, k) })} />
+              ))}
+            </Group>
             <Group title="Ski labels">
               {[["yes", "Can make them"], ["no", "Cannot"]].map(([k, label]) => (
                 <Tick key={k} label={label} checked={f.labels.includes(k)} onChange={() => change({ labels: flip(f.labels, k) })} />
@@ -103,14 +108,14 @@ export function AccountsChart({ accounts, now, accountPref }: { accounts: Accoun
         onSort={() => setSettled(ticksNow(accounts))}
         fixedNote="Name stays first."
         widths={{
-          name: "min-w-32 max-w-40 break-words", free: "min-w-20", labels: "min-w-28", plan: "min-w-28", email: "min-w-56 whitespace-nowrap",
+          name: "min-w-32 max-w-40 break-words", free: "min-w-20", shop: "min-w-20", labels: "min-w-28", plan: "min-w-28", email: "min-w-56 whitespace-nowrap",
           used: "min-w-36 whitespace-nowrap", joined: "min-w-36 whitespace-nowrap", skis: "min-w-20", waxes: "min-w-20", jobs: "min-w-24 whitespace-nowrap",
         }}
         stickyClass={(key) => (key === "name" ? "sticky left-0 z-10" : "")}
         renderCell={(key, cell, r) => {
           if (key === "used" || key === "joined") return <LocalTime iso={cell.text} format="date" />;
           const a = byId.get(r.id);
-          return (key === "free" || key === "labels") && a ? <AccountTick userId={a.user_id} tick={key} value={a[key]} who={a.email ?? accountName(a)} /> : undefined;
+          return (key === "free" || key === "shop" || key === "labels") && a ? <AccountTick userId={a.user_id} tick={key} value={a[key]} who={a.email ?? accountName(a)} /> : undefined;
         }}
         accountPref={accountPref}
       />

@@ -4,9 +4,9 @@ import { useOptimistic, useTransition } from "react";
 import type { AccountTickKey } from "@/lib/admin/accounts-chart";
 import { setAccountTick } from "../actions";
 
-const SAYS: Record<AccountTickKey, string> = { free: "Free account", labels: "Can make ski labels" };
+const SAYS: Record<AccountTickKey, string> = { free: "Free account", shop: "Is a shop", labels: "Can make ski labels" };
 
-/** The Free or the Ski labels cell, saved as it is tapped. A 44 px target pulled into the cell's padding. It shows the new tick at once and goes back if the save fails. */
+/** The Free, Shop or Ski labels cell, saved as it is tapped. A 44 px target pulled into the cell's padding. It shows the new tick at once and goes back if the save fails. */
 export function AccountTick({ userId, tick, value, who }: { userId: string; tick: AccountTickKey; value: boolean; who: string }) {
   const [on, setOn] = useOptimistic(value);
   const [pending, start] = useTransition();

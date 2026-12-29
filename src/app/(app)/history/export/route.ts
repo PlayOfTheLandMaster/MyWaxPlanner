@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   const params = Object.fromEntries([...new Set(sp.keys())].map((k) => [k, sp.getAll(k)]));
   const f = parseFilters(params);
   const who = await loadSkierContext();
-  const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);
+  const skier = f.skier ?? (who.listKey);
   const timeZone = safeTimeZone(request.nextUrl.searchParams.get("tz"));
   const now = new Date();
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);

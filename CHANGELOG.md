@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Shop accounts, step 1.** Admin → Each account has a **Shop** tick. A shop sees
+  customers, not skiers; Today shows only its name, its logo and Record a wax job;
+  a Customers tab takes Team's place, with + Add a customer and a Customer ID that
+  can belong to one person only. A shop without Ski labels sees what they do.
 - **Download wax jobs is an Excel file** (it was a CSV): a shop number such as 0042
   keeps its zeros, dates are real dates, and the headings stay in view.
 - **Ski labels, step 3: the shop's own numbers.** A wax job has Shop numbers: a

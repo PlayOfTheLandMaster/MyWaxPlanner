@@ -49,7 +49,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   // 22 December 2026, reversing the earlier Everyone); the photos still offer
   // Everyone and each skier.
   const who = await loadSkierContext();
-  const skier = f.skier ?? (who.skiers.length > 0 ? who.key : undefined);
+  const skier = f.skier ?? (who.listKey);
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
 
   const query = historyQuery(

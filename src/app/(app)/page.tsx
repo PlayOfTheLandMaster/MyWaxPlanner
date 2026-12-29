@@ -38,6 +38,8 @@ import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { mainBtn, pageMain } from "@/components/ui";
 import { SkiDayChoice } from "@/components/ski-day-choice";
 import { skiDays } from "@/lib/plan/ski-day";
+import { loadShop } from "@/lib/shop/load";
+import { ShopToday } from "@/components/shop/shop-today";
 
 export const metadata: Metadata = { title: "Today · My Wax Planner" };
 
@@ -88,6 +90,8 @@ export default function TodayPage({ searchParams }: PageProps<"/">) {
 
 async function Today() {
   const supabase = await createClient();
+  const shop = await loadShop();
+  if (shop) return <ShopToday shop={shop} supabase={supabase} />;
   const who = await loadSkierContext();
   const [venues, today, skiCount, box, toolCount, skierCount, theirSkis, snowCheck, waxesFor, orgCount] = await Promise.all([
     loadVenues(supabase),

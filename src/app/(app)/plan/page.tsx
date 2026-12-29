@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ContinueList } from "@/components/session/continue-list";
 import { pageMain } from "@/components/ui";
+import { loadShop } from "@/lib/shop/load";
 
 export const metadata: Metadata = { title: "My Sessions · My Wax Planner" };
 
@@ -40,7 +41,8 @@ async function Copied({ searchParams }: { searchParams: PageProps<"/plan">["sear
   if (q.saved === "later") {
     return (
       <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-        <strong>Wax job saved.</strong> It&apos;s under Waxed, not skied on yet. On the day you ski it, open it and tap Skied today.
+        <strong>Wax job saved.</strong>{" "}
+        {(await loadShop()) ? "It’s listed below." : "It’s under Waxed, not skied on yet. On the day you ski it, open it and tap Skied today."}
       </p>
     );
   }

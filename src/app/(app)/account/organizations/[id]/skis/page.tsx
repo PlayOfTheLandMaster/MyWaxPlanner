@@ -9,6 +9,7 @@ import type { GridSkier } from "@/lib/skis/grid-rows";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
 import { PlanNote } from "@/components/plan-notice";
 import { pageMain } from "@/components/ui";
+import { loadSay } from "@/lib/shop/load";
 
 export const metadata: Metadata = { title: "Add skis · My Wax Planner" };
 
@@ -28,6 +29,7 @@ async function AddSkis({ params }: { params: PageProps<"/account/organizations/[
   const supabase = await createClient();
   const [org, members] = await Promise.all([loadOrganization(supabase, id), loadMemberships(supabase, id)]);
   if (!org) notFound();
+  const say = await loadSay();
   const here = `/account/organizations/${id}`;
   const inOrg = members.map((m) => m.skier_id);
   // first_name and last_name let a pasted "Anna Smith" find "Anna S.".
@@ -45,9 +47,9 @@ async function AddSkis({ params }: { params: PageProps<"/account/organizations/[
       <PlanNote kind="skis" />
       {skiers.length === 0 ? (
         <p className="text-sm">
-          {org.name} has no skiers yet.{" "}
+          {org.name} {say("has no skiers yet.")}{" "}
           <Link href={`${here}/add`} className="text-link underline">
-            Add skiers first
+            {say("Add skiers first")}
           </Link>
           .
         </p>

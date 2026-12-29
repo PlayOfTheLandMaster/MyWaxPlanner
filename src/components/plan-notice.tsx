@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { countLine, countsFor, endedName, isFull, planName, type LimitKind } from "@/lib/plans/limits";
 import { loadMyPlan } from "@/lib/plans/load";
+import { loadSay } from "@/lib/shop/load";
 
 const FULL: Record<LimitKind, string> = {
   skis: "Your free trial is full of skis. To add a pair, delete one first.",
@@ -17,15 +18,16 @@ const planLink = "inline-flex min-h-11 items-center self-start text-sm font-semi
 export async function PlanNote({ kind }: { kind: LimitKind }) {
   const plan = await loadMyPlan();
   if (!plan || plan.readOnly || countsFor(plan, kind).length === 0) return null;
+  const say = await loadSay();
   const paid = plan.plan !== "trial";
   const full = isFull(plan, kind);
   return (
     <div role={full ? "status" : undefined} className={`flex flex-col rounded-xl border bg-surface px-4 pt-3 ${full ? "border-accent" : "border-line"}`}>
-      <p className={full ? "font-semibold" : "text-sm"}>{full
+      <p className={full ? "font-semibold" : "text-sm"}>{say(full
           ? paid
             ? `Your ${planName(plan)} is full. To add a skier, choose a larger plan, or remove one first.`
             : FULL[kind]
-          : `${paid ? planName(plan) : "Free trial"} · ${countLine(plan, kind)}`}</p>
+          : `${paid ? planName(plan) : "Free trial"} · ${countLine(plan, kind)}`)}</p>
       <Link href="/account/plan" className={planLink}>
         Your plan
       </Link>

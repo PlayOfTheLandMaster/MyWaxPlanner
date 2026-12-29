@@ -4,6 +4,8 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { backLabel, previous, record } from "@/lib/nav/trail";
+import { backLabelFor } from "@/lib/shop/words";
+import { useIsShop } from "@/components/shop/say";
 
 // The trail lives in sessionStorage, so it survives a reload but belongs to
 // this tab only. Storage can be unavailable (private modes); then the trail
@@ -74,7 +76,8 @@ export function BackLink({
   const pathname = usePathname();
   const visited = useSyncExternalStore(subscribe, current, () => EMPTY);
   const target = previous(visited, pathname) ?? fallback;
-  const label = target === fallback && fallbackLabel ? fallbackLabel : backLabel(target);
+  const shop = useIsShop();
+  const label = target === fallback && fallbackLabel ? fallbackLabel : backLabelFor(shop, backLabel(target));
   return (
     <Link href={target} className={className}>
       {children ?? `← ${label}`}

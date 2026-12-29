@@ -11,6 +11,7 @@ import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { WaxBoxNav } from "@/components/wax-box-nav";
 import { loadSkierContext } from "@/lib/skiers/current";
+import { loadShop } from "@/lib/shop/load";
 import { SKI_CATEGORY_LABELS, TECHNIQUE_LABELS, type SkiCategory, type Technique } from "@/lib/skis/input";
 import { BrandLogo } from "@/components/brand-logo";
 import { cookies } from "next/headers";
@@ -61,8 +62,9 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   const asked = params.view === "chart" || params.view === "list" ? params.view : null;
   const view = asked ?? ((await cookies()).get("skisView")?.value === "chart" ? "chart" : "list");
   const supabase = await createClient();
-  const [who, { data, error }] = await Promise.all([
+  const [who, shop, { data, error }] = await Promise.all([
     loadSkierContext(),
+    loadShop(),
     supabase
       .from("skis")
       .select("id, skier_id, name, technique, category, brand, model, grind, length_cm")
@@ -89,7 +91,8 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   // Grouped by owner: me first, then each skier A–Z. A chip shows one owner.
   // Everyone who has skis, plus the picked skier even before their first pair.
   const owners = [{ id: "me", name: who.me, photo_url: who.mePhoto }, ...skiers].filter(
-    (o) => o.id === who.key || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
+    // A shop picks its customer on each wax job, so nobody is picked here.
+    (o) => (!shop && o.id === who.key) || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
   );
   // No choice in the address: Everyone (the owner's call; it was the skier picked on Today).
   const askedOwner = typeof wanted === "string" && owners.some((o) => o.id === wanted) ? wanted : undefined;
@@ -97,7 +100,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   const shown = owners.filter((o) => !pick || o.id === pick);
   const ownerOf = (k: Ski) => (k.skier_id === null ? "me" : k.skier_id);
   const shownSkis = all.filter((k) => shown.some((o) => o.id === ownerOf(k)));
-  const skierName = (id: string | null) => (id === null ? who.me : (skiers.find((k) => k.id === id)?.name ?? "A skier"));
+  const skierName = (id: string | null) => (id === null ? who.me : (skiers.find((k) => k.id === id)?.name ?? (shop ? "A customer" : "A skier")));
   const viewHref = (v: "list" | "chart") => `/wax-box/skis?view=${v}${typeof wanted === "string" ? `&skier=${wanted}` : ""}`;
   const viewLink = (v: "list" | "chart", label: string) => (
     <Link

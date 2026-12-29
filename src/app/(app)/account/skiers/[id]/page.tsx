@@ -21,6 +21,7 @@ import { describeMembership, groupLabels } from "@/lib/organizations/vocab";
 import { MemberFields } from "../../organizations/member-fields";
 import { joinOrganization, removeMember, updateMember } from "../../organizations/actions";
 import { btn, pageMain, textBox } from "@/components/ui";
+import { customersHref, loadShop } from "@/lib/shop/load";
 
 export const metadata: Metadata = { title: "Skier · My Wax Planner" };
 
@@ -38,13 +39,14 @@ export default function SkierPage({ params }: PageProps<"/account/skiers/[id]">)
 async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["params"] }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: skier, error }, skis, user, orgs, memberships, waxesFor] = await Promise.all([
+  const [{ data: skier, error }, skis, user, orgs, memberships, waxesFor, shop] = await Promise.all([
     supabase.from("skiers").select("id, name, notes, photo_path, birth_year, birth_month, weight_kg, first_name, last_name, contact_email, contact_phone, usual_technique, feedback_consent, feedback_consent_at").eq("id", id).maybeSingle(),
     supabase.from("skis").select("id, name").eq("skier_id", id).order("name"),
     currentUser(),
     loadOrganizations(supabase),
     loadMemberships(supabase),
     loadWaxesFor(),
+    loadShop(),
   ]);
   if (error && error.code !== "22P02") throw new Error(`Could not read the skier: ${error.message}`);
   if (!skier || !user) notFound();
@@ -67,7 +69,7 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
         <SkierPhoto who={id} userId={user.id} name={skier.name} url={photo} />
       </section>
       <section className="rounded-xl border border-line bg-surface p-4">
-        <SkierForm save={updateSkier.bind(null, id)} initial={{ ...skier, consentDate }} submitLabel="Save" years={birthYears()} backTo="/account" />
+        <SkierForm save={updateSkier.bind(null, id)} initial={{ ...skier, consentDate }} submitLabel="Save" years={birthYears()} backTo={shop ? customersHref(shop) : "/account"} />
       </section>
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
         <h2 className="font-semibold">Skis</h2>
@@ -94,12 +96,12 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
           {skier.name}&apos;s waxing history
         </Link>
       </section>
-      {/* Left out for "My own skis" (the welcome screen), unless organizations were made before. */}
-      {(showsTeam(waxesFor) || orgs.length > 0) && <Organizations skierId={id} name={skier.name} orgs={orgs} memberships={memberships} />}
+      {/* Left out for a shop, whose customers are all its own, and for "My own skis" (the welcome screen), unless organizations were made before. */}
+      {!shop && (showsTeam(waxesFor) || orgs.length > 0) && <Organizations skierId={id} name={skier.name} orgs={orgs} memberships={memberships} />}
       <details className="rounded-lg border border-line">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove {skier.name}</summary>
         <form action={deleteSkier.bind(null, id)} className="flex flex-col gap-2 p-3 pt-0">
-          <p className="text-sm text-muted">Their skis and waxing history are kept, listed as yours.</p>
+          <p className="text-sm text-muted">{shop ? "Their skis and wax jobs are kept, with no customer named." : "Their skis and waxing history are kept, listed as yours."}</p>
           <SubmitButton pendingLabel="Removing…" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
             Yes, remove
           </SubmitButton>

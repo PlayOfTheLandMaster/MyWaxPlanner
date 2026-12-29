@@ -8,6 +8,7 @@ import { loadSkiers, skierPhotoUrls, type Skier } from "./load";
 import { displayName } from "@/lib/profile/name";
 import { readStyle, type WaxingStyle } from "@/lib/profile/style";
 import { seasonStart } from "@/lib/history/filters";
+import { loadShop } from "@/lib/shop/load";
 
 // The skier being waxed for, picked on Today. Other screens start with that
 // skier chosen; each can still look at someone else for the moment.
@@ -19,9 +20,11 @@ export type SkierContext = {
   current: Skier | null;
   /** "me" or the skier's id, the value filters and pull-downs use. */
   key: string;
-  /** The account holder's own name ("Finn P."), shown where the app once said "Me". */
+  /** Whose sessions a list starts with: the picked skier, everyone for a shop, nothing to choose with no skiers. */
+  listKey: string | undefined;
+  /** The account holder's own name ("Finn P."), shown where the app once said "Me"; a shop's name, for a shop. */
   me: string;
-  /** A short-lived link to the account holder's photo, or null (a person's outline is drawn). */
+  /** A short-lived link to the account holder's photo (a shop's logo), or null (a person's outline is drawn). */
   mePhoto: string | null;
   /** How the account holder waxes; null when not chosen yet (treated as guided). */
   style: WaxingStyle | null;
@@ -38,7 +41,8 @@ export type SkierContext = {
 export const loadSkierContext = cache(async (): Promise<SkierContext> => {
   if (!(await currentUser())) redirect("/login");
   const supabase = await createClient();
-  const [loaded, profile] = await Promise.all([
+  const [shop, loaded, profile] = await Promise.all([
+    loadShop(),
     loadSkiers(supabase),
     supabase.from("profiles").select("current_skier_id, first_name, last_initial, waxing_style, season_start_month, photo_path").maybeSingle(),
   ]);
@@ -46,11 +50,22 @@ export const loadSkierContext = cache(async (): Promise<SkierContext> => {
   // Small copies: these pictures are at most 70 px across (SkierAvatar), twice that for sharp screens.
   const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)], 160);
   const skiers = loaded.map((k) => ({ ...k, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));
-  const mePhoto = mePath ? (urls.get(mePath) ?? null) : null;
+  const mePhoto = shop ? shop.logo : mePath ? (urls.get(mePath) ?? null) : null;
   const id = (profile.data?.current_skier_id as string | null) ?? null;
   const current = skiers.find((k) => k.id === id) ?? null;
-  const me = displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null);
-  return { skiers, current, key: current?.id ?? "me", me, mePhoto, style: readStyle(profile.data?.waxing_style), seasonStart: seasonStart(profile.data?.season_start_month) };
+  const me = shop ? (shop.org?.name ?? "Your shop") : displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null);
+  const key = current?.id ?? "me";
+  return {
+    skiers,
+    current,
+    key,
+    listKey: shop ? "all" : skiers.length > 0 ? key : undefined,
+    me,
+    mePhoto,
+    // A shop always picks its own waxes (the owner's request).
+    style: shop ? "expert" : readStyle(profile.data?.waxing_style),
+    seasonStart: seasonStart(profile.data?.season_start_month),
+  };
 });
 
 /**

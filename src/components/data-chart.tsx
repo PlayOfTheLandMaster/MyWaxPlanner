@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { useRouter } from "next/navigation";
 import type React from "react";
 import { useMemo, useState } from "react";
@@ -52,6 +53,7 @@ export function DataChart({
   const choice = useColumns(set, storeKey, accountPref);
   const { shown } = choice;
   const [sort, setSort] = useState<Sort>(initialSort);
+  const say = useSay();
   const columns = chosenColumns(choice);
   const sorted = useMemo(() => sortRows(rows, sort.key, sort.dir), [rows, sort]);
 
@@ -82,7 +84,7 @@ export function DataChart({
                       }}
                       className="flex min-h-11 w-full items-center gap-1 px-3 text-left active:bg-tile"
                     >
-                      {c.label}
+                      {say(c.label)}
                       <span aria-hidden className="text-muted">
                         {on ? (sort.dir === "asc" ? "▲" : "▼") : ""}
                       </span>

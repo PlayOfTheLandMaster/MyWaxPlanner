@@ -920,6 +920,9 @@ delete from public.ski_labels;
 select pg_temp.expect_error($$insert into public.account_plans (user_id, labels) values ('00000000-0000-0000-0000-00000000000b', true)$$, 'an account cannot tick itself for labels');
 update public.account_plans set labels = true;
 select pg_temp.expect((select count(*) from public.account_plans where labels) = 0, 'nor change its own row to be ticked');
+select pg_temp.expect_error($$insert into public.account_plans (user_id, shop) values ('00000000-0000-0000-0000-00000000000b', true)$$, 'an account cannot tick itself as a shop');
+update public.account_plans set shop = true;
+select pg_temp.expect((select count(*) from public.account_plans where shop) = 0, 'nor change its own row to be a shop');
 
 reset role;
 delete from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b';
@@ -933,6 +936,8 @@ select pg_temp.expect((select count(*) from public.ski_labels) = 1, 'a ticked ac
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 update public.account_plans set labels = false where user_id = '00000000-0000-0000-0000-00000000000b';
+update public.account_plans set shop = true where user_id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.expect((select shop and not labels and not free from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b'), 'an admin can tick an account as a shop, and nothing else changes');
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 update public.ski_labels set initials = 'B.C.';

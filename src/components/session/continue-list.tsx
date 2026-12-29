@@ -2,6 +2,7 @@ import type React from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
+import { loadShop } from "@/lib/shop/load";
 import { LocalTime } from "@/components/local-time";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { stageOf } from "@/lib/history/stage";
@@ -23,7 +24,7 @@ const NEXT: Record<string, string> = { wax: "Wax it", ski: "Ready to ski", rate:
  */
 export async function ContinueList({ empty = null }: { empty?: React.ReactNode } = {}) {
   const supabase = await createClient();
-  const who = await loadSkierContext();
+  const [who, shop] = await Promise.all([loadSkierContext(), loadShop()]);
   const q = supabase
     .from("wax_sessions")
     .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, ski:skis (name), venue:venues (name), skier:skiers (name)")
@@ -70,8 +71,9 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
       {ready.length > 0 && (
         <Group
           id="waiting-h"
-          title="Waxed, not skied on yet"
-          note="Wax jobs recorded before the day they're skied. Open a session and tap Skied today on that day."
+          title={shop ? "Waxed" : "Waxed, not skied on yet"}
+          note={shop ? "Your latest wax job on each pair. Tap one to open it." : "Wax jobs recorded before the day they're skied. Open a session and tap Skied today on that day."}
+          state={shop ? "Waxed" : undefined}
           rows={ready}
           now={now}
         />
@@ -96,7 +98,7 @@ type Row = {
   ski_name: string | null;
 };
 
-function Group({ id, title, note, rows, now, offerDone = false }: { id: string; title: string; note: string; rows: Row[]; now: Date; offerDone?: boolean }) {
+function Group({ id, title, note, rows, now, offerDone = false, state }: { /** Said on each row in place of its stage. */ state?: string; id: string; title: string; note: string; rows: Row[]; now: Date; offerDone?: boolean }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
       <div>
@@ -144,7 +146,7 @@ function Group({ id, title, note, rows, now, offerDone = false }: { id: string; 
                     )}
                   </span>
                 </span>
-                <span className={`shrink-0 text-sm ${stage === "rate" ? "font-semibold text-link" : "text-muted"}`}>{r.awaiting_ski ? "Not skied yet" : NEXT[stage]} →</span>
+                <span className={`shrink-0 text-sm ${stage === "rate" ? "font-semibold text-link" : "text-muted"}`}>{state ?? (r.awaiting_ski ? "Not skied yet" : NEXT[stage])} →</span>
               </Link>
               {/* One tap, no opening the session: a coach marks a dozen pairs in a row. */}
               {offerDone && (
