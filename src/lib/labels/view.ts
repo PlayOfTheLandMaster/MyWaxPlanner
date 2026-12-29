@@ -80,6 +80,17 @@ export function labelDay(iso: string, timeZone: string, weekday = true): string 
   }
 }
 
+/** "29 Dec 2026", for the printed label: three letters of the month, always. */
+export function labelShortDay(iso: string, timeZone: string): string {
+  return labelDay(iso, timeZone, false).replace(/^(\d+) (\p{L}{3})\p{L}* /u, "$1 $2 ");
+}
+
+/** The PDF's name: plain letters only, as a header cannot hold others. */
+export function labelFilename(initials: string, waxed: string | null): string {
+  const plain = `${initials} ${waxed ?? ""}`.normalize("NFD").replace(/[^A-Za-z0-9 ]/g, "").trim().replace(/\s+/g, "-");
+  return `ski-label${plain ? `-${plain}` : ""}.pdf`;
+}
+
 /** A code as the database makes it. */
 export const isLabelCode = (s: string) => /^[A-Za-z0-9_-]{11}$/.test(s);
 

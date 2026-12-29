@@ -3,15 +3,16 @@ import { headers } from "next/headers";
 import QRCode from "qrcode";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { originFrom } from "@/lib/feedback/links";
-import { labelUrl, readInitials } from "@/lib/labels/view";
+import { labelFilename, labelUrl, readInitials } from "@/lib/labels/view";
 import { deleteLabel, saveLabel } from "@/app/(app)/session/label-actions";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { btnSecondaryLink } from "@/components/ui";
 import { LabelForm } from "./label-form";
+import { LabelPrint } from "./label-print";
 
 /**
  * A wax job's ski label: the page its QR code opens, made here (step 1; the
- * printed label is step 2). Admins only for now, which the database holds to.
+ * page can print it). Admins only for now, which the database holds to.
  */
 export async function LabelCard({ supabase, sessionId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; skierId: string | null; skierName: string }) {
   const [labels, orgs, memberships] = await Promise.all([
@@ -92,6 +93,7 @@ export async function LabelCard({ supabase, sessionId, skierId, skierName }: { s
           .
         </p>
       )}
+      <LabelPrint url={`/session/${sessionId}/label`} filename={labelFilename(label.initials, null)} />
       <Link href={`/s/${label.code}`} prefetch={false} target="_blank" className={btnSecondaryLink}>
         See the page it opens
       </Link>
