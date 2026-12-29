@@ -5,7 +5,7 @@
 // draws at once; the account's copy wins when a page opens.
 
 /** The charts whose choice is kept; the keys are DataChart's `storeKey`. */
-export const CHART_KEYS = ["wax.historyChart", "wax.skiChart", "wax.adminAccounts"] as const;
+export const CHART_KEYS = ["wax.historyChart", "wax.skiChart", "wax.adminAccounts", "wax.venuesChart"] as const;
 export type ChartKey = (typeof CHART_KEYS)[number];
 
 /** Which columns show, and their order. Either may be missing; the chart's own rules fill it in. */

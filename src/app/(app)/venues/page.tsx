@@ -1,13 +1,12 @@
 import { Suspense } from "react";
-import { SubmitButton } from "@/components/submit-button";
 import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
 import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
-import { loadHomeVenueId, loadVenues } from "@/lib/venues/load";
-import { hideVenue, removeVenue, setHomeVenue, unhideVenue } from "./actions";
-import { ConfirmDelete } from "@/components/confirm-delete";
+import { countSessionsAt, loadHomeVenueId, loadVenues } from "@/lib/venues/load";
+import { loadChartPref } from "@/lib/chart/prefs-load";
+import { VenuesChart } from "./venues-chart";
 import { isAdmin } from "@/lib/learn/load";
 import { btnLink, pageMain } from "@/components/ui";
 
@@ -44,94 +43,35 @@ async function NotDeleted({ searchParams }: { searchParams: PageProps<"/venues">
 
 async function List() {
   const supabase = await createClient();
-  const [all, home, admin] = await Promise.all([loadVenues(supabase, { includeHidden: true }), loadHomeVenueId(supabase), isAdmin(supabase)]);
-  const venues = all.filter((v) => !v.hidden);
-  const hidden = all.filter((v) => v.hidden);
-  const sections = [
-    { title: "Your venues", rows: venues.filter((v) => v.user_id) },
-    { title: "Shared venues", rows: venues.filter((v) => !v.user_id) },
-  ];
+  const [all, home, admin, pref] = await Promise.all([
+    loadVenues(supabase, { includeHidden: true }),
+    loadHomeVenueId(supabase),
+    isAdmin(supabase),
+    loadChartPref("wax.venuesChart"),
+  ]);
+  const sessions = await countSessionsAt(supabase, all.map((v) => v.id));
+  const hidden = all.filter((v) => v.hidden).length;
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {/* With none of your own and none shared (or all hidden), the page was
           just the Add button (the workflow review). */}
-      {venues.length === 0 && (
+      {hidden === all.length && (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
           No venues yet. A venue is where you ski: the app uses its position and height for the forecast that its suggestions are
-          based on. Tap Add a venue above{hidden.length > 0 ? ", or show a hidden one again below" : ""}.
+          based on. Tap Add a venue above{hidden > 0 ? ", or tick Hidden in the filter to bring one back" : ""}.
         </p>
       )}
-      {sections.map((s) =>
-        s.rows.length === 0 ? null : (
-          <section key={s.title}>
-            <h2 className="mb-2 font-semibold">{s.title}</h2>
-            <ul className="flex flex-col gap-2">
-              {s.rows.map((v) => (
-                <li key={v.id} className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-3">
-                  <div>
-                    <p className="font-medium">
-                      {v.name}
-                      {v.id === home && <span className="ml-2 rounded-full bg-tile px-2 text-xs">Home</span>}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {[
-                        v.region,
-                        v.elevation_m !== null ? `${v.elevation_m} m` : null,
-                        v.latitude === null ? "No position — forecasts unavailable" : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {v.id !== home && (
-                      <form action={setHomeVenue.bind(null, v.id)}>
-                        <SubmitButton pendingLabel="Saving…" className="min-h-11 rounded-lg border border-line px-3 text-sm disabled:opacity-60">
-                          Make home
-                        </SubmitButton>
-                      </form>
-                    )}
-                    {/* Sessions here keep the name; Today's ✕ also offers to move them. */}
-                    {v.user_id && <ConfirmDelete action={removeVenue.bind(null, v.id, "keep")} label={v.name} />}
-                    {/* The admin can delete a shared venue added by mistake (two taps);
-                        everyone's sessions there keep its name. */}
-                    {!v.user_id && admin && <ConfirmDelete action={removeVenue.bind(null, v.id, "keep")} label={v.name} />}
-                    {!v.user_id && !admin && (
-                      <form action={hideVenue.bind(null, v.id)}>
-                        <SubmitButton pendingLabel="Hiding…" className="min-h-11 rounded-lg px-3 text-sm text-danger disabled:opacity-60">
-                          Hide
-                        </SubmitButton>
-                      </form>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ),
+      {all.length > 0 && (
+        // Out of the page's column to the screen's width, as History's chart is.
+        <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
+          <VenuesChart
+            venues={all.map((v) => ({ ...v, home: v.id === home, sessions: sessions.get(v.id) ?? 0 }))}
+            admin={admin}
+            accountPref={pref}
+          />
+        </div>
       )}
-      {hidden.length > 0 && (
-        <section>
-          <h2 className="mb-1 font-semibold">Hidden locations</h2>
-          <p className="mb-2 text-sm text-muted">Shared locations you removed from your lists. They are still there for everyone else.</p>
-          <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-surface">
-            {hidden.map((v) => (
-              <li key={v.id} className="flex items-center gap-2 px-3">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{v.name}</span>
-                  {v.region && <span className="block truncate text-xs text-muted">{v.region}</span>}
-                </span>
-                <form action={unhideVenue.bind(null, v.id)}>
-                  <SubmitButton pendingLabel="Showing…" className="min-h-11 px-2 text-sm text-link underline disabled:opacity-60">
-                    Show again
-                  </SubmitButton>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+    </>
   );
 }
