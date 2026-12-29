@@ -1425,8 +1425,8 @@ less than $30,000 in 2027).
   promises that email.
 - Tested so far only against a stand-in for Stripe.
 - **What a paid plan holds** (step 3, `20261301000000`, in `plan_state()`):
-  skiers besides you, Individual 1 (as in the trial, so paying never holds
-  less; not yet confirmed by the owner), Family 5, the smaller Club 100, the
+  skiers besides you, Individual 1 (the owner's yes, 29 December 2026:
+  one extra skier within the one account, never a second sign-in), Family 5, the smaller Club 100, the
   larger Club and Shop no limit. Skis and waxes have none, staff never count. **The
   trial's switch (`limits_from`) starts these too**: until then nobody is held
   to anything, or someone paying would get less than someone who is not. A
