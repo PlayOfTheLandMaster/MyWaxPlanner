@@ -14,7 +14,7 @@ export function WaxOrPrivate() {
   return (
     <section aria-label="Wax" className="flex flex-col gap-3 border-t border-line pt-4">
       <div aria-live="polite">
-        <p className="text-muted">{hidden ? "Wax" : "Finishing glide"}</p>
+        <p className="text-muted">{hidden ? "Wax" : "Finishing glide for A.S."}</p>
         <h1 className="text-3xl font-bold">{hidden ? "Private" : "Vauhti TOP RACE Blue Block"}</h1>
         <p>Waxed 29 December 2026</p>
       </div>
