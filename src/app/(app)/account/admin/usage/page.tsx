@@ -2,16 +2,12 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/nav-trail";
-import { LocalTime } from "@/components/local-time";
-import { panel } from "@/components/fold";
 import { pageMain } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
-import { displayName } from "@/lib/profile/name";
 import { loadPlans, loadUsage } from "@/lib/admin/load";
-import { byLastUsed, describeUsage } from "@/lib/admin/usage";
-import { planLabel } from "@/lib/plans/plan";
-import { FreeBox } from "./free-box";
+import { loadChartPref } from "@/lib/chart/prefs-load";
+import { AccountsChart } from "./accounts-chart";
 
 export const metadata: Metadata = { title: "Accounts · My Wax Planner" };
 
@@ -33,29 +29,19 @@ export default function UsagePage() {
 async function Accounts() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) notFound();
-  const [usage, plans] = await Promise.all([loadUsage(supabase), loadPlans(supabase)]);
+  const [usage, plans, pref] = await Promise.all([loadUsage(supabase), loadPlans(supabase), loadChartPref("wax.adminAccounts")]);
   if (!usage) throw new Error("The accounts could not be loaded.");
+  const accounts = usage.rows.map((r) => ({ ...r, plan: plans.get(r.user_id)?.plan ?? "trial", free: plans.get(r.user_id)?.free ?? false }));
   return (
     <>
       <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-        Most recently used first. You see how many of each thing an account has, not what they are. Tick Free account for
-        anyone who should never have to pay; nothing is limited or charged yet.
+        How many of each thing an account has, not what they are. Tick Free for anyone who should never have to pay; nothing is limited
+        or charged yet.
       </p>
-      <ul className={panel}>
-        {byLastUsed(usage.rows).map((r) => (
-          <li key={r.user_id} className="flex flex-col px-4 py-3">
-            {r.first_name && <span className="font-semibold">{displayName(r.first_name, r.last_initial)}</span>}
-            <span className={r.first_name ? "text-sm break-all text-muted" : "font-semibold break-all"}>{r.email ?? "No email"}</span>
-            <span className="pt-1">{describeUsage(r)}</span>
-            <span className="text-sm text-muted">
-              Joined <LocalTime iso={r.joined_at} format="date" />
-            </span>
-            <span className="text-sm text-muted">{r.last_used ? <>Last used <LocalTime iso={r.last_used} format="date" /></> : "Never signed in"}</span>
-            <span className="text-sm text-muted">Plan: {planLabel(plans.get(r.user_id))}</span>
-            <FreeBox userId={r.user_id} free={plans.get(r.user_id)?.free ?? false} who={r.email ?? "no email"} />
-          </li>
-        ))}
-      </ul>
+      {/* Out of the page's column to the screen's width, as History's chart is. */}
+      <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
+        <AccountsChart accounts={accounts} now={usage.at} accountPref={pref} />
+      </div>
     </>
   );
 }

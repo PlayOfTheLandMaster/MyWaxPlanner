@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Admin → Each account is a spreadsheet**, like History: choose and reorder
+  the columns, tap a heading to sort, and filter by name or email, free, plan,
+  last used and joined. Free is a tick in its own column.
 - **Admin → Each account shows each account's plan, with a Free account tick**
   for anyone who should never pay. Nothing is limited or charged yet; this is
   the first step of the paid plans.
