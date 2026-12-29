@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { pickedIds } from "@/lib/wax-box/picked";
+import { redirectIfRefused } from "@/lib/plans/load";
 import { readIronTemp } from "@/lib/wax-box/snow-range";
 
 /**
@@ -27,6 +28,7 @@ export async function addScannedWaxes(formData: FormData) {
       ids.map((id) => ({ user_id: userId, product_id: id, amount_left: "full" })),
       { onConflict: "user_id,product_id", ignoreDuplicates: true },
     );
+  redirectIfRefused(error);
   if (error) throw new Error(`Could not add them to your wax box: ${error.message}`);
 
   // Iron temperatures: only for a wax being added, and only a number the usual check accepts.

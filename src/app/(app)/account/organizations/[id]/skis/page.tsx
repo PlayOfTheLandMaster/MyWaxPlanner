@@ -7,6 +7,7 @@ import { SkiGrid } from "@/components/grid/ski-grid";
 import { createClient } from "@/lib/supabase/server";
 import type { GridSkier } from "@/lib/skis/grid-rows";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
+import { PlanNote } from "@/components/plan-notice";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add skis · My Wax Planner" };
@@ -41,6 +42,7 @@ async function AddSkis({ params }: { params: PageProps<"/account/organizations/[
         <BackLink fallback={here} />
         <h1 className="text-2xl font-bold">Add skis for {org.name}</h1>
       </div>
+      <PlanNote kind="skis" />
       {skiers.length === 0 ? (
         <p className="text-sm">
           {org.name} has no skiers yet.{" "}

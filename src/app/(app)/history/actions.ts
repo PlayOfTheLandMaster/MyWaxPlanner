@@ -1,5 +1,6 @@
 "use server";
 
+import { redirectIfRefused } from "@/lib/plans/load";
 import type { ForecastWindow } from "@/lib/weather/forecast";
 import { readWeatherFix } from "@/lib/history/weather-fix";
 import { forecastFor } from "@/lib/weather/window";
@@ -376,6 +377,7 @@ export async function carryOver(sourceId: string, from: "carry" | "session" = "s
   }
 
   const { data: id, error } = await supabase.rpc("save_wax_session", { p_id: null, p_session: p.session, p_actual: null, p_layers: p.layers });
+  redirectIfRefused(error);
   if (error || !id) redirect(`/session/${sourceId}?carry=failed`);
   // Already on the skis: waxed now. The skier is the original's (the pair's
   // owner fills it anyway when there are skis).

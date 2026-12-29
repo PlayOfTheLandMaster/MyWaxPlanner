@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
 import { groupLabels } from "@/lib/organizations/vocab";
+import { PlanNote } from "@/components/plan-notice";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add skiers · My Wax Planner" };
@@ -34,6 +35,7 @@ async function AddSkiers({ params }: { params: PageProps<"/account/organizations
         <BackLink fallback={here} />
         <h1 className="text-2xl font-bold">Add skiers to {org.name}</h1>
       </div>
+      <PlanNote kind="skiers" />
       <SkierGrid
         organizationId={id}
         organizationName={org.name}

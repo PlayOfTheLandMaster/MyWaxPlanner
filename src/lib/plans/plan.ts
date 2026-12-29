@@ -1,5 +1,5 @@
 // The plans an account can be on (the owner's decisions of 29 December 2026,
-// CLAUDE.md, Plans and fees). Recorded only: nothing is limited by them yet.
+// CLAUDE.md, Plans and fees). The trial's limits are in limits.ts and the database.
 
 export type AccountPlan = { user_id: string; plan: string; free: boolean };
 

@@ -4,6 +4,8 @@ import { currentUser } from "@/lib/auth/current-user";
 import { BottomTabs, BottomTabsFallback } from "@/components/bottom-tabs";
 import { PageFeedback } from "@/components/feedback/page-feedback";
 import { loadFeedbackLink } from "@/lib/app-feedback/load";
+import { ReadOnlyBar } from "@/components/plan-notice";
+import { loadMyPlan } from "@/lib/plans/load";
 import { UpdateBar } from "@/components/update-bar";
 import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { showsTeam } from "@/lib/profile/waxes-for";
@@ -49,7 +51,13 @@ async function Tabs() {
 }
 
 async function RequireUser({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+  // Read with the user, so the bar arrives with the page and pushes nothing down.
+  const [user] = await Promise.all([currentUser(), loadMyPlan()]);
   if (!user) redirect("/login");
-  return <>{children}</>;
+  return (
+    <>
+      <ReadOnlyBar />
+      {children}
+    </>
+  );
 }

@@ -8,6 +8,7 @@ import { checkWax, ensureBrand, formRecord, isAmount, productColumns, putWaxInBo
 import { readIronTemp, readSnowRange } from "@/lib/wax-box/snow-range";
 import { pickedIds } from "@/lib/wax-box/picked";
 import { readBoxName } from "@/lib/wax-box/boxes";
+import { redirectIfRefused } from "@/lib/plans/load";
 import { boxHref } from "@/lib/wax-box/quick";
 
 export type WaxFormState = { error?: string };
@@ -58,6 +59,7 @@ export async function addKnownWaxes(formData: FormData) {
       ids.map((id) => ({ user_id: userId, product_id: id, amount_left: "full" })),
       { onConflict: "user_id,product_id", ignoreDuplicates: true },
     );
+  redirectIfRefused(error);
   if (error) throw new Error(`Could not add them to your wax box: ${error.message}`);
   const { data, error: readError } = await supabase.from("user_products").select("id").in("product_id", ids);
   if (readError || !data?.length) redirect("/wax-box");
@@ -78,6 +80,7 @@ export async function quickAddWax(formData: FormData) {
   const { error } = await supabase
     .from("user_products")
     .upsert({ user_id: userId, product_id: productId, amount_left: "full" }, { onConflict: "user_id,product_id", ignoreDuplicates: true });
+  redirectIfRefused(error);
   if (error) throw new Error(`Could not add it to your wax box: ${error.message}`);
   const { data: row, error: readError } = await supabase.from("user_products").select("id").eq("product_id", productId).maybeSingle();
   if (readError || !row) throw new Error(`Could not add it to your wax box: ${readError?.message ?? "it is not there"}`);
