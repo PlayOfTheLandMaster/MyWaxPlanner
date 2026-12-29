@@ -1556,9 +1556,10 @@ same card as the sample.
   on its own. Copies and later days do not carry it: a transaction is one wax job.
   `rls_check.sql` proves `label_view()` never sends either; keep a new public
   function to named columns. The Customer ID should be the shop's own number, never
-  a phone number or an email. **A CSV keeps a number's leading zeros, but Excel
-  drops them on opening** (0042 shows as 42); a real Excel file would be the fix, if a
-  shop's numbers start with zero.
+  a phone number or an email. **The download is a real Excel file, not
+  a CSV** (the owner's request, 29 December 2026): Excel drops a CSV's leading zeros
+  (0042 opens as 42). `lib/xlsx/write.ts` writes it with no library: text cells stay
+  text and days are real dates. History's download stays a CSV.
 - The QR code is always the live www address in production, whatever address the
   app is open at. On a preview it points at the preview.
 

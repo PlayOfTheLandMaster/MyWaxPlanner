@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { JOB_HEADERS, containing, contains, finishingGlide, fullName, inRange, jobsCsv, readDay, readNumber, wideRange, type ShopJob } from "./shop-jobs";
+import { JOB_HEADERS, containing, contains, finishingGlide, fullName, inRange, jobRows, readDay, readNumber, wideRange, type ShopJob } from "./shop-jobs";
 
 const layer = (position: number, layer_role: string, custom_product: string, zone: "glide" | "grip" = "glide") => ({ zone, position, layer_role, custom_product, product: null });
 const job = (o: Partial<ShopJob> = {}): ShopJob => ({
@@ -22,7 +22,6 @@ const job = (o: Partial<ShopJob> = {}): ShopJob => ({
   layers: [layer(1, "base", "Base"), layer(2, "temperature", "Blue")],
   ...o,
 });
-const cells = (csv: string, line = 1) => csv.split("\r\n")[line].split(",");
 
 test("a number is any text, trimmed, and empty is none", () => {
   assert.deepEqual(readNumber("  00-A 7 ", "Customer ID"), { value: "00-A 7" });
@@ -62,12 +61,8 @@ test("the finishing glide is the last glide, never a grip wax", () => {
 });
 
 test("a row a wax job, oldest first, rated or not", () => {
-  const csv = jobsCsv([job(), job({ waxed_at: "2026-12-01T18:00:00Z", transaction_no: null, awaiting_ski: true, venue: null })], new Map([["s1", "0042"]]), "America/Edmonton", "Me");
-  assert.equal(csv.split("\r\n")[0], `\ufeff${JOB_HEADERS.join(",")}`);
-  assert.deepEqual(cells(csv).slice(0, 8), ["2026-12-01", "0042", "", "Anna Smith", "Fischer skate", "Blue", "", ""]);
-  assert.deepEqual(cells(csv, 2).slice(0, 8), ["2026-12-29", "0042", "T-9", "Anna Smith", "Fischer skate", "Blue", "2027-01-02", "Canmore"]);
-});
-
-test("a number that looks like a formula cannot run as one", () => {
-  assert.match(jobsCsv([job({ transaction_no: "=1+1" })], new Map(), "UTC", "Me"), /,'=1\+1,/);
+  const rows = jobRows([job(), job({ waxed_at: "2026-12-01T18:00:00Z", transaction_no: null, awaiting_ski: true, venue: null })], new Map([["s1", "0042"]]), "America/Edmonton", "Me");
+  assert.ok(rows.every((r) => r.length === JOB_HEADERS.length));
+  assert.deepEqual(rows[0].slice(0, 8), [{ day: "2026-12-01" }, "0042", null, "Anna Smith", "Fischer skate", "Blue", null, null]);
+  assert.deepEqual(rows[1].slice(0, 8), [{ day: "2026-12-29" }, "0042", "T-9", "Anna Smith", "Fischer skate", "Blue", { day: "2027-01-02" }, "Canmore"]);
 });
