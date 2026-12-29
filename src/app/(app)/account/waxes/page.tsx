@@ -6,6 +6,7 @@ import { BackLink } from "@/components/nav-trail";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser } from "@/lib/auth/current-user";
+import { loadChartPref } from "@/lib/chart/prefs-load";
 import { isAdmin } from "@/lib/learn/load";
 import { rangeText } from "@/lib/wax-box/describe";
 import type { SheetRow } from "@/lib/wax-box/details";
@@ -34,7 +35,7 @@ const tabClass = (on: boolean) =>
 
 async function Sheet({ searchParams }: { searchParams: PageProps<"/account/waxes">["searchParams"] }) {
   const supabase = await createClient();
-  const [user, admin, sp] = await Promise.all([currentUser(), isAdmin(supabase), searchParams]);
+  const [user, admin, sp, pref] = await Promise.all([currentUser(), isAdmin(supabase), searchParams, loadChartPref("wax.waxDetails")]);
   if (!user || !admin) notFound();
   const mine = sp.tab === "mine";
 
@@ -98,7 +99,7 @@ async function Sheet({ searchParams }: { searchParams: PageProps<"/account/waxes
         </Link>
       </nav>
       {/* Keyed on the tab, so switching starts the filters afresh. */}
-      <WaxSheet key={mine ? "mine" : "shared"} rows={rows} />
+      <WaxSheet key={mine ? "mine" : "shared"} rows={rows} accountPref={pref} />
     </>
   );
 }
