@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Admin → Sources** lists where the shared waxes, places and videos come
+  from: the links, what we take, any rule, and when each was last checked. The
+  waxes and their missing figures are counted live. Every source is due again
+  each 1 October. It can be edited, and downloaded as a spreadsheet.
 - **Add a venue knows Canada's cross-country ski areas.** A search looks in our
   own list first and answers at once, by name, old name or nearest town
   ("Gatineau Park", "Hardwood Hills", "Rossland"). Not here? Search the whole

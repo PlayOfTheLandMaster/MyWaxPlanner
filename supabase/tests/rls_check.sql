@@ -617,6 +617,25 @@ select pg_temp.expect((select count(*) from public.account_plans) = 1, 'someone 
 update public.account_plans set free = false;
 select pg_temp.expect((select free from public.account_plans), 'someone who is not an admin cannot change their plan');
 
+-- ------------------------------------------------- external sources
+select pg_temp.expect((select count(*) from public.external_sources) = 0 and (select count(*) from public.source_checks) = 0,
+  'someone who is not an admin cannot read the sources or their checks');
+update public.external_sources set notes = 'x';
+select pg_temp.expect_error($$insert into public.source_checks (source_id, checked_on)
+  values ('00000000-0000-0000-0000-000000000001', '2026-12-01')$$, 'someone who is not an admin cannot record a check');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect((select count(*) from public.external_sources) > 20 and (select count(*) from public.external_sources where notes = 'x') = 0,
+  'an admin reads the sources, and nobody else changed them');
+update public.external_sources set notes = 'Read', urls = array['https://example.com/a', 'https://example.com/b'] where name = 'Swix';
+select pg_temp.expect((select notes = 'Read' from public.external_sources where name = 'Swix'), 'an admin can edit a source');
+select pg_temp.expect_error($$update public.external_sources set urls = array['javascript:alert(1)'] where name = 'Swix'$$, 'a link must be https');
+select pg_temp.expect_error($$update public.external_sources set name = 'x' where name = 'Swix'$$, 'an admin cannot rename a source');
+insert into public.source_checks (source_id, checked_on, changes) select id, '2026-12-20', 'Test' from public.external_sources where name = 'Swix';
+select pg_temp.expect((select count(*) from public.source_checks where changes = 'Test') = 1, 'an admin can record a check');
+delete from public.source_checks where changes = 'Test';
+select pg_temp.expect((select count(*) from public.source_checks where changes = 'Test') = 0, 'an admin can delete a check');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+
 -- ------------------------------------------------------- trial limits
 -- C and D are new accounts, so what A and B made above does not count.
 reset role;

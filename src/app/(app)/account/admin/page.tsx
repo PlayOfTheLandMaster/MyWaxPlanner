@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
 import { scanAvailable } from "@/lib/wax-scan/available";
 import { loadUsage } from "@/lib/admin/load";
+import { loadSources, readerDate } from "@/lib/sources/load";
+import { dueCount } from "@/lib/sources/sources";
 import { Invitations } from "./invitations";
 
 export const metadata: Metadata = { title: "Admin · My Wax Planner" };
@@ -35,12 +37,16 @@ export default function AdminPage() {
 async function Admin() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) notFound();
-  const [usage, feedback, scan] = await Promise.all([
+  const [usage, feedback, scan, sources, today] = await Promise.all([
     loadUsage(supabase),
     supabase.from("app_feedback").select("id", { count: "exact", head: true }),
     scanAvailable(supabase),
+    // A side part of this page: a failed read says so on its row, below.
+    loadSources(supabase).catch(() => null),
+    readerDate(),
   ]);
   const n = feedback.count ?? 0;
+  const due = dueCount(sources ?? [], today);
   return (
     <>
       <section aria-labelledby="usage" className="flex flex-col gap-2">
@@ -97,6 +103,19 @@ async function Admin() {
         <div className={panel}>
           <Row href="/account/waxes" title="Wax details" detail="Iron, snow types, humidity and fluoro" />
           {scan && <Row href="/wax-box/scan" title="Scan a group of waxes" detail="On trial" />}
+        </div>
+      </section>
+
+      <section aria-labelledby="sources" className="flex flex-col gap-2">
+        <h2 id="sources" className="text-xl font-semibold">
+          Sources
+        </h2>
+        <div className={panel}>
+          <Row
+            href="/account/admin/sources"
+            title="Where the shared data comes from"
+            detail={!sources ? "The list could not be loaded" : due === 0 ? "All up to date" : `${due} due for a check`}
+          />
         </div>
       </section>
 
