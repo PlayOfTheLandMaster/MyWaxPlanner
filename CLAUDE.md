@@ -1473,7 +1473,7 @@ owner's answers:
 - **A sold or deleted pair's sticker is switched off**, never handed on.
 
 **Ski labels for shops, as a paid extra** (the owner's idea, 29 December 2026;
-step 1 of 3 built, below): set-up for printing labels with the shop's
+steps 1 and 2 of 3 built, below): set-up for printing labels with the shop's
 logo, the skier's **initials** (the owner's answer, never the name), a QR code
 and the date, at $299 once plus $39.89 **a year** for maintenance, on top of the
 yearly plan.
@@ -1525,8 +1525,7 @@ itself, where room is short: the finishing glide, and the grip if any.
 **Step 1 is built** (`20261302000000`, `ski_labels`, `lib/labels`,
 `components/labels`): a wax job's page has Make a ski label once waxed (never on
 a later day, which is the same waxing), and the page is `/s/<code>`, drawn by the
-same card as the sample. Step 2 is printing, step 3 the shop's numbers and the
-spreadsheet.
+same card as the sample. Step 3 is the shop's numbers and the spreadsheet.
 - **Only admins can make one**, by the insert policy and the card alike: change
   both when labels are sold.
 - **The code is 11 characters and no longer**: with `https://www.mywaxplanner.com/s/`
@@ -1535,6 +1534,15 @@ spreadsheet.
 - **`label_view()` is the page's only door**, and the advisor flags it as callable
   by anyone: intended. It leaves the waxes out of a private label unless its own
   account asks, so the page asks with the visitor's session.
+- **Step 2, printing** (`/session/[id]/label`, `lib/labels/print.ts`): a PDF of
+  exactly 54 × 25.4 mm, or `?paper=letter`, the same at true size on Letter to try
+  without a label printer. It is drawn on the server with `pdf-lib`, in its built-in
+  bold face (Barlow is here only as web files, which it cannot embed); the logo is
+  turned grey and stretched to full black by `sharp`. The QR code is **one shape**,
+  not a square a dot, which showed hairlines. On an iPad the PDF goes to the share
+  sheet, never a tab: opened in the installed app it would have no way back.
+  Not yet tried on a real label printer: which one, and whether its app takes a
+  PDF, is still to learn (some take only pictures).
 - The QR code is always the live www address in production, whatever address the
   app is open at. On a preview it points at the preview.
 

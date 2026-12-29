@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLabelCode, labelDay, labelSnow, labelUrl, labelWaxes, readInitials, readWebsite, shownWebsite, type LabelLayer } from "./view";
+import { isLabelCode, labelDay, labelFilename, labelShortDay, labelSnow, labelUrl, labelWaxes, readInitials, readWebsite, shownWebsite, type LabelLayer } from "./view";
 
 const layer = (zone: "glide" | "grip", position: number, layer_role: string | null, wax: string | null): LabelLayer => ({ zone, position, layer_role, wax });
 
@@ -56,4 +56,11 @@ test("a website is a web address, with or without https", () => {
   assert.deepEqual(readWebsite(" "), { url: null });
   for (const bad of ["javascript:alert(1)", "shop", "my shop.ca", "https://a:b@shop.ca", "mailto:a@shop.ca"]) assert.ok("error" in readWebsite(bad), bad);
   assert.equal(shownWebsite("https://www.shop.ca"), "www.shop.ca");
+});
+
+test("the printed day is short, and the file's name is plain", () => {
+  assert.equal(labelShortDay("2027-09-03T04:00:00Z", "America/Vancouver"), "2 Sep 2027");
+  assert.equal(labelShortDay("2027-05-03T12:00:00Z", "UTC"), "3 May 2027");
+  assert.equal(labelFilename("Å.S.", "2 Sep 2027"), "ski-label-AS-2-Sep-2027.pdf");
+  assert.equal(labelFilename("Ø.", null), "ski-label.pdf");
 });

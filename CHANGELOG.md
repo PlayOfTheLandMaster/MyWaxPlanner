@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Ski labels, step 2: printing.** A wax job's Ski label card has Print label, a
+  PDF the size of the label (54 × 25.4 mm) for a label printer, and Try it on
+  ordinary paper, the same label at true size on a Letter page.
 - **Ski labels, step 1: the page behind the code.** Once waxed, a wax job has
   Make a ski label (admins only for now): the shop, the skier's initials and
   whether the wax is private. It makes a QR code whose page, `/s/<code>`, opens
