@@ -1,7 +1,11 @@
 "use client";
 
 import { ALL_SNOW_LABEL, allSnow } from "@/lib/catalogue/all-snow";
-import { useMemo, useState, useTransition } from "react";
+import type React from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { ColumnPicker, chosenColumns, useColumns } from "@/components/column-picker";
+import type { ChartPref } from "@/lib/chart/prefs";
+import { ALWAYS, SHEET_COLUMNS, sheetOrder } from "@/lib/wax-box/sheet-columns";
 import { CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS, HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { FLUORO_STATUSES, HUMIDITY_BANDS, SNOW_TYPES, type FluoroStatus, type HumidityBand, type SnowType } from "@/lib/catalogue/vocab";
 import { isIroned } from "@/lib/catalogue/ironed";
@@ -12,14 +16,35 @@ import { saveWaxDetails } from "./actions";
 // as each changes. Wax stays put while the rest scrolls sideways, as on the
 // Skis chart. "Only missing" is decided when the page opens, so a row being
 // filled in does not vanish under the finger; opening the page again drops it.
+// For the same reason a heading sorts once, when tapped: a cell filled in later
+// does not move its row until the heading is tapped again. Columns are chosen
+// and moved under Columns, and kept on the account, as on the other charts.
 
 const field = "min-h-11 rounded-lg border border-line bg-surface px-2 text-base";
 const gap = "bg-active"; // a cell still to fill
 
+const WIDTHS: Record<string, string> = {
+  brand: "",
+  // Brand slides away on a sideways scroll; the wax's name is what stays (the
+  // owner's request: no two lines in one cell).
+  wax: "sticky left-0 z-10 min-w-40 max-w-60 bg-surface",
+  type: "min-w-32",
+  range: "min-w-36",
+  iron: "min-w-24",
+  snow: "min-w-56",
+  humidity: "min-w-48",
+  fluoro: "min-w-36",
+};
+
 /** The first words of a snow type's label, short enough for a cell. */
 const short = (s: SnowType) => SNOW_TYPE_LABELS[s].split(/[,/]/)[0].trim();
 
-export function WaxSheet({ rows }: { rows: SheetRow[] }) {
+export function WaxSheet({ rows, accountPref }: { rows: SheetRow[]; accountPref: ChartPref | null }) {
+  const choice = useColumns(SHEET_COLUMNS, "wax.waxDetails", accountPref);
+  const columns = chosenColumns(choice, ALWAYS);
+  const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc"; place: Map<string, number> } | null>(null);
+  // Changes saved since the page opened, so a sort uses what the cells now say.
+  const edits = useRef(new Map<string, WaxDetails>());
   const [group, setGroup] = useState("all");
   const [brand, setBrand] = useState("all");
   const [onlyMissing, setOnlyMissing] = useState(false);
@@ -33,6 +58,18 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
       (brand === "all" || r.brand === brand) &&
       (!onlyMissing || lacking.has(r.id)),
   );
+
+  // As the page sends them (by brand, then name) until a heading is tapped.
+  const sorted = sort ? [...shown].sort((a, b) => (sort.place.get(a.id) ?? 0) - (sort.place.get(b.id) ?? 0)) : shown;
+  const sortBy = (key: string, kind: string) => {
+    const dir = sort?.key === key ? (sort.dir === "asc" ? "desc" : "asc") : kind === "number" ? "desc" : "asc";
+    const ids = sheetOrder(
+      rows.map((x) => ({ ...x, ...edits.current.get(x.id) })),
+      key,
+      dir,
+    );
+    setSort({ key, dir, place: new Map(ids.map((id, i) => [id, i])) });
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -64,8 +101,9 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
       </div>
       <p className="text-sm text-muted">
         {shown.length} {shown.length === 1 ? "wax" : "waxes"}. A tinted cell is still to fill. Iron is asked only for waxes that
-        are ironed.
+        are ironed. Tap a heading to sort.
       </p>
+      <ColumnPicker choice={choice} fixedNote="Brand and Wax stay first." always={ALWAYS} />
 
       {shown.length === 0 ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-sm">Nothing to show with these choices.</p>
@@ -75,19 +113,33 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
             <table className="w-max min-w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line text-left">
-                  <th className="px-3 py-2 font-semibold">Brand</th>
-                  <th className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-2 font-semibold">Wax</th>
-                  <th className="min-w-32 px-3 py-2 font-semibold">Type</th>
-                  <th className="min-w-36 px-3 py-2 font-semibold">Range</th>
-                  <th className="min-w-24 px-3 py-2 font-semibold">Iron °C</th>
-                  <th className="min-w-56 px-3 py-2 font-semibold">Snow types</th>
-                  <th className="min-w-48 px-3 py-2 font-semibold">Snow humidity</th>
-                  <th className="min-w-36 px-3 py-2 font-semibold">Fluoro</th>
+                  {columns.map((c) => {
+                    const on = sort?.key === c.key;
+                    return (
+                      <th
+                        key={c.key}
+                        scope="col"
+                        aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
+                        className={`p-0 font-semibold ${WIDTHS[c.key]}`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => sortBy(c.key, c.kind)}
+                          className="flex min-h-11 w-full items-center gap-1 px-3 text-left active:bg-tile"
+                        >
+                          {c.label}
+                          <span aria-hidden className="text-muted">
+                            {on ? (sort.dir === "asc" ? "▲" : "▼") : ""}
+                          </span>
+                        </button>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
-                {shown.map((r) => (
-                  <Row key={r.id} row={r} />
+                {sorted.map((r) => (
+                  <Row key={r.id} row={r} columns={columns.map((c) => c.key)} onSaved={(d) => edits.current.set(r.id, d)} />
                 ))}
               </tbody>
             </table>
@@ -98,7 +150,7 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
   );
 }
 
-function Row({ row }: { row: SheetRow }) {
+function Row({ row, columns, onSaved }: { row: SheetRow; columns: string[]; onSaved: (d: WaxDetails) => void }) {
   const [d, setD] = useState<WaxDetails>({
     iron_temp_c: row.iron_temp_c,
     snow_types: row.snow_types,
@@ -121,7 +173,10 @@ function Row({ row }: { row: SheetRow }) {
         setD(before);
         setIronText(before.iron_temp_c === null ? "" : String(before.iron_temp_c));
         setStatus({ kind: "error", text: res.error });
-      } else setStatus({ kind: "saved", text: "Saved" });
+      } else {
+        onSaved(next);
+        setStatus({ kind: "saved", text: "Saved" });
+      }
     });
   };
 
@@ -138,11 +193,12 @@ function Row({ row }: { row: SheetRow }) {
   const toggle = <T extends string>(list: T[], v: T, all: readonly T[]) =>
     list.includes(v) ? list.filter((x) => x !== v) : all.filter((a) => a === v || list.includes(a));
 
-  return (
-    <tr className="border-b border-line align-middle last:border-b-0">
-      {/* Brand slides away on a sideways scroll; the wax's name is what stays (the owner's request: no two lines in one cell). */}
-      <td className="px-3 py-px whitespace-nowrap">{row.brand}</td>
-      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-px text-left font-normal">
+  const cells: Record<string, React.ReactNode> = {
+    brand: (
+      <td key="brand" className="px-3 py-px whitespace-nowrap">{row.brand}</td>
+    ),
+    wax: (
+      <th key="wax" scope="row" className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-px text-left font-normal">
         <span className="block leading-tight font-medium">{row.name}</span>
         {pending ? (
           <span className="block text-xs text-muted">Saving…</span>
@@ -152,9 +208,15 @@ function Row({ row }: { row: SheetRow }) {
           </span>
         ) : null}
       </th>
-      <td className="px-3 py-px">{CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS] ?? row.category}</td>
-      <td className="px-3 py-px">{row.range ?? <span className="text-muted">–</span>}</td>
-      <td className={`px-3 py-px ${gaps.iron ? gap : ""}`}>
+    ),
+    type: (
+      <td key="type" className="px-3 py-px">{CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS] ?? row.category}</td>
+    ),
+    range: (
+      <td key="range" className="px-3 py-px">{row.range ?? <span className="text-muted">–</span>}</td>
+    ),
+    iron: (
+      <td key="iron" className={`px-3 py-px ${gaps.iron ? gap : ""}`}>
         {ironed ? (
           <input
             aria-label={`Iron temperature, ${row.brand} ${row.name}`}
@@ -171,7 +233,9 @@ function Row({ row }: { row: SheetRow }) {
           <span className="text-muted">Not ironed</span>
         )}
       </td>
-      <td className={`px-3 py-px ${gaps.snow ? gap : ""}`}>
+    ),
+    snow: (
+      <td key="snow" className={`px-3 py-px ${gaps.snow ? gap : ""}`}>
         <details>
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-link underline">
             {allSnow(d.snow_types) ? ALL_SNOW_LABEL : d.snow_types.length ? d.snow_types.map(short).join(", ") : "Choose…"}
@@ -201,7 +265,9 @@ function Row({ row }: { row: SheetRow }) {
           </div>
         </details>
       </td>
-      <td className={`px-3 py-px ${gaps.humidity ? gap : ""}`}>
+    ),
+    humidity: (
+      <td key="humidity" className={`px-3 py-px ${gaps.humidity ? gap : ""}`}>
         <div className="flex gap-1">
           {HUMIDITY_BANDS.map((h: HumidityBand) => {
             const on = d.humidity_bands.includes(h);
@@ -219,7 +285,9 @@ function Row({ row }: { row: SheetRow }) {
           })}
         </div>
       </td>
-      <td className={`px-3 py-px ${gaps.fluoro ? gap : ""}`}>
+    ),
+    fluoro: (
+      <td key="fluoro" className={`px-3 py-px ${gaps.fluoro ? gap : ""}`}>
         <select
           aria-label={`Fluoro, ${row.brand} ${row.name}`}
           value={d.fluoro_status}
@@ -233,6 +301,8 @@ function Row({ row }: { row: SheetRow }) {
           ))}
         </select>
       </td>
-    </tr>
-  );
+    ),
+  };
+
+  return <tr className="border-b border-line align-middle last:border-b-0">{columns.map((k) => cells[k])}</tr>;
 }

@@ -28,3 +28,7 @@ test("one skier and one trip read as one", () => {
   assert.match(s.kept[0], /^The skier,/);
   assert.match(s.kept[1], /^1 trip or race,/);
 });
+
+test("ski labels stop working, and it says so", () => {
+  assert.match(deletionSummary({ ...none, labels: 2 }).lost[1], /^2 ski labels: scanning one will say it is not in use$/);
+});

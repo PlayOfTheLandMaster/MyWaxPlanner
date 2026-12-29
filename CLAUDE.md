@@ -1050,6 +1050,13 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   off** (the owner's word): change `FEEDBACK_LINK_DEFAULT`, nothing else.
   Your Preferences stores null when the switch equals the default, so
   people who never chose follow the change.
+- **The Columns fold is one component** (`components/column-picker.tsx`), shared by
+  `DataChart` and Admin → Wax details, whose cells are edited in place and so draws
+  its own table (the owner's request, 29 December 2026). Its Wax column cannot be
+  hidden: it is the row, and says "Saved". A heading there sorts once, when
+  tapped, so a row being filled in stays under the finger.
+- **A range with one end is said as "and colder" or "and warmer"** (`formatRange`):
+  "up to −12 °C" left the owner asking up from what.
 - **Admin → Wax details is the admin's spreadsheet** (`/account/waxes`,
   the enhancement batch's item 2): shared waxes, and a tab for the admin's own
   typed-in ones; four cells per row (iron, snow types, snow humidity, fluoro),
@@ -1465,8 +1472,8 @@ owner's answers:
   else (an individual's sticker shows only My Wax Planner).
 - **A sold or deleted pair's sticker is switched off**, never handed on.
 
-**Ski labels for shops, as a paid extra** (the owner's idea, 29 December 2026,
-not built; after the Stripe steps): set-up for printing labels with the shop's
+**Ski labels for shops, as a paid extra** (the owner's idea, 29 December 2026;
+step 1 of 3 built, below): set-up for printing labels with the shop's
 logo, the skier's **initials** (the owner's answer, never the name), a QR code
 and the date, at $299 once plus $39.89 **a year** for maintenance, on top of the
 yearly plan.
@@ -1478,7 +1485,7 @@ and logo", above, for these labels alone. A dated label is one for each wax
 job, printed again at the next waxing, not one for each pair.
 A made-up sample is at `/s/sample` (public, reads nothing; its first home, a
 private Claude page, showed nothing on the owner's phone). At 54 × 25.4 mm its
-link reads back even at a label printer's 203 dpi. Real pages would be `/s/<code>`,
+link reads back even at a label printer's 203 dpi. Real pages are `/s/<code>`,
 and end with a link to www.mywaxplanner.com (the owner's request). Its heading is
 "Finishing glide for A.S.": the initials printed on the label (the owner's words,
 29 December 2026), and nothing else about the skier.
@@ -1492,6 +1499,20 @@ never looks the weather up again at a scan. A wax job for a day not chosen yet
 (`awaiting_ski`) has none, and the page says so.
 The date printed on the label is the day it was waxed (the owner's answer, same
 day); the page shows both days.
+**Room for the shop's own Customer ID and Transaction number** (the owner's idea,
+same day; not built): seen only by
+the shop's account, signed in. **Never inside the QR code**, which any phone can
+read in full: they sit in the database beside the wax job, and the public page is
+never sent them. Both optional plain text (their formats are unknown). The
+customer ID belongs to the skier in that organization, so it is typed once; the
+transaction number belongs to the wax job. Ways to meet a shop's system, simplest
+first: type or scan the number in; search by either; both as columns in a
+spreadsheet (**Download wax jobs** on the organization's page: every wax job for
+the days chosen, rated or not, with the skier's **full name**, the owner's yes;
+the label and its page keep to initials); a web address the shop sets, with a place for the number, as an Open
+in our system button; a direct connection only once a real shop names its system.
+**The first three are agreed for the labels' first version** (the owner's yes, same
+day); the button and the direct connection wait.
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
@@ -1501,6 +1522,21 @@ Every layer is listed, as the link's size does not depend on them, the finishing
 glide first. Most shops apply no grip wax (the owner's word), so Grip shows only
 when there is one, never as missing. If waxes are ever printed on the label
 itself, where room is short: the finishing glide, and the grip if any.
+**Step 1 is built** (`20261302000000`, `ski_labels`, `lib/labels`,
+`components/labels`): a wax job's page has Make a ski label once waxed (never on
+a later day, which is the same waxing), and the page is `/s/<code>`, drawn by the
+same card as the sample. Step 2 is printing, step 3 the shop's numbers and the
+spreadsheet.
+- **Only admins can make one**, by the insert policy and the card alike: change
+  both when labels are sold.
+- **The code is 11 characters and no longer**: with `https://www.mywaxplanner.com/s/`
+  that is 42 bytes, the most a version 3 code holds; one more and every dot
+  shrinks. The app cannot choose it, and it never changes.
+- **`label_view()` is the page's only door**, and the advisor flags it as callable
+  by anyone: intended. It leaves the waxes out of a private label unless its own
+  account asks, so the page asks with the visitor's session.
+- The QR code is always the live www address in production, whatever address the
+  app is open at. On a preview it points at the preview.
 
 So a code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.

@@ -864,6 +864,74 @@ select pg_temp.expect_error($$select public.my_plan()$$,
 select pg_temp.expect_error($$select * from public.admin_usage()$$,
   'a signed-out visitor cannot see usage');
 
+-- ------------------------------------------------------ ski labels
+-- A is an admin here (above); B is not.
+reset role;
+update public.plan_settings set limits_from = null;
+insert into public.conditions (id, user_id, source, air_temp_c, snow_temp_c, snow_type)
+  values ('00000000-0000-0000-00ff-0000000000c1', '00000000-0000-0000-0000-00000000000a', 'forecast', -7, -9, 'fine_grained');
+insert into public.wax_sessions (id, user_id, occurred_at, technique, mode, waxed_at, status, forecast_conditions_id) values
+  ('00000000-0000-0000-00ff-0000000000b1', '00000000-0000-0000-0000-00000000000a', now() + interval '3 days', 'skate', 'recreational', now(), 'planned', '00000000-0000-0000-00ff-0000000000c1'),
+  ('00000000-0000-0000-00ff-0000000000b2', '00000000-0000-0000-0000-00000000000a', now(), 'skate', 'recreational', now(), 'planned', null),
+  ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-0000-00000000000b', now(), 'skate', 'recreational', now(), 'planned', null);
+insert into public.wax_session_layers (user_id, session_id, zone, position, layer_role, custom_product)
+  values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-00ff-0000000000b1', 'glide', 1, 'temperature', 'Secret blue');
+insert into public.organizations (id, user_id, name, website) values
+  ('00000000-0000-0000-00ff-0000000000a1', '00000000-0000-0000-0000-00000000000a', 'Label shop A', 'https://shop.example.com'),
+  ('00000000-0000-0000-00ff-0000000000a2', '00000000-0000-0000-0000-00000000000b', 'Label shop B', null);
+insert into public.app_admins (user_id) values ('00000000-0000-0000-0000-00000000000a') on conflict do nothing;
+delete from public.app_admins where user_id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.ski_labels (session_id, organization_id, initials) values ('00000000-0000-0000-00ff-0000000000b1', '00000000-0000-0000-00ff-0000000000a1', 'A.S.');
+select set_config('my.code', (select code from public.ski_labels), true);
+select pg_temp.expect(length(current_setting('my.code')) = 11, 'an admin can make a ski label, and its code is made for it');
+select pg_temp.expect_error($$insert into public.ski_labels (code, session_id, organization_id, initials)
+  values ('abcdefghijk', '00000000-0000-0000-00ff-0000000000b2', '00000000-0000-0000-00ff-0000000000a1', 'A.S.')$$, 'nobody can choose a label''s code');
+select pg_temp.expect_error($$insert into public.ski_labels (session_id, organization_id, initials)
+  values ('00000000-0000-0000-00ff-0000000000b2', '00000000-0000-0000-00ff-0000000000a1', 'Anna S.')$$, 'a label takes initials, not a name');
+select pg_temp.expect_error($$insert into public.ski_labels (session_id, organization_id, initials)
+  values ('00000000-0000-0000-00ff-0000000000b2', '00000000-0000-0000-00ff-0000000000a2', 'A.S.')$$, 'A cannot put B''s shop on a label');
+select pg_temp.expect_error($$insert into public.ski_labels (session_id, organization_id, initials)
+  values ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-00ff-0000000000a1', 'A.S.')$$, 'A cannot make a label for B''s wax job');
+select pg_temp.expect_error($$update public.ski_labels set session_id = '00000000-0000-0000-00ff-0000000000b2'$$, 'a label stays on its wax job');
+select pg_temp.expect_error($$update public.organizations set website = 'javascript:alert(1)' where id = '00000000-0000-0000-00ff-0000000000a1'$$, 'a website is a web address');
+
+reset role;
+select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
+select set_config('role', 'anon', true);
+select pg_temp.expect(public.label_view(current_setting('my.code')) #>> '{layers,0,wax}' = 'Secret blue'
+  and public.label_view(current_setting('my.code')) #>> '{conditions,air_temp_c}' = '-7.0', 'anyone with the code sees the waxes and the conditions');
+select pg_temp.expect(not (public.label_view(current_setting('my.code')) ->> 'mine')::boolean, 'a signed-out visitor is not the maker');
+select pg_temp.expect(public.label_view('AAAAAAAAAAA') is null, 'a wrong code shows nothing');
+select pg_temp.expect_error($$select 1 from public.ski_labels limit 1$$, 'a signed-out visitor cannot read ski labels');
+
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update public.ski_labels set wax_private = true;
+select pg_temp.expect(public.label_view(current_setting('my.code')) #>> '{layers,0,wax}' = 'Secret blue', 'the maker still sees a private wax');
+
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect(public.label_view(current_setting('my.code'))::text not like '%Secret%', 'another account is not sent a private wax');
+select pg_temp.expect((select count(*) from public.ski_labels) = 0, 'B cannot see A''s labels');
+select pg_temp.expect_error($$insert into public.ski_labels (session_id, organization_id, initials)
+  values ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-00ff-0000000000a2', 'B.B.')$$, 'only an admin can make a label for now');
+delete from public.ski_labels;
+
+reset role;
+select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
+select set_config('role', 'anon', true);
+select pg_temp.expect(public.label_view(current_setting('my.code')) is not null
+  and public.label_view(current_setting('my.code'))::text not like '%Secret%', 'a signed-out visitor is not sent a private wax, and B could not delete the label');
+
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update public.wax_sessions set awaiting_ski = true where id = '00000000-0000-0000-00ff-0000000000b1';
+select pg_temp.expect(public.label_view(current_setting('my.code')) -> 'conditions' = 'null'::jsonb
+  and public.label_view(current_setting('my.code')) -> 'ski_day' = 'null'::jsonb, 'a wax job with no day chosen shows no conditions');
+delete from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1';
+select pg_temp.expect(public.label_view(current_setting('my.code')) is null, 'deleting the wax job switches its label off');
+
 -- Row Level Security does not stop a TRUNCATE, and hosted Supabase grants it on a
 -- new table, so no table may leave it (or REFERENCES or TRIGGER) with a user.
 reset role;

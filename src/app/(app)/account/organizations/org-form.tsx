@@ -53,6 +53,10 @@ export function OrgForm({
         City <span className="font-normal text-muted">(optional)</span>
         <input name="city" maxLength={80} defaultValue={initial?.city ?? ""} className={field} />
       </label>
+      <label className={label}>
+        Website <span className="font-normal text-muted">(optional)</span>
+        <input name="website" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={200} defaultValue={initial?.website?.replace(/^https:\/\//, "") ?? ""} className={field} autoComplete="off" />
+      </label>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-semibold">Contact (optional)</legend>
         <label className={label}>

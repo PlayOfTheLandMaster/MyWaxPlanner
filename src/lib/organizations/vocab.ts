@@ -2,6 +2,8 @@
 // The keys are in the database's checks (20261268000000); the labels are what
 // people read. Pure, so the form and its tests share one set of rules.
 
+import { readWebsite } from "@/lib/labels/view";
+
 export const ORG_KINDS = ["club", "team", "shop", "school", "other"] as const;
 export type OrgKind = (typeof ORG_KINDS)[number];
 export const ORG_KIND_LABELS: Record<OrgKind, string> = {
@@ -28,6 +30,7 @@ export type OrganizationInput = {
   contact_name: string | null;
   contact_email: string | null;
   contact_phone: string | null;
+  website: string | null;
   notes: string | null;
 };
 
@@ -47,6 +50,8 @@ export function readOrganization(form: FormData): OrganizationInput | { error: s
   const kind = (ORG_KINDS as readonly string[]).includes(kindRaw) ? (kindRaw as OrgKind) : "club";
   const contact_email = text(form, "contact_email", 254);
   if (contact_email && !looksLikeEmail(contact_email)) return { error: `“${contact_email}” does not look like an email address.` };
+  const site = readWebsite(form.get("website"));
+  if ("error" in site) return { error: site.error };
   return {
     name,
     kind,
@@ -54,6 +59,7 @@ export function readOrganization(form: FormData): OrganizationInput | { error: s
     contact_name: text(form, "contact_name", 80),
     contact_email,
     contact_phone: text(form, "contact_phone", 40),
+    website: site.url,
     notes: text(form, "notes", 1000),
   };
 }

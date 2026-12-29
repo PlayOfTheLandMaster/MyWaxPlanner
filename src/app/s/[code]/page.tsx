@@ -1,0 +1,71 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { supabaseUrl } from "@/lib/supabase/env";
+import { logoUrl } from "@/lib/organizations/logo";
+import { LabelPage } from "@/components/labels/label-page";
+import { WaxLines } from "@/components/labels/wax-lines";
+import { isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
+
+// What the QR code on a shop's ski label opens, for anyone holding the ski:
+// outside the (app) group and in isPublicPath. It reads no table, only
+// label_view(), which leaves a private wax out unless the shop's own account is
+// asking. The conditions are the ones saved with the wax job, never looked up
+// again at a scan (the owner's rule).
+export const metadata: Metadata = { title: "Ski label · My Wax Planner", robots: { index: false, follow: false } };
+
+export default function SkiLabelPage({ params }: PageProps<"/s/[code]">) {
+  return (
+    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Label params={params} />
+    </Suspense>
+  );
+}
+
+async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
+  const { code } = await params;
+  if (!isLabelCode(code)) return <Gone />;
+  // The visitor's own session when there is one, so the shop sees its private wax.
+  const { data, error } = await (await createClient()).rpc("label_view", { p_code: code });
+  if (error) throw new Error("Could not open this label. Try again in a moment.");
+  const v = data as LabelView | null;
+  if (!v) return <Gone />;
+  const logo = logoUrl(supabaseUrl(), v.shop.logo_path);
+  const waxedOn = v.waxed_at ? labelDay(v.waxed_at, v.time_zone, false) : null;
+  return (
+    <LabelPage
+      shop={v.shop}
+      logo={
+        logo && (
+          // eslint-disable-next-line @next/next/no-img-element -- the shop's public logo
+          <img src={logo} alt="" className="max-h-16 max-w-[40%] shrink-0 rounded-lg border border-line bg-white object-contain p-1" />
+        )
+      }
+      wax={
+        <>
+          <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} />
+          {v.mine && v.wax_private && (
+            <p className="rounded-lg bg-tile p-3 text-sm">You see the waxes because this is your label. Anyone else sees “Wax: Private”.</p>
+          )}
+        </>
+      }
+      day={v.ski_day && labelDay(v.ski_day, v.time_zone)}
+      venue={v.venue}
+      ahead={Boolean(v.waxed_at && v.ski_day && labelDay(v.ski_day, v.time_zone, false) !== waxedOn && v.ski_day > v.waxed_at)}
+      conditions={v.conditions}
+    />
+  );
+}
+
+function Gone() {
+  return (
+    <>
+      <h1 className="text-2xl font-bold">This label is not in use</h1>
+      <p>The wax job it was for has been removed, or the address is not complete. Try scanning the label again.</p>
+      <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center self-start text-link underline">
+        www.mywaxplanner.com
+      </Link>
+    </>
+  );
+}
