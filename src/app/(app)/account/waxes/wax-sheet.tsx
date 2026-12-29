@@ -139,7 +139,7 @@ function Row({ row }: { row: SheetRow }) {
 
   return (
     <tr className="border-b border-line align-top last:border-b-0">
-      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-48 bg-surface px-3 py-2 text-left font-normal">
+      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-48 bg-surface px-3 py-1 text-left font-normal">
         <span className="block text-xs text-muted">{row.brand}</span>
         <span className="block font-medium">{row.name}</span>
         {pending ? (
@@ -150,9 +150,9 @@ function Row({ row }: { row: SheetRow }) {
           </span>
         ) : null}
       </th>
-      <td className="px-3 py-2">{CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS] ?? row.category}</td>
-      <td className="px-3 py-2">{row.range ?? <span className="text-muted">–</span>}</td>
-      <td className={`px-3 py-2 ${gaps.iron ? gap : ""}`}>
+      <td className="px-3 py-1">{CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS] ?? row.category}</td>
+      <td className="px-3 py-1">{row.range ?? <span className="text-muted">–</span>}</td>
+      <td className={`px-3 py-1 ${gaps.iron ? gap : ""}`}>
         {ironed ? (
           <input
             aria-label={`Iron temperature, ${row.brand} ${row.name}`}
@@ -169,7 +169,7 @@ function Row({ row }: { row: SheetRow }) {
           <span className="text-muted">Not ironed</span>
         )}
       </td>
-      <td className={`px-3 py-2 ${gaps.snow ? gap : ""}`}>
+      <td className={`px-3 py-1 ${gaps.snow ? gap : ""}`}>
         <details>
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-link underline">
             {allSnow(d.snow_types) ? ALL_SNOW_LABEL : d.snow_types.length ? d.snow_types.map(short).join(", ") : "Choose…"}
@@ -199,7 +199,7 @@ function Row({ row }: { row: SheetRow }) {
           </div>
         </details>
       </td>
-      <td className={`px-3 py-2 ${gaps.humidity ? gap : ""}`}>
+      <td className={`px-3 py-1 ${gaps.humidity ? gap : ""}`}>
         <div className="flex gap-1">
           {HUMIDITY_BANDS.map((h: HumidityBand) => {
             const on = d.humidity_bands.includes(h);
@@ -217,7 +217,7 @@ function Row({ row }: { row: SheetRow }) {
           })}
         </div>
       </td>
-      <td className={`px-3 py-2 ${gaps.fluoro ? gap : ""}`}>
+      <td className={`px-3 py-1 ${gaps.fluoro ? gap : ""}`}>
         <select
           aria-label={`Fluoro, ${row.brand} ${row.name}`}
           value={d.fluoro_status}

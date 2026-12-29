@@ -125,16 +125,16 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
                         <SubmitButton
                           pendingNote="Adding…"
                           aria-label={`Add ${p.brand.name} ${p.name}`}
-                          className="flex min-h-14 w-full items-center gap-3 p-3 text-left active:bg-tile disabled:opacity-60"
+                          className="flex min-h-14 w-full items-center gap-3 px-3 py-1 text-left active:bg-tile disabled:opacity-60"
                         >
                           {p.photo_path && pictures.get(p.photo_path) && (
                             <ThumbImg src={pictures.get(p.photo_path)!} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />
                           )}
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-medium">
+                            <span className="block truncate leading-snug font-medium">
                               {p.brand.name} {p.name}
                             </span>
-                            <span className="block truncate text-sm text-muted">
+                            <span className="block truncate text-sm/tight text-muted">
                               {CATEGORY_LABELS[p.category]}
                               {range ? ` · ${range}` : ""}
                               {owned.has(p.id) ? " · in your wax box" : ""}
@@ -314,7 +314,7 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
       <Link
         href={`/wax-box/${row.id}`}
         aria-current={justAdded ? "true" : undefined}
-        className={`block p-3 active:bg-tile ${justAdded ? "bg-active" : ""}`}
+        className={`block px-3 py-1.5 active:bg-tile ${justAdded ? "bg-active" : ""}`}
       >
         <div className="flex items-start justify-between gap-3">
           {/* The container's photo, when there is one, so the wax can be spotted in the box. */}
@@ -322,13 +322,13 @@ function WaxRow({ row, justAdded, photo }: { row: BoxRow; justAdded: boolean; ph
             <ThumbImg src={photo} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg bg-tile object-cover" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">
+            <p className="truncate leading-snug font-medium">
               {p.brand.name} {p.name}
               <FluoroBadge status={p.fluoro_status} />
             </p>
-            <p className="text-sm text-muted">{CATEGORY_LABELS[p.category]}</p>
-            {range && <p className="text-sm">{range}</p>}
-            {row.discontinued && <p className="text-sm text-muted">Discontinued</p>}
+            <p className="text-sm/tight text-muted">{CATEGORY_LABELS[p.category]}</p>
+            {range && <p className="text-sm/tight">{range}</p>}
+            {row.discontinued && <p className="text-sm/tight text-muted">Discontinued</p>}
           </div>
           <span className={`shrink-0 rounded-full bg-tile px-2 py-0.5 text-xs font-medium ${low ? "text-danger" : ""}`}>
             {AMOUNT_LABELS[row.amount_left]}
