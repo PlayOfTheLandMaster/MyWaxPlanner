@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { originFrom } from "@/lib/feedback/links";
 import { labelFilename, labelUrl, readInitials } from "@/lib/labels/view";
 import { deleteLabel, saveLabel } from "@/app/(app)/session/label-actions";
-import { isAdmin } from "@/lib/learn/load";
+import { mayUseLabels } from "@/lib/labels/allowed";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { btnSecondaryLink } from "@/components/ui";
 import { LabelForm } from "./label-form";
@@ -18,12 +18,11 @@ import { LabelPrint } from "./label-print";
  * made keeps its card.
  */
 export async function LabelCard({ supabase, sessionId, userId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string }) {
-  const [labels, admin, account] = await Promise.all([
+  const [labels, allowed] = await Promise.all([
     supabase.from("ski_labels").select("code, organization_id, initials, wax_private").eq("session_id", sessionId).maybeSingle(),
-    isAdmin(supabase),
-    supabase.from("account_plans").select("labels").eq("user_id", userId).maybeSingle(),
+    mayUseLabels(supabase, userId),
   ]);
-  if (!labels.data && !admin && !account.data?.labels) return null;
+  if (!labels.data && !allowed) return null;
   const [orgs, memberships] = await Promise.all([
     supabase.from("organizations").select("id, name, kind, website, archived_at").order("name"),
     skierId ? supabase.from("skier_organizations").select("organization_id").eq("skier_id", skierId) : null,

@@ -4,7 +4,7 @@ const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 tex
 const label = "flex flex-col gap-1 text-sm font-medium";
 
 /** Role and group label, both optional; shared by adding members, joining from a skier's page and editing a member. */
-export function MemberFields({ role, group, groups, listId }: { role?: string | null; group?: string | null; groups: string[]; listId: string }) {
+export function MemberFields({ role, group, groups, listId, customer }: { role?: string | null; group?: string | null; groups: string[]; listId: string; /** Left out, no Customer ID is asked. */ customer?: string | null }) {
   return (
     <div className="grid grid-cols-2 gap-2">
       <label className={label}>
@@ -28,7 +28,13 @@ export function MemberFields({ role, group, groups, listId }: { role?: string | 
           ))}
         </datalist>
       </label>
-      <p className="col-span-2 text-sm text-muted">Both optional. A group is a label such as U16 or Masters.</p>
+      {customer !== undefined && (
+        <label className={`${label} col-span-2`}>
+          Customer ID
+          <input name="customer_id" maxLength={60} defaultValue={customer ?? ""} className={field} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+        </label>
+      )}
+      <p className="col-span-2 text-sm text-muted">{customer === undefined ? "Both" : "All"} optional. A group is a label such as U16 or Masters.</p>
     </div>
   );
 }

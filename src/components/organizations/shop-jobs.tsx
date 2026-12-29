@@ -1,0 +1,101 @@
+import Link from "next/link";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Membership } from "@/lib/organizations/load";
+import { findByNumber } from "@/lib/labels/load-jobs";
+import { finishingGlide, waxedOn } from "@/lib/labels/shop-jobs";
+import { labelDay } from "@/lib/labels/view";
+import { SubmitButton } from "@/components/submit-button";
+import { panel } from "@/components/fold";
+import { btn, textBox } from "@/components/ui";
+import { DownloadJobs } from "./download-jobs";
+
+/** A shop's wax jobs by its own numbers: find one, or take them all as a spreadsheet. For accounts that may make ski labels. */
+export async function ShopJobs({
+  supabase,
+  organizationId,
+  members,
+  names,
+  me,
+  find,
+  today,
+  timeZone,
+}: {
+  supabase: SupabaseClient;
+  organizationId: string;
+  members: Membership[];
+  names: Map<string, string>;
+  me: string;
+  find: string;
+  today: string;
+  timeZone: string;
+}) {
+  const here = `/account/organizations/${organizationId}`;
+  const found = find ? await findByNumber(supabase, organizationId, members, find) : null;
+  return (
+    <section aria-labelledby="jobs" className="flex flex-col gap-2">
+      <h2 id="jobs" className="text-xl font-semibold">
+        Wax jobs
+      </h2>
+      <div className={panel}>
+        <form action={here} className="flex flex-col gap-2 p-4">
+          <label htmlFor="find" className="text-sm font-medium">
+            Customer ID or Transaction number
+          </label>
+          <div className="flex gap-2">
+            <input id="find" name="find" type="search" defaultValue={find} maxLength={60} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${textBox} min-w-0 flex-1`} />
+            <SubmitButton pendingLabel="Finding…" className={btn}>
+              Find
+            </SubmitButton>
+          </div>
+          <p className="text-sm text-muted">Type it, or scan it with a barcode scanner. Part of a number is enough.</p>
+        </form>
+        {found?.customers.map((m) => (
+          <div key={m.skier_id} className="px-4 py-2">
+            <p className="font-semibold">{names.get(m.skier_id) ?? "A skier"}</p>
+            <p className="text-sm wrap-anywhere text-muted">Customer {m.customer_id}</p>
+            <div className="flex flex-wrap gap-x-5">
+              <Link href={`/wax-box/skis?skier=${m.skier_id}`} className="inline-flex min-h-11 items-center text-link underline">
+                Skis
+              </Link>
+              <Link href={`/history?skier=${m.skier_id}&period=all`} className="inline-flex min-h-11 items-center text-link underline">
+                Rated wax jobs
+              </Link>
+            </div>
+          </div>
+        ))}
+        {found?.jobs.map((j) => (
+          <Link key={j.id} href={`/session/${j.id}`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+            <span className="font-semibold">
+              {[j.skier?.name ?? me, j.ski?.name].filter(Boolean).join(" · ")}
+            </span>
+            <span className="text-sm text-muted">
+              {[j.waxed_at || j.glide_rating || j.grip_rating ? `Waxed ${labelDay(waxedOn(j), timeZone, false)}` : "Not waxed yet", finishingGlide(j.layers)].filter(Boolean).join(" · ")}
+            </span>
+            {j.transaction_no && <span className="text-sm wrap-anywhere text-muted">Transaction {j.transaction_no}</span>}
+          </Link>
+        ))}
+        {found && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-x-4 px-4 py-1 text-sm">
+            <span>
+              {found.customers.length + found.jobs.length === 0
+                ? `Nothing here has the number “${find}”.`
+                : found.more
+                  ? "The newest 50 wax jobs. A longer number finds fewer."
+                  : `${found.jobs.length} ${found.jobs.length === 1 ? "wax job" : "wax jobs"}`}
+            </span>
+            <Link href={here} className="inline-flex min-h-11 items-center text-link underline">
+              Clear
+            </Link>
+          </div>
+        )}
+        <details>
+          <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Download as a spreadsheet</summary>
+          <div className="flex flex-col gap-3 px-4 pb-4">
+            <p className="text-sm text-muted">Every wax job on these days, rated or not, with your numbers and each skier&apos;s full name.</p>
+            <DownloadJobs href={`${here}/export`} from={`${today.slice(0, 8)}01`} to={today} />
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}
