@@ -27,7 +27,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
   const [who, shop] = await Promise.all([loadSkierContext(), loadShop()]);
   const q = supabase
     .from("wax_sessions")
-    .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, ski:skis (name), venue:venues (name), skier:skiers (name)")
+    .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, transaction_no, ski:skis (name), venue:venues (name), skier:skiers (name)")
     .eq("status", "planned");
   const { data, error } = await q.order("occurred_at", { ascending: false }).limit(60);
   // A failed read must not fall through to "No sessions under way": that reads
@@ -45,8 +45,39 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
     venue_name: (r.venue as unknown as { name: string } | null)?.name ?? null,
     awaiting_ski: r.awaiting_ski === true,
     ski_id: r.ski_id as string | null,
+    transaction_no: r.transaction_no as string | null,
     ski_name: (r.ski as unknown as { name: string } | null)?.name ?? null,
   }));
+
+  // A shop's job is finished once waxed, and leaves this list (the owner's rule).
+  if (shop) {
+    const open = rows.filter((r) => !r.waxed_at);
+    if (open.length === 0) return empty;
+    return (
+      <section aria-labelledby="open-h" className="flex flex-col gap-2">
+        <h2 id="open-h" className="text-lg font-semibold">
+          Not finished yet
+        </h2>
+        <ul className={panel}>
+          {open.map((r) => (
+            <li key={r.id} className="flex items-center gap-1 pr-2">
+              <Link href={r.awaiting_ski ? `/history/${r.id}/edit` : `/session/${r.id}`} className="flex min-w-0 flex-1 items-center justify-between gap-3 p-4 active:bg-tile">
+                <span className="min-w-0">
+                  <span className="block font-semibold wrap-anywhere">{r.skier_name}</span>
+                  <span className="block text-sm wrap-anywhere">{[r.ski_name, r.transaction_no && `Transaction ${r.transaction_no}`].filter(Boolean).join(" · ")}</span>
+                  <span className="block text-sm text-muted">
+                    Taken in <LocalTime iso={r.occurred_at} format="date" />
+                  </span>
+                </span>
+                <span className="shrink-0 text-sm font-semibold text-link">Finish →</span>
+              </Link>
+              <ConfirmDelete action={deleteSession.bind(null, r.id, "/plan")} label={`${r.skier_name}'s wax job`} icon />
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
 
   // Waxed, not skied on yet: listed on their own, and only while that wax is
   // still on the skis (a pair waxed again since drops its older job).
@@ -71,9 +102,8 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
       {ready.length > 0 && (
         <Group
           id="waiting-h"
-          title={shop ? "Waxed" : "Waxed, not skied on yet"}
-          note={shop ? "Your latest wax job on each pair. Tap one to open it." : "Wax jobs recorded before the day they're skied. Open a session and tap Skied today on that day."}
-          state={shop ? "Waxed" : undefined}
+          title="Waxed, not skied on yet"
+          note="Wax jobs recorded before the day they're skied. Open a session and tap Skied today on that day."
           rows={ready}
           now={now}
         />
@@ -98,7 +128,7 @@ type Row = {
   ski_name: string | null;
 };
 
-function Group({ id, title, note, rows, now, offerDone = false, state }: { /** Said on each row in place of its stage. */ state?: string; id: string; title: string; note: string; rows: Row[]; now: Date; offerDone?: boolean }) {
+function Group({ id, title, note, rows, now, offerDone = false }: { id: string; title: string; note: string; rows: Row[]; now: Date; offerDone?: boolean }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
       <div>
@@ -146,7 +176,7 @@ function Group({ id, title, note, rows, now, offerDone = false, state }: { /** S
                     )}
                   </span>
                 </span>
-                <span className={`shrink-0 text-sm ${stage === "rate" ? "font-semibold text-link" : "text-muted"}`}>{state ?? (r.awaiting_ski ? "Not skied yet" : NEXT[stage])} →</span>
+                <span className={`shrink-0 text-sm ${stage === "rate" ? "font-semibold text-link" : "text-muted"}`}>{r.awaiting_ski ? "Not skied yet" : NEXT[stage]} →</span>
               </Link>
               {/* One tap, no opening the session: a coach marks a dozen pairs in a row. */}
               {offerDone && (

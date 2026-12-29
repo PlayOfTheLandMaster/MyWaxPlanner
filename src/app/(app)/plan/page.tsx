@@ -23,15 +23,28 @@ export default function SessionsPage({ searchParams }: PageProps<"/plan">) {
         <Copied searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
-        <ContinueList
-          empty={
-            <EmptyState href="/" label="Start on Today">
-              No sessions under way. A wax session starts on Today and waits here until it is rated.
-            </EmptyState>
-          }
-        />
+        <Under />
       </Suspense>
     </main>
+  );
+}
+
+async function Under() {
+  const shop = await loadShop();
+  return (
+    <ContinueList
+      empty={
+        shop ? (
+          <EmptyState href="/history/new?record=1" label="Record a wax job">
+            Every wax job is finished. One saved for later waits here; finished ones are in History, and under Customers.
+          </EmptyState>
+        ) : (
+          <EmptyState href="/" label="Start on Today">
+            No sessions under way. A wax session starts on Today and waits here until it is rated.
+          </EmptyState>
+        )
+      }
+    />
   );
 }
 
@@ -41,8 +54,14 @@ async function Copied({ searchParams }: { searchParams: PageProps<"/plan">["sear
   if (q.saved === "later") {
     return (
       <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-        <strong>Wax job saved.</strong>{" "}
-        {(await loadShop()) ? "It’s listed below." : "It’s under Waxed, not skied on yet. On the day you ski it, open it and tap Skied today."}
+        <strong>Wax job saved.</strong> It’s under Waxed, not skied on yet. On the day you ski it, open it and tap Skied today.
+      </p>
+    );
+  }
+  if (q.saved === "unfinished") {
+    return (
+      <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+        <strong>Saved for later.</strong> Tap it below to finish it.
       </p>
     );
   }

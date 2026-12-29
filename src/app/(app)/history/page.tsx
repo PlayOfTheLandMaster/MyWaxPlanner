@@ -16,8 +16,33 @@ import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
 import { btnSecondaryLink, pageMain } from "@/components/ui";
+import { loadShop } from "@/lib/shop/load";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
+
+/** History lists rated sessions only (the owner's call); say where the rest are (the UX audit, M6). A shop rates nothing: its jobs are here once finished. */
+async function Intro() {
+  if (await loadShop()) {
+    return (
+      <p className="-mt-3 text-sm text-muted">
+        Finished wax jobs. Ones saved for later are on{" "}
+        <Link href="/plan" className="text-link underline">
+          Sessions
+        </Link>
+        .
+      </p>
+    );
+  }
+  return (
+    <p className="-mt-3 text-sm text-muted">
+        Rated sessions. Ones under way or waiting for a rating are on{" "}
+        <Link href="/plan" className="text-link underline">
+          Sessions
+        </Link>
+        .
+      </p>
+  );
+}
 
 export default function HistoryPage({ searchParams }: PageProps<"/history">) {
   return (
@@ -25,14 +50,9 @@ export default function HistoryPage({ searchParams }: PageProps<"/history">) {
       {/* A tab, but still reached from somewhere: back to the page you came from, else Today. */}
       <BackLink fallback="/" fallbackLabel="Today" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <h1 className="text-2xl font-bold">History</h1>
-      {/* History lists rated sessions only (the owner's call); say where the rest are (the UX audit, M6). */}
-      <p className="-mt-3 text-sm text-muted">
-        Rated sessions. Ones under way or waiting for a rating are on{" "}
-        <Link href="/plan" className="text-link underline">
-          Sessions
-        </Link>
-        .
-      </p>
+      <Suspense fallback={null}>
+        <Intro />
+      </Suspense>
       {/* Looking back only: a new session starts on the Session tab (Plan a wax session, or Record a wax job). */}
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <History searchParams={searchParams} />

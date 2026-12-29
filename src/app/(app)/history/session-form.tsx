@@ -36,6 +36,8 @@ import {
   type Zone,
 } from "@/lib/history/vocab";
 import { stickyBar } from "@/components/ui";
+import { suggestForLayer } from "./shop-actions";
+import type { LayerSuggestion } from "@/lib/shop/wax-job";
 
 const addLayer = "min-h-11 rounded-lg border border-dashed border-accent bg-surface px-3 text-sm font-semibold text-link active:bg-tile";
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -193,6 +195,7 @@ function SessionFormInner({
   onWhereWhen,
   skiOwner = null,
   skiOwnerName,
+  shop,
 }: {
   /** The unsaved draft to start from (SessionForm reads it), or null. */
   draft: Draft | null;
@@ -214,6 +217,8 @@ function SessionFormInner({
   skiOwner?: string | null;
   /** Their name, for the label: "Anna E's Skis". */
   skiOwnerName?: string;
+  /** A shop's wax job (step 2 of shop accounts): its number, the temperature it is for, the Hot Box, and Suggest on each layer. */
+  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean };
 }) {
   const [state, action, pending] = useActionState<SessionFormState, FormData>(save, {});
   // Waxes added from a layer (Add a wax…) join the box's list for every layer at once.
@@ -221,7 +226,8 @@ function SessionFormInner({
   const [addedWaxes, setAddedWaxes] = useState<WaxOption[]>(saved.addedWaxes ?? []);
   // Pairs added from the skis list (Add a pair of skis…), likewise.
   const [addedSkis, setAddedSkis] = useState<FormOptions["skis"]>(saved.addedSkis ?? []);
-  const [addingSki, setAddingSki] = useState(false);
+  // A shop's new customer has no skis yet, so the boxes for a pair are open.
+  const [addingSki, setAddingSki] = useState(Boolean(shop) && options.skis.length === 0 && !saved.addedSkis?.length);
   const allOptions: FormOptions = {
     ...options,
     skis: [...options.skis, ...addedSkis.filter((a) => !options.skis.some((k) => k.id === a.id))],
@@ -360,6 +366,19 @@ function SessionFormInner({
       return copy;
     });
 
+  // A layer's Suggest, for a shop: from the temperature typed above it.
+  const suggest = shop
+    ? async (l: LayerDraft): Promise<LayerSuggestion> => {
+        const box = formRef.current?.elements.namedItem("expected_temp_c") as HTMLInputElement | null;
+        if (box?.validity.badInput) return { waxId: null, note: "Expected temperature is not a number yet." };
+        try {
+          return await suggestForLayer({ skiId, technique, mode, expected: box?.value ?? "", zone: l.zone, role: l.layer_role });
+        } catch {
+          return { waxId: null, note: "Could not get a suggestion. Check the connection and try again." };
+        }
+      }
+    : undefined;
+
   return (
     <form
       ref={formRef}
@@ -382,6 +401,8 @@ function SessionFormInner({
           ),
         );
         data.set("finish_tags", tags.join(", "));
+        // Save for later, a shop's second button.
+        if ((e.nativeEvent as SubmitEvent).submitter?.getAttribute("name") === "unfinished") data.set("unfinished", "1");
         // Saved for real now; a refused save writes the draft again (above).
         discardDraft();
         startTransition(() => action(data));
@@ -392,7 +413,7 @@ function SessionFormInner({
         <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent bg-tile p-3 text-sm">
           <span>
             You started this wax job earlier today and didn&apos;t save it, so it&apos;s back as you left it. It isn&apos;t in My Sessions
-            until you tap Save.
+            until you tap {shop ? "Save for later" : "Save"}.
           </span>
           <button
             type="button"
@@ -410,6 +431,19 @@ function SessionFormInner({
       {/* Whose skis the list shows: Save refuses "Not set" while that skier has a pair of the technique (pairMissing). */}
       <input type="hidden" name="ski_owner" value={skiOwner ?? ""} />
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+
+      {shop && (
+        <section className={section} aria-label="Transaction number">
+          <label className={label}>
+            Transaction number
+            <input name="transaction_no" defaultValue={shop.transaction} maxLength={60} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={field} />
+            <span className="font-normal text-muted">Optional. Only your shop sees it.</span>
+          </label>
+          {/* Asked of the customer, never of the shop: an edit carries what they said through unchanged. */}
+          {initial &&
+            (["glide_rating", "grip_rating", "durability_rating", "durability_km", "durability_hours", "kick_feel", "notes"] as const).map((k) => <input key={k} type="hidden" name={k} value={s(initial[k])} />)}
+        </section>
+      )}
 
       {/* Recording, the time is now and the venue Today's, so this folds to
           one line (the workflow review: the form opens as the layers and Save).
@@ -544,7 +578,7 @@ function SessionFormInner({
             </label>
           ))}
         </fieldset>
-        {mode === "race" && (
+        {mode === "race" && !shop && (
           <div className="grid grid-cols-2 gap-3">
             <label className={`${label} col-span-2`}>
               Event
@@ -563,6 +597,16 @@ function SessionFormInner({
         </div>
         </div>
       </section>
+
+      {shop && (
+        <section className={section} aria-label="Expected temperature">
+          <label className={label}>
+            Expected temperature, °C
+            <input name="expected_temp_c" type="number" step="any" defaultValue={s(shop.expected)} autoComplete="off" className={field} />
+            <span className="font-normal text-muted">The air on the day they ski, if they know it. For example −8. Suggest uses it, and it shows when the label is scanned.</span>
+          </label>
+        </section>
+      )}
 
       {/* One panel, a row per layer with its wax's tin colour, as the plan on the session page. */}
       <section aria-labelledby="layers-h" className="flex flex-col gap-2">
@@ -586,6 +630,7 @@ function SessionFormInner({
               n={i + 1}
               layer={l}
               options={allOptions}
+              suggest={suggest}
               onWaxAdded={(w) => setAddedWaxes((ws) => (ws.some((x) => x.id === w.id) ? ws : [...ws, w]))}
               first={i === 0}
               last={i === shownLayers.length - 1}
@@ -665,6 +710,17 @@ function SessionFormInner({
           <textarea name="finish_notes" rows={2} defaultValue={s(initial?.finish_notes)} placeholder="Order, passes, rill tool and insert…" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base" />
         </label>
       </details>
+
+      {/* A step of the waxing, not a wax (the owner's idea): stored warm so the base takes in the most wax. */}
+      {shop && (
+        <label className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-2 active:bg-tile">
+          <input type="checkbox" name="hot_box" defaultChecked={shop.hotBox} className="size-6 shrink-0 accent-accent" />
+          <span className="flex flex-col">
+            <span className="font-display text-lg font-semibold">Hot Box</span>
+            <span className="text-sm text-muted">Stored warm after waxing for at least 24 hours</span>
+          </span>
+        </label>
+      )}
 
       {/* Wax for a future ski: no day yet, so no conditions to describe (the owner's call); they come when it is skied and rated. */}
       {!later && (
@@ -801,11 +857,24 @@ function SessionFormInner({
       <div className={`${stickyBar} flex gap-2`}>
         {/* Leaving saves nothing: a repeated prep or a new session only exists once saved. */}
         {/* Cancel throws the draft away too: leaving by Cancel means "not this one". */}
+        {shop && !shop.finished ? (
+          // In place of Cancel, which is at the top: skis come in before they are waxed.
+          <button
+            type="submit"
+            name="unfinished"
+            value="1"
+            disabled={pending}
+            className="min-h-14 rounded-xl border border-line bg-surface px-5 font-semibold active:bg-tile disabled:opacity-50"
+          >
+            Save for later
+          </button>
+        ) : (
         <span onClickCapture={discardDraft} className="contents">
           <BackLink fallback={cancelHref} className="flex min-h-14 items-center justify-center rounded-xl border border-line bg-surface px-5 font-semibold active:bg-tile">
             Cancel
           </BackLink>
         </span>
+        )}
         <button
           type="submit"
           disabled={pending}
@@ -841,6 +910,7 @@ function LayerRow({
   n,
   layer,
   options,
+  suggest,
   onWaxAdded,
   first,
   last,
@@ -851,6 +921,8 @@ function LayerRow({
   n: number;
   layer: LayerDraft;
   options: FormOptions;
+  /** A shop's Suggest button; nobody else has one here. */
+  suggest?: (l: LayerDraft) => Promise<LayerSuggestion>;
   onWaxAdded: (w: WaxOption) => void;
   first: boolean;
   last: boolean;
@@ -869,6 +941,18 @@ function LayerRow({
   const [typing, setTyping] = useState(typed);
   // Add a wax…: search the catalogue or add a new one, without leaving the job.
   const [adding, setAdding] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  // The wax says how it goes on (a liquid is never ironed); the pull-down can still be changed after.
+  const choose = (id: string) => {
+    const wax = options.waxes.find((w) => w.id === id);
+    onChange({
+      user_product_id: id,
+      custom_product: "",
+      method: methodForWax(wax) ?? layer.method,
+      iron_temp_c: ironForWax(layer.iron_temp_c, options.waxes.find((x) => x.id === layer.user_product_id), wax),
+    });
+  };
   const small = "min-h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm";
   // A layer with no wax yet opens to be filled in; a chosen one is a row, opened with Edit.
   const [open, setOpen] = useState(() => layer.user_product_id === "" && layer.custom_product === "");
@@ -956,14 +1040,8 @@ function LayerRow({
         <select
           value={layer.user_product_id}
           onChange={(e) => {
-            const wax = options.waxes.find((w) => w.id === e.target.value);
-            onChange({
-              user_product_id: e.target.value,
-              custom_product: "",
-              // The wax says how it goes on (a liquid is never ironed); the pull-down can still be changed after.
-              method: methodForWax(wax) ?? layer.method,
-              iron_temp_c: ironForWax(layer.iron_temp_c, options.waxes.find((x) => x.id === layer.user_product_id), wax),
-            });
+            setSaid(null);
+            choose(e.target.value);
           }}
           className={small}
         >
@@ -984,6 +1062,30 @@ function LayerRow({
           )}
         </select>
         </label>
+      )}
+      {suggest && !adding && !typing && (
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            disabled={asking}
+            onClick={async () => {
+              setAsking(true);
+              setSaid(null);
+              const r = await suggest(layer);
+              if (r.waxId && options.waxes.some((w) => w.id === r.waxId)) choose(r.waxId);
+              setSaid(r.note);
+              setAsking(false);
+            }}
+            className="min-h-11 self-start rounded-lg border border-accent bg-surface px-4 text-sm font-semibold text-link active:bg-tile disabled:opacity-60"
+          >
+            {asking ? "Looking…" : "Suggest"}
+          </button>
+          {said && (
+            <p role="status" className="text-sm">
+              {said}
+            </p>
+          )}
+        </div>
       )}
       {/* Find or add a wax that is not in the box (a link, as for skis; not a choice in the list). */}
       {!adding && (

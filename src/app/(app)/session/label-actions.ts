@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { readInitials } from "@/lib/labels/view";
 import { readNumber } from "@/lib/labels/shop-jobs";
+import { idTaken } from "@/lib/shop/customer-id";
 
 export type LabelFormState = { error?: string; saved?: boolean };
 
@@ -47,6 +48,9 @@ export async function saveNumbers(sessionId: string, skierId: string | null, org
   if ("error" in transaction) return { error: transaction.error };
   const customer = readNumber(form.get("customer_id"), "Customer ID");
   if ("error" in customer) return { error: customer.error };
+  // One Customer ID, one customer, as on the Customers screens.
+  const taken = customer.value && organizationId ? await idTaken(supabase, organizationId, customer.value, skierId ?? undefined) : null;
+  if (taken) return { error: taken };
   const failed = { error: "Could not save the numbers. Reload the page and try again." };
   // An update RLS refuses is no error, so a row must come back.
   const job = await supabase.from("wax_sessions").update({ transaction_no: transaction.value }).eq("id", sessionId).select("id");

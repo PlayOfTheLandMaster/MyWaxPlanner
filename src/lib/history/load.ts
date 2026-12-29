@@ -175,6 +175,10 @@ export type Session = {
   awaiting_ski: boolean;
   /** Who waxed, as typed in Quick entry's grid; null otherwise. */
   waxed_by: string | null;
+  /** A shop's own: its number for the job, the air temperature it is for, and whether the skis were in the hot box. */
+  transaction_no: string | null;
+  expected_temp_c: number | null;
+  hot_box: boolean;
 };
 
 export type SessionPlan = {
@@ -196,7 +200,7 @@ export async function loadSession(supabase: SupabaseClient, id: string): Promise
       `id, occurred_at, status, technique, mode, ski_id, venue_id, event_name, event_distance_km,
        event_result, finish_notes, finish_tags, glide_rating, grip_rating, durability_rating,
        durability_km, durability_hours, kick_feel, glide_track, grip_track, notes, strava_url, pace_s_per_km, actual_conditions_id, forecast_conditions_id,
-       recommendation_id, wax_steps_done, waxed_at, done_at, skier_id, venue_label, carried_from, carry_day, awaiting_ski, waxed_by,
+       recommendation_id, wax_steps_done, waxed_at, done_at, skier_id, venue_label, carried_from, carry_day, awaiting_ski, waxed_by, transaction_no, expected_temp_c, hot_box,
        ski:skis (name, category), skier:skiers (name), venue:venues (name),
        layers:wax_session_layers (id, zone, position, layer_role, product_id, user_product_id, custom_product,
          method, iron_temp_c, passes, scrape_brush_steps, notes,

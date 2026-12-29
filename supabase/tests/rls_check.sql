@@ -978,6 +978,11 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 update public.wax_sessions set awaiting_ski = true where id = '00000000-0000-0000-00ff-0000000000b1';
 select pg_temp.expect(public.label_view(current_setting('my.code')) -> 'conditions' = 'null'::jsonb
   and public.label_view(current_setting('my.code')) -> 'ski_day' = 'null'::jsonb, 'a wax job with no day chosen shows no conditions');
+-- A shop's own two answers (step 2 of shop accounts), in place of a day and a place.
+update public.wax_sessions set expected_temp_c = -8, hot_box = true where id = '00000000-0000-0000-00ff-0000000000b1';
+select pg_temp.expect((public.label_view(current_setting('my.code')) ->> 'expected_temp_c')::numeric = -8
+  and (public.label_view(current_setting('my.code')) ->> 'hot_box')::boolean, 'the label''s page is sent the temperature waxed for, and the Hot Box');
+select pg_temp.expect_error($$update public.wax_sessions set expected_temp_c = -80 where id = '00000000-0000-0000-00ff-0000000000b1'$$, 'an impossible temperature is refused');
 delete from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1';
 select pg_temp.expect(public.label_view(current_setting('my.code')) is null, 'deleting the wax job switches its label off');
 
