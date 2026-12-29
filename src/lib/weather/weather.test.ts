@@ -104,6 +104,20 @@ test("the same spot from both gazetteers is listed once, ski places first", () =
   assert.equal(merged[1].elevation_m, 383, "the elevation is taken from the duplicate");
 });
 
+test("a place named exactly as searched comes first, unless it is a town or a hill", () => {
+  const at = (name: string, kind: string | null, lat: number): Place => ({ name, kind, detail: "", latitude: lat, longitude: -79, elevation_m: null, source: "osm" });
+  const first = (name: string, places: Place[]) => mergePlaces([places], [name])[0].name;
+  const horseshoe = at("Horseshoe Resort Nordic Centre", "Nordic centre", 44.55);
+  // The owner's search: last in the list, under seven places nearby.
+  const hardwood = at("Hardwood Ski and Bike", "Nature reserve", 44.52);
+  assert.equal(first("hardwood ski & bike ", [horseshoe, hardwood]), "Hardwood Ski and Bike");
+  assert.equal(first("Hardwood", [horseshoe, hardwood]), "Horseshoe Resort Nordic Centre");
+  assert.equal(first("Foret Montmorency", [horseshoe, at("Forêt Montmorency", "Park", 47.3)]), "Forêt Montmorency");
+  const blackJack = at("Black Jack Cross Country Ski Club", "Nordic centre", 49.1);
+  assert.equal(first("Rossland", [at("Rossland", "Town", 49), blackJack]), "Black Jack Cross Country Ski Club");
+  assert.equal(first("Red Mountain", [at("Red Mountain", "Peak", 49), at("Red Mountain Resort", "Ski resort", 49.1)]), "Red Mountain Resort");
+});
+
 test("each search also asks with the skiing words the skier left out", () => {
   assert.deepEqual(assumedVariants("Hinton"), ["Hinton Nordic", "Hinton Ski", "Hinton Resort"]);
   assert.deepEqual(assumedVariants("Hinton nordic"), ["Hinton nordic Ski", "Hinton nordic Resort"]);

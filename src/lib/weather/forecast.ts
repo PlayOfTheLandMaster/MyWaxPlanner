@@ -450,8 +450,32 @@ async function fillElevations(places: Place[]): Promise<void> {
   }
 }
 
-/** Places merged from both gazetteers; the same spot found twice (within 1 km) is listed once. */
-export function mergePlaces(lists: Place[][]): Place[] {
+// Kinds people ski at that the map does not call a ski place: Hardwood Ski and Bike is a "Nature reserve" there.
+const SKIABLE_KINDS = new Set(["Park", "Nature reserve", "Sports centre", "Trailhead"]);
+
+/** A name with capitals, accents, punctuation and "&" set aside, for comparing with what was typed. */
+const plainName = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+/**
+ * Whether a place has exactly the name searched for and could be skied at. A
+ * town or a hill does not count: "Rossland" is typed to find its ski club.
+ */
+function isTheOne(p: Place, typed: Set<string>): boolean {
+  return typed.has(plainName(p.name)) && (isSkiPlace(p) || (p.kind !== null && SKIABLE_KINDS.has(p.kind)));
+}
+
+/**
+ * Places merged from both gazetteers; the same spot found twice (within 1 km)
+ * is listed once. One named exactly as searched (`names`) comes first.
+ */
+export function mergePlaces(lists: Place[][], names: string[] = []): Place[] {
   const out: Place[] = [];
   for (const p of lists.flat()) {
     const dupe = out.find((q) => kmBetween(p, q) < 1 && (q.name.toLowerCase() === p.name.toLowerCase() || kmBetween(p, q) < 0.2));
@@ -463,7 +487,8 @@ export function mergePlaces(lists: Place[][]): Place[] {
     out.push({ ...p });
   }
   // Ski places first: they are what a skier is usually looking for.
-  const ski = (p: Place) => (p.kind === "Nordic centre" ? 0 : p.kind === "Ski area" || p.kind === "Ski resort" ? 1 : 2);
+  const typed = new Set(names.map(plainName));
+  const ski = (p: Place) => (isTheOne(p, typed) ? -1 : p.kind === "Nordic centre" ? 0 : p.kind === "Ski area" || p.kind === "Ski resort" ? 1 : 2);
   return out.sort((a, b) => ski(a) - ski(b)).slice(0, 12);
 }
 
@@ -568,7 +593,7 @@ export async function searchPlaces(text: string, area: SearchArea = {}): Promise
   if ([...settled, ...extra].every((r) => r.status === "rejected")) {
     throw new ForecastError("The place search did not answer. Try again in a minute.");
   }
-  const places = mergePlaces(lists);
+  const places = mergePlaces(lists, variants);
   await fillElevations(places);
   return places;
 }
