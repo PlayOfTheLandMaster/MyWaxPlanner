@@ -16,3 +16,9 @@ test("a skier's feedback link opens with no session", () => {
   assert.equal(isPublicPath("/feedback/abc123"), true);
   assert.equal(isPublicPath("/feedbacks"), false);
 });
+
+test("Stripe's messages arrive with no session, and nothing else under /api does", () => {
+  assert.equal(isPublicPath("/api/stripe/webhook"), true);
+  assert.equal(isPublicPath("/api/stripe"), false);
+  assert.equal(isPublicPath("/api/wax-scan"), false);
+});

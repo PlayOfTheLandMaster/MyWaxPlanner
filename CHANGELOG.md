@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Record a ski on previously waxed skis** is the new name of Record on
+  previously waxed skis, on Today and on the screen it opens.
+- **Admin → Payments**: the switch for paid plans (Off, Only me, On) and what is
+  still to set up. It is off, and nothing is sold yet: this is the first of four
+  steps.
 - **An archived organization can be deleted**, from the foot of its page. A
   screen first lists what goes (who was in it, staff, contact, logo) and what
   stays: its skiers, their skis and wax jobs, and its trips.

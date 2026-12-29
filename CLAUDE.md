@@ -171,7 +171,8 @@ it on an existing file.
 
 Every table has Row Level Security, and every user's data is theirs alone.
 App-level checks are a second line, never the only one. The app uses only the
-RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
+RLS-bound Supabase clients; `createServiceClient()` is used only to record what
+Stripe reports (Payments, below).
 
 - **Sign-up is by invitation, enforced on `auth.users`.** The trigger
   `require_signup_invite` refuses any address not in `signup_invites`. It is in
@@ -343,7 +344,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   yes, 23 December 2026): it sat below Record a wax job, which looked as if it
   obeyed it. A later day leads with Record waxes for a later ski, with the
   app's suggestion for that day a link under it; Record a wax job and Record
-  on previously waxed skis show for Today only.
+  a ski on previously waxed skis show for Today only.
   **Its fourth chip, Not sure yet, is Wax for a future ski** (the owner's
   call, 19 December: the two read as one function, "simplicity is always
   best"): it swaps in Record waxes for a later ski, opening
@@ -516,8 +517,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
-  change. The owner chose: on Today a **Record on previously waxed skis** button (the owner's
-  wording; it was "Ski on skis already waxed", then "Record another ski on
+  change. The owner chose: on Today a **Record a ski on previously waxed skis** button (the owner's
+  wording; it was "Record on previously waxed skis" until 29 December 2026; before
+  that "Ski on skis already waxed", then "Record another ski on
   skis already waxed", then "Record on skis already waxed", then "Record on
   skis previously waxed" until 22 December 2026)
   to `/carry`, which lists the pairs waxed in the last 30 days (the owner's call, 22 December 2026; it was 10) of the
@@ -708,7 +710,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Skiing, which leads to How did it go?. Do not add a second way to rate.
 - **A day skied can be recorded afterwards, up to 14 days back** (the
   owner's request, 9 December 2026; `lib/history/past-day.ts`,
-  `/carry/day`, `recordPastDay`). Record on previously waxed skis asks
+  `/carry/day`, `recordPastDay`). Record a ski on previously waxed skis asks
   "When did you ski?" (Today, the default, as before); a past day lists the
   pairs as they were that day, and a card opens Skied on another day:
   morning or afternoon (10:00 or 14:00 at the venue, the owner's two),
@@ -1375,6 +1377,37 @@ count an organization's skiers and staff.
     leave nothing to scan). How many scans waits until one has been tried on
     real waxes. Until then Add a wax shows it greyed, marked Paid feature.
 
+## Payments (Stripe, built in steps, switched off)
+
+The owner's approval of 29 December 2026: Stripe, built to attach and detach,
+and **everything the owner controls about it is in Admin → Payments**. A
+customer's own buttons (buy, manage) will be on Your plan, only while the
+switch lets them see it. Yearly plans renew by themselves with an email first;
+a full refund within 14 days; Canada only for now; no tax (the owner expects
+less than $30,000 in 2027).
+
+- **The switch** (`payment_settings.mode`, `20261300000000`): off, admin (only
+  the owner), on. It hides what is sold and nothing else: people who have paid
+  keep their plan, and Stripe's messages are still recorded. On needs Stripe's
+  live key; with the test key a made-up card would buy a plan.
+- **It touches the app in two places**: `account_plans.plan`, which
+  `record_subscription()` sets, and the buttons on Your plan. To remove it,
+  delete `src/lib/payments`, `src/app/api/stripe` and
+  `account/admin/payments`, its row on Admin, the path in `isPublicPath` and
+  the `stripe` package. Trial limits are another switch and need none of it.
+- **The webhook asks Stripe, and believes only the signature.** It takes the
+  subscription's id from a signed message and reads it back, so a repeat or a
+  late message is harmless. It is the one use of `createServiceClient()`.
+- **A plan is read from the price's metadata (`plan`), never its lookup key**,
+  which moves to the new price when a price changes.
+- A purchase with a test card is kept (`live` false) and never counts. The
+  preview and the live site share a database, so this matters.
+- Secrets are the owner's to paste into Vercel, never the chat:
+  `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`.
+- **Still to build:** 2, the plans and Manage my plan; 3, the paid plans' own
+  limits, read only when one lapses, and no deleting an organization whose
+  plan is being paid; 4, the rehearsal with test cards.
+
 ## Ski stickers (an idea for later, not built)
 
 The owner's idea (10 December 2026): a shop, club or individual sticks a
@@ -1571,7 +1604,7 @@ on, so it is **switched off by default and made to come out cleanly**:
   screen says so; say what could not be loaded when it is a side part
   (History's filters, Account's invitations); and on Today, which must not go
   down for a count, leave out what a failed count would get wrong (the setup
-  checklist) or keep what it would hide (Record on previously waxed skis).
+  checklist) or keep what it would hide (Record a ski on previously waxed skis).
   An update that RLS may refuse also counts rows (`.select("id")`) and throws
   on none: `setAmount` and the venue actions once failed silently.
 - **Error and Not found screens** (`app/error.tsx`, `app/not-found.tsx` and

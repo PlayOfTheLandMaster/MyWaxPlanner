@@ -17,7 +17,7 @@ test("every screen has its own form, except the admin's", () => {
   const all = screens(join(process.cwd(), "src/app/(app)"));
   assert.ok(all.length > 40);
   assert.deepEqual(all.filter((p) => pageFor(p)?.key === "other"), []);
-  assert.deepEqual(all.filter((p) => pageFor(p) === null).sort(), ["/account/admin", "/account/admin/feedback", "/account/admin/sources", "/account/admin/sources/3f0c", "/account/admin/usage", "/account/waxes"]);
+  assert.deepEqual(all.filter((p) => pageFor(p) === null).sort(), ["/account/admin", "/account/admin/feedback", "/account/admin/payments", "/account/admin/sources", "/account/admin/sources/3f0c", "/account/admin/usage", "/account/waxes"]);
 });
 
 test("a fixed address is not taken for an id", () => {
@@ -38,7 +38,7 @@ test("keys are unique and the database accepts them and the kinds", () => {
     for (const t of p.topics) assert.ok(t.length <= 60);
   }
   for (const k of KINDS) assert.ok(sql.includes(`'${k}'`));
-  assert.equal(pageName("carry"), "Record on previously waxed skis");
+  assert.equal(pageName("carry"), "Record a ski on previously waxed skis");
   assert.equal(pageName("gone"), "gone");
 });
 

@@ -447,7 +447,7 @@ export type PastDayState = { error?: string };
 /**
  * "Skied on another day" (the owner's request, 9 December 2026): a day
  * skied on waxed skis, recorded afterwards, up to PAST_DAYS back. The skier
- * picks the pair on Record on previously waxed skis, then the day, morning or
+ * picks the pair on Record a ski on previously waxed skis, then the day, morning or
  * afternoon, where, and that day's snow. The weather is Open-Meteo's own
  * record for that date, hour and venue, looked up now. Two kinds of pick:
  * a later day on a rated wax job (as carryOver), or the first day of a wax
@@ -560,7 +560,7 @@ export async function recordPastDay(_prev: PastDayState, form: FormData): Promis
 }
 
 /**
- * Undo a pair picked on Record on previously waxed skis (the owner changed
+ * Undo a pair picked on Record a ski on previously waxed skis (the owner changed
  * their mind, went back and found the pair gone: it already had today's
  * session). Only while that session is untouched: not done, not rated, no
  * photos. A later day is deleted; a wax job waxed for a future ski goes back

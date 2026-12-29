@@ -49,7 +49,7 @@ export const GUIDE: GuideSection[] = [
       "Skied on an earlier day? Tap Yesterday or Earlier… under When did you ski?, up to 14 days back.",
       "Choose the skis, add each glide and grip layer, then tap Save.",
       "Waxed, but don't know when you'll ski? On Today, tap Not sure yet under When will you ski?. On the day, open the job on the Sessions tab and tap Skied today.",
-      "Skiing again without re-waxing? On Today, tap Record on previously waxed skis and pick the pair. Each day gets its own rating.",
+      "Skiing again without re-waxing? On Today, tap Record a ski on previously waxed skis and pick the pair. Each day gets its own rating.",
     ],
   },
   {

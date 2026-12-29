@@ -633,6 +633,42 @@ select pg_temp.expect((select count(*) from public.account_plans) = 1, 'someone 
 update public.account_plans set free = false;
 select pg_temp.expect((select free from public.account_plans), 'someone who is not an admin cannot change their plan');
 
+-- ------------------------------------------------------ payments
+select pg_temp.expect((select mode from public.payment_settings) = 'off', 'payments start switched off, and anyone signed in can read that');
+update public.payment_settings set mode = 'on';
+select pg_temp.expect((select mode from public.payment_settings) = 'off', 'someone who is not an admin cannot switch payments on');
+select pg_temp.expect_error($$select public.record_subscription('sub_x', auth.uid(), 'cus_x', 'shop', 'active', true, now(), null, now())$$,
+  'nobody signed in can record a subscription');
+select pg_temp.expect_error($$insert into public.payment_subscriptions (id, user_id, customer_id, plan, status, live, paid_until, seen_at)
+  values ('sub_x', auth.uid(), 'cus_x', 'shop', 'active', true, now(), now())$$, 'nobody signed in can give themselves a subscription');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update public.payment_settings set mode = 'admin';
+select pg_temp.expect((select mode from public.payment_settings) = 'admin', 'an admin can move the payments switch');
+select pg_temp.expect_error($$select public.record_subscription('sub_x', auth.uid(), 'cus_x', 'shop', 'active', true, now(), null, now())$$,
+  'even an admin cannot record a subscription');
+update public.payment_settings set mode = 'off';
+reset role;
+set local role service_role;
+select public.record_subscription('sub_t', '00000000-0000-0000-0000-00000000000b', 'cus_b', 'shop', 'active', false, now() + interval '1 year', null, now());
+select pg_temp.expect((select plan from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b') = 'trial',
+  'a test purchase is recorded but never counts as a plan');
+select public.record_subscription('sub_1', '00000000-0000-0000-0000-00000000000b', 'cus_b', 'individual', 'active', true, now() + interval '1 year', null, now());
+select public.record_subscription('sub_2', '00000000-0000-0000-0000-00000000000b', 'cus_b', 'club', 'past_due', true, now() + interval '1 year', null, now());
+select pg_temp.expect((select plan from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b') = 'club',
+  'the plan is the largest being paid for, a card being retried included');
+select public.record_subscription('sub_2', '00000000-0000-0000-0000-00000000000b', 'cus_b', 'club', 'canceled', true, now(), now(), now() + interval '1 minute');
+select public.record_subscription('sub_2', '00000000-0000-0000-0000-00000000000b', 'cus_b', 'club', 'active', true, now(), null, now());
+select pg_temp.expect((select plan from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b') = 'individual'
+  and (select status from public.payment_subscriptions where id = 'sub_2') = 'canceled', 'a late, older report is ignored');
+select public.record_subscription('sub_1', '00000000-0000-0000-0000-00000000000b', 'cus_b', 'individual', 'canceled', true, now(), now(), now() + interval '1 minute');
+select pg_temp.expect((select plan from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b') = 'trial',
+  'with nothing paid for, there is no paid plan');
+select public.record_subscription('sub_g', gen_random_uuid(), 'cus_g', 'shop', 'active', true, now(), null, now());
+select pg_temp.expect((select user_id is null from public.payment_subscriptions where id = 'sub_g'), 'one whose account is gone is still kept');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.payment_subscriptions) = 3, 'someone reads only their own subscriptions');
+
 -- ------------------------------------------------- external sources
 select pg_temp.expect((select count(*) from public.external_sources) = 0 and (select count(*) from public.source_checks) = 0,
   'someone who is not an admin cannot read the sources or their checks');
@@ -775,6 +811,10 @@ select pg_temp.expect_error($$select 1 from public.app_feedback limit 1$$,
   'a signed-out visitor cannot read app feedback');
 select pg_temp.expect_error($$select 1 from public.account_plans limit 1$$,
   'a signed-out visitor cannot read account plans');
+select pg_temp.expect_error($$select 1 from public.payment_settings limit 1$$,
+  'a signed-out visitor cannot read the payments switch');
+select pg_temp.expect_error($$select 1 from public.payment_subscriptions limit 1$$,
+  'a signed-out visitor cannot read subscriptions');
 select pg_temp.expect_error($$select public.my_plan()$$,
   'a signed-out visitor has no plan to ask about');
 select pg_temp.expect_error($$select * from public.admin_usage()$$,
