@@ -1490,6 +1490,8 @@ another place on another day. So the page reads the wax job's own saved
 conditions (its venue, its day and that forecast), names both beside them, and
 never looks the weather up again at a scan. A wax job for a day not chosen yet
 (`awaiting_ski`) has none, and the page says so.
+The date printed on the label is the day it was waxed (the owner's answer, same
+day); the page shows both days.
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
