@@ -1482,6 +1482,8 @@ link reads back even at a label printer's 203 dpi. Real pages would be `/s/<code
 and end with a link to www.mywaxplanner.com (the owner's request). Its heading is
 "Finishing glide for A.S.": the initials printed on the label (the owner's words,
 29 December 2026), and nothing else about the skier.
+The label itself prints MyWaxPlanner.com under the date, 7.5 pt (the owner's
+request, same day).
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
