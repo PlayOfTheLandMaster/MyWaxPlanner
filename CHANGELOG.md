@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Create account gives way to Check your email** once the link is sent, with Send
+  the link again (after a minute) and Wrong address? Start again. The form used
+  to stay, its button still live. Admin → Invitations now says no email is sent.
 - **Admin → Each account has a Ski labels tick**: which accounts may make ski
   labels. Yours always can. Unticking stops new ones; labels already made still work.
 - **Only waxes with gaps** is the new name of Only missing, on Wax details.

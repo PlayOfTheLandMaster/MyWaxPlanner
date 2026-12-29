@@ -42,8 +42,8 @@ export async function Invitations() {
       </summary>
       <div className="flex flex-col gap-2 px-4 pb-4">
       <p className="text-sm text-muted">
-        Only these email addresses can create an account. Add someone, then send them this link; they tap Create an account and
-        use the address you added. Existing accounts are not affected.
+        Only these email addresses can create an account. <strong className="text-ink">No email is sent.</strong> Add someone, then
+        send them this link yourself; they tap Create an account and use the address you added. Existing accounts are not affected.
       </p>
       <CopyLink />
       {invites.length > 0 && (

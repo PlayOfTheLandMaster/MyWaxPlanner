@@ -9,7 +9,7 @@ import { MIN_PASSWORD, passwordRefusal } from "@/lib/auth/new-password";
 
 // `email` is handed back so the form can keep it: React empties a form after
 // its action runs, and retyping an address after a wrong password is a chore.
-// sent: a reset link has been asked for at least once, so the button offers it again.
+// sent: an email has gone. The reset button offers it again; sign-up shows CheckEmail instead of its form.
 export type AuthState = { error?: string; message?: string; email?: string; first_name?: string; last_initial?: string; sent?: boolean };
 
 function readCredentials(formData: FormData) {
@@ -55,14 +55,29 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   // With email confirmation on (Supabase's default for a hosted project) there
   // is no session yet: the person has to click the link first.
   if (!data.session) {
-    // Say which address to look for, and where: the first emails from a new
-    // domain can land in spam (README, Deploying; sent through Resend).
-    return {
-      message: `Check your email (${email}) for a link to finish creating your account. It comes from noreply@mywaxplanner.com: if it isn't there in a few minutes, look in spam or junk.`,
-      email,
-    };
+    // CheckEmail says which address to look for, and where: the first emails
+    // from a new domain can land in spam (README, Deploying; sent through Resend).
+    return { ...kept, sent: true };
   }
   redirect("/");
+}
+
+/**
+ * The confirmation email once more. Supabase sends nothing, and says nothing,
+ * when the address has no account waiting, so this cannot be used to find out.
+ */
+export async function resendSignUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Start again and enter your email address." };
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${origin}/auth/confirm` } });
+  if (error) {
+    return error.status === 429 || /rate limit|security purposes/i.test(error.message)
+      ? { error: "A link was sent a moment ago. Wait a minute, then try again." }
+      : { error: "The link could not be sent. Try again in a few minutes." };
+  }
+  return { message: "Sent again. Use the newest email: the link in the earlier one no longer works.", sent: true };
 }
 
 /**

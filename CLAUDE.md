@@ -188,7 +188,9 @@ Stripe reports (Payments, below).
   **The sign-up screen names the confirmation email's sender**
   (`noreply@mywaxplanner.com`, sent through Resend: README, Deploying) and
   says to look in spam. If the SMTP settings in Supabase change, change that
-  line in `login/actions.ts` with them. An uninvited address has its own
+  line in `login/check-email.tsx` with them (and the reset one in
+  `login/actions.ts`). Once the email has gone that card **replaces the form**
+  (the owner's point, 29 December 2026): a live Create account read as not done. An uninvited address has its own
   message (`NOT_INVITED`); the workflow review once said otherwise, wrongly.
 - **A signed-out visitor is sent to /login by `proxy.ts`, before anything
   renders** (the owner's request). The `(app)` layout's own check is not

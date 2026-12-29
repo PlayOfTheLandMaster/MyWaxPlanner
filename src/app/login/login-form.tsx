@@ -6,6 +6,7 @@ import { MIN_PASSWORD } from "@/lib/auth/new-password";
 import { PasswordInput } from "@/components/password-input";
 import { requestReset, signIn, signUp, type AuthState } from "./actions";
 import { btn, textBox } from "@/components/ui";
+import { CheckEmail } from "./check-email";
 
 export function LoginForm() {
   const linkError = useSearchParams().get("error");
@@ -18,6 +19,14 @@ export function LoginForm() {
   const state = mode === "sign-in" ? signInState : mode === "sign-up" ? signUpState : resetState;
   const pending = signingIn || signingUp || resetting;
 
+  // Start again puts away the answer it was pressed on, so the next one shows.
+  const [putAway, setPutAway] = useState<AuthState | null>(null);
+  if (mode === "sign-up" && signUpState.sent && signUpState !== putAway) {
+    return (
+      <CheckEmail email={signUpState.email ?? ""} onStartAgain={() => setPutAway(signUpState)} onSignIn={() => setMode("sign-in")} />
+    );
+  }
+
   return (
     <form action={mode === "sign-in" ? signInAction : mode === "sign-up" ? signUpAction : resetAction} className="flex flex-col gap-4">
       {mode === "reset" && (
@@ -27,7 +36,7 @@ export function LoginForm() {
         </div>
       )}
       {mode === "sign-up" && (
-        <p className="text-sm text-muted">By invitation: use the email address your invitation was sent to.</p>
+        <p className="text-sm text-muted">By invitation: use the email address you were invited with.</p>
       )}
       {mode === "sign-up" && (
         // The initial tells two people with the same first name apart; it is
