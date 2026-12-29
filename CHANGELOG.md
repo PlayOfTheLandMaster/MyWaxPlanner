@@ -7,11 +7,15 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **An archived organization can be deleted**, from the foot of its page. A
+  screen first lists what goes (who was in it, staff, contact, logo) and what
+  stays: its skiers, their skis and wax jobs, and its trips.
 - **Every shared wax shows again.** The list passed 1,000 waxes on 11 December,
   and the database sends at most 1,000 at a time without saying so, so nearly
   200 were missing from Add a wax, Wax details and the waxes suggested to buy.
 - **The wax lists are closer together**: Wax box, both searches for a wax to add,
   and Wax details. Every row is still at least 44 px tall.
+- **Wax details (Admin) is closer still**: 47 px a row, as near as its buttons allow.
 - **Admin → Sources** lists where the shared waxes, places and videos come
   from: the links, what we take, any rule, and when each was last checked. The
   waxes and their missing figures are counted live. Every source is due again
