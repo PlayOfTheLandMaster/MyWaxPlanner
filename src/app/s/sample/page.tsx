@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { WaxOrPrivate } from "./wax";
 import { TINS, tinFor } from "@/lib/weather/tin";
 
@@ -67,7 +68,12 @@ export default function SampleLabelPage() {
           </dl>
         </section>
         <footer className="border-t border-line pt-3 text-center text-sm text-muted">
-          A sample: the shop, the wax job and the conditions are made up. Powered by My Wax Planner
+          <p>Powered by My Wax Planner</p>
+          {/* Signed out, this leads to the sign-in page. */}
+          <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center px-3 text-base font-semibold text-link underline">
+            www.mywaxplanner.com
+          </Link>
+          <p>This is a sample: the shop, the wax job and the conditions are made up.</p>
         </footer>
       </div>
     </main>
