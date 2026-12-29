@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Add a venue finds more.** "Fernie, BC", "Fernie Canada", a club's "Society" and
+  its web address now work. Looking in the wrong province says "Not in Alberta, but
+  found in British Columbia" and shows it. Fernie is two entries, each in its own place.
 - **Create account gives way to Check your email** once the link is sent, with Send
   the link again (after a minute) and Wrong address? Start again. The form used
   to stay, its button still live. Admin → Invitations now says no email is sent.

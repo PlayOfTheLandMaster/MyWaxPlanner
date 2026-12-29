@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/nav-trail";
 import type { Metadata } from "next";
 import { fillElevations, ForecastError, searchPlaces, searchVariants, type Place } from "@/lib/weather/forecast";
-import { areaOf, findSkiAreas } from "@/lib/venues/ski-areas";
+import { areaOf, findElsewhere, findSkiAreas, fromAddress } from "@/lib/venues/ski-areas";
 import { VenueForm } from "../venue-form";
 import { AreaFields } from "./area-fields";
 import { SearchButton, WideSearch } from "./search-button";
@@ -37,17 +37,19 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
   const back = from === "plan" ? "/plan/start" : from === "today" ? "/" : "/venues";
   // Our own list of Canadian ski areas answers at once; the whole map is
   // asked when the list has nothing, or when it is asked for (wide=1).
-  const listed: Place[] = q
-    ? findSkiAreas(searchVariants(q), { country, province }).map((a) => ({
-        name: a.name,
-        detail: areaOf(a),
-        kind: null,
-        latitude: a.latitude,
-        longitude: a.longitude,
-        elevation_m: null,
-        source: "osm",
-      }))
-    : [];
+  const name = fromAddress(q ?? "");
+  const texts = q ? searchVariants(name) : [];
+  const inArea = findSkiAreas(texts, { country, province });
+  const elsewhere = findElsewhere(texts, { country, province });
+  const listed: Place[] = (elsewhere?.areas ?? inArea).map((a) => ({
+    name: a.name,
+    detail: areaOf(a),
+    kind: null,
+    latitude: a.latitude,
+    longitude: a.longitude,
+    elevation_m: null,
+    source: "osm",
+  }));
   if (listed.length) await fillElevations(listed);
   const wide = one(p.wide) === "1" || listed.length === 0;
   let results: Place[] = [];
@@ -55,7 +57,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
   if (q && wide) {
     try {
       const names = new Set(listed.map((l) => l.name.toLowerCase()));
-      results = (await searchPlaces(q, { country, province })).filter((r) => !names.has(r.name.toLowerCase()));
+      results = (await searchPlaces(name, { country, province })).filter((r) => !names.has(r.name.toLowerCase()));
     } catch (e) {
       error = e instanceof ForecastError ? e.message : "The place search failed.";
     }
@@ -107,6 +109,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
         <p className="text-sm text-muted">
           {listed.length > 0 ? "Nothing more found" : "No places found"}{country || province ? " in that area" : ""}. Try the Nordic centre&apos;s full name (e.g. &ldquo;Sovereign
           Lake Nordic&rdquo;), the nearest town, Any for the area, or enter the position below.
+        </p>
+      )}
+      {elsewhere && (
+        <p role="status" className="rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+          Not in {elsewhere.asked}, but found in <strong>{elsewhere.found}</strong>:
         </p>
       )}
       {listed.length > 0 && <Results places={listed} base={base} />}
