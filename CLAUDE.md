@@ -1392,9 +1392,9 @@ less than $30,000 in 2027).
   live key; with the test key a made-up card would buy a plan.
 - **It touches the app in two places**: `account_plans.plan`, which
   `record_subscription()` sets, and the buttons on Your plan. To remove it,
-  delete `src/lib/payments`, `src/app/api/stripe` and
-  `account/admin/payments`, its row on Admin, the path in `isPublicPath` and
-  the `stripe` package. Trial limits are another switch and need none of it.
+  delete `src/lib/payments`, `src/components/payments`, `src/app/api/stripe` and
+  `account/admin/payments`, its row on Admin, `PaidPlans` and `loadMyPayments`
+  on Your plan and Account, the path in `isPublicPath` and the `stripe` package. Trial limits are another switch and need none of it.
 - **The webhook asks Stripe, and believes only the signature.** It takes the
   subscription's id from a signed message and reads it back, so a repeat or a
   late message is harmless. It is the one use of `createServiceClient()`.
@@ -1404,7 +1404,27 @@ less than $30,000 in 2027).
   preview and the live site share a database, so this matters.
 - Secrets are the owner's to paste into Vercel, never the chat:
   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`.
-- **Still to build:** 2, the plans and Manage my plan; 3, the paid plans' own
+- **The plans in Stripe are made by a button** on Admin → Payments
+  (`setUpCatalogue`), never by hand: five products, a yearly price each and the
+  settings of Stripe's Manage page. Prices live in `plans.ts`; after changing
+  one, press the button again. A price in Stripe that differs from the screen
+  is never sold (`isRightPrice`), and those already paying keep the old one.
+  The switch will not leave Off until all five are there.
+- **Buying leaves the app by `location.assign`**, not a form: the security
+  headers refuse a form posted to another site. Coming back goes through
+  `/api/stripe/return`, which asks Stripe at once; if that fails the page says
+  not to pay again and the webhook finishes it.
+- **Manage my plan is Stripe's own page.** A larger plan starts at once for the
+  difference, a smaller one when the year is up; cancelling keeps the year.
+  It works with the switch off. A refund is made in Stripe, from the row under
+  Purchases on Admin → Payments, and does not end the plan by itself.
+- **Canada only is asked for, not enforced**: the page says so and Stripe takes
+  a billing address, but a card from elsewhere would still go through.
+- **Step 4 must also turn on** Stripe's email before a renewal and its receipts
+  (the owner's, in Stripe; no code can check them). Until then no screen
+  promises that email.
+- Tested so far only against a stand-in for Stripe.
+- **Still to build:** 3, the paid plans' own
   limits, read only when one lapses, and no deleting an organization whose
   plan is being paid; 4, the rehearsal with test cards.
 
@@ -1430,6 +1450,27 @@ owner's answers:
 - **A stranger's scan shows the club's or shop's name and logo**, nothing
   else (an individual's sticker shows only My Wax Planner).
 - **A sold or deleted pair's sticker is switched off**, never handed on.
+
+**Ski labels for shops, as a paid extra** (the owner's idea, 29 December 2026,
+not built; after the Stripe steps): set-up for printing labels with the shop's
+logo, the skier's **initials** (the owner's answer, never the name), a QR code
+and the date, at $299 once plus $39.89 **a year** for maintenance, on top of the
+yearly plan.
+The QR code holds a **short link** (the owner's yes, 29 December 2026) to a page
+with the shop's name, logo and web address, the day's conditions and the waxes
+applied, for anyone who scans it, and never the skier. All of it as text in the
+code would print too fine for a 25 mm label. This widens "only the shop's name
+and logo", above, for these labels alone. A dated label is one for each wax
+job, printed again at the next waxing, not one for each pair.
+A shop can mark the wax **private** (the owner's rule, same day): a casual scan
+then reads "Wax: Private", with the conditions and the shop still shown, and the
+shop, signed in, sees the waxes. The page must never be sent them: private is
+decided on the server, not hidden on the screen. Taken as one choice for the
+whole wax job, changeable after printing, since the page is read at each scan.
+Every layer is listed, as the link's size does not depend on them, the finishing
+glide first. Most shops apply no grip wax (the owner's word), so Grip shows only
+when there is one, never as missing. If waxes are ever printed on the label
+itself, where room is short: the finishing glide, and the grip if any.
 
 So a code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.

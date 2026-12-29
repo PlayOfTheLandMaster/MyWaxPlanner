@@ -1,15 +1,17 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/nav-trail";
+import { PaidPlans } from "@/components/payments/paid-plans";
 import { panel } from "@/components/fold";
 import { pageMain } from "@/components/ui";
 import { countsFor } from "@/lib/plans/limits";
+import { loadMyPayments } from "@/lib/payments/load";
 import { loadMyPlan } from "@/lib/plans/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 
 export const metadata: Metadata = { title: "Your plan · My Wax Planner" };
 
-/** The free trial: what is used, when it ends and what happens then. Opened from Account. */
+/** The plan being paid for or the plans for sale (components/payments), and the free trial: what is used, when it ends and what happens then. Opened from Account. */
 export default function PlanPage({ searchParams }: PageProps<"/account/plan">) {
   return (
     <main className={pageMain}>
@@ -25,9 +27,15 @@ export default function PlanPage({ searchParams }: PageProps<"/account/plan">) {
 }
 
 async function Plan({ searchParams }: { searchParams: PageProps<"/account/plan">["searchParams"] }) {
-  const [plan, tz, q] = await Promise.all([loadMyPlan(), readerTimeZone(), searchParams]);
+  const [plan, tz, q, pay] = await Promise.all([loadMyPlan(), readerTimeZone(), searchParams, loadMyPayments()]);
+  const paid = typeof q.paid === "string" ? q.paid : undefined;
   if (!plan) {
-    return <p className="rounded-2xl border border-line bg-surface p-4">Your account has no limits.</p>;
+    return (
+      <>
+        {!pay?.subscription && <p className="rounded-2xl border border-line bg-surface p-4">Your account has no limits.</p>}
+        <PaidPlans paid={paid} />
+      </>
+    );
   }
   const ends = plan.endsAt && new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: tz }).format(new Date(plan.endsAt));
   return (
@@ -64,6 +72,7 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/account/plan">
           )}
         </dl>
       </section>
+      <PaidPlans paid={paid} />
       <section aria-labelledby="next" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 text-sm">
         <h2 id="next" className="text-lg font-semibold">
           {plan.readOnly ? "What you can still do" : "Good to know"}
@@ -76,7 +85,7 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/account/plan">
             <p>When the trial ends you can still see everything, and finish and rate a session under way, but not add anything new.</p>
           </>
         )}
-        <p>Paid plans, with more room, are coming.</p>
+        {!pay?.offered && !pay?.subscription && <p>Paid plans, with more room, are coming.</p>}
       </section>
     </>
   );
