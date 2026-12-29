@@ -15,10 +15,10 @@ const MAX = 30;
 export const pathOf = (url: string) => url.split(/[?#]/)[0] || "/";
 
 /**
- * Pages "back" never returns to: forms (new, edit, add, copy).
+ * Pages "back" never returns to: forms (new, edit, add, copy, delete).
  */
 export function isFormPage(url: string): boolean {
-  return /\/(new|edit|add|copy)$/.test(pathOf(url));
+  return /\/(new|edit|add|copy|delete)$/.test(pathOf(url));
 }
 
 /** A session's own page, under either address. */
@@ -43,6 +43,8 @@ export function previous(trail: readonly string[], current: string): string | nu
     // From a session, skip the plan step it was saved from: going back there
     // would offer to save the same plan again. The Session tab is the way back.
     if (isSessionPage(path) && isPlanStep(pathOf(u))) continue;
+    // The list is above its organizations, and one just deleted is no page to go back to.
+    if (path === "/account/organizations" && pathOf(u).startsWith("/account/organizations/")) continue;
     if (pathOf(u) !== path && !isFormPage(u)) return u;
   }
   return null;
@@ -52,6 +54,7 @@ export function previous(trail: readonly string[], current: string): string | nu
 export function backLabel(url: string): string {
   const p = pathOf(url);
   if (p === "/") return "Today";
+  if (p === "/team") return "Team";
   if (p.startsWith("/account/skiers/")) return "Skier";
   if (p.startsWith("/account/preferences")) return "Your Preferences";
   if (/^\/account\/organizations\/[^/]+$/.test(p) && p !== "/account/organizations/new") return "Organization";

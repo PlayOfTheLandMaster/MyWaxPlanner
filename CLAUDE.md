@@ -1147,8 +1147,13 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   trips and wax jobs stay owned by whoever made them, so nothing moves. The
   advisor flags the function as callable by signed-in users: intended, it
   only answers about the caller's own rows.
-- **An organization is archived, never deleted** (no delete grant; `update`
-  is granted column by column, never `user_id`). Archived ones leave the
+- **An organization is deleted only once archived** (`20261299000000`, the
+  owner's request, 29 December 2026; a policy, not only the screen, and only
+  the account that made it, never `can_use_organization()`). `/delete` on its
+  page says what goes (who was in it, staff, contact, logo file) and what
+  stays (skiers, wax jobs, trips). Never delete a skier with it. Once Club
+  and Shop plans are paid, cancel the plan first. `update`
+  is granted column by column, never `user_id`. Archived ones leave the
   lists and filters and keep their memberships and trips.
 - **A membership's `user_id` is the skier's owner**, enforced by the
   composite foreign key to `skiers (id, user_id)`; trips and trip_skiers do

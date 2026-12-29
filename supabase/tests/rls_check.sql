@@ -489,8 +489,22 @@ select pg_temp.expect((select feedback_consent_at is null from public.skiers whe
   'unticking consent clears the date');
 select pg_temp.expect_error($$update public.organizations set user_id = '00000000-0000-0000-0000-00000000000b'
   where id = '00000000-0000-0000-0000-0000000000f2'$$, 'nobody can hand an organization to another account');
-select pg_temp.expect_error($$delete from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'$$,
-  'an organization is archived, never deleted');
+-- Deleting: only an archived one. A refused delete is no error, it touches no rows.
+insert into public.organizations (id, name) values ('00000000-0000-0000-0000-0000000000e2', 'Club A gone');
+insert into public.skier_organizations (skier_id, organization_id) values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000e2');
+insert into public.organization_staff (organization_id, name) values ('00000000-0000-0000-0000-0000000000e2', 'Staff gone');
+insert into public.trips (id, name, starts_on, organization_id) values ('00000000-0000-0000-0000-0000000000e3', 'Trip kept', current_date, '00000000-0000-0000-0000-0000000000e2');
+delete from public.organizations where id = '00000000-0000-0000-0000-0000000000e2';
+select pg_temp.expect((select count(*) from public.organizations where id = '00000000-0000-0000-0000-0000000000e2') = 1,
+  'an organization in use cannot be deleted');
+update public.organizations set archived_at = now() where id = '00000000-0000-0000-0000-0000000000e2';
+delete from public.organizations where id = '00000000-0000-0000-0000-0000000000e2';
+select pg_temp.expect((select count(*) from public.organizations where id = '00000000-0000-0000-0000-0000000000e2') = 0, 'A can delete their archived organization');
+select pg_temp.expect((select count(*) from public.skier_organizations where organization_id = '00000000-0000-0000-0000-0000000000e2') = 0
+  and (select count(*) from public.organization_staff where organization_id = '00000000-0000-0000-0000-0000000000e2') = 0, 'its members and staff list go with it');
+select pg_temp.expect((select count(*) from public.skiers where id = '00000000-0000-0000-0000-0000000000f1') = 1
+  and (select organization_id is null from public.trips where id = '00000000-0000-0000-0000-0000000000e3'), 'its skier and its trip are kept, the trip unlinked');
+delete from public.trips where id = '00000000-0000-0000-0000-0000000000e3';
 
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
@@ -518,9 +532,11 @@ select pg_temp.expect_error($$insert into public.trips (name, starts_on, organiz
 insert into public.organizations (name) values ('Club B');
 select pg_temp.expect((select count(*) from public.organizations) = 1, 'B can make an organization of their own');
 update public.organizations set name = 'Taken' where id = '00000000-0000-0000-0000-0000000000f2';
+-- Archived above, so only the owner rule stands in the way; the check below reads it still there.
+delete from public.organizations where id = '00000000-0000-0000-0000-0000000000f2';
 reset role;
 select pg_temp.expect((select name from public.organizations where id = '00000000-0000-0000-0000-0000000000f2') = 'Club A',
-  'B cannot rename A''s organization');
+  'B cannot rename or delete A''s organization');
 
 -- ------------------------------------------------------ skier feedback
 reset role;

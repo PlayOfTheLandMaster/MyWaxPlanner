@@ -40,6 +40,12 @@ async function List({ searchParams }: { searchParams: PageProps<"/account/organi
           <strong>Archived.</strong> It is under Archived below, with its skiers, trips and wax jobs kept.
         </p>
       )}
+      {(q.deleted === "1" || q.deleted === "logo") && (
+        <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
+          <strong>Organization deleted.</strong> Its skiers, trips and wax jobs are still on your account.
+          {q.deleted === "logo" && " Its logo file could not be removed: tell the admin."}
+        </p>
+      )}
       <ul className={panel}>
         {active.map((o) => (
           <OrgRow key={o.id} org={o} skiers={count(o.id)} />

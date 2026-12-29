@@ -294,9 +294,18 @@ async function Organization({
         <p className="text-sm text-muted">
           {org.archived_at
             ? "It goes back into your lists and filters."
-            : "It leaves your lists and filters. Its skiers, trips and wax jobs are kept, and you can restore it."}
+            : "It leaves your lists and filters. Its skiers, trips and wax jobs are kept, and you can restore it. Once archived, it can be deleted."}
         </p>
       </form>
+      {/* Archived ones only: the next screen says what goes and what stays. */}
+      {org.archived_at && (
+        <Link
+          href={`${here}/delete`}
+          className="flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 font-semibold text-danger active:bg-tile"
+        >
+          Delete this organization…
+        </Link>
+      )}
     </>
   );
 }

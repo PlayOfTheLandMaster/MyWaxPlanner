@@ -39,7 +39,7 @@ export async function updateOrganization(id: string, _prev: OrgFormState, form: 
   return { saved: true };
 }
 
-/** Archived, never deleted: past trips and wax jobs keep its name. */
+/** Archived first, always: only an archived one can be deleted (deleteOrganization). */
 export async function setArchived(id: string, archived: boolean) {
   const supabase = await signedIn();
   const { data, error } = await supabase
@@ -50,6 +50,29 @@ export async function setArchived(id: string, archived: boolean) {
   if (error || !data?.length) throw new Error(`Could not ${archived ? "archive" : "restore"} the organization: ${error?.message ?? "no change"}`);
   revalidatePath("/account", "layout");
   redirect(archived ? "/account/organizations?archived=1" : `/account/organizations/${id}`);
+}
+
+/**
+ * Deletes an archived organization: who was in it and its staff go with it,
+ * its skiers, wax jobs and trips stay. The archived test is the database's
+ * rule too; a refusal there is no error, so a row must come back.
+ */
+export async function deleteOrganization(id: string) {
+  const supabase = await signedIn();
+  const { data, error } = await supabase.from("organizations").delete().eq("id", id).not("archived_at", "is", null).select("user_id");
+  if (error || !data?.length) throw new Error(`Could not delete the organization: ${error?.message ?? "it is not archived, or already gone"}`);
+  // Then its logo, which anyone with the address could open. The whole folder:
+  // a replaced logo whose removal failed would be in it too.
+  const folder = `${data[0].user_id}/${id}`;
+  const logos = supabase.storage.from("org-logos");
+  const { data: files, error: listError } = await logos.list(folder);
+  const paths = (files ?? []).map((f) => `${folder}/${f.name}`);
+  const removed = paths.length > 0 ? await logos.remove(paths) : null;
+  const left = Boolean(listError || removed?.error || (removed && removed.data.length < paths.length));
+  if (left) console.error(`Organization ${id} was deleted, but its logo was not: ${(listError ?? removed?.error)?.message ?? "refused"}`);
+  // Trips, History's filter and Team all name organizations.
+  revalidatePath("/", "layout");
+  redirect(`/account/organizations?deleted=${left ? "logo" : "1"}`);
 }
 
 /** Adds the ticked skiers, each with the role and group chosen once for all of them. */

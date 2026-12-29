@@ -75,7 +75,8 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
             <table className="w-max min-w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line text-left">
-                  <th className="sticky left-0 z-10 min-w-40 max-w-48 bg-surface px-3 py-2 font-semibold">Wax</th>
+                  <th className="px-3 py-2 font-semibold">Brand</th>
+                  <th className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-2 font-semibold">Wax</th>
                   <th className="min-w-32 px-3 py-2 font-semibold">Type</th>
                   <th className="min-w-36 px-3 py-2 font-semibold">Range</th>
                   <th className="min-w-24 px-3 py-2 font-semibold">Iron °C</th>
@@ -138,10 +139,11 @@ function Row({ row }: { row: SheetRow }) {
     list.includes(v) ? list.filter((x) => x !== v) : all.filter((a) => a === v || list.includes(a));
 
   return (
-    <tr className="border-b border-line align-top last:border-b-0">
-      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-48 bg-surface px-3 py-1 text-left font-normal">
-        <span className="block text-xs text-muted">{row.brand}</span>
-        <span className="block font-medium">{row.name}</span>
+    <tr className="border-b border-line align-middle last:border-b-0">
+      {/* Brand slides away on a sideways scroll; the wax's name is what stays (the owner's request: no two lines in one cell). */}
+      <td className="px-3 py-px whitespace-nowrap">{row.brand}</td>
+      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-px text-left font-normal">
+        <span className="block leading-tight font-medium">{row.name}</span>
         {pending ? (
           <span className="block text-xs text-muted">Saving…</span>
         ) : status ? (
@@ -150,9 +152,9 @@ function Row({ row }: { row: SheetRow }) {
           </span>
         ) : null}
       </th>
-      <td className="px-3 py-1">{CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS] ?? row.category}</td>
-      <td className="px-3 py-1">{row.range ?? <span className="text-muted">–</span>}</td>
-      <td className={`px-3 py-1 ${gaps.iron ? gap : ""}`}>
+      <td className="px-3 py-px">{CATEGORY_LABELS[row.category as keyof typeof CATEGORY_LABELS] ?? row.category}</td>
+      <td className="px-3 py-px">{row.range ?? <span className="text-muted">–</span>}</td>
+      <td className={`px-3 py-px ${gaps.iron ? gap : ""}`}>
         {ironed ? (
           <input
             aria-label={`Iron temperature, ${row.brand} ${row.name}`}
@@ -169,7 +171,7 @@ function Row({ row }: { row: SheetRow }) {
           <span className="text-muted">Not ironed</span>
         )}
       </td>
-      <td className={`px-3 py-1 ${gaps.snow ? gap : ""}`}>
+      <td className={`px-3 py-px ${gaps.snow ? gap : ""}`}>
         <details>
           <summary className="flex min-h-11 cursor-pointer list-none items-center text-link underline">
             {allSnow(d.snow_types) ? ALL_SNOW_LABEL : d.snow_types.length ? d.snow_types.map(short).join(", ") : "Choose…"}
@@ -199,7 +201,7 @@ function Row({ row }: { row: SheetRow }) {
           </div>
         </details>
       </td>
-      <td className={`px-3 py-1 ${gaps.humidity ? gap : ""}`}>
+      <td className={`px-3 py-px ${gaps.humidity ? gap : ""}`}>
         <div className="flex gap-1">
           {HUMIDITY_BANDS.map((h: HumidityBand) => {
             const on = d.humidity_bands.includes(h);
@@ -217,7 +219,7 @@ function Row({ row }: { row: SheetRow }) {
           })}
         </div>
       </td>
-      <td className={`px-3 py-1 ${gaps.fluoro ? gap : ""}`}>
+      <td className={`px-3 py-px ${gaps.fluoro ? gap : ""}`}>
         <select
           aria-label={`Fluoro, ${row.brand} ${row.name}`}
           value={d.fluoro_status}

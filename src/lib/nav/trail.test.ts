@@ -94,3 +94,9 @@ test("Save returns only to a page of this app, never a form or another site", ()
     assert.equal(safeBack(bad, "/account"), "/account", String(bad));
   }
 });
+
+test("the organizations list never goes back to an organization, which may just have been deleted", () => {
+  const t = ["/team", "/account/organizations/abc", "/account/organizations/abc/delete", "/account/organizations?deleted=1"];
+  assert.equal(previous(t, "/account/organizations"), "/team");
+  assert.equal(backLabel("/team"), "Team");
+});
