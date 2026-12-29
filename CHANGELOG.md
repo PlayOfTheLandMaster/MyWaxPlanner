@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Searching for a venue by its exact name lists it first.** Hardwood Ski and
+  Bike was last, below seven places near it, as the map calls it a nature reserve.
 - **Places in Canada use Canada's own weather model.** The app showed about
   +3 °C at Canmore on a −7 °C morning, because the weather service had picked an
   American model for the Rockies. Sessions already saved keep their figures.

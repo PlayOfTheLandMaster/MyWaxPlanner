@@ -1438,6 +1438,10 @@ on, so it is **switched off by default and made to come out cleanly**:
   places by kind. These are English words: a German "Loipe" is not found.
   OpenStreetMap's Overpass API (trails by tag, any language) would be the
   worldwide fix; it was unreachable from the coding session, so it is untried.
+- **A place named exactly as searched comes first** (`isTheOne`, 29 December
+  2026), but never a town, a peak or a lake: "Rossland" is typed to find its
+  ski club. The map has only a place's current name: "Hardwood Hills" does not
+  find Hardwood Ski and Bike.
 - **Open-Meteo refuses a burst of requests (429).** Every page view once
   fetched the forecast afresh, and from Vercel's shared servers Today showed
   "The weather service refused the request (429)". `fetchHours` now caches
