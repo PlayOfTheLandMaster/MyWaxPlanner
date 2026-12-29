@@ -15,6 +15,7 @@ import {
 } from "./snow";
 import type { HumidityBand, SnowType } from "@/lib/catalogue/vocab";
 import type { Sky } from "@/lib/history/vocab";
+import { inCanada } from "./canada";
 import { inProvince } from "@/lib/venues/search-area";
 
 export type Venue = { id: string; name: string; latitude: number; longitude: number; elevation_m: number | null };
@@ -103,6 +104,11 @@ export function forecastUrl(venue: Pick<Venue, "latitude" | "longitude" | "eleva
   url.searchParams.set("past_days", String(Math.min(92, Math.max(2, Math.ceil(pastDays)))));
   url.searchParams.set("forecast_days", "7");
   url.searchParams.set("wind_speed_unit", "kmh");
+  // Left to choose, Open-Meteo uses an American model for the Rockies, near
+  // the northern edge of what it covers: +3 °C at Canmore on a −7 °C morning
+  // (the owner's report, 29 December 2026). Canada's own was within a degree
+  // or two all day. gem_seamless joins its 2.5 km model to its longer ones.
+  if (inCanada(venue.latitude, venue.longitude)) url.searchParams.set("models", "gem_seamless");
   return url.toString();
 }
 
