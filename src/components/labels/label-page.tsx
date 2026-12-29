@@ -29,7 +29,7 @@ export function LabelPage({
   const air = conditions?.air_temp_c ?? null;
   return (
     <>
-      <header className="flex items-center gap-3">
+      <header className="flex flex-col items-start gap-3">
         {logo}
         <div className="min-w-0">
           <p className="font-display text-xl font-bold break-words">{shop.name}</p>

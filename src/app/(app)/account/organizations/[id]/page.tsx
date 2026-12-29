@@ -81,10 +81,11 @@ async function Organization({
 
   return (
     <>
-      <div className="flex items-center gap-3">
+      {/* A shop's logo is its banner: wide ones are common, and unreadable in a small square. */}
+      <div className={isShop ? "flex flex-col items-start gap-3" : "flex items-center gap-3"}>
         {logo && (
           // eslint-disable-next-line @next/next/no-img-element -- a public logo the account uploaded
-          <img src={logo} alt="" className="size-14 shrink-0 rounded-lg border border-line bg-white object-contain p-1" />
+          <img src={logo} alt="" className={isShop ? "max-h-24 max-w-[min(100%,18rem)] rounded-lg border border-line bg-white object-contain p-2" : "size-14 shrink-0 rounded-lg border border-line bg-white object-contain p-1"} />
         )}
         <div className="min-w-0">
         <h1 className="text-2xl font-bold">{org.name}</h1>
@@ -105,6 +106,12 @@ async function Organization({
           <div className="mt-4 border-t border-line pt-4">
             <OrgLogo organizationId={id} userId={org.user_id} url={logo} />
           </div>
+          {/* Shops only, and once there is a logo for it to stand beside. */}
+          {isShop && (logo || org.icon_path) && (
+            <div className="mt-4 border-t border-line pt-4">
+              <OrgLogo organizationId={id} userId={org.user_id} url={logoUrl(supabaseUrl(), org.icon_path)} which="icon" />
+            </div>
+          )}
         </div>
       </details>
 

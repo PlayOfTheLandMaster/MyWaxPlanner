@@ -50,7 +50,7 @@ export const loadSkierContext = cache(async (): Promise<SkierContext> => {
   // Small copies: these pictures are at most 70 px across (SkierAvatar), twice that for sharp screens.
   const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)], 160);
   const skiers = loaded.map((k) => ({ ...k, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));
-  const mePhoto = shop ? shop.logo : mePath ? (urls.get(mePath) ?? null) : null;
+  const mePhoto = shop ? shop.icon : mePath ? (urls.get(mePath) ?? null) : null;
   const id = (profile.data?.current_skier_id as string | null) ?? null;
   const current = skiers.find((k) => k.id === id) ?? null;
   const me = shop ? (shop.org?.name ?? "Your shop") : displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null);
