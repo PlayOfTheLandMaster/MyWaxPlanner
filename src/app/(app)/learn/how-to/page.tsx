@@ -22,7 +22,7 @@ export default function HowToPage() {
             {s.intro && <p className="text-sm text-muted">{s.intro}</p>}
             <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
               {s.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{step.split("**").map((part, n) => (n % 2 ? <strong key={n}>{part}</strong> : part))}</li>
               ))}
             </ol>
           </div>

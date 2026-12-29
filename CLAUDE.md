@@ -1530,7 +1530,8 @@ on, so it is **switched off by default and made to come out cleanly**:
   words, a sentence with each change, and is now about 1,000. Say how to do
   the main things; what a screen already explains stays off it. When
   something goes in, take something out: `how-to.test.ts` caps the whole at
-  1,100 words, a part at 6 steps and a step at 35 words.
+  1,100 words, a part at 6 steps and a step at 35 words. The owner edited the
+  words by hand on a printed copy (29 December 2026): keep their wording.
 
 ## The app icon and installing
 
