@@ -6,10 +6,10 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { ManagePlan, PlanChoices } from "./plan-buttons";
 
 const WHO: Record<PaidPlan, string> = {
-  individual: "You and your own skis",
+  individual: "You, and one more skier",
   family: "Up to six people",
-  club: "Your club, and your own skis",
-  club_large: "Your club, and your own skis",
+  club: "Any number of skis and waxes",
+  club_large: "No limit on skiers",
   shop: "No limit on skiers",
 };
 

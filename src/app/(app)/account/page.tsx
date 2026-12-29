@@ -253,8 +253,9 @@ function SkierRow({ href, skisHref, photo, name, line }: { href: string; skisHre
 async function PlanLink() {
   const [plan, pay] = await Promise.all([loadMyPlan(), loadMyPayments()]);
   if (pay?.subscription) return <Row href="/account/plan" title="Your plan" detail={PLAN_LABELS[pay.subscription.plan]} />;
+  if (plan && plan.plan !== "trial") return <Row href="/account/plan" title="Your plan" detail={PLAN_LABELS[plan.plan]} />;
   if (!plan && !pay?.offered) return null;
-  return <Row href="/account/plan" title="Your plan" detail={!plan ? "Paid plans" : plan.readOnly ? "Free trial, ended" : "Free trial"} />;
+  return <Row href="/account/plan" title="Your plan" detail={!plan ? "Paid plans" : plan.readOnly ? (plan.lapsed ? "Paid plan, ended" : "Free trial, ended") : "Free trial"} />;
 }
 
 /** The admin's own screen (the owner's request, 22 December 2026): Invitations and Wax details moved there. */
