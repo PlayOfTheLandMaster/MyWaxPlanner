@@ -17,6 +17,7 @@ test("an organization needs a name, and blanks become null", () => {
     contact_name: null,
     contact_email: null,
     contact_phone: null,
+    website: null,
     notes: null,
   });
 });

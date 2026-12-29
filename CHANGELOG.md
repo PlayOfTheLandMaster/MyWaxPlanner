@@ -7,6 +7,15 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Ski labels, step 1: the page behind the code.** Once waxed, a wax job has
+  Make a ski label (admins only for now): the shop, the skier's initials and
+  whether the wax is private. It makes a QR code whose page, `/s/<code>`, opens
+  with no sign-in and shows the shop, the waxes and the conditions they were
+  chosen for. An organization has a Website for it. Printing comes next.
+- **Wax details has Columns**: choose which show, drag them into another order,
+  and tap a heading to sort, as on the other charts.
+- **A wax with one end to its range reads plainly**: "−12 °C and colder" and "−7
+  °C and warmer", where it said "up to −12 °C" and "from −7 °C".
 - **A sample ski label** to print and scan opens a made-up page at `/s/sample`,
   with no sign-in: the shop, the waxes and the conditions of the day, and a link
   to My Wax Planner.

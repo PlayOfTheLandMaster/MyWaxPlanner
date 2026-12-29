@@ -28,18 +28,20 @@ async function Confirm({ params }: { params: PageProps<"/account/organizations/[
   const supabase = await createClient();
   const org = await loadOrganization(supabase, id);
   if (!org) notFound();
-  const [members, staff, trips, paying] = await Promise.all([
+  const [members, staff, trips, labels, paying] = await Promise.all([
     loadMemberships(supabase, id),
     supabase.from("organization_staff").select("id", { count: "exact", head: true }).eq("organization_id", id),
     supabase.from("trips").select("id", { count: "exact", head: true }).eq("organization_id", id),
+    supabase.from("ski_labels").select("code", { count: "exact", head: true }).eq("organization_id", id),
     supabase.rpc("plan_needs_organization"),
   ]);
   // A failed count must not read as "none": this screen is what the person decides on.
-  if (staff.error || trips.error || paying.error) throw new Error("Could not read what this organization holds.");
+  if (staff.error || trips.error || labels.error || paying.error) throw new Error("Could not read what this organization holds.");
   const { lost, kept } = deletionSummary({
     skiers: members.length,
     staff: staff.count ?? 0,
     trips: trips.count ?? 0,
+    labels: labels.count ?? 0,
     contact: Boolean(org.contact_name || org.contact_email || org.contact_phone),
     notes: Boolean(org.notes),
     logo: Boolean(org.logo_path),

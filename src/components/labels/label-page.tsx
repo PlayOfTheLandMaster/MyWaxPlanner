@@ -1,0 +1,88 @@
+import type React from "react";
+import Link from "next/link";
+import { TinBand } from "@/components/weather-fold";
+import { labelSnow, shownWebsite, type LabelView } from "@/lib/labels/view";
+import { temp } from "@/lib/history/share";
+
+/** The card a ski label opens, for the sample and a real one alike: the shop, the waxes (`wax`), the conditions they were chosen for. */
+export function LabelPage({
+  shop,
+  logo,
+  wax,
+  day,
+  venue,
+  conditions,
+  ahead,
+  note,
+}: {
+  shop: { name: string; website: string | null };
+  logo: React.ReactNode;
+  wax: React.ReactNode;
+  /** Null while the day to ski is not chosen. */
+  day: string | null;
+  venue: string | null;
+  conditions: LabelView["conditions"];
+  /** Waxed before the day it is for, so the figures are a forecast. */
+  ahead: boolean;
+  note?: string;
+}) {
+  const air = conditions?.air_temp_c ?? null;
+  return (
+    <>
+      <header className="flex items-center gap-3">
+        {logo}
+        <div className="min-w-0">
+          <p className="font-display text-xl font-bold break-words">{shop.name}</p>
+          {shop.website && (
+            <a href={shop.website} rel="noopener noreferrer nofollow" className="inline-flex min-h-11 max-w-full items-center break-all text-link underline">
+              {shownWebsite(shop.website)}
+            </a>
+          )}
+        </div>
+      </header>
+      <section aria-label="Wax" className="flex flex-col gap-3 border-t border-line pt-4">
+        {wax}
+      </section>
+      <section aria-labelledby="day" className="border-t border-line pt-4">
+        <h2 id="day" className="text-lg font-semibold">
+          Waxed for these conditions
+        </h2>
+        {day === null ? (
+          <p>The day to ski has not been chosen yet.</p>
+        ) : (
+          <>
+            <p>{day}</p>
+            {venue && <p>{venue}</p>}
+            {conditions === null && <p className="mt-2 text-muted">No conditions were saved for this day.</p>}
+            {air !== null && (
+              <>
+                <p className="mt-1 mb-2 flex items-baseline gap-2">
+                  <span className="font-display text-5xl font-bold">{temp(Number(air))}</span> {ahead ? "air, forecast" : "air"}
+                </p>
+                <TinBand c={Number(air)} />
+              </>
+            )}
+            {conditions && (
+              <dl className="mt-3">
+                {labelSnow(conditions).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 py-1">
+                    <dt className="shrink-0 text-muted">{k}</dt>
+                    <dd className="text-right font-semibold">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </>
+        )}
+      </section>
+      <footer className="border-t border-line pt-3 text-center text-sm text-muted">
+        <p>Powered by My Wax Planner</p>
+        {/* Signed out, this leads to the sign-in page. */}
+        <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center px-3 text-base font-semibold text-link underline">
+          www.mywaxplanner.com
+        </Link>
+        {note && <p>{note}</p>}
+      </footer>
+    </>
+  );
+}

@@ -14,11 +14,13 @@ export type Organization = {
   archived_at: string | null;
   /** In the public org-logos bucket: <user>/<organization>/<file>. */
   logo_path: string | null;
+  /** Checked by readWebsite; shown on the shop's ski labels. */
+  website: string | null;
 };
 
 export type Membership = { skier_id: string; organization_id: string; role: string | null; group_label: string | null };
 
-const ORG_COLUMNS = "id, user_id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at, logo_path";
+const ORG_COLUMNS = "id, user_id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at, logo_path, website";
 
 /** The account's organizations, A–Z, archived ones included (each screen decides whether to show them). */
 export async function loadOrganizations(supabase: SupabaseClient): Promise<Organization[]> {

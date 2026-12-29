@@ -2,7 +2,7 @@
 // the screen that asks. The database does the work: memberships and staff
 // cascade, a trip only loses its link (20261299000000).
 
-export type OrganizationHolds = { skiers: number; staff: number; trips: number; contact: boolean; notes: boolean; logo: boolean };
+export type OrganizationHolds = { skiers: number; staff: number; trips: number; labels?: number; contact: boolean; notes: boolean; logo: boolean };
 
 const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -10,6 +10,7 @@ export function deletionSummary(h: OrganizationHolds): { lost: string[]; kept: s
   const lost = [["The organization and its name", h.contact && "contact details", h.notes && "notes", h.logo && "logo"].filter(Boolean).join(", ")];
   if (h.skiers > 0) lost.push(`Who was in it: the role and group of ${n(h.skiers, "skier", "skiers")}`);
   if (h.staff > 0) lost.push(`Its staff list: ${n(h.staff, "person", "people")}`);
+  if (h.labels) lost.push(`${n(h.labels, "ski label", "ski labels")}: scanning one will say it is not in use`);
   const kept = [
     h.skiers > 0
       ? `${h.skiers === 1 ? "The skier" : `The ${h.skiers} skiers`}, with their skis, wax jobs and ratings`
