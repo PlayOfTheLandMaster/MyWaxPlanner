@@ -1525,7 +1525,12 @@ on, so it is **switched off by default and made to come out cleanly**:
   every topic offered is one it allows.
 - **The how-to guide is `src/lib/learn/how-to.ts`**, and the shareable Claude
   Docs copy (artifact L54pdhQXd8XPcuqfVHq2Kh) is edited by hand to match.
-  Update both when a screen changes.
+  Update both when a screen changes. **It is short on purpose** (the owner's
+  call, 28 December 2026: "No one will read it"): it had grown to over 5,000
+  words, a sentence with each change, and is now about 1,000. Say how to do
+  the main things; what a screen already explains stays off it. When
+  something goes in, take something out: `how-to.test.ts` caps the whole at
+  1,100 words, a part at 6 steps and a step at 35 words.
 
 ## The app icon and installing
 
@@ -1536,8 +1541,8 @@ on, so it is **switched off by default and made to come out cleanly**:
   blood: keep red and orange out of it. It is drawn at 90% so the ski's ends
   stay inside the maskable safe zone (a circle of 40% of the size); a new
   drawing must too. Show the owner a sheet of options, at icon, home-screen
-  and tab size, before changing it again. The design system's Logos tile and
-  the how-to guide's Getting started name it; change them with it.
+  and tab size, before changing it again. The design system's Logos tile names
+  it; change it too.
 - **One drawing, every size.** `src/app/icon.svg` is the icon; change it, then
   run `node scripts/make-icons.mjs`, which renders the others in the
   preinstalled Chromium (no image library). iPhone/iPad and Android's
