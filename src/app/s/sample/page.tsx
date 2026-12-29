@@ -20,7 +20,6 @@ const DAY: [string, string][] = [
   ["Snow", "−9 °C"],
   ["Snow type", "Fine-grained, older"],
   ["Humidity", "Mid"],
-  ["Place", "Canmore Nordic Centre"],
 ];
 
 export default function SampleLabelPage() {
@@ -42,10 +41,15 @@ export default function SampleLabelPage() {
         <WaxOrPrivate />
         <section aria-labelledby="day" className="border-t border-line pt-4">
           <h2 id="day" className="text-lg font-semibold">
-            Conditions of the day
+            Waxed for these conditions
           </h2>
+          <p>
+            Saturday 2 January 2027
+            <br />
+            Sovereign Lake Nordic Centre
+          </p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="font-display text-5xl font-bold">−7 °C</span> air, cloudy
+            <span className="font-display text-5xl font-bold">−7 °C</span> air, forecast
           </p>
           <div aria-hidden className="relative mt-3">
             <div className="flex h-3 overflow-hidden rounded-full">
