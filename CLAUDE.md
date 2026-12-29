@@ -1456,6 +1456,12 @@ not built): set-up for printing labels with the shop's logo, the skier's name,
 a QR code and the date, at $299 once plus $39.89 for maintenance, on top of the
 yearly plan. Two things to settle first: the skier's name goes against "ever"
 above, and how often the $39.89 is charged.
+The owner wants the QR code to give the shop's web address, the day's conditions
+and the waxes applied. Suggested, not yet agreed: the code holds a short link to
+a page showing those three (and no name), because all of it as text makes a code
+too fine for a 25 mm label, and a phone then shows text instead of a link. That
+page would show more than "only the shop's name and logo", below, so the owner
+must say so; and a dated label is one for each wax job, not one for each pair.
 
 So a code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.
