@@ -61,6 +61,7 @@ test("labels for the newer pages", () => {
   assert.equal(backLabel("/wax-box/tools"), "Tools");
   assert.equal(backLabel("/account/admin"), "Admin");
   assert.equal(backLabel("/account/admin/feedback"), "Feedback");
+  assert.equal(backLabel("/account/admin/sources"), "Sources");
   assert.equal(backLabel("/plan"), "My Sessions");
   assert.equal(backLabel("/plan/draft?c=x"), "Plan");
 });

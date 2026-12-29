@@ -58,6 +58,7 @@ export function backLabel(url: string): string {
   if (p.startsWith("/account/organizations")) return "Organizations";
   if (p.startsWith("/account/admin/feedback")) return "Feedback";
   if (p.startsWith("/account/admin/usage")) return "Accounts";
+  if (p.startsWith("/account/admin/sources")) return "Sources";
   if (p.startsWith("/account/admin")) return "Admin";
   if (p.startsWith("/account/waxes")) return "Wax details";
   if (p.startsWith("/account")) return "Account";

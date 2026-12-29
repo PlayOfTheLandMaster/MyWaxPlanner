@@ -136,7 +136,7 @@ export const GUIDE: GuideSection[] = [
     id: "admin",
     title: "For the admin",
     steps: [
-      "Account → Admin has the counts, people's feedback, invitations and wax details.",
+      "Account → Admin has the counts, people's feedback, invitations, wax details and data sources.",
       "To invite someone, add their email under Invitations, then tap Copy link and send it to them. They must sign up with that address.",
       "Venues you add are shared with everyone. To share a note, open it and tap Publish to all users.",
     ],

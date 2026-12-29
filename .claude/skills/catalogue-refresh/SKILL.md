@@ -170,6 +170,13 @@ bands have no percentages to match against.
 3. Check it took: count the rows that changed.
 4. Lint, typecheck, test, build; commit; one pull request for the run.
 
+5. **Record the check** on Admin → Sources, for every source read, even one
+   with nothing new or one that could not be read (say so): one row each,
+   `insert into source_checks (source_id, checked_on, changes) select id,
+   current_date, '…' from external_sources where name = '…'`. A new maker or a
+   moved site changes its `external_sources` row too, in the same migration.
+   Read that table first (Step 1): the owner may have added notes or links.
+
 ## Step 5: tell the owner
 
 In plain words, naming the application first for any step they take:

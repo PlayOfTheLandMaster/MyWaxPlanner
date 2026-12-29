@@ -991,6 +991,14 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   GM Boost Solid, Speed and Xcelerate Pro lines printed none when the
   catalogue was built and do now. Its shop handles do not follow the names
   (Xcelerate Pro 1 is `/products/xcelerate-pro-3`): match a page by its title.
+- **Admin → Sources is the record of where shared data comes from** (the
+  owner's request, 29 December 2026; `external_sources`, `source_checks`,
+  `20261298000000`, `lib/sources`): links, what we take, rules, notes for next
+  time and every check. Admins only, by policy. Counts are worked out from
+  `products` each time and never stored. A source is due from each 1 October
+  (`isDue`), before the season. A shared maker with no source is named in red.
+  **When shared data is added or refreshed, record it there**: a new source in
+  the same migration, and a `source_checks` row for each one read.
 - **The yearly catalogue refresh is a skill** (`.claude/skills/catalogue-refresh/`,
   the owner's request, 8 December 2026): where each maker prints its figures,
   how to read each site, the words-to-snow-types readings, and what to report.
