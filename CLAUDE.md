@@ -1502,7 +1502,7 @@ never looks the weather up again at a scan. A wax job for a day not chosen yet
 The date printed on the label is the day it was waxed (the owner's answer, same
 day); the page shows both days.
 **Room for the shop's own Customer ID and Transaction number** (the owner's idea,
-same day; not built): seen only by
+same day; built, step 3 below): seen only by
 the shop's account, signed in. **Never inside the QR code**, which any phone can
 read in full: they sit in the database beside the wax job, and the public page is
 never sent them. Both optional plain text (their formats are unknown). The
@@ -1527,7 +1527,7 @@ itself, where room is short: the finishing glide, and the grip if any.
 **Step 1 is built** (`20261302000000`, `ski_labels`, `lib/labels`,
 `components/labels`): a wax job's page has Make a ski label once waxed (never on
 a later day, which is the same waxing), and the page is `/s/<code>`, drawn by the
-same card as the sample. Step 3 is the shop's numbers and the spreadsheet.
+same card as the sample.
 - **An admin, or an account ticked Ski labels on Admin → Each account**
   (`account_plans.labels`, `20261303000000`, the owner's yes), by the insert policy
   and the card alike. This is how labels are turned on for a paying shop. Unticked,
@@ -1547,6 +1547,18 @@ same card as the sample. Step 3 is the shop's numbers and the spreadsheet.
   sheet, never a tab: opened in the installed app it would have no way back.
   Not yet tried on a real label printer: which one, and whether its app takes a
   PDF, is still to learn (some take only pictures).
+- **Step 3, the shop's numbers** (`20261304000000`, `lib/labels/shop-jobs.ts`):
+  `skier_organizations.customer_id` and `wax_sessions.transaction_no`, on a wax job's
+  Shop numbers card (from the waxing on, not only once waxed: the paperwork comes in
+  with the skis) and in a member's Edit. An organization's page has Wax jobs: Find by
+  either number, and the spreadsheet. All of it only for accounts that may make labels
+  (`mayUseLabels`). `save_wax_session()` does not know `transaction_no`; it is saved
+  on its own. Copies and later days do not carry it: a transaction is one wax job.
+  `rls_check.sql` proves `label_view()` never sends either; keep a new public
+  function to named columns. The Customer ID should be the shop's own number, never
+  a phone number or an email. **A CSV keeps a number's leading zeros, but Excel
+  drops them on opening** (0042 shows as 42); a real Excel file would be the fix, if a
+  shop's numbers start with zero.
 - The QR code is always the live www address in production, whatever address the
   app is open at. On a preview it points at the preview.
 

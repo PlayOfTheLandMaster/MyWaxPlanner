@@ -19,6 +19,10 @@ import { MemberFields } from "../member-fields";
 import { StaffForm } from "../staff-form";
 import { addMembers, addStaff, removeMember, removeStaff, setArchived, updateMember, updateOrganization, updateStaff } from "../actions";
 import { btn, btnSecondaryLink, pageMain } from "@/components/ui";
+import { mayUseLabels } from "@/lib/labels/allowed";
+import { ShopJobs } from "@/components/organizations/shop-jobs";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { dayIn } from "@/lib/venues/today";
 
 export const metadata: Metadata = { title: "Organization · My Wax Planner" };
 
@@ -50,6 +54,8 @@ async function Organization({
   ]);
   if (staff.error) throw new Error(`Could not read the staff: ${staff.error.message}`);
   if (!org) notFound();
+  // The shop's own numbers, where the account makes ski labels.
+  const [labels, tz] = await Promise.all([mayUseLabels(supabase, org.user_id), readerTimeZone()]);
   const logo = logoUrl(supabaseUrl(), org.logo_path);
   const here = `/account/organizations/${id}`;
   const groups = groupLabels(members);
@@ -107,6 +113,19 @@ async function Organization({
         </p>
       )}
 
+      {labels && (
+        <ShopJobs
+          supabase={supabase}
+          organizationId={id}
+          members={members}
+          names={new Map(who.skiers.map((k) => [k.id, k.name]))}
+          me={who.me}
+          find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""}
+          today={dayIn(new Date(), tz)}
+          timeZone={tz}
+        />
+      )}
+
       <section aria-labelledby="members" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="members" className="text-xl font-semibold">
@@ -141,14 +160,14 @@ async function Organization({
                   <SkierAvatar name="" photo={m.skier!.photo_url ?? null} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{m.skier!.name}</span>
-                    <span className="truncate text-sm text-muted">{describeMembership(m) || "No role or group"}</span>
+                    <span className="truncate text-sm text-muted">{[describeMembership(m), m.customer_id && `Customer ${m.customer_id}`].filter(Boolean).join(" · ") || "No role or group"}</span>
                   </span>
                   <span className="text-sm font-semibold text-link group-open:hidden">Edit</span>
                 </summary>
                 <div className="flex flex-col gap-3 px-4 pb-4">
                   <form action={updateMember.bind(null, id, m.skier_id)} noValidate className="flex flex-col gap-2">
                     <input type="hidden" name="back" value={group ? `${here}?group=${encodeURIComponent(group)}` : here} />
-                    <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} />
+                    <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} customer={labels || m.customer_id ? m.customer_id : undefined} />
                     <SubmitButton pendingLabel="Saving…" className={btn}>
                       Save
                     </SubmitButton>

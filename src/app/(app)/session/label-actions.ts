@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { readInitials } from "@/lib/labels/view";
+import { readNumber } from "@/lib/labels/shop-jobs";
 
 export type LabelFormState = { error?: string; saved?: boolean };
 
@@ -35,4 +36,30 @@ export async function deleteLabel(code: string) {
   const { data, error } = await supabase.from("ski_labels").delete().eq("code", code).select("code");
   if (error || !data?.length) throw new Error("Could not switch the label off. Reload the page and try again.");
   refresh();
+}
+
+/** The shop's own numbers: the Customer ID on the skier's place in the shop, the Transaction number on the wax job. Empty clears one. */
+export async function saveNumbers(sessionId: string, skierId: string | null, organizationId: string | null, _prev: LabelFormState, form: FormData): Promise<LabelFormState> {
+  const supabase = await createClient();
+  const { data: user } = await supabase.auth.getUser();
+  if (!user.user) redirect("/login");
+  const transaction = readNumber(form.get("transaction_no"), "Transaction number");
+  if ("error" in transaction) return { error: transaction.error };
+  const customer = readNumber(form.get("customer_id"), "Customer ID");
+  if ("error" in customer) return { error: customer.error };
+  const failed = { error: "Could not save the numbers. Reload the page and try again." };
+  // An update RLS refuses is no error, so a row must come back.
+  const job = await supabase.from("wax_sessions").update({ transaction_no: transaction.value }).eq("id", sessionId).select("id");
+  if (job.error || !job.data?.length) return failed;
+  if (skierId && organizationId && form.has("customer_id")) {
+    const place = await supabase
+      .from("skier_organizations")
+      .update({ customer_id: customer.value })
+      .eq("skier_id", skierId)
+      .eq("organization_id", organizationId)
+      .select("skier_id");
+    if (place.error || !place.data?.length) return failed;
+  }
+  refresh();
+  return { saved: true };
 }

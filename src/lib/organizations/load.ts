@@ -18,7 +18,7 @@ export type Organization = {
   website: string | null;
 };
 
-export type Membership = { skier_id: string; organization_id: string; role: string | null; group_label: string | null };
+export type Membership = { skier_id: string; organization_id: string; role: string | null; group_label: string | null; /** The shop's own number for them. */ customer_id: string | null };
 
 const ORG_COLUMNS = "id, user_id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at, logo_path, website";
 
@@ -38,7 +38,7 @@ export async function loadOrganization(supabase: SupabaseClient, id: string): Pr
 
 /** Every membership on the account, or one organization's. */
 export async function loadMemberships(supabase: SupabaseClient, organizationId?: string): Promise<Membership[]> {
-  let q = supabase.from("skier_organizations").select("skier_id, organization_id, role, group_label");
+  let q = supabase.from("skier_organizations").select("skier_id, organization_id, role, group_label, customer_id");
   if (organizationId) q = q.eq("organization_id", organizationId);
   const { data, error } = await q;
   if (error) throw new Error(`Could not read who is in your organizations: ${error.message}`);

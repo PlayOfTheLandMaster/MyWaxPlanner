@@ -939,9 +939,32 @@ update public.ski_labels set initials = 'B.C.';
 select pg_temp.expect((select initials from public.ski_labels) = 'B.C.', 'unticked, a label already made can still be changed');
 delete from public.ski_labels;
 
+-- The shop's own numbers (step 3): the account's alone, never on the public page.
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.skiers (id, user_id, name) values ('00000000-0000-0000-00ff-0000000000d1', '00000000-0000-0000-0000-00000000000a', 'Number skier A');
+insert into public.skier_organizations (skier_id, organization_id, customer_id)
+  values ('00000000-0000-0000-00ff-0000000000d1', '00000000-0000-0000-00ff-0000000000a1', 'CUST-0042');
+update public.wax_sessions set transaction_no = 'TXN-0099', skier_id = '00000000-0000-0000-00ff-0000000000d1' where id = '00000000-0000-0000-00ff-0000000000b1';
+select pg_temp.expect((select transaction_no from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1') = 'TXN-0099'
+  and (select customer_id from public.skier_organizations where skier_id = '00000000-0000-0000-00ff-0000000000d1') = 'CUST-0042', 'A can keep a customer ID and a transaction number');
+select pg_temp.expect_error($$update public.wax_sessions set transaction_no = '  ' where id = '00000000-0000-0000-00ff-0000000000b1'$$, 'a blank transaction number is refused');
+select pg_temp.expect_error($$update public.skier_organizations set customer_id = repeat('1', 61) where skier_id = '00000000-0000-0000-00ff-0000000000d1'$$, 'a customer ID stops at 60 characters');
+select pg_temp.expect(public.label_view(current_setting('my.code'))::text !~ '(CUST|TXN)-', 'the label''s page is not sent the numbers, even for its maker');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.wax_sessions where transaction_no is not null) = 0
+  and (select count(*) from public.skier_organizations where customer_id is not null) = 0, 'B cannot see A''s numbers');
+update public.wax_sessions set transaction_no = 'X' where id = '00000000-0000-0000-00ff-0000000000b1';
+update public.skier_organizations set customer_id = 'X' where skier_id = '00000000-0000-0000-00ff-0000000000d1';
+reset role;
+select pg_temp.expect((select transaction_no from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1') = 'TXN-0099'
+  and (select customer_id from public.skier_organizations where skier_id = '00000000-0000-0000-00ff-0000000000d1') = 'CUST-0042', 'B cannot change A''s numbers');
+
 reset role;
 select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
 select set_config('role', 'anon', true);
+select pg_temp.expect(public.label_view(current_setting('my.code'))::text !~ '(CUST|TXN)-', 'nor is anyone who scans it');
 select pg_temp.expect(public.label_view(current_setting('my.code')) is not null
   and public.label_view(current_setting('my.code'))::text not like '%Secret%', 'a signed-out visitor is not sent a private wax, and B could not delete the label');
 

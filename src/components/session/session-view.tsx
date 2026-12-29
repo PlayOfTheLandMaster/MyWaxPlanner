@@ -39,6 +39,7 @@ import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
 import { LabelCard } from "./label-card";
+import { ShopNumbers } from "./shop-numbers";
 import { StravaCard } from "./strava-card";
 import { formatPace } from "@/lib/history/pace";
 import { TinBand, TIN_BG } from "@/components/weather-fold";
@@ -361,6 +362,8 @@ export async function SessionView({
       {s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && (
         <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />
       )}
+      {/* From the start, as the paperwork comes in with the skis. */}
+      {!s.carry_day && <ShopNumbers supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />}
 
       {/* While skiing and rating, the waxes, Glide Finish and forecast folds are
           not shown (the owner's call): they only took room, and History has them

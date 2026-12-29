@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Ski labels, step 3: the shop's own numbers.** A wax job has Shop numbers: a
+  Customer ID (kept for the skier, so typed once) and a Transaction number, typed or
+  scanned, never on the label or its page. The shop's page under Team finds wax jobs
+  by either, and downloads every wax job between two dates as a spreadsheet, with
+  full names. For accounts that may make labels.
 - **Add a venue finds more.** "Fernie, BC", "Fernie Canada", a club's "Society" and
   its web address now work. Looking in the wrong province says "Not in Alberta, but
   found in British Columbia" and shows it. Fernie is two entries, each in its own place.

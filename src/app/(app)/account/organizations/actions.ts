@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { readMembership, readOrganization, readStaff } from "@/lib/organizations/vocab";
 import { safeBack } from "@/lib/nav/trail";
+import { readNumber } from "@/lib/labels/shop-jobs";
 
 export type OrgFormState = { error?: string; saved?: boolean };
 
@@ -108,9 +109,12 @@ export async function joinOrganization(skierId: string, form: FormData) {
 /** A member's role and group. `back` is where the row was edited (the organization's page or the skier's). */
 export async function updateMember(organizationId: string, skierId: string, form: FormData) {
   const supabase = await signedIn();
+  // The box is there only for an account that makes ski labels, and stops at the longest allowed.
+  const customer = form.has("customer_id") ? readNumber(form.get("customer_id"), "Customer ID") : null;
+  if (customer && "error" in customer) throw new Error(customer.error);
   const { data, error } = await supabase
     .from("skier_organizations")
-    .update(readMembership(form))
+    .update({ ...readMembership(form), ...(customer && { customer_id: customer.value }) })
     .eq("organization_id", organizationId)
     .eq("skier_id", skierId)
     .select("skier_id");
