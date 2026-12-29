@@ -38,7 +38,7 @@ test("keys are unique and the database accepts them and the kinds", () => {
     for (const t of p.topics) assert.ok(t.length <= 60);
   }
   for (const k of KINDS) assert.ok(sql.includes(`'${k}'`));
-  assert.equal(pageName("carry"), "Record on previously waxed skis");
+  assert.equal(pageName("carry"), "Record a ski on previously waxed skis");
   assert.equal(pageName("gone"), "gone");
 });
 

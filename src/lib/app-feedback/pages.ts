@@ -31,7 +31,7 @@ export const PAGES: FeedbackPage[] = [
   { key: "share", name: "Share a summary", match: at(`/session/${ID}/share`), ask: "What should the summary say?", topics: ["What it includes", "Sending it"] },
   { key: "session", name: "A session", match: at(`/session/${ID}`), ask: "What would make waxing, skiing and rating easier?", topics: ["Wax step by step", "Changing a wax", "Rating", "Photos", "Strava and pace"] },
   { key: "carry-day", name: "Skied on another day", match: at("/carry/day"), ask: "How did recording that day go?", topics: ["The day and time", "The weather", "The snow"] },
-  { key: "carry", name: "Record on previously waxed skis", match: at("/carry"), ask: "Did you find the skis you were looking for?", topics: ["The list of skis", "Choosing the day"] },
+  { key: "carry", name: "Record a ski on previously waxed skis", match: at("/carry"), ask: "Did you find the skis you were looking for?", topics: ["The list of skis", "Choosing the day"] },
   { key: "record", name: "Record a wax job", match: at("/history/new"), ask: "What would make recording a wax job quicker?", topics: ["When and where", "Weather", "Choosing skis", "Choosing waxes", "Glide Finish"] },
   { key: "compare", name: "Compare sessions", match: at("/history/compare"), ask: "What would you like to compare?", topics: ["Choosing sessions", "The table"] },
   { key: "insights", name: "Insights", match: at("/history/insights"), ask: "What would you like to learn from your sessions?", topics: ["A chart", "Glide", "Grip", "Pace"] },

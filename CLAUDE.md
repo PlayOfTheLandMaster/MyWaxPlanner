@@ -344,7 +344,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   yes, 23 December 2026): it sat below Record a wax job, which looked as if it
   obeyed it. A later day leads with Record waxes for a later ski, with the
   app's suggestion for that day a link under it; Record a wax job and Record
-  on previously waxed skis show for Today only.
+  a ski on previously waxed skis show for Today only.
   **Its fourth chip, Not sure yet, is Wax for a future ski** (the owner's
   call, 19 December: the two read as one function, "simplicity is always
   best"): it swaps in Record waxes for a later ski, opening
@@ -517,8 +517,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
 - **A later day on the same wax job is its own session** (the owner's idea,
   `carried_from` + `carry_day`, `carryOver`). Each day has its own conditions
   and rating, so History, Similar to today, Compare and the export need no
-  change. The owner chose: on Today a **Record on previously waxed skis** button (the owner's
-  wording; it was "Ski on skis already waxed", then "Record another ski on
+  change. The owner chose: on Today a **Record a ski on previously waxed skis** button (the owner's
+  wording; it was "Record on previously waxed skis" until 29 December 2026; before
+  that "Ski on skis already waxed", then "Record another ski on
   skis already waxed", then "Record on skis already waxed", then "Record on
   skis previously waxed" until 22 December 2026)
   to `/carry`, which lists the pairs waxed in the last 30 days (the owner's call, 22 December 2026; it was 10) of the
@@ -709,7 +710,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Skiing, which leads to How did it go?. Do not add a second way to rate.
 - **A day skied can be recorded afterwards, up to 14 days back** (the
   owner's request, 9 December 2026; `lib/history/past-day.ts`,
-  `/carry/day`, `recordPastDay`). Record on previously waxed skis asks
+  `/carry/day`, `recordPastDay`). Record a ski on previously waxed skis asks
   "When did you ski?" (Today, the default, as before); a past day lists the
   pairs as they were that day, and a card opens Skied on another day:
   morning or afternoon (10:00 or 14:00 at the venue, the owner's two),
@@ -1603,7 +1604,7 @@ on, so it is **switched off by default and made to come out cleanly**:
   screen says so; say what could not be loaded when it is a side part
   (History's filters, Account's invitations); and on Today, which must not go
   down for a count, leave out what a failed count would get wrong (the setup
-  checklist) or keep what it would hide (Record on previously waxed skis).
+  checklist) or keep what it would hide (Record a ski on previously waxed skis).
   An update that RLS may refuse also counts rows (`.select("id")`) and throws
   on none: `setAmount` and the venue actions once failed silently.
 - **Error and Not found screens** (`app/error.tsx`, `app/not-found.tsx` and
