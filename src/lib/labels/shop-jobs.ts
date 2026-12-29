@@ -1,9 +1,10 @@
 // The shop's own numbers and its spreadsheet of wax jobs (ski labels, step 3).
 // Pure, so it can be tested; the page and the download route fetch.
 
-import { csvLine, dateAndTime, layerText, type ExportDetails } from "@/lib/history/csv";
+import { dateAndTime, layerText, type ExportDetails } from "@/lib/history/csv";
 import { labelWaxes } from "./view";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
+import type { XlsxCell } from "@/lib/xlsx/write";
 
 export const NUMBER_MAX = 60;
 
@@ -94,32 +95,30 @@ export const JOB_HEADERS = [
   "Notes",
 ] as const;
 
-/** The spreadsheet, oldest first: byte-order mark and line ends as History's (lib/history/csv.ts says why). */
-export function jobsCsv(jobs: ShopJob[], customerIds: Map<string, string>, timeZone: string, me: string): string {
-  const rows = [...jobs]
+/** The spreadsheet's rows, oldest first. The shop's numbers are text, so 0042 keeps its zeros. */
+export function jobRows(jobs: ShopJob[], customerIds: Map<string, string>, timeZone: string, me: string): XlsxCell[][] {
+  const day = (iso: string) => ({ day: dateAndTime(iso, timeZone)[0] });
+  return [...jobs]
     .sort((a, b) => Date.parse(waxedOn(a)) - Date.parse(waxedOn(b)))
-    .map((j) =>
-      csvLine([
-        dateAndTime(waxedOn(j), timeZone)[0],
-        (j.skier_id && customerIds.get(j.skier_id)) || null,
-        j.transaction_no,
-        fullName(j.skier, me),
-        j.ski?.name ?? null,
-        finishingGlide(j.layers),
-        // Waxed for a day not chosen yet: its date so far is only the waxing's.
-        j.awaiting_ski ? null : dateAndTime(j.occurred_at, timeZone)[0],
-        j.venue?.name ?? j.venue_label,
-        TECHNIQUE_LABELS[j.technique] ?? j.technique,
-        layerText(j.layers, "glide"),
-        layerText(j.layers, "grip"),
-        j.waxed_by,
-        j.glide_rating,
-        j.grip_rating,
-        j.notes,
-      ]),
-    );
-  return `\ufeff${[csvLine([...JOB_HEADERS]), ...rows].join("\r\n")}\r\n`;
+    .map((j) => [
+      day(waxedOn(j)),
+      (j.skier_id && customerIds.get(j.skier_id)) || null,
+      j.transaction_no,
+      fullName(j.skier, me),
+      j.ski?.name ?? null,
+      finishingGlide(j.layers),
+      // Waxed for a day not chosen yet: its date so far is only the waxing's.
+      j.awaiting_ski ? null : day(j.occurred_at),
+      j.venue?.name ?? j.venue_label,
+      TECHNIQUE_LABELS[j.technique] ?? j.technique,
+      layerText(j.layers, "glide"),
+      layerText(j.layers, "grip"),
+      j.waxed_by,
+      j.glide_rating,
+      j.grip_rating,
+      j.notes,
+    ]);
 }
 
-/** e.g. "wax-jobs-2026-12-01-to-2026-12-29.csv". */
-export const jobsFilename = (from: string, to: string) => `wax-jobs-${from}-to-${to}.csv`;
+/** e.g. "wax-jobs-2026-12-01-to-2026-12-29.xlsx". */
+export const jobsFilename = (from: string, to: string) => `wax-jobs-${from}-to-${to}.xlsx`;

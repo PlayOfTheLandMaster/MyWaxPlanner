@@ -89,7 +89,7 @@ export async function ShopJobs({
           </div>
         )}
         <details>
-          <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Download as a spreadsheet</summary>
+          <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Download as an Excel file</summary>
           <div className="flex flex-col gap-3 px-4 pb-4">
             <p className="text-sm text-muted">Every wax job on these days, rated or not, with your numbers and each skier&apos;s full name.</p>
             <DownloadJobs href={`${here}/export`} from={`${today.slice(0, 8)}01`} to={today} />

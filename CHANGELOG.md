@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Download wax jobs is an Excel file** (it was a CSV): a shop number such as 0042
+  keeps its zeros, dates are real dates, and the headings stay in view.
 - **Ski labels, step 3: the shop's own numbers.** A wax job has Shop numbers: a
   Customer ID (kept for the skier, so typed once) and a Transaction number, typed or
   scanned, never on the label or its page. The shop's page under Team finds wax jobs

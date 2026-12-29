@@ -4,7 +4,8 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import { loadMemberships, loadOrganization } from "@/lib/organizations/load";
 import { mayUseLabels } from "@/lib/labels/allowed";
 import { jobsBetween } from "@/lib/labels/load-jobs";
-import { jobsCsv, jobsFilename, readDay } from "@/lib/labels/shop-jobs";
+import { JOB_HEADERS, jobRows, jobsFilename, readDay } from "@/lib/labels/shop-jobs";
+import { XLSX_TYPE, xlsx } from "@/lib/xlsx/write";
 import { safeTimeZone } from "@/lib/history/csv";
 
 // Download wax jobs on an organization's page: the shop's own numbers beside
@@ -25,9 +26,9 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/account/orga
     if (!allowed || !org) return plain("Not found.", 404);
     const jobs = await jobsBetween(supabase, id, members, from, to, timeZone);
     const ids = new Map(members.flatMap((m) => (m.customer_id ? [[m.skier_id, m.customer_id] as const] : [])));
-    return new NextResponse(jobsCsv(jobs, ids, timeZone, who.me), {
+    return new NextResponse(new Uint8Array(xlsx("Wax jobs", JOB_HEADERS, jobRows(jobs, ids, timeZone, who.me))), {
       headers: {
-        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Type": XLSX_TYPE,
         "Content-Disposition": `attachment; filename="${jobsFilename(from, to)}"`,
         "Cache-Control": "private, no-store",
       },
