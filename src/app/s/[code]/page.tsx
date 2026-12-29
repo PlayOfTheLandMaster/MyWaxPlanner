@@ -30,13 +30,23 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
   const { code } = await params;
   if (!isLabelCode(code)) return <Gone />;
   // The visitor's own session when there is one, so the shop sees its private wax.
-  const { data, error } = await (await createClient()).rpc("label_view", { p_code: code });
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("label_view", { p_code: code });
   if (error) throw new Error("Could not open this label. Try again in a moment.");
   const v = data as LabelView | null;
   if (!v) return <Gone />;
+  // The shop's own way back: the installed app has no back button (the owner was
+  // stuck here). Its own row, by the ordinary rules; nobody else is sent the job's id.
+  const job = v.mine ? ((await supabase.from("ski_labels").select("session_id").eq("code", code).maybeSingle()).data?.session_id as string | undefined) : undefined;
   const logo = logoUrl(supabaseUrl(), v.shop.logo_path);
   const waxedOn = v.waxed_at ? labelDay(v.waxed_at, v.time_zone, false) : null;
   return (
+    <>
+      {v.mine && (
+        <Link href={job ? `/session/${job}` : "/history"} className="-my-2 inline-flex min-h-11 items-center self-start text-link underline">
+          {job ? "← Back to the wax job" : "← Back to History"}
+        </Link>
+      )}
     <LabelPage
       shop={v.shop}
       logo={
@@ -61,6 +71,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       conditions={v.conditions}
       rate={rating(code, v)}
     />
+    </>
   );
 }
 

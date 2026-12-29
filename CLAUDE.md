@@ -1600,6 +1600,8 @@ same card as the sample.
 - **The code is 11 characters and no longer**: with `https://www.mywaxplanner.com/s/`
   that is 42 bytes, the most a version 3 code holds; one more and every dot
   shrinks. The app cannot choose it, and it never changes.
+- **Signed in as its maker, the page starts with ← Back to the wax job** and opens in the
+  same window: the installed app has no back button, and the owner was stuck there.
 - **`label_view()` is the page's only door**, and the advisor flags it as callable
   by anyone: intended. It leaves the waxes out of a private label unless its own
   account asks, so the page asks with the visitor's session.

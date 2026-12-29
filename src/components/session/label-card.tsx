@@ -101,7 +101,7 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
         </p>
       )}
       <LabelPrint url={`/session/${sessionId}/label`} filename={labelFilename(label.initials, null)} />
-      <Link href={`/s/${label.code}`} prefetch={false} target="_blank" className={btnSecondaryLink}>
+      <Link href={`/s/${label.code}`} prefetch={false} className={btnSecondaryLink}>
         See the page it opens
       </Link>
       <details>
