@@ -87,6 +87,11 @@ export async function saveShopJob(id: string | null, _prev: SessionFormState, fo
     if (!id) await supabase.from("wax_sessions").delete().eq("id", jobId);
     return { error: `Could not save the wax job${rowError ? `: ${rowError.message}` : ""}. Try again.` };
   }
+  // Rated while this form was open: the customer's answer stays the job's rating.
+  if (id) {
+    const { data: rated } = await supabase.from("label_ratings").select("glide, grip").eq("session_id", jobId).maybeSingle();
+    if (rated) await supabase.from("wax_sessions").update({ glide_rating: rated.glide, grip_rating: rated.grip }).eq("id", jobId).is("glide_rating", null);
+  }
   revalidatePath("/plan");
   revalidatePath("/history");
   if (later) redirect("/plan?saved=unfinished");

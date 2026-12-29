@@ -15,6 +15,7 @@ export function LabelPage({
   ahead,
   expected = null,
   note,
+  rate,
 }: {
   shop: { name: string; website: string | null };
   logo: React.ReactNode;
@@ -28,6 +29,8 @@ export function LabelPage({
   /** The air temperature it was waxed for, in place of a day and its conditions. */
   expected?: number | null;
   note?: string;
+  /** The customer's rating, where it is offered. */
+  rate?: React.ReactNode;
 }) {
   const air = conditions?.air_temp_c ?? null;
   return (
@@ -85,6 +88,7 @@ export function LabelPage({
           </>
         )}
       </section>
+      {rate && <div className="border-t border-line pt-4">{rate}</div>}
       <footer className="border-t border-line pt-3 text-center text-sm text-muted">
         <p>Powered by My Wax Planner</p>
         {/* Signed out, this leads to the sign-in page. */}

@@ -6,7 +6,10 @@ import { supabaseUrl } from "@/lib/supabase/env";
 import { logoUrl } from "@/lib/organizations/logo";
 import { LabelPage } from "@/components/labels/label-page";
 import { WaxLines } from "@/components/labels/wax-lines";
-import { isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
+import { placeLabel } from "@/lib/labels/rating";
+import { SKI_AREAS_CANADA } from "@/lib/venues/ski-areas-canada";
+import { RateFirstDay, Rated } from "./rate";
+import { dayInZone, isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
 
 // What the QR code on a shop's ski label opens, for anyone holding the ski:
 // outside the (app) group and in isPublicPath. It reads no table, only
@@ -56,8 +59,17 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       expected={v.expected_temp_c}
       ahead={Boolean(v.waxed_at && v.ski_day && labelDay(v.ski_day, v.time_zone, false) !== waxedOn && v.ski_day > v.waxed_at)}
       conditions={v.conditions}
+      rate={rating(code, v)}
     />
   );
+}
+
+/** The first day, rated once by whoever has the skis (step 3 of shop accounts). Never by the shop, signed in. */
+function rating(code: string, v: LabelView) {
+  if (v.rating === "off") return null;
+  if (v.rating === "done") return <Rated />;
+  if (v.mine) return <p className="rounded-lg bg-tile p-3 text-sm">Your customer can rate their first day here, once. Signed in as the shop, you can&apos;t.</p>;
+  return <RateFirstDay code={code} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} places={SKI_AREAS_CANADA.map(placeLabel)} />;
 }
 
 function Gone() {

@@ -1,0 +1,86 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { dayInZone, isLabelCode, type LabelView } from "@/lib/labels/view";
+import { NOON, areaFor, readRating } from "@/lib/labels/rating";
+import { ForecastError, fetchHours, forecastUrl, hoursOf, isOpenMeteo, summarise } from "@/lib/weather/forecast";
+import type { SkiArea } from "@/lib/venues/ski-areas";
+
+// Anyone holding the skis may send this, with no account. label_rate() checks
+// the code, the once and who is asking; this reads the form and adds the weather.
+
+export type RateState = {
+  error?: string;
+  sent?: boolean;
+  /** Rated already, or the label is gone. */
+  closed?: "done" | "missing";
+  /** Open-Meteo refused the server: the phone asks this address instead, and sends the form again with the reply. */
+  weatherUrl?: string;
+};
+
+type Weather = { air: number; snow: number };
+
+/** That day's weather about noon, or null: a rating is worth keeping without it. */
+async function weatherAt(area: SkiArea, day: string, reply: FormDataEntryValue | null): Promise<Weather | null | { ask: string }> {
+  const venue = { id: "", name: area.name, latitude: area.latitude, longitude: area.longitude, elevation_m: null };
+  const back = (Date.now() - Date.parse(`${day}T00:00:00Z`)) / 86_400_000 + 2;
+  // As far back as the weather service keeps.
+  if (back > 90) return null;
+  try {
+    let data;
+    if (typeof reply === "string") {
+      // A stranger's phone could send anything: only the shape is checked here, and
+      // the database bounds the two figures. It can only ever mark this one rating.
+      data = JSON.parse(reply);
+      if (!isOpenMeteo(data)) return null;
+    } else {
+      data = (await fetchHours(venue, back)).data;
+    }
+    const w = summarise(hoursOf(data), venue, data, `${day}T${NOON}`, 1);
+    return { air: w.air_temp_c, snow: Math.min(0, w.snow_temp_c) };
+  } catch (e) {
+    if (typeof reply !== "string" && e instanceof ForecastError && e.refused) return { ask: forecastUrl(venue, back) };
+    return null;
+  }
+}
+
+export async function rateFirstDay(code: string, form: FormData): Promise<RateState> {
+  if (!isLabelCode(code)) return { closed: "missing" };
+  // The visitor's own session when there is one, so the shop itself is refused.
+  const supabase = await createClient();
+  const { data: view, error: viewError } = await supabase.rpc("label_view", { p_code: code });
+  if (viewError) return { error: "Could not send it. Check the connection and try again." };
+  const v = view as LabelView | null;
+  if (!v) return { closed: "missing" };
+  if (v.rating === "done") return { closed: "done" };
+
+  // The phone's own day, never more than a day from the server's.
+  const now = Date.now();
+  const sent = String(form.get("today") ?? "");
+  const near = [-1, 0, 1].map((d) => new Date(now + d * 86_400_000).toISOString().slice(0, 10));
+  const today = near.includes(sent) ? sent : near[1];
+  const r = readRating(form, v.asks_grip, v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null, today);
+  if ("error" in r) return { error: r.error };
+
+  const area = r.place ? areaFor(r.place) : null;
+  const weather = area && r.skiedOn ? await weatherAt(area, r.skiedOn, form.get("weather")) : null;
+  if (weather && "ask" in weather) return { weatherUrl: weather.ask };
+
+  const { data, error } = await supabase.rpc("label_rate", {
+    p_code: code,
+    p_glide: r.glide,
+    p_grip: r.grip,
+    p_comment: r.comment,
+    p_skied_on: r.skiedOn,
+    p_place: r.place,
+    p_air: weather?.air ?? null,
+    p_snow: weather?.snow ?? null,
+  });
+  if (error) return { error: "Could not send it. Check the connection and try again." };
+  if (data === "saved") return { sent: true };
+  if (data === "done") return { closed: "done" };
+  if (data === "missing") return { closed: "missing" };
+  if (data === "own") return { error: "This is your own label. The rating is your customer's to give." };
+  if (data === "off") return { error: "This label does not take a rating." };
+  return { error: "Something could not be read. Check the numbers and the day, then send again." };
+}

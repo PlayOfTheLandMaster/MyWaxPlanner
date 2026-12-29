@@ -4,6 +4,7 @@
 import { dateAndTime, layerText, type ExportDetails } from "@/lib/history/csv";
 import { labelWaxes } from "./view";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
+import { num, type LabelRating } from "./rating";
 import type { XlsxCell } from "@/lib/xlsx/write";
 
 export const NUMBER_MAX = 60;
@@ -50,6 +51,8 @@ export type ShopJob = {
   expected_temp_c: number | null;
   hot_box: boolean;
   venue_label: string | null;
+  /** The customer's one rating, from scanning the label. */
+  rating: LabelRating | null;
   ski: { name: string } | null;
   venue: { name: string } | null;
   skier: { name: string; first_name: string | null; last_name: string | null } | null;
@@ -97,6 +100,10 @@ export const JOB_HEADERS = [
   "Notes",
   "Expected °C",
   "Hot Box",
+  "Skied on",
+  "Skied at",
+  "Air that day °C",
+  "Skier's comment",
 ] as const;
 
 /** The spreadsheet's rows, oldest first. The shop's numbers are text, so 0042 keeps its zeros. */
@@ -123,6 +130,10 @@ export function jobRows(jobs: ShopJob[], customerIds: Map<string, string>, timeZ
       j.notes,
       j.expected_temp_c === null ? null : Number(j.expected_temp_c),
       j.hot_box ? "Yes" : null,
+      j.rating?.skied_on ? { day: j.rating.skied_on } : null,
+      j.rating?.place ?? null,
+      num(j.rating?.air_temp_c ?? null),
+      j.rating?.comment ?? null,
     ]);
 }
 

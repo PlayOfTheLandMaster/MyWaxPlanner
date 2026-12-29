@@ -13,6 +13,7 @@ import { searchWaxes } from "@/lib/wax-box/search";
 import { boxRowFor, formRecord, putWaxInBox } from "@/lib/wax-box/create";
 import { CATEGORY_GROUPS, CATEGORY_LABELS } from "@/lib/catalogue/labels";
 import type { WaxOption } from "@/lib/history/load";
+import { rangeBeside } from "@/lib/catalogue/labels";
 import { tinForRange } from "@/lib/weather/tin";
 
 async function signedIn() {
@@ -74,7 +75,7 @@ async function asOption(boxId: string): Promise<AddedWax> {
     iron = own?.iron_temp_c != null ? Number(own.iron_temp_c) : null;
   }
   revalidatePath("/wax-box");
-  return { wax: { id: data.id as string, label: `${p.brand.name} ${p.name}`, group: p.category_group, layer_roles: p.layer_roles, iron_temp_c: iron, category: p.category, form: p.form, roto_wool: p.roto_wool === true, tin: tinForRange(p) } };
+  return { wax: { id: data.id as string, label: `${p.brand.name} ${p.name}`, group: p.category_group, layer_roles: p.layer_roles, iron_temp_c: iron, category: p.category, form: p.form, roto_wool: p.roto_wool === true, tin: tinForRange(p), range: rangeBeside(p) } };
 }
 
 /** A wax found by the search into the box (or the row it already has there). */

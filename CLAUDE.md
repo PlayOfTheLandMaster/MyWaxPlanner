@@ -782,6 +782,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   For a past hour Open-Meteo's figures are its own record, not a forecast
   made beforehand and not a station's reading. The session's page uses the
   same heading; the column keeps its name (`forecast_conditions_id`).
+- **A wax's range is beside its name** wherever one is picked for a wax job (the owner's
+  request, 29 December 2026; `rangeBeside`): the printed air range, else the snow range,
+  which says "snow". In the pull-down itself and on the layer's row, as a phone cuts a long choice short.
 - **A wax missing from the box is added from the layer** (+ Add a wax to the list under
   the layer's pull-down, `history/add-layer-wax.tsx`): catalogue search first,
   then a quick add by maker, name and type; it goes into the box and is
@@ -1497,8 +1500,21 @@ pitch (`LabelsPitch`), which must promise only what is built.
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.
-- **Step 3**: whoever scans the label may rate the first day, glide and grip, with no
-  account, once and never changed; they may say when and where they skied.
+- **Step 3, the customer's rating, is built** (`20261308000000`, `label_ratings`,
+  `lib/labels/rating.ts`, `s/[code]/rate.tsx`): whoever scans a shop's label may rate the
+  first day, glide (and grip, when there is grip wax), with no account.
+  - **Once for each wax job, and never changed**, by the shop either: the table grants only
+    reading, and a new label for the same job does not open it again. `label_rate()` is the
+    only way in; it refuses the shop itself and any account not ticked Shop. The advisor
+    flags it as callable by anyone: intended.
+  - The page says only that a wax was rated, never what was said. The answer is also the
+    job's own rating, so History and the spreadsheet have it.
+  - The day and the place are optional. A place on our ski area list, with a day, gets that
+    noon's weather; any other place is kept as words. The open page never uses the map
+    search: it allows one request a second, and strangers would use it up. When the weather
+    service refuses the server, the visitor's phone asks it, as `DeviceForecast` does.
+  - The weather stays beside the rating, never on the label's page: that shows what the wax
+    was chosen for.
 
 ## Ski stickers (an idea for later, not built)
 

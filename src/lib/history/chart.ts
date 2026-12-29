@@ -98,9 +98,9 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
     cells: {
       // The text is filled in on the device (the reader's own date); the ISO sorts.
       date: { text: r.occurred_at, sort: r.occurred_at },
-      venue: textCell(r.event_name ?? r.venue_name),
+      venue: textCell(r.event_name ?? r.venue_name ?? r.answer?.place ?? null),
       ski: textCell(r.ski_name),
-      snow: temp(r.snow_temp_c),
+      snow: temp(r.snow_temp_c ?? r.answer?.snow ?? null),
       glide: rating(r.glide_rating),
       grip: rating(r.grip_rating),
       // The link itself, checked again so the chart can only ever link to Strava; sorts linked days first.
@@ -108,7 +108,7 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       skier: textCell(r.skier_name ?? me),
       technique: textCell(TECHNIQUE_LABELS[r.technique]),
       mode: textCell(MODE_LABELS[r.mode]),
-      air: temp(r.air_temp_c),
+      air: temp(r.air_temp_c ?? r.answer?.air ?? null),
       snowType: textCell(r.snow_type ? SNOW_TYPE_LABELS[r.snow_type] : null),
       humidity: textCell(r.snow_humidity_band ? HUMIDITY_LABELS[r.snow_humidity_band] : null),
       waxes: textCell(r.waxes || null),

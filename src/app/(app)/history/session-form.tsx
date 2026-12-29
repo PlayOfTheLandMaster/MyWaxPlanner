@@ -978,7 +978,10 @@ function LayerRow({
               {n}. {ZONE_LABELS[layer.zone]}
               {role ? ` · ${role}` : ""}
             </span>
-            <span className={`truncate font-semibold ${wax || layer.custom_product ? "" : "text-muted"}`}>{waxName}</span>
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className={`max-w-full truncate font-semibold ${wax || layer.custom_product ? "" : "text-muted"}`}>{waxName}</span>
+              {wax?.range && <span className="text-sm">{wax.range}</span>}
+            </span>
             {how && <span className="truncate text-sm text-muted">{how}</span>}
           </span>
           <span className="inline-flex min-h-11 min-w-16 shrink-0 items-center justify-center rounded-lg border border-accent bg-surface px-3 text-sm font-semibold text-link">
@@ -1048,14 +1051,14 @@ function LayerRow({
           <option value="">Wax from your box…</option>
           {own.map((w) => (
             <option key={w.id} value={w.id}>
-              {w.label}
+              {[w.label, w.range].filter(Boolean).join(" · ")}
             </option>
           ))}
           {other.length > 0 && (
             <optgroup label="Cleaners and consumables">
               {other.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.label}
+                  {[w.label, w.range].filter(Boolean).join(" · ")}
                 </option>
               ))}
             </optgroup>

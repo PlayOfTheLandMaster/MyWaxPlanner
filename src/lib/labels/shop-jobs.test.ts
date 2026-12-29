@@ -16,6 +16,7 @@ const job = (o: Partial<ShopJob> = {}): ShopJob => ({
   grip_rating: null,
   expected_temp_c: null,
   hot_box: false,
+  rating: null,
   notes: null,
   venue_label: null,
   ski: { name: "Fischer skate" },
@@ -65,6 +66,8 @@ test("the finishing glide is the last glide, never a grip wax", () => {
 test("a row a wax job, oldest first, rated or not", () => {
   const rows = jobRows([job(), job({ waxed_at: "2026-12-01T18:00:00Z", transaction_no: null, awaiting_ski: true, venue: null })], new Map([["s1", "0042"]]), "America/Edmonton", "Me");
   assert.ok(rows.every((r) => r.length === JOB_HEADERS.length));
+  const [rated] = jobRows([job({ rating: { glide: 4, grip: null, comment: "Fast", skied_on: "2027-01-03", place: "Canmore", air_temp_c: "-6.0", snow_temp_c: null, created_at: "" } })], new Map(), "UTC", "Me");
+  assert.deepEqual(rated.slice(-4), [{ day: "2027-01-03" }, "Canmore", -6, "Fast"]);
   assert.deepEqual(rows[0].slice(0, 8), [{ day: "2026-12-01" }, "0042", null, "Anna Smith", "Fischer skate", "Blue", null, null]);
   assert.deepEqual(rows[1].slice(0, 8), [{ day: "2026-12-29" }, "0042", "T-9", "Anna Smith", "Fischer skate", "Blue", { day: "2027-01-02" }, "Canmore"]);
 });

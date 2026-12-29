@@ -20,6 +20,9 @@ export type LabelView = {
   expected_temp_c: number | null;
   /** Stored warm after waxing, at least 24 hours. */
   hot_box: boolean;
+  /** The customer's one rating: open, done, or not offered (only a shop's jobs are). */
+  rating: "open" | "done" | "off";
+  asks_grip: boolean;
   /** Null while the day to ski is not chosen. */
   ski_day: string | null;
   venue: string | null;
@@ -77,6 +80,16 @@ export function labelDay(iso: string, timeZone: string, weekday = true): string 
     new Intl.DateTimeFormat("en-GB", { ...(weekday ? { weekday: "long" as const } : {}), day: "numeric", month: "long", year: "numeric", timeZone: tz })
       .format(new Date(iso))
       .replace(",", "");
+  try {
+    return f(timeZone);
+  } catch {
+    return f("UTC");
+  }
+}
+
+/** "2026-12-29", the shop's day. */
+export function dayInZone(iso: string, timeZone: string): string {
+  const f = (tz: string) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: tz }).format(new Date(iso));
   try {
     return f(timeZone);
   } catch {

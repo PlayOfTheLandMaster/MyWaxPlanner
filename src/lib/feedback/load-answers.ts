@@ -1,5 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "@/lib/supabase/all-rows";
+import { RATING_COLUMNS, num, type LabelRating } from "@/lib/labels/rating";
 import { latestAnswers, type SkierAnswer } from "./answers";
 
 /**
@@ -9,7 +11,16 @@ import { latestAnswers, type SkierAnswer } from "./answers";
  * columns empty rather than the page down: History is about the jobs.
  */
 export async function loadAnswers(supabase: SupabaseClient): Promise<Map<string, SkierAnswer>> {
-  const { data, error } = await supabase.from("feedback_responses").select("session_id, glide, grip, comment, created_at");
-  if (error) return new Map();
-  return latestAnswers((data ?? []) as Parameters<typeof latestAnswers>[0]);
+  const [links, labels] = await Promise.all([
+    allRows<Parameters<typeof latestAnswers>[0][number]>((a, b) =>
+      supabase.from("feedback_responses").select("session_id, glide, grip, comment, created_at").order("id").range(a, b),
+    ),
+    // A shop's customer rates by scanning the label, once.
+    allRows<LabelRating & { session_id: string }>((a, b) => supabase.from("label_ratings").select(`session_id, ${RATING_COLUMNS}`).order("session_id").range(a, b)),
+  ]);
+  const answers = latestAnswers(links.data ?? []);
+  for (const r of labels.data ?? []) {
+    answers.set(r.session_id, { glide: r.glide, grip: r.grip, comment: r.comment, place: r.place, snow: num(r.snow_temp_c), air: num(r.air_temp_c) });
+  }
+  return answers;
 }
