@@ -1456,12 +1456,12 @@ not built; after the Stripe steps): set-up for printing labels with the shop's
 logo, the skier's **initials** (the owner's answer, never the name), a QR code
 and the date, at $299 once plus $39.89 **a year** for maintenance, on top of the
 yearly plan.
-The owner wants the QR code to give the shop's web address, the day's conditions
-and the waxes applied. Suggested, not yet agreed: the code holds a short link to
-a page showing those three (and no name), because all of it as text makes a code
-too fine for a 25 mm label, and a phone then shows text instead of a link. That
-page would show more than "only the shop's name and logo", below, so the owner
-must say so; and a dated label is one for each wax job, not one for each pair.
+The QR code holds a **short link** (the owner's yes, 29 December 2026) to a page
+with the shop's name, logo and web address, the day's conditions and the waxes
+applied, for anyone who scans it, and never the skier. All of it as text in the
+code would print too fine for a 25 mm label. This widens "only the shop's name
+and logo", above, for these labels alone. A dated label is one for each wax
+job, printed again at the next waxing, not one for each pair.
 
 So a code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.
