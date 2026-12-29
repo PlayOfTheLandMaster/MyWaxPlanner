@@ -16,6 +16,9 @@ in the pull requests on GitHub.
   plan, paid for on Stripe's page, and Manage my plan for the card, receipts,
   changing plan and cancelling. Admin → Payments sets the plans up in Stripe and
   lists who has bought one.
+- **What each paid plan holds** (step 3, off with the trial limits): how many
+  skiers, read only once a plan ends, and an organization kept until its plan is
+  cancelled.
 - **An archived organization can be deleted**, from the foot of its page. A
   screen first lists what goes (who was in it, staff, contact, logo) and what
   stays: its skiers, their skis and wax jobs, and its trips.

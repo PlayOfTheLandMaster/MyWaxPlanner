@@ -60,7 +60,7 @@ export async function setArchived(id: string, archived: boolean) {
 export async function deleteOrganization(id: string) {
   const supabase = await signedIn();
   const { data, error } = await supabase.from("organizations").delete().eq("id", id).not("archived_at", "is", null).select("user_id");
-  if (error || !data?.length) throw new Error(`Could not delete the organization: ${error?.message ?? "it is not archived, or already gone"}`);
+  if (error || !data?.length) throw new Error(`Could not delete the organization: ${error?.message ?? "it is not archived, its plan is still being paid for, or it is already gone"}`);
   // Then its logo, which anyone with the address could open. The whole folder:
   // a replaced logo whose removal failed would be in it too.
   const folder = `${data[0].user_id}/${id}`;

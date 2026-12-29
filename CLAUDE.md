@@ -1424,9 +1424,23 @@ less than $30,000 in 2027).
   (the owner's, in Stripe; no code can check them). Until then no screen
   promises that email.
 - Tested so far only against a stand-in for Stripe.
-- **Still to build:** 3, the paid plans' own
-  limits, read only when one lapses, and no deleting an organization whose
-  plan is being paid; 4, the rehearsal with test cards.
+- **What a paid plan holds** (step 3, `20261301000000`, in `plan_state()`):
+  skiers besides you, Individual 1 (as in the trial, so paying never holds
+  less; not yet confirmed by the owner), Family 5, the smaller Club 100, the
+  larger Club and Shop no limit. Skis and waxes have none, staff never count. **The
+  trial's switch (`limits_from`) starts these too**: until then nobody is held
+  to anything, or someone paying would get less than someone who is not. A
+  move to a smaller plan takes nothing away.
+- **A plan that lapses is read only at once**, because the six months are long
+  past; one refunded in its first days goes back to what was left of the trial.
+  `account_plans.lapsed_plan` and `lapsed_at` name it (three years, then
+  deletion, count from there). Set by `record_subscription()`, so nothing else
+  reads the payment tables.
+- **The last organization of a Club or Shop plan that renews cannot be deleted**
+  (`plan_needs_organization()`, in the delete policy): cancel the plan first.
+  The advisor flags it as callable by signed-in users: intended, it answers
+  about the caller only.
+- **Still to build:** 4, the rehearsal with test cards.
 
 ## Ski stickers (an idea for later, not built)
 
@@ -1462,6 +1476,8 @@ applied, for anyone who scans it, and never the skier. All of it as text in the
 code would print too fine for a 25 mm label. This widens "only the shop's name
 and logo", above, for these labels alone. A dated label is one for each wax
 job, printed again at the next waxing, not one for each pair.
+A made-up sample exists (a page and a printable label, 29 December 2026); at 54 ×
+25.4 mm a 50-character link reads back even at a label printer's 203 dpi.
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is

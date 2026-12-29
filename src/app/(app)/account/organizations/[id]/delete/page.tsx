@@ -28,13 +28,14 @@ async function Confirm({ params }: { params: PageProps<"/account/organizations/[
   const supabase = await createClient();
   const org = await loadOrganization(supabase, id);
   if (!org) notFound();
-  const [members, staff, trips] = await Promise.all([
+  const [members, staff, trips, paying] = await Promise.all([
     loadMemberships(supabase, id),
     supabase.from("organization_staff").select("id", { count: "exact", head: true }).eq("organization_id", id),
     supabase.from("trips").select("id", { count: "exact", head: true }).eq("organization_id", id),
+    supabase.rpc("plan_needs_organization"),
   ]);
   // A failed count must not read as "none": this screen is what the person decides on.
-  if (staff.error || trips.error) throw new Error("Could not read what this organization holds.");
+  if (staff.error || trips.error || paying.error) throw new Error("Could not read what this organization holds.");
   const { lost, kept } = deletionSummary({
     skiers: members.length,
     staff: staff.count ?? 0,
@@ -53,7 +54,14 @@ async function Confirm({ params }: { params: PageProps<"/account/organizations/[
         </Link>
         <h1 className="text-2xl font-bold">Delete {org.name}?</h1>
       </div>
-      {org.archived_at ? (
+      {org.archived_at && paying.data === true ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+          <p>Your plan is for a club or shop, and it renews each year. Cancel the plan first, so you are not charged for an organization you no longer have.</p>
+          <Link href="/account/plan" className={btnSecondaryLink}>
+            Your plan
+          </Link>
+        </div>
+      ) : org.archived_at ? (
         <>
           <Card title="Deleted for good" lines={lost} />
           <Card title="Kept" lines={kept} />

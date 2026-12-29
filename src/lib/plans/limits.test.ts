@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CATEGORY_GROUPS } from "@/lib/catalogue/labels";
-import { countLine, isFull, isPlanRefusal, PLAN_REFUSAL, readMyPlan } from "./limits";
+import { countLine, countsFor, endedName, isFull, isPlanRefusal, PLAN_REFUSAL, planName, readMyPlan } from "./limits";
 
 const reply = (over: Record<string, unknown> = {}, used: Record<string, number> = {}) => ({
   limited: true,
@@ -42,7 +42,21 @@ test("a trial that is over is full whatever it holds", () => {
   assert.equal(isFull(readMyPlan(reply({ read_only: true }, { skis: 0 }))!, "skis"), true);
 });
 
-const sql = readFileSync("supabase/migrations/20261297000000_trial_limits.sql", "utf8");
+test("a paid plan counts only skiers, and names itself", () => {
+  const family = readMyPlan(reply({ plan: "family", ends_at: null, max_skis: null, max_glide: null, max_grip: null, max_waxes: null, max_skiers: 5 }, { skis: 40 }))!;
+  assert.deepEqual([countsFor(family, "skis"), countsFor(family, "waxes")], [[], []]);
+  assert.equal(isFull(family, "skis"), false, "no limit is never full");
+  assert.equal(countLine(family, "skiers"), "Skiers besides you: 0 of 5");
+  assert.equal(planName(family), "Family plan");
+  assert.equal(planName({ ...family, plan: "club" }), "Club plan");
+});
+
+test("what has ended is the trial, or the plan that lapsed", () => {
+  assert.equal(endedName(readMyPlan(reply({ read_only: true }))!), "free trial");
+  assert.equal(endedName(readMyPlan(reply({ read_only: true, plan: "trial", lapsed_plan: "club", lapsed_at: "2028-01-02T00:00:00Z" }))!), "Club plan");
+});
+
+const sql = readFileSync("supabase/migrations/20261301000000_paid_plan_limits.sql", "utf8");
 
 test("the refusal's code is the database's", () => {
   assert.ok(sql.includes(`errcode = '${PLAN_REFUSAL}'`));
