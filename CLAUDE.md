@@ -1612,6 +1612,10 @@ on, so it is **switched off by default and made to come out cleanly**:
 
 ## Venue search (OpenStreetMap)
 
+- **"Town, XX" must find every listed area** (a test tries all of them): the first
+  version knew "British Columbia" but not "BC". An empty answer in the province asked
+  for is looked for in the others (`findElsewhere`), as the owner once sought Fernie
+  in Alberta. A row whose trails are not on the map says in a comment what its pin is.
 - **Our own list of Canadian ski areas is searched first** (the owner's yes,
   29 December 2026; `lib/venues/ski-areas.ts`, the rows in
   `ski-areas-canada.ts`), and the whole map only when it has nothing or the

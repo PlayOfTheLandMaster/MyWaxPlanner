@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { searchVariants } from "@/lib/weather/forecast";
 import { CA } from "./place";
-import { findSkiAreas } from "./ski-areas";
+import { findElsewhere, findSkiAreas, fromAddress } from "./ski-areas";
 import { SKI_AREAS_CANADA } from "./ski-areas-canada";
 
 const names = (q: string, area = {}) => findSkiAreas(searchVariants(q), area).map((a) => a.name);
@@ -32,6 +32,36 @@ test("a province narrows it, typed or picked", () => {
 test("words that name no place, or nothing listed, find nothing", () => {
   assert.deepEqual(names("ski club"), []);
   assert.deepEqual(names("Lillehammer"), []);
+});
+
+test("every area is found by its town and province, however the province is written", () => {
+  for (const a of SKI_AREAS_CANADA) {
+    const dotted = a.province.split("").join(".") + ".";
+    for (const q of [`${a.town}, ${a.province}`, `${a.town} ${a.province.toLowerCase()}`, `${a.town}, ${dotted}`, `${a.town}, ${CA[a.province]}, Canada`, `${a.name} ${a.province}`]) {
+      // The list shows 12 at most, so a town with many is asked for through the one it must hold.
+      const got = findSkiAreas([q], {}, SKI_AREAS_CANADA.filter((x) => x === a || x.town !== a.town));
+      assert.ok(got.includes(a), `${q} does not find ${a.name}`);
+      assert.ok(got.every((x) => x.province === a.province), `${q} finds another province`);
+    }
+  }
+});
+
+test("Fernie, by the club's name and its web address", () => {
+  const both = ["Elk Valley Nordic Centre (Fernie)", "Fernie Golf Course Trails"];
+  for (const q of ["Fernie", "Fernie BC", "Fernie Canada", "Fernie Nordic Society", "https://www.fernienordic.com/", "fernienordic.com/trails"])
+    assert.deepEqual(names(fromAddress(q)), both, q);
+  assert.equal(fromAddress("St. John's"), "St. John's", "not an address");
+});
+
+test("the wrong province says where it is instead", () => {
+  const texts = searchVariants("Fernie");
+  const e = findElsewhere(texts, { country: "ca", province: "Alberta" });
+  assert.deepEqual([e?.asked, e?.found, e?.areas.length], ["Alberta", "British Columbia", 2]);
+  assert.equal(findElsewhere(["Fernie, Alberta"])?.found, "British Columbia", "typed");
+  assert.equal(findElsewhere(texts, { country: "ca", province: "British Columbia" }), null, "found where asked");
+  assert.equal(findElsewhere(texts), null, "no province asked for");
+  assert.equal(findElsewhere(texts, { country: "us", province: "Montana" }), null, "another country");
+  assert.equal(findElsewhere(["Lillehammer"], { province: "Alberta" }), null, "nowhere");
 });
 
 test("every row is a position in Canada, once", () => {

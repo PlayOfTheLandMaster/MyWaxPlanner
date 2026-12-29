@@ -22,7 +22,9 @@ export const SKI_AREAS_CANADA: SkiArea[] = [
   { name: "Dakota Ridge", province: "BC", town: "Sechelt", latitude: 49.5211, longitude: -123.5983 },
   { name: "Dawn Mountain Nordic", province: "BC", town: "Golden", latitude: 51.3095, longitude: -117.0495, also: ["Golden Nordic"] },
   { name: "Emerald Lake", province: "BC", town: "Field", latitude: 51.4466, longitude: -116.5373 },
-  { name: "Fernie (Elk Valley Nordic)", province: "BC", town: "Fernie", latitude: 49.5159, longitude: -115.0504, also: ["Elk Valley Nordic Centre"] },
+  // The map has no trails for Elk Valley: this is Mount Fernie Park Road, its address, by the park's entrance.
+  { name: "Elk Valley Nordic Centre (Fernie)", province: "BC", town: "Fernie", latitude: 49.4868, longitude: -115.0857, also: ["Fernie Nordic", "Mount Fernie"] },
+  { name: "Fernie Golf Course Trails", province: "BC", town: "Fernie", latitude: 49.5159, longitude: -115.0504, also: ["Fernie Nordic"] },
   { name: "Hallis Lake", province: "BC", town: "Quesnel", latitude: 52.9353, longitude: -122.3503, also: ["Cariboo Ski Touring Club"] },
   { name: "Kane Valley", province: "BC", town: "Merritt", latitude: 49.9873, longitude: -120.6713, also: ["Nicola Nordic"] },
   { name: "Kelowna Nordic (McCulloch)", province: "BC", town: "Kelowna", latitude: 49.7914, longitude: -119.1576, also: ["Kelowna Nordic", "McCulloch"] },
