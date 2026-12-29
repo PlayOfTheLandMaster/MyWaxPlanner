@@ -1107,6 +1107,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   save (`colderFirst` in `lib/wax-box/ranges.ts`, in `formRecord`): refused as
   "runs backwards", it cost the owner a wax and its photo. The catalogue CSV
   still reports one, since there it is a mistake in a file.
+- **Venues is a `DataChart`** (the owner's request, 29 December 2026;
+  `lib/venues/chart.ts`, `venues-chart.tsx`): yours and shared in one chart,
+  filtered on the page. Home sits second so Make home is in view on a phone.
+  Hidden ones show only with Hidden ticked, where Show again is.
 - **Venues the admin adds are shared; everyone else's are their own.** A
   trigger (`share_admin_venue`) clears `user_id` on an admin's insert, and a
   second insert policy allows exactly that. It follows the admin role, not an
@@ -1287,12 +1291,11 @@ spreadsheet grid), Part 3 skier feedback by link. Part 1 is
   is not in the box is saved by name for that job only, `custom_product` (3);
   the security summary PDF is redone once Part 3 ships (4).
 
-## Plans and fees (to come; only the counting is built)
+## Plans and fees (limits built but off; no payment yet)
 
 The owner's plan for charging, once skiers, clubs and shops work (10
-December 2026), recorded so the code is shaped for it. No plan, limit or
-payment is built. The first step, begun 22 December 2026, refuses nothing and charges
-nothing: each account's use is counted on the Admin page (`admin_usage()`).
+December 2026), recorded so the code is shaped for it. No payment is
+built, and the trial's limits are built but switched off (below). The first step, begun 22 December 2026: each account's use is counted on the Admin page (`admin_usage()`).
 Still to do when asked: record each account's and organization's plan, and
 count an organization's skiers and staff.
 
@@ -1313,7 +1316,7 @@ count an organization's skiers and staff.
 - Counting goes through one place (as `can_use_organization()` does for
   access), so a rule changes in one function.
 - **Prices and limits, the owner's decisions of 29 December 2026** (all a
-  year, in Canadian dollars; nothing is limited or charged yet):
+  year, in Canadian dollars):
   - Trial: free, 2 pairs of skis, 4 waxes (2 glide, 2 grip; other products do
     not count), 1 skier. A Club or Shop trial: 5 skiers, 5 pairs, 10 waxes.
   - Individual $19.95, Family $29.95, Club $69.95 (up to 100 skiers) or $89.95
@@ -1327,6 +1330,19 @@ count an organization's skiers and staff.
     needed (none means a trial), and a Free tick on Admin → Each
     account. An admin may write only `free`; `plan` waits for the payment
     service. Next: trial limits and read only, then Stripe, then the scan.
+  - **Built (step 2), switched off:** trial limits and read only
+    (`20261297000000`). **On:** `update public.plan_settings set limits_from =
+    now();`, only on the owner's word; null switches off. The database
+    refuses (`enforce_plan`, code `WX001`, before insert only: nothing held is
+    ever taken away, and editing, rating, conditions and photos still work);
+    the screens only explain (`PlanNote`, `ReadOnlyBar`, `/account/plan`),
+    with numbers from `my_plan()`, never repeated in the app. A button with no
+    place for a reason calls `redirectIfRefused`. A new table people add to
+    needs the `zz_enforce_plan` trigger. A new wax type is listed in
+    `enforce_plan` too (a test compares). Having an organization in use is
+    what makes a trial a club's or shop's; one skier means one besides you.
+    The advisor flags `my_plan()` as callable by signed-in users: intended,
+    it answers about the caller only.
   - **Admin → Each account is a `DataChart`** (the owner's request: a list
     would grow unwieldy), its filters worked on the page. A row just ticked
     stays put and in view until a filter or the sort changes (`settled`), so

@@ -12,6 +12,7 @@ import { addWax } from "../actions";
 import { WaxPicker } from "./wax-picker";
 import { currentUser } from "@/lib/auth/current-user";
 import { scanAvailable } from "@/lib/wax-scan/available";
+import { PlanNote } from "@/components/plan-notice";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add a wax · My Wax Planner" };
@@ -47,6 +48,7 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
       </div>
 
       <Suspense fallback={<div className="h-24 rounded-xl border border-line bg-tile" />}>
+        <PlanNote kind="waxes" />
         <ScanLink />
       </Suspense>
 

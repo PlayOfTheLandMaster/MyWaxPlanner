@@ -617,6 +617,90 @@ select pg_temp.expect((select count(*) from public.account_plans) = 1, 'someone 
 update public.account_plans set free = false;
 select pg_temp.expect((select free from public.account_plans), 'someone who is not an admin cannot change their plan');
 
+-- ------------------------------------------------------- trial limits
+-- C and D are new accounts, so what A and B made above does not count.
+reset role;
+insert into public.signup_invites (email) values ('c@example.test'), ('d@example.test');
+insert into auth.users (id, email, created_at) values
+  ('00000000-0000-0000-0000-00000000000c', 'c@example.test', now()),
+  ('00000000-0000-0000-0000-00000000000d', 'd@example.test', now());
+insert into public.products (id, brand_id, name, category)
+  select ('00000000-0000-0000-0001-0000000000' || n)::uuid, '00000000-0000-0000-0000-0000000000b1', 'Limit wax ' || n,
+    case when n < 30 then 'hydrocarbon' when n < 50 then 'hardwax' else 'base_cleaner' end
+  from generate_series(20, 53) n;
+create function pg_temp.wax(n int) returns uuid language sql as $$ select ('00000000-0000-0000-0001-0000000000' || n)::uuid $$;
+
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(public.my_plan() = '{"limited": false}'::jsonb, 'with the limits switched off nobody is limited');
+insert into public.skis (user_id, name, technique) select auth.uid(), 'Pair ' || n, 'skate' from generate_series(1, 3) n;
+delete from public.skis;
+select pg_temp.expect_error($$select limits_from from public.plan_settings$$, 'nobody signed in can read the limits switch');
+select pg_temp.expect_error($$update public.plan_settings set limits_from = null$$, 'nobody signed in can switch the limits off');
+select pg_temp.expect_error($$select * from public.plan_state('00000000-0000-0000-0000-00000000000a')$$, 'nobody can ask about another account''s plan');
+
+reset role;
+update public.plan_settings set limits_from = now() - interval '1 day';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+insert into public.skis (user_id, name, technique) values (auth.uid(), 'One', 'skate'), (auth.uid(), 'Two', 'classic');
+select pg_temp.expect_error($$insert into public.skis (user_id, name, technique) values (auth.uid(), 'Three', 'skate')$$, 'a trial holds two pairs of skis');
+update public.skis set notes = 'Still editable' where name = 'One';
+select pg_temp.expect((select notes from public.skis where name = 'One') = 'Still editable', 'a pair can be changed at the limit');
+insert into public.skiers (user_id, name) values (auth.uid(), 'Kid A.');
+select pg_temp.expect_error($$insert into public.skiers (user_id, name) values (auth.uid(), 'Kid B.')$$, 'a trial holds one added skier');
+select pg_temp.expect_error($$insert into public.user_products (user_id, product_id) select auth.uid(), pg_temp.wax(n) from generate_series(20, 22) n$$, 'three glide waxes in one go are refused');
+insert into public.user_products (user_id, product_id) select auth.uid(), pg_temp.wax(n) from unnest(array[20, 21, 30, 31, 50, 51, 52]) n;
+select pg_temp.expect((select count(*) from public.user_products) = 7, 'two glide, two grip and any number of cleaners fit');
+select pg_temp.expect_error($$insert into public.user_products (user_id, product_id) values (auth.uid(), pg_temp.wax(22))$$, 'a third glide wax is refused');
+select pg_temp.expect_error($$insert into public.user_products (user_id, product_id) values (auth.uid(), pg_temp.wax(32))$$, 'a third grip wax is refused');
+select pg_temp.expect_error($$insert into public.products (brand_id, name, category, created_by) values ('00000000-0000-0000-0000-0000000000b1', 'Typed', 'klister', auth.uid())$$, 'a typed-in wax past the limit is refused before it is saved');
+insert into public.user_products (user_id, product_id) values (auth.uid(), pg_temp.wax(20)) on conflict (user_id, product_id) do nothing;
+select pg_temp.expect((public.my_plan() -> 'used') = '{"skis": 2, "grip": 2, "glide": 2, "skiers": 1}'::jsonb, 'my_plan counts what is used');
+insert into public.wax_sessions (user_id, technique, status) select auth.uid(), 'skate', 'planned' from generate_series(1, 6);
+select pg_temp.expect((select count(*) from public.wax_sessions) = 6, 'a trial may record any number of wax jobs');
+
+-- A club's or shop's trial is larger.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000d');
+insert into public.organizations (name, kind) values ('Trial Club', 'club');
+insert into public.skiers (user_id, name) select auth.uid(), 'Skier ' || n from generate_series(1, 5) n;
+select pg_temp.expect_error($$insert into public.skiers (user_id, name) values (auth.uid(), 'Skier 6')$$, 'a club trial holds five skiers');
+insert into public.skis (user_id, name, technique) select auth.uid(), 'Pair ' || n, 'skate' from generate_series(1, 5) n;
+select pg_temp.expect_error($$insert into public.skis (user_id, name, technique) values (auth.uid(), 'Pair 6', 'skate')$$, 'a club trial holds five pairs of skis');
+insert into public.user_products (user_id, product_id) select auth.uid(), pg_temp.wax(n) from generate_series(20, 29) n;
+select pg_temp.expect_error($$insert into public.user_products (user_id, product_id) values (auth.uid(), pg_temp.wax(30))$$, 'a club trial holds ten glide and grip waxes together');
+
+-- Free, paid and admin accounts have no limits.
+reset role;
+insert into public.account_plans (user_id, free) values ('00000000-0000-0000-0000-00000000000d', true);
+insert into public.account_plans (user_id, plan) values ('00000000-0000-0000-0000-00000000000c', 'individual');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000d');
+insert into public.skiers (user_id, name) values (auth.uid(), 'Skier 6');
+select pg_temp.expect(public.my_plan() = '{"limited": false}'::jsonb, 'a free account has no limits');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+insert into public.skis (user_id, name, technique) values (auth.uid(), 'Three', 'skate');
+select pg_temp.expect((select count(*) from public.skis) = 3, 'a paid plan has no limits');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(public.my_plan() = '{"limited": false}'::jsonb, 'an admin has no limits');
+
+-- Six months on: read only, but a session under way can be finished.
+reset role;
+delete from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000c';
+update public.plan_settings set limits_from = now() - interval '7 months';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(not (public.my_plan() ->> 'read_only')::boolean, 'someone who joined later has their own six months');
+reset role;
+update auth.users set created_at = now() - interval '8 months' where id = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect((public.my_plan() ->> 'read_only')::boolean, 'after six months the trial is read only');
+delete from public.skis;
+select pg_temp.expect_error($$insert into public.skis (user_id, name, technique) values (auth.uid(), 'New', 'skate')$$, 'read only adds no skis, even below the limit');
+select pg_temp.expect_error($$insert into public.wax_sessions (user_id, technique, status) values (auth.uid(), 'skate', 'planned')$$, 'read only adds no wax job');
+select pg_temp.expect_error($$select public.save_wax_session(null, '{"technique": "skate"}', null, '[]')$$, 'nor through save_wax_session');
+select pg_temp.expect_error($$insert into public.learn_notes (section, title, body) values ('glide', 'New', 'New')$$, 'read only adds no note');
+select pg_temp.expect_error($$insert into public.trips (name) values ('New')$$, 'read only adds no trip');
+insert into public.conditions (user_id, observed_at, source) values (auth.uid(), now(), 'observed');
+update public.wax_sessions set glide_rating = 4, status = 'completed';
+select pg_temp.expect((select count(*) from public.wax_sessions where glide_rating = 4) = 6, 'read only can still rate a session and its conditions');
+
 -- ---------------------------------------------------------------- anon
 reset role;
 select set_config('role', 'anon', true);
@@ -656,6 +740,8 @@ select pg_temp.expect_error($$select 1 from public.app_feedback limit 1$$,
   'a signed-out visitor cannot read app feedback');
 select pg_temp.expect_error($$select 1 from public.account_plans limit 1$$,
   'a signed-out visitor cannot read account plans');
+select pg_temp.expect_error($$select public.my_plan()$$,
+  'a signed-out visitor has no plan to ask about');
 select pg_temp.expect_error($$select * from public.admin_usage()$$,
   'a signed-out visitor cannot see usage');
 

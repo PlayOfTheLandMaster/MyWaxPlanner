@@ -56,6 +56,7 @@ export const PAGES: FeedbackPage[] = [
   { key: "video", name: "A video", match: /^\/learn\//, ask: "Was this video useful?", topics: ["The video", "The notes under it"] },
   { key: "venues", name: "Venues", match: /^\/venues(\/|$)/, ask: "Did you find the place you ski?", topics: ["Searching", "A missing venue", "A wrong place"] },
   { key: "preferences", name: "Your Preferences", match: at("/account/preferences"), ask: "Is there a setting you would like?", topics: ["Your details", "Skiing", "Suggestions"] },
+  { key: "plan-account", name: "Your plan", match: at("/account/plan"), ask: "Is your plan clear?", topics: ["What is counted", "When it ends", "Paid plans"] },
   { key: "password", name: "Change password", match: at("/account/password"), ask: "How did changing your password go?", topics: [] },
   { key: "skier", name: "A skier", match: at(`/account/skiers/${ID}`), ask: "What else should a skier's page hold?", topics: ["Details", "Photo", "Contact and feedback"] },
   { key: "account", name: "Account", match: at("/(account|settings)"), ask: "What would make your account easier to manage?", topics: ["How you wax", "Skiers", "Settings"] },

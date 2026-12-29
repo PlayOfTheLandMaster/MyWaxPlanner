@@ -7,6 +7,14 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Venues is a spreadsheet**, like History: sort by any heading, choose the
+  columns, and filter by name, area or whose it is. It also counts your
+  sessions at each venue. Hidden venues are under Filter → Hidden.
+- **The free trial's limits are built, and switched off.** 2 pairs of skis,
+  2 glide and 2 grip waxes and one added skier (5 pairs, 10 waxes and 5 skiers
+  with an organization), for six months, then read only. Nobody is limited
+  until the owner says to start.
+
 - **Searching for a venue by its exact name lists it first.** Hardwood Ski and
   Bike was last, below seven places near it, as the map calls it a nature reserve.
 - **Places in Canada use Canada's own weather model.** The app showed about

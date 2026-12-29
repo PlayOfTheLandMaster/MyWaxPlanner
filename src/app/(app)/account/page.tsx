@@ -20,6 +20,8 @@ import { STYLE_LABELS, WAXING_STYLES, readStyle } from "@/lib/profile/style";
 import { birthYears, describeBody, type Body } from "@/lib/skiers/body";
 import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
 import { describeMembership } from "@/lib/organizations/vocab";
+import { PlanNote } from "@/components/plan-notice";
+import { loadMyPlan } from "@/lib/plans/load";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Account · My Wax Planner" };
@@ -171,7 +173,8 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
               <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
                 + Add a skier
               </summary>
-              <div className="px-4 pb-4">
+              <div className="flex flex-col gap-4 px-4 pb-4">
+                <PlanNote kind="skiers" />
                 <SkierForm save={addSkier} submitLabel="Add skier" years={years} />
               </div>
             </details>
@@ -191,6 +194,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
           <Row href="/venues" title="Venues" detail="Where you ski, and venues you hid" />
           <Row href="/account/password" title="Change password" />
+          <PlanLink />
           <AdminLink />
         </div>
       </section>
@@ -241,6 +245,12 @@ function SkierRow({ href, skisHref, photo, name, line }: { href: string; skisHre
       </Link>
     </li>
   );
+}
+
+/** Your plan, only for an account the free trial limits. */
+async function PlanLink() {
+  const plan = await loadMyPlan();
+  return plan && <Row href="/account/plan" title="Your plan" detail={plan.readOnly ? "Free trial, ended" : "Free trial"} />;
 }
 
 /** The admin's own screen (the owner's request, 22 December 2026): Invitations and Wax details moved there. */

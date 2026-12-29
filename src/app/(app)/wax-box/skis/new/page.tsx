@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { SkiForm } from "../ski-form";
 import { createSki } from "../actions";
+import { PlanNote } from "@/components/plan-notice";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Add skis · My Wax Planner" };
@@ -28,6 +29,8 @@ async function Form({ searchParams }: { searchParams: PageProps<"/wax-box/skis/n
   const skier = (await searchParams).skier;
   const { skiers, current, me } = await loadSkierContext();
   return (
+    <>
+    <PlanNote kind="skis" />
     <SkiForm
       save={createSki}
       submitLabel="Save skis"
@@ -35,5 +38,6 @@ async function Form({ searchParams }: { searchParams: PageProps<"/wax-box/skis/n
       me={me}
       defaultSkier={typeof skier === "string" && skiers.some((k) => k.id === skier) ? skier : skier === "me" ? undefined : current?.id}
     />
+    </>
   );
 }
