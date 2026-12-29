@@ -8,8 +8,10 @@ import { pageMain } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/learn/load";
 import { displayName } from "@/lib/profile/name";
-import { loadUsage } from "@/lib/admin/load";
+import { loadPlans, loadUsage } from "@/lib/admin/load";
 import { byLastUsed, describeUsage } from "@/lib/admin/usage";
+import { planLabel } from "@/lib/plans/plan";
+import { FreeBox } from "./free-box";
 
 export const metadata: Metadata = { title: "Accounts · My Wax Planner" };
 
@@ -31,12 +33,13 @@ export default function UsagePage() {
 async function Accounts() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) notFound();
-  const usage = await loadUsage(supabase);
+  const [usage, plans] = await Promise.all([loadUsage(supabase), loadPlans(supabase)]);
   if (!usage) throw new Error("The accounts could not be loaded.");
   return (
     <>
       <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-        Most recently used first. You see how many of each thing an account has, not what they are.
+        Most recently used first. You see how many of each thing an account has, not what they are. Tick Free account for
+        anyone who should never have to pay; nothing is limited or charged yet.
       </p>
       <ul className={panel}>
         {byLastUsed(usage.rows).map((r) => (
@@ -48,6 +51,8 @@ async function Accounts() {
               Joined <LocalTime iso={r.joined_at} format="date" />
             </span>
             <span className="text-sm text-muted">{r.last_used ? <>Last used <LocalTime iso={r.last_used} format="date" /></> : "Never signed in"}</span>
+            <span className="text-sm text-muted">Plan: {planLabel(plans.get(r.user_id))}</span>
+            <FreeBox userId={r.user_id} free={plans.get(r.user_id)?.free ?? false} who={r.email ?? "no email"} />
           </li>
         ))}
       </ul>

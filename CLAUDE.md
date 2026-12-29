@@ -1312,18 +1312,26 @@ count an organization's skiers and staff.
   skis and waxes. The numbers are the owner's to choose.
 - Counting goes through one place (as `can_use_organization()` does for
   access), so a rule changes in one function.
-- **Prices and limits, the owner's decisions of 29 December 2026** (nothing
-  built yet; currency not yet said):
-  - Trial: free, 2 pairs of skis, 4 waxes (2 glide, 2 grip), 1 skier.
+- **Prices and limits, the owner's decisions of 29 December 2026** (all a
+  year, in Canadian dollars; nothing is limited or charged yet):
+  - Trial: free, 2 pairs of skis, 4 waxes (2 glide, 2 grip; other products do
+    not count), 1 skier. A Club or Shop trial: 5 skiers, 5 pairs, 10 waxes.
   - Individual $19.95, Family $29.95, Club $69.95 (up to 100 skiers) or $89.95
-    (over 100), Shop $99.95 (no limit on skiers), all a year.
+    (over 100), Shop $99.95 (no limit on skiers).
   - With no plan, a person sees everything and cannot create new records.
   - A trial account stays active six months from the day it was created,
-    unless they subscribe. What happens to it after that is still to be
-    asked: delete nothing on a guess.
-  - The admin can tick an account as free, beside its row on Admin.
-  - Scanning a group of waxes is meant for some plans only; which, and how
-    many scans, waits until one has been tried on real waxes.
+    unless they subscribe; then read only for one year, then deleted.
+    Whether a lapsed paid plan is deleted too has not been said: ask, and
+    ask before building any deletion.
+  - Read only still lets a session under way be rated, and History be
+    downloaded.
+  - **Built (step 1):** `account_plans` (`20261296000000`), a row only once
+    needed (none means a trial), and a Free account tick on Admin → Each
+    account. An admin may write only `free`; `plan` waits for the payment
+    service. Next: trial limits and read only, then Stripe, then the scan.
+  - Scanning a group of waxes is for paid plans, never the trial (4 waxes
+    leave nothing to scan). How many scans waits until one has been tried on
+    real waxes. Until then Add a wax shows it greyed, marked Paid feature.
 
 ## Ski stickers (an idea for later, not built)
 
@@ -1361,7 +1369,7 @@ on, so it is **switched off by default and made to come out cleanly**:
 
 - **Shown only when `ANTHROPIC_API_KEY` is set in Vercel and the user is an
   admin** (`scanAvailable` in `lib/wax-scan/available.ts`). Without both, Add
-  a wax has no link and `/wax-box/scan` and `/api/wax-scan` refuse. Removing
+  a wax shows it greyed as a paid feature (above), and `/wax-box/scan` and `/api/wax-scan` refuse. Removing
   the variable switches it off; nothing else changes.
 - **To remove it entirely:** delete `src/lib/wax-scan`,
   `src/app/(app)/wax-box/scan` and `src/app/api/wax-scan`, take `ScanLink`

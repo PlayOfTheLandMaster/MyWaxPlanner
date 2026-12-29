@@ -46,7 +46,7 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
         </p>
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="h-24 rounded-xl border border-line bg-tile" />}>
         <ScanLink />
       </Suspense>
 
@@ -71,11 +71,24 @@ export default function AddWaxPage({ searchParams }: PageProps<"/wax-box/add">) 
 }
 
 /**
- * Scan a group of waxes, offered only while it is switched on (lib/wax-scan/available.ts).
- * Everything else on this page works the same with it off.
+ * Scan a group of waxes: a link while it is switched on for this person
+ * (lib/wax-scan/available.ts), else greyed and marked a paid feature (the
+ * owner's request, 29 December 2026). Nobody can pay yet, so it says so.
  */
 async function ScanLink() {
-  if (!(await scanAvailable(await createClient()))) return null;
+  if (!(await scanAvailable(await createClient()))) {
+    return (
+      <div className="flex flex-col gap-1 rounded-xl border border-line bg-tile p-3 text-muted">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold">Scan a group of waxes</span>
+          <span className="rounded-full border border-line px-3 py-0.5 text-sm font-semibold">Paid feature</span>
+        </span>
+        <span className="text-sm">
+          Photograph several at once; the app reads the labels and you check each one. It will come with the paid plans.
+        </span>
+      </div>
+    );
+  }
   return (
     <Link
       href="/wax-box/scan"
