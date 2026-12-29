@@ -41,7 +41,7 @@ export function CheckEmail({ email, onStartAgain, onSignIn }: { email: string; o
         Check your email
       </h2>
       <p>
-        We sent a link to <strong className="break-all">{email}</strong>. Open it on this device, in this browser, to finish creating your
+        We sent a link to <strong className="wrap-anywhere">{email}</strong>. Open it on this device, in this browser, to finish creating your
         account.
       </p>
       <p className="text-sm text-muted">
