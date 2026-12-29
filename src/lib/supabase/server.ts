@@ -32,7 +32,8 @@ export async function createClient() {
 /**
  * Supabase client with the secret (service role) key. BYPASSES Row Level
  * Security entirely — every query through it must restrict ownership itself.
- * For jobs with no signed-in user. Nothing in the app uses it yet.
+ * For jobs with no signed-in user: only payments use it (lib/payments), to
+ * record what Stripe reports.
  */
 export function createServiceClient() {
   const key = process.env.SUPABASE_SECRET_KEY;

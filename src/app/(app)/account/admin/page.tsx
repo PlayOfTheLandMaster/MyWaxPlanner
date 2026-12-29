@@ -11,6 +11,7 @@ import { scanAvailable } from "@/lib/wax-scan/available";
 import { loadUsage } from "@/lib/admin/load";
 import { loadSources, readerDate } from "@/lib/sources/load";
 import { dueCount } from "@/lib/sources/sources";
+import { loadPaymentMode } from "@/lib/payments/load";
 import { Invitations } from "./invitations";
 
 export const metadata: Metadata = { title: "Admin · My Wax Planner" };
@@ -37,13 +38,14 @@ export default function AdminPage() {
 async function Admin() {
   const supabase = await createClient();
   if (!(await isAdmin(supabase))) notFound();
-  const [usage, feedback, scan, sources, today] = await Promise.all([
+  const [usage, feedback, scan, sources, today, payments] = await Promise.all([
     loadUsage(supabase),
     supabase.from("app_feedback").select("id", { count: "exact", head: true }),
     scanAvailable(supabase),
     // A side part of this page: a failed read says so on its row, below.
     loadSources(supabase).catch(() => null),
     readerDate(),
+    loadPaymentMode(supabase),
   ]);
   const n = feedback.count ?? 0;
   const due = dueCount(sources ?? [], today);
@@ -79,6 +81,19 @@ async function Admin() {
               The counts could not be loaded. Reload the page to try again.
             </p>
           )}
+        </div>
+      </section>
+
+      <section aria-labelledby="payments" className="flex flex-col gap-2">
+        <h2 id="payments" className="text-xl font-semibold">
+          Payments
+        </h2>
+        <div className={panel}>
+          <Row
+            href="/account/admin/payments"
+            title="Paid plans"
+            detail={payments === "on" ? "On for everyone" : payments === "admin" ? "On for you only" : "Off"}
+          />
         </div>
       </section>
 

@@ -171,7 +171,8 @@ it on an existing file.
 
 Every table has Row Level Security, and every user's data is theirs alone.
 App-level checks are a second line, never the only one. The app uses only the
-RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
+RLS-bound Supabase clients; `createServiceClient()` is used only to record what
+Stripe reports (Payments, below).
 
 - **Sign-up is by invitation, enforced on `auth.users`.** The trigger
   `require_signup_invite` refuses any address not in `signup_invites`. It is in
@@ -1374,6 +1375,37 @@ count an organization's skiers and staff.
   - Scanning a group of waxes is for paid plans, never the trial (4 waxes
     leave nothing to scan). How many scans waits until one has been tried on
     real waxes. Until then Add a wax shows it greyed, marked Paid feature.
+
+## Payments (Stripe, built in steps, switched off)
+
+The owner's approval of 29 December 2026: Stripe, built to attach and detach,
+and **everything the owner controls about it is in Admin → Payments**. A
+customer's own buttons (buy, manage) will be on Your plan, only while the
+switch lets them see it. Yearly plans renew by themselves with an email first;
+a full refund within 14 days; Canada only for now; no tax (the owner expects
+less than $30,000 in 2027).
+
+- **The switch** (`payment_settings.mode`, `20261300000000`): off, admin (only
+  the owner), on. It hides what is sold and nothing else: people who have paid
+  keep their plan, and Stripe's messages are still recorded. On needs Stripe's
+  live key; with the test key a made-up card would buy a plan.
+- **It touches the app in two places**: `account_plans.plan`, which
+  `record_subscription()` sets, and the buttons on Your plan. To remove it,
+  delete `src/lib/payments`, `src/app/api/stripe` and
+  `account/admin/payments`, its row on Admin, the path in `isPublicPath` and
+  the `stripe` package. Trial limits are another switch and need none of it.
+- **The webhook asks Stripe, and believes only the signature.** It takes the
+  subscription's id from a signed message and reads it back, so a repeat or a
+  late message is harmless. It is the one use of `createServiceClient()`.
+- **A plan is read from the price's metadata (`plan`), never its lookup key**,
+  which moves to the new price when a price changes.
+- A purchase with a test card is kept (`live` false) and never counts. The
+  preview and the live site share a database, so this matters.
+- Secrets are the owner's to paste into Vercel, never the chat:
+  `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SECRET_KEY`.
+- **Still to build:** 2, the plans and Manage my plan; 3, the paid plans' own
+  limits, read only when one lapses, and no deleting an organization whose
+  plan is being paid; 4, the rehearsal with test cards.
 
 ## Ski stickers (an idea for later, not built)
 
