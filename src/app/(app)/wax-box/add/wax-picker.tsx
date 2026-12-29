@@ -65,7 +65,7 @@ export function WaxPicker({ rows }: { rows: PickerRow[] }) {
           {rows.map((r) => (
             <li key={r.id}>
               {/* The whole row is the tick box's label: a big target. */}
-              <label className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-lg px-1 py-2 active:bg-tile ${on(r.id) ? "bg-tile" : ""}`}>
+              <label className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-1 py-1 active:bg-tile ${on(r.id) ? "bg-tile" : ""}`}>
                 <input
                   type="checkbox"
                   checked={on(r.id)}
@@ -74,8 +74,8 @@ export function WaxPicker({ rows }: { rows: PickerRow[] }) {
                 />
                 {r.thumb && <ThumbImg src={r.thumb} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg bg-tile object-cover" />}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{r.title}</span>
-                  <span className="block truncate text-sm text-muted">{r.detail}</span>
+                  <span className="block truncate leading-snug font-medium">{r.title}</span>
+                  <span className="block truncate text-sm/tight text-muted">{r.detail}</span>
                 </span>
               </label>
             </li>
