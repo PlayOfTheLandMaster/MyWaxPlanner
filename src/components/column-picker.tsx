@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ColumnSet } from "@/lib/chart/columns";
 import type { ChartPref } from "@/lib/chart/prefs";
@@ -151,6 +152,7 @@ export function ColumnPicker({
   always?: string[];
 }) {
   const { set, shown, saved, remember } = choice;
+  const say = useSay();
   // While a row is being dragged, the order as it would land.
   const [dragging, setDragging] = useState<{ key: string; order: string[] } | null>(null);
   const order = dragging?.order ?? saved;
@@ -176,7 +178,7 @@ export function ColumnPicker({
         Columns <span className="ml-2 text-sm font-normal text-muted">{chosenColumns(choice, always).length} shown</span>
       </summary>
       <div className="flex flex-col gap-3 px-4 pb-4">
-        <p className="text-sm text-muted">Tick what to show. Drag a column by its grip to move it; {fixedNote}</p>
+        <p className="text-sm text-muted">Tick what to show. Drag a column by its grip to move it; {say(fixedNote)}</p>
         <ul className="flex flex-col">
           {order.map((k, i) => {
             const c = labels.get(k)!;
@@ -196,7 +198,7 @@ export function ColumnPicker({
                   // The grip alone takes the drag (touch-action none), so the rest of the list still scrolls and ticks.
                   <button
                     type="button"
-                    aria-label={`Move ${c.label}: arrow keys up or down`}
+                    aria-label={`Move ${say(c.label)}: arrow keys up or down`}
                     className="flex min-h-11 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-lg text-muted active:cursor-grabbing"
                     onPointerDown={(e) => {
                       e.currentTarget.setPointerCapture(e.pointerId);
@@ -225,7 +227,7 @@ export function ColumnPicker({
                 )}
                 <label className="flex min-h-11 flex-1 items-center gap-2 text-sm">
                   <input type="checkbox" checked={shown.includes(k) || always.includes(k)} disabled={always.includes(k)} onChange={() => toggle(k)} className="size-5" />
-                  {c.label}
+                  {say(c.label)}
                 </label>
               </li>
             );

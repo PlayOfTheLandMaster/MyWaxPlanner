@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { mayUseLabels } from "@/lib/labels/allowed";
+import { mayUseNumbers } from "@/lib/labels/allowed";
 import { saveNumbers } from "@/app/(app)/session/label-actions";
 import { ShopNumbersForm } from "./shop-numbers-form";
 
@@ -14,7 +14,7 @@ type Place = { organization_id: string; customer_id: string | null; organization
  */
 export async function ShopNumbers({ supabase, sessionId, userId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string }) {
   const [allowed, job, label, places] = await Promise.all([
-    mayUseLabels(supabase, userId),
+    mayUseNumbers(supabase, userId),
     supabase.from("wax_sessions").select("transaction_no").eq("id", sessionId).maybeSingle(),
     supabase.from("ski_labels").select("organization_id").eq("session_id", sessionId).maybeSingle(),
     skierId

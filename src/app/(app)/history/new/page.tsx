@@ -21,6 +21,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayLabel, localToIso, pastDays, PARTS, PART_LABELS, PAST_DAYS, readPart, readPastDay, type Part } from "@/lib/history/past-day";
 import { NavSelect } from "@/app/(app)/carry/nav-select";
 import { pageMain } from "@/components/ui";
+import { loadShop } from "@/lib/shop/load";
 
 export const metadata: Metadata = { title: "Record a wax job · My Wax Planner" };
 
@@ -42,7 +43,10 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
   const record = sp.record === "1";
   // Waxed, not skied on yet (the owner's request): no venue, forecast or
   // Today's conditions, so none of Record's waiting applies.
-  const later = record && sp.later === "1";
+  // A shop never knows the day or the place, so every wax job of its is one
+  // (the owner's request, 29 December 2026).
+  const shop = await loadShop();
+  const later = record && (sp.later === "1" || (shop !== null && from === undefined));
   const supabase = await createClient();
   const [allOptions, source, who, venues, today, snowCheck, tz] = await Promise.all([
     loadFormOptions(supabase),
@@ -119,11 +123,12 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         <div>
           <BackLink fallback="/" />
           <h1 className="text-2xl font-bold">
-            {who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
+            {shop ? "Record a wax job" : who.current ? `Wax for a future ski for ${who.current.name}` : "Wax for a future ski"}
           </h1>
           <p className="text-sm text-muted">
-            For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and
-            tap Skied today: it takes that day&apos;s location and conditions, and you rate it after skiing.
+            {shop
+              ? "Pick the customer, then their skis, and enter what went on."
+              : "For skis waxed now for a day not known yet. Enter when you waxed and what went on. On the day you ski it, open it on the Sessions tab and tap Skied today: it takes that day’s location and conditions, and you rate it after skiing."}
           </p>
         </div>
         <SkierBanner />

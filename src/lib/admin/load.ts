@@ -14,7 +14,7 @@ export async function loadUsage(supabase: SupabaseClient): Promise<{ rows: Accou
 
 /** Each account's plan, by account; one with no row is on a trial. Row Level Security shows an admin every row. */
 export async function loadPlans(supabase: SupabaseClient): Promise<Map<string, AccountPlan>> {
-  const { data, error } = await supabase.from("account_plans").select("user_id, plan, free, labels");
+  const { data, error } = await supabase.from("account_plans").select("user_id, plan, free, shop, labels");
   if (error) throw new Error(`The plans could not be loaded: ${error.message}`);
   return new Map(((data ?? []) as AccountPlan[]).map((p) => [p.user_id, p]));
 }

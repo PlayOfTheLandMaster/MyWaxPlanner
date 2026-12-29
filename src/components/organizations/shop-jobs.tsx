@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { panel } from "@/components/fold";
 import { btn, textBox } from "@/components/ui";
 import { DownloadJobs } from "./download-jobs";
+import { loadSay } from "@/lib/shop/load";
 
 /** A shop's wax jobs by its own numbers: find one, or take them all as a spreadsheet. For accounts that may make ski labels. */
 export async function ShopJobs({
@@ -29,6 +30,7 @@ export async function ShopJobs({
   today: string;
   timeZone: string;
 }) {
+  const say = await loadSay();
   const here = `/account/organizations/${organizationId}`;
   const found = find ? await findByNumber(supabase, organizationId, members, find) : null;
   return (
@@ -51,7 +53,7 @@ export async function ShopJobs({
         </form>
         {found?.customers.map((m) => (
           <div key={m.skier_id} className="px-4 py-2">
-            <p className="font-semibold">{names.get(m.skier_id) ?? "A skier"}</p>
+            <p className="font-semibold">{names.get(m.skier_id) ?? say("A skier")}</p>
             <p className="text-sm wrap-anywhere text-muted">Customer {m.customer_id}</p>
             <div className="flex flex-wrap gap-x-5">
               <Link href={`/wax-box/skis?skier=${m.skier_id}`} className="inline-flex min-h-11 items-center text-link underline">
@@ -91,7 +93,7 @@ export async function ShopJobs({
         <details>
           <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Download as an Excel file</summary>
           <div className="flex flex-col gap-3 px-4 pb-4">
-            <p className="text-sm text-muted">Every wax job on these days, rated or not, with your numbers and each skier&apos;s full name.</p>
+            <p className="text-sm text-muted">Every wax job on these days, rated or not, with your numbers and each {say("skier's")} full name.</p>
             <DownloadJobs href={`${here}/export`} from={`${today.slice(0, 8)}01`} to={today} />
           </div>
         </details>

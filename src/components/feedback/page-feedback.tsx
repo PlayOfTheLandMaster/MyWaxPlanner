@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -41,6 +42,7 @@ function Fold({ page }: { page: FeedbackPage }) {
 function FeedbackForm({ page, onAnother }: { page: FeedbackPage; onAnother: () => void }) {
   const [state, setState] = useState<FeedbackState>({});
   const [pending, start] = useTransition();
+  const say = useSay();
   if (state.sent) {
     return (
       <div className="flex flex-col items-start gap-1 px-4 pb-3">
@@ -86,14 +88,14 @@ function FeedbackForm({ page, onAnother }: { page: FeedbackPage; onAnother: () =
             <option value="">The whole page</option>
             {page.topics.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {say(t)}
               </option>
             ))}
           </select>
         </label>
       )}
       <label className="flex flex-col gap-1 text-sm font-medium">
-        {page.ask}
+        {say(page.ask)}
         <textarea name="message" rows={4} maxLength={MAX_MESSAGE} className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal" />
       </label>
       {state.error && (

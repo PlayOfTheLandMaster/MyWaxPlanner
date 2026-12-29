@@ -24,7 +24,8 @@ export async function createOrganization(_prev: OrgFormState, form: FormData): P
   if ("error" in r) return { error: r.error };
   const { data, error } = await supabase.from("organizations").insert(r).select("id").single();
   if (error) return { error: error.code === "23505" ? duplicate(r.name) : `Could not add: ${error.message}` };
-  revalidatePath("/account", "layout");
+  // Today and the Customers tab name a shop, so every screen.
+  revalidatePath("/", "layout");
   redirect(`/account/organizations/${data.id}?saved=new`);
 }
 
@@ -36,7 +37,7 @@ export async function updateOrganization(id: string, _prev: OrgFormState, form: 
   const { data, error } = await supabase.from("organizations").update(r).eq("id", id).select("id");
   if (error) return { error: error.code === "23505" ? duplicate(r.name) : `Could not save: ${error.message}` };
   if (!data?.length) return { error: "Could not save. Reload the page and try again." };
-  revalidatePath("/account", "layout");
+  revalidatePath("/", "layout");
   return { saved: true };
 }
 
@@ -186,6 +187,6 @@ export async function setOrganizationLogo(organizationId: string, path: string |
   if (saveError) return `Could not save the logo: ${saveError.message}`;
   if (!saved?.length) return "Could not save the logo. Reload the page and try again.";
   if (row.logo_path && row.logo_path !== path) await supabase.storage.from("org-logos").remove([row.logo_path as string]);
-  revalidatePath("/account", "layout");
+  revalidatePath("/", "layout");
   return null;
 }

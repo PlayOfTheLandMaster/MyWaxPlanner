@@ -113,8 +113,9 @@ const TABS: Tab[] = [
   },
 ];
 
-export function BottomTabs({ team = true }: { team?: boolean }) {
-  return <TabBar pathname={usePathname()} team={team} />;
+/** `customers` is where a shop's Customers tab goes; it takes Team's place (the owner's call). */
+export function BottomTabs({ team = true, customers }: { team?: boolean; customers?: string }) {
+  return <TabBar pathname={usePathname()} team={team} customers={customers} />;
 }
 
 /** The bar with no tab marked, drawn while the current path is not yet known. */
@@ -145,8 +146,13 @@ function subscribeTyping(onChange: () => void) {
   };
 }
 
-function TabBar({ pathname, team = true }: { pathname: string | null; team?: boolean }) {
-  const tabs = team ? TABS : TABS.filter((t) => !t.team);
+const forShop = (t: Tab, href: string): Tab => {
+  if (t.team) return { ...t, href, label: "Customers", match: (p) => t.match(p) || p.startsWith("/account/skiers") };
+  return t.href === "/account" ? { ...t, match: (p) => t.match(p) && !p.startsWith("/account/skiers") } : t;
+};
+
+function TabBar({ pathname, team = true, customers }: { pathname: string | null; team?: boolean; customers?: string }) {
+  const tabs = (team ? TABS : TABS.filter((t) => !t.team)).map((t) => (customers ? forShop(t, customers) : t));
   const typing = useSyncExternalStore(subscribeTyping, typingNow, () => false);
   return (
     <nav
@@ -162,7 +168,7 @@ function TabBar({ pathname, team = true }: { pathname: string | null; team?: boo
         {tabs.map((tab) => {
           const active = pathname !== null && tab.match(pathname);
           return (
-            <li key={tab.href} className={tab.wideOnly ? "hidden lg:block" : undefined}>
+            <li key={tab.label} className={tab.wideOnly ? "hidden lg:block" : undefined}>
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}

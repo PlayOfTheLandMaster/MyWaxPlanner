@@ -18,18 +18,24 @@ import { OrgForm } from "../org-form";
 import { MemberFields } from "../member-fields";
 import { StaffForm } from "../staff-form";
 import { addMembers, addStaff, removeMember, removeStaff, setArchived, updateMember, updateOrganization, updateStaff } from "../actions";
+import { PlanNote } from "@/components/plan-notice";
 import { btn, btnSecondaryLink, pageMain } from "@/components/ui";
-import { mayUseLabels } from "@/lib/labels/allowed";
+import { mayUseNumbers } from "@/lib/labels/allowed";
 import { ShopJobs } from "@/components/organizations/shop-jobs";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
+import { loadShop } from "@/lib/shop/load";
+import { sayFor } from "@/lib/shop/words";
+import { LabelsPitch } from "@/components/shop/labels-pitch";
+import { AddCustomerForm, CustomerIdForm } from "../customer-forms";
+import { addCustomer, saveCustomerId } from "../customer-actions";
 
 export const metadata: Metadata = { title: "Organization · My Wax Planner" };
 
 export default function OrganizationPage({ params, searchParams }: PageProps<"/account/organizations/[id]">) {
   return (
     <main className={pageMain}>
-      <BackLink fallback="/team" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
+      <BackLink fallback="/" className="-mb-3 inline-flex min-h-11 items-center self-start text-sm text-link underline" />
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Organization params={params} searchParams={searchParams} />
       </Suspense>
@@ -46,7 +52,8 @@ async function Organization({
 }) {
   const [{ id }, q] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
-  const [org, members, who, staff] = await Promise.all([
+  const [shop, org, members, who, staff] = await Promise.all([
+    loadShop(),
     loadOrganization(supabase, id),
     loadMemberships(supabase, id),
     loadSkierContext(),
@@ -54,8 +61,12 @@ async function Organization({
   ]);
   if (staff.error) throw new Error(`Could not read the staff: ${staff.error.message}`);
   if (!org) notFound();
+  // A shop account's own page is its Customers tab: customers for skiers, and none
+  // of a team's roles, groups or trips (the owner's request, 29 December 2026).
+  const isShop = shop !== null;
+  const say = (text: string) => sayFor(isShop, text);
   // The shop's own numbers, where the account makes ski labels.
-  const [labels, tz] = await Promise.all([mayUseLabels(supabase, org.user_id), readerTimeZone()]);
+  const [labels, tz] = await Promise.all([mayUseNumbers(supabase, org.user_id), readerTimeZone()]);
   const logo = logoUrl(supabaseUrl(), org.logo_path);
   const here = `/account/organizations/${id}`;
   const groups = groupLabels(members);
@@ -85,7 +96,7 @@ async function Organization({
 
       {/* Under the name: as "Details" at the foot of the page it was not found (the owner, 22 December 2026). */}
       <details className="rounded-2xl border border-line bg-surface" open={q.edit === "1"}>
-        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">Edit this organization</summary>
+        <summary className="flex min-h-14 cursor-pointer items-center px-4 font-semibold text-link active:bg-tile">{isShop ? "Edit this shop" : "Edit this organization"}</summary>
         <div className="px-4 pb-4">
           {(org.contact_name || org.contact_email || org.contact_phone) && (
             <p className="mb-3 text-sm text-muted">{[org.contact_name, org.contact_email, org.contact_phone].filter(Boolean).join(" · ")}</p>
@@ -99,12 +110,20 @@ async function Organization({
 
       {q.saved === "new" && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-          <strong>Organization added.</strong> Now add its skiers under Skiers.
+          {isShop ? (
+            <>
+              <strong>Shop added.</strong> Next, open Edit this shop to add your logo, then add your customers below.
+            </>
+          ) : (
+            <>
+              <strong>Organization added.</strong> Now add its skiers under Skiers.
+            </>
+          )}
         </p>
       )}
       {Number.isInteger(added) && added > 0 && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
-          Added {added} {added === 1 ? "skier" : "skiers"}.
+          Added {added} {say(added === 1 ? "skier" : "skiers")}.
         </p>
       )}
       {q.added === "0" && (
@@ -129,13 +148,13 @@ async function Organization({
       <section aria-labelledby="members" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="members" className="text-xl font-semibold">
-            Skiers
+            {say("Skiers")}
           </h2>
           <span className="text-sm text-muted">
-            {members.length} {members.length === 1 ? "skier" : "skiers"}
+            {members.length} {say(members.length === 1 ? "skier" : "skiers")}
           </span>
         </div>
-        {groups.length > 0 && (
+        {!isShop && groups.length > 0 && (
           <nav aria-label="Group" className="flex flex-wrap gap-2">
             {[null, ...groups].map((g) => {
               const on = (group ?? null)?.toLowerCase() === g?.toLowerCase() || (!group && !g);
@@ -153,6 +172,19 @@ async function Organization({
           </nav>
         )}
         <ul className={panel}>
+          {isShop && (
+            <li>
+              <details open={q.saved === "new"} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
+                  + Add a customer
+                </summary>
+                <div className="flex flex-col gap-4 px-4 pb-4">
+                  <PlanNote kind="skiers" />
+                  <AddCustomerForm save={addCustomer.bind(null, id)} />
+                </div>
+              </details>
+            </li>
+          )}
           {shown.map((m) => (
             <li key={m.skier_id}>
               <details className="group">
@@ -160,11 +192,18 @@ async function Organization({
                   <SkierAvatar name="" photo={m.skier!.photo_url ?? null} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{m.skier!.name}</span>
-                    <span className="truncate text-sm text-muted">{[describeMembership(m), m.customer_id && `Customer ${m.customer_id}`].filter(Boolean).join(" · ") || "No role or group"}</span>
+                    <span className="truncate text-sm text-muted">{isShop
+                        ? m.customer_id
+                          ? `Customer ID ${m.customer_id}`
+                          : "No Customer ID"
+                        : [describeMembership(m), m.customer_id && `Customer ${m.customer_id}`].filter(Boolean).join(" · ") || "No role or group"}</span>
                   </span>
                   <span className="text-sm font-semibold text-link group-open:hidden">Edit</span>
                 </summary>
                 <div className="flex flex-col gap-3 px-4 pb-4">
+                  {isShop ? (
+                    <CustomerIdForm save={saveCustomerId.bind(null, id, m.skier_id)} value={m.customer_id} />
+                  ) : (
                   <form action={updateMember.bind(null, id, m.skier_id)} noValidate className="flex flex-col gap-2">
                     <input type="hidden" name="back" value={group ? `${here}?group=${encodeURIComponent(group)}` : here} />
                     <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} customer={labels || m.customer_id ? m.customer_id : undefined} />
@@ -172,20 +211,27 @@ async function Organization({
                       Save
                     </SubmitButton>
                   </form>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link href={`/account/skiers/${m.skier_id}`} className="inline-flex min-h-11 items-center text-sm text-link underline">
                       {m.skier!.name}&apos;s page
                     </Link>
-                    <RemoveButton action={removeMember.bind(null, id, m.skier_id, "organization")} name={m.skier!.name} />
+                    {isShop && (
+                      <Link href={`/wax-box/skis?skier=${m.skier_id}`} className="inline-flex min-h-11 items-center text-sm text-link underline">
+                        Skis
+                      </Link>
+                    )}
+                    {/* A shop removes a customer on their page: out of the shop only, they would be on no list at all. */}
+                    {!isShop && <RemoveButton action={removeMember.bind(null, id, m.skier_id, "organization")} name={m.skier!.name} />}
                   </div>
                 </div>
               </details>
             </li>
           ))}
-          {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : "No skiers yet."}</li>}
+          {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : say("No skiers yet.")}</li>}
           <li>
             <Link href={`${here}/add`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
-              <span className="font-semibold text-link">+ Add new skiers as a spreadsheet</span>
+              <span className="font-semibold text-link">{say("+ Add new skiers as a spreadsheet")}</span>
               <span className="text-sm text-muted">Type them in, or paste rows from Excel, Numbers or Google Sheets</span>
             </Link>
           </li>
@@ -193,14 +239,16 @@ async function Organization({
             <li>
               <Link href={`${here}/skis`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
                 <span className="font-semibold text-link">+ Add skis as a spreadsheet</span>
-                <span className="text-sm text-muted">A row per pair, for the skiers above</span>
+                <span className="text-sm text-muted">{say("A row per pair, for the skiers above")}</span>
               </Link>
             </li>
           )}
+          {/* A shop's customers are all in it, unless some were added before it was a shop. */}
+          {(!isShop || notIn.length > 0) && (
           <li>
-            <details open={members.length === 0 && notIn.length > 0} className="group">
+            <details open={!isShop && members.length === 0 && notIn.length > 0} className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center px-4 font-semibold text-link before:hidden active:bg-tile">
-                + Add skiers already on your account
+                {say("+ Add skiers already on your account")}
               </summary>
               <div className="px-4 pb-4">
                 {notIn.length === 0 ? (
@@ -228,15 +276,16 @@ async function Organization({
                         ))}
                       </div>
                     </fieldset>
-                    <MemberFields groups={groups} listId="groups-add" group={group} />
+                    {!isShop && <MemberFields groups={groups} listId="groups-add" group={group} />}
                     <SubmitButton pendingLabel="Adding…" className={btn}>
-                      Add the ticked skiers
+                      {say("Add the ticked skiers")}
                     </SubmitButton>
                   </form>
                 )}
               </div>
             </details>
           </li>
+          )}
         </ul>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -245,14 +294,15 @@ async function Organization({
           >
             Waxing history
           </Link>
-          <Link
-            href={`/trips?org=${id}`}
-            className={btnSecondaryLink}
-          >
-            Trips and races
-          </Link>
+          {!isShop && (
+            <Link href={`/trips?org=${id}`} className={btnSecondaryLink}>
+              Trips and races
+            </Link>
+          )}
         </div>
       </section>
+
+      {shop && !shop.labels && <LabelsPitch />}
 
       {/* People who wax for it but are not its skiers (the owner's request): kept out of every skier list. */}
       <section aria-labelledby="staff" className="flex flex-col gap-2">
@@ -260,7 +310,7 @@ async function Organization({
           <h2 id="staff" className="text-xl font-semibold">
             Staff
           </h2>
-          <span className="text-sm text-muted">Wax techs, coaches and others who wax but do not ski here</span>
+          <span className="text-sm text-muted">{isShop ? "The people who wax here" : "Wax techs, coaches and others who wax but do not ski here"}</span>
         </div>
         <ul className={panel}>
           {(staff.data ?? []).map((p) => (
@@ -296,13 +346,17 @@ async function Organization({
               </summary>
               <div className="px-4 pb-4">
                 <StaffForm save={addStaff.bind(null, id)} submitLabel="Add to staff" />
-                <p className="mt-2 text-sm text-muted">Their names are suggested under Waxed by when you record wax jobs for this organization&apos;s trips.</p>
+                {!isShop && (
+                  <p className="mt-2 text-sm text-muted">Their names are suggested under Waxed by when you record wax jobs for this organization&apos;s trips.</p>
+                )}
               </div>
             </details>
           </li>
         </ul>
       </section>
 
+      {/* A shop account has nothing without its shop, so only Restore is offered. */}
+      {(!isShop || org.archived_at) && (
       <form action={setArchived.bind(null, id, !org.archived_at)} className="flex flex-col gap-1">
         <SubmitButton
           pendingLabel={org.archived_at ? "Restoring…" : "Archiving…"}
@@ -316,6 +370,7 @@ async function Organization({
             : "It leaves your lists and filters. Its skiers, trips and wax jobs are kept, and you can restore it. Once archived, it can be deleted."}
         </p>
       </form>
+      )}
       {/* Archived ones only: the next screen says what goes and what stays. */}
       {org.archived_at && (
         <Link

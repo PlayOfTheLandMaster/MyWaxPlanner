@@ -33,13 +33,19 @@ async function Accounts() {
   if (!usage) throw new Error("The accounts could not be loaded.");
   const accounts = usage.rows.map((r) => {
     const p = plans.get(r.user_id);
-    return { ...r, plan: p?.plan ?? "trial", free: p?.free ?? false, labels: p?.labels ?? false };
+    return { ...r, plan: p?.plan ?? "trial", free: p?.free ?? false, shop: p?.shop ?? false, labels: p?.labels ?? false };
   });
   return (
     <>
       <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-        How many of each thing an account has, not what they are. Tick Free for anyone who should never have to pay; nothing is limited
-        or charged yet. Tick Ski labels for a shop that may make them; you always can.
+        How many of each thing an account has, not what they are.
+        <br />
+        <strong>Free:</strong> never has to pay. Nothing is limited or charged yet.
+        <br />
+        <strong>Shop:</strong> has customers instead of skiers, and records wax jobs with no weather or planning.
+        <br />
+        <strong>Ski labels:</strong> a paid extra that puts the shop&apos;s logo and a QR code on every ski it waxes, so each customer can
+        scan what went on and find the shop again. You always have it.
       </p>
       {/* Out of the page's column to the screen's width, as History's chart is. */}
       <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">

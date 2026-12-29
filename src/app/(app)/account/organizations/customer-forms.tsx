@@ -1,0 +1,87 @@
+"use client";
+
+import { startTransition, useActionState, useRef, type FormEvent } from "react";
+import type { CustomerFormState } from "./customer-actions";
+import { btn, textBox } from "@/components/ui";
+
+type Save = (prev: CustomerFormState, form: FormData) => Promise<CustomerFormState>;
+
+const label = "flex flex-col gap-1 text-sm font-medium";
+// As printed on the shop's own paperwork: no capitals or corrections of the phone's.
+const id = { name: "customer_id", maxLength: 60, autoComplete: "off", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, className: textBox };
+
+// Not a form action: React would empty the boxes when the save is refused.
+const submitTo = (action: (form: FormData) => void) => (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  const form = new FormData(e.currentTarget);
+  startTransition(() => action(form));
+};
+
+function Said({ state, pending }: { state: CustomerFormState; pending: boolean }) {
+  if (pending) return null;
+  if (state.error) {
+    return (
+      <p role="alert" className="text-sm text-danger">
+        {state.error}
+      </p>
+    );
+  }
+  return state.done ? (
+    <p role="status" className="text-sm text-link">
+      {state.done}
+    </p>
+  ) : null;
+}
+
+/** Add a customer: empties itself after each, for several in a row, and keeps what was typed when refused. */
+export function AddCustomerForm({ save }: { save: Save }) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [state, action, pending] = useActionState<CustomerFormState, FormData>(async (prev, form) => {
+    const r = await save(prev, form);
+    if (r.done && ref.current) {
+      ref.current.reset();
+      ref.current.querySelector<HTMLInputElement>("input[name=first_name]")?.focus();
+    }
+    return r;
+  }, {});
+  return (
+    <form ref={ref} onSubmit={submitTo(action)} noValidate className="flex flex-col gap-3">
+      <div className="grid grid-cols-2 gap-2">
+        <label className={label}>
+          First name
+          <input name="first_name" maxLength={40} autoComplete="off" autoCapitalize="words" className={textBox} />
+        </label>
+        <label className={label}>
+          Last name
+          <input name="last_name" maxLength={60} autoComplete="off" autoCapitalize="words" className={textBox} />
+        </label>
+      </div>
+      <label className={label}>
+        Customer ID
+        <input {...id} />
+        <span className="font-normal text-muted">Your own number for them, typed or scanned. Optional.</span>
+      </label>
+      <button type="submit" disabled={pending} className={btn}>
+        {pending ? "Adding…" : "Add customer"}
+      </button>
+      <Said state={state} pending={pending} />
+    </form>
+  );
+}
+
+/** Changes one customer's ID, in their row. */
+export function CustomerIdForm({ save, value }: { save: Save; value: string | null }) {
+  const [state, action, pending] = useActionState<CustomerFormState, FormData>(save, {});
+  return (
+    <form onSubmit={submitTo(action)} noValidate className="flex flex-col gap-2">
+      <label className={label}>
+        Customer ID
+        <input {...id} defaultValue={value ?? ""} />
+      </label>
+      <button type="submit" disabled={pending} className={btn}>
+        {pending ? "Saving…" : "Save"}
+      </button>
+      <Said state={state} pending={pending} />
+    </form>
+  );
+}

@@ -1451,6 +1451,35 @@ less than $30,000 in 2027).
   about the caller only.
 - **Still to build:** 4, the rehearsal with test cards.
 
+## Shop accounts (built in three steps)
+
+The owner's request of 29 December 2026: an account ticked **Shop** on Admin →
+Each account (`account_plans.shop`, `20261305000000`) works its own way. Ski
+labels stays its own tick, a paid extra: a shop without it sees a short sales
+pitch (`LabelsPitch`), which must promise only what is built.
+
+- **The tick changes what is shown, never what may be read.** `loadShop()`
+  (`lib/shop/load.ts`) is the one test, null for everyone else. An account that
+  is not a shop must look exactly as before.
+- **A customer is a `skiers` row**; only the word differs. Write a sentence once,
+  with "skier" in it, through `loadSay()` (server) or `useSay()` (client). A new
+  screen a shop can reach does the same.
+- **Always expert, and Today is the shop, its logo and Record a wax job**: a shop
+  does not know where or when its customers ski. No picker, weather, day or rating.
+- **Customers takes Team's place** and is the shop's own organization page, without
+  roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
+- **A Customer ID belongs to one customer**, whatever its capitals. The Customers
+  screens check it; the Shop numbers card and the database do not yet.
+- Lists start on Everyone (`listKey`): nobody is picked on Today.
+- **Step 2, the shop's wax job, is next**: Customer ID and Transaction number first;
+  a known customer's skis to pick from, or add them; Suggest on each layer; an
+  optional Expected temperature, for the label's page; Save opens Print the label,
+  and the job is finished. Also **Hot Box** (the owner's idea, same day): skis stored
+  warm after waxing, at least 24 hours, for the most wax taken in; a step to tick on
+  the wax job, not a wax.
+- **Step 3**: whoever scans the label may rate the first day, glide and grip, with no
+  account, once and never changed; they may say when and where they skied.
+
 ## Ski stickers (an idea for later, not built)
 
 The owner's idea (10 December 2026): a shop, club or individual sticks a

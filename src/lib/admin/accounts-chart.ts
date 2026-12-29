@@ -7,14 +7,15 @@ import { PLAN_LABELS } from "@/lib/plans/plan";
 import { displayName } from "@/lib/profile/name";
 import type { AccountUsage } from "./usage";
 
-export type Account = AccountUsage & { plan: string; free: boolean; labels: boolean };
+export type Account = AccountUsage & { plan: string; free: boolean; shop: boolean; labels: boolean };
 /** What an admin ticks on an account; the keys are account_plans' columns. */
-export type AccountTicks = Pick<Account, "free" | "labels">;
+export type AccountTicks = Pick<Account, "free" | "shop" | "labels">;
 export type AccountTickKey = keyof AccountTicks;
 
 const ACCOUNT_COLUMNS: ChartColumn[] = [
   { key: "name", label: "Name", first: true, kind: "text" },
   { key: "free", label: "Free", first: true, kind: "number" },
+  { key: "shop", label: "Shop", first: true, kind: "number" },
   { key: "labels", label: "Ski labels", first: true, kind: "number" },
   { key: "plan", label: "Plan", first: true, kind: "text" },
   { key: "email", label: "Email", first: true, kind: "text" },
@@ -44,6 +45,7 @@ export function accountRow(a: Account, at: AccountTicks): ChartRow {
     cells: {
       name: textCell(accountName(a)),
       free: numCell(at.free ? 1 : 0),
+      shop: numCell(at.shop ? 1 : 0),
       labels: numCell(at.labels ? 1 : 0),
       plan: textCell(PLAN_LABELS[a.plan] ?? PLAN_LABELS.trial),
       email: textCell(a.email),
@@ -63,6 +65,7 @@ export type AccountFilters = {
   text: string;
   /** Ticked kinds, "yes" and "no"; none or both means either. */
   free: string[];
+  shop: string[];
   labels: string[];
   /** Ticked plan keys; none means any. */
   plans: string[];
@@ -70,7 +73,7 @@ export type AccountFilters = {
   joined: "any" | "30";
 };
 
-export const NO_FILTERS: AccountFilters = { text: "", free: [], labels: [], plans: [], used: "any", joined: "any" };
+export const NO_FILTERS: AccountFilters = { text: "", free: [], shop: [], labels: [], plans: [], used: "any", joined: "any" };
 
 export const USED_LABELS: Record<AccountFilters["used"], string> = {
   any: "Any time",
@@ -82,7 +85,7 @@ export const JOINED_LABELS: Record<AccountFilters["joined"], string> = { any: "A
 
 /** How many of the filters are in use. */
 export const filterCount = (f: AccountFilters): number =>
-  [f.text.trim() !== "", f.free.length > 0, f.labels.length > 0, f.plans.length > 0, f.used !== "any", f.joined !== "any"].filter(Boolean).length;
+  [f.text.trim() !== "", f.free.length > 0, f.shop.length > 0, f.labels.length > 0, f.plans.length > 0, f.used !== "any", f.joined !== "any"].filter(Boolean).length;
 
 const DAY = 86_400_000;
 
@@ -92,6 +95,7 @@ export function matches(a: Account, at: AccountTicks, f: AccountFilters, now: nu
   const text = f.text.trim().toLowerCase();
   if (text && !`${accountName(a)} ${a.email ?? ""}`.toLowerCase().includes(text)) return false;
   if (f.free.length > 0 && !f.free.includes(at.free ? "yes" : "no")) return false;
+  if (f.shop.length > 0 && !f.shop.includes(at.shop ? "yes" : "no")) return false;
   if (f.labels.length > 0 && !f.labels.includes(at.labels ? "yes" : "no")) return false;
   if (f.plans.length > 0 && !f.plans.includes(a.plan)) return false;
   // Never used counts as not used lately.

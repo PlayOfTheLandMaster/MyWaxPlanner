@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useIsClient } from "@/components/use-is-client";
@@ -83,6 +84,7 @@ function Grid({ organizationId, organizationName, existingNames, groups, doneHre
   const [restored] = useState(() => readDraft(organizationId) !== null);
   const [rows, setRows] = useState<SkierRow[]>(() => readDraft(organizationId) ?? freshRows(START_ROWS));
   const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const say = useSay();
   const [server, setServer] = useState<Map<string, RowResult>>(new Map());
   const [summary, setSummary] = useState<{ saved: number; attention: number; error?: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -354,7 +356,7 @@ function Grid({ organizationId, organizationName, existingNames, groups, doneHre
           disabled={saving || filled.length === 0}
           className={btn}
         >
-          {saving ? "Saving…" : `Save ${filled.length} ${filled.length === 1 ? "skier" : "skiers"}`}
+          {saving ? "Saving…" : say(`Save ${filled.length} ${filled.length === 1 ? "skier" : "skiers"}`)}
         </button>
         <span className="text-sm text-muted">{attention > 0 ? `${attention} need${attention === 1 ? "s" : ""} attention` : filled.length > 0 ? "All ready" : ""}</span>
         <Link href={doneHref} className="ml-auto inline-flex min-h-11 items-center text-sm text-link underline">
@@ -391,6 +393,7 @@ function RowView({
   onPaste: (e: ClipboardEvent<HTMLInputElement>, row: number, field: GridField) => void;
 }) {
   const flagged = messages.length > 0 || (duplicateOf && !row.existing);
+  const say = useSay();
   return (
     <>
       <tr className={`border-b border-line ${flagged ? "bg-tile" : ""}`}>
@@ -443,7 +446,7 @@ function RowView({
         <tr className="border-b border-line bg-tile">
           <td />
           <td colSpan={GRID_FIELDS.length} className="px-2 pb-2 text-sm">
-            {messages.length > 0 && <p className="text-danger">{messages.join(" ")}</p>}
+            {messages.length > 0 && <p className="text-danger">{say(messages.join(" "))}</p>}
             {duplicateOf && (
               <fieldset className="flex flex-wrap items-center gap-2">
                 <legend className="mb-1 font-medium">
@@ -452,7 +455,7 @@ function RowView({
                 {(
                   [
                     ["use", `Same person: use ${duplicateOf}`],
-                    ["new", "Someone else: add a new skier"],
+                    ["new", say("Someone else: add a new skier")],
                   ] as const
                 ).map(([v, l]) => (
                   <label
@@ -475,6 +478,7 @@ function RowView({
 /** On a phone the grid is too small: one skier at a time, the same rules and the same save. */
 function PhoneEntry({ organizationId, organizationName, existingNames, groups, doneHref }: Props) {
   const [row, setRow] = useState<SkierRow>(() => blankRow(newKey()));
+  const say = useSay();
   const [added, setAdded] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -523,7 +527,7 @@ function PhoneEntry({ organizationId, organizationName, existingNames, groups, d
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">One skier at a time. On a tablet or a computer, this screen is a spreadsheet you can paste into.</p>
+      <p className="text-sm text-muted">{say("One skier at a time. On a tablet or a computer, this screen is a spreadsheet you can paste into.")}</p>
       {added.length > 0 && (
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           <strong>Added {added.length}</strong>
@@ -589,7 +593,7 @@ function PhoneEntry({ organizationId, organizationName, existingNames, groups, d
             {(
               [
                 ["use", `Same person: use ${dupe}`],
-                ["new", "Someone else: add a new skier"],
+                ["new", say("Someone else: add a new skier")],
               ] as const
             ).map(([v, l]) => (
               <label

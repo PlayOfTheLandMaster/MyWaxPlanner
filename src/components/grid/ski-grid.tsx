@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useIsClient } from "@/components/use-is-client";
@@ -86,6 +87,7 @@ function Grid({ organizationId, organizationName, skiers, doneHref }: Props) {
   const [restored] = useState(() => readDraft(organizationId) !== null);
   const [rows, setRows] = useState<SkiRow[]>(() => readDraft(organizationId) ?? freshRows(START_ROWS));
   const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const say = useSay();
   const [server, setServer] = useState<Map<string, RowResult>>(new Map());
   const [summary, setSummary] = useState<{ saved: number; attention: number; error?: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -219,7 +221,7 @@ function Grid({ organizationId, organizationName, skiers, doneHref }: Props) {
       )}
       <p className="text-sm text-muted">
         A row per pair. Type, or copy rows from Excel, Numbers or Google Sheets and paste into a box: they fill across and down from there. A
-        first line of headings (Skier, Maker, Grip type…) is matched by name. A pair left unnamed is called by its maker and kind, such as
+        first line of headings ({say("Skier")}, Maker, Grip type…) is matched by name. A pair left unnamed is called by its maker and kind, such as
         “Fischer skate”. Tab moves right, Enter moves down.
       </p>
 
@@ -262,7 +264,7 @@ function Grid({ organizationId, organizationName, skiers, doneHref }: Props) {
               </th>
               {SKI_GRID_FIELDS.map((f) => (
                 <th key={f} className={`${WIDTHS[f]} px-1 py-2 font-semibold`}>
-                  {SKI_FIELD_LABELS[f]}
+                  {say(SKI_FIELD_LABELS[f])}
                 </th>
               ))}
             </tr>
@@ -382,6 +384,7 @@ function RowLines({
   onPaste: (e: ClipboardEvent<HTMLInputElement>, row: number, field: SkiGridField) => void;
 }) {
   const unnamed = !isBlankSki(row) && !row.name.trim() ? defaultSkiName(row) : "";
+  const say = useSay();
   return (
     <>
       <tr className={`border-b border-line ${flagged ? "bg-tile" : ""}`}>
@@ -398,7 +401,7 @@ function RowLines({
               <input
                 data-r={index}
                 data-c={ci}
-                aria-label={`${SKI_FIELD_LABELS[f]}, row ${index + 1}`}
+                aria-label={`${say(SKI_FIELD_LABELS[f])}, row ${index + 1}`}
                 aria-invalid={bad ? true : undefined}
                 onFocus={() => onFocusCell(f)}
                 value={row[f]}
@@ -419,7 +422,7 @@ function RowLines({
         <tr className="border-b border-line bg-tile">
           <td />
           <td colSpan={SKI_GRID_FIELDS.length} className="px-2 pb-2 text-sm text-danger">
-            {messages.join(" ")}
+            {say(messages.join(" "))}
           </td>
         </tr>
       )}
@@ -430,6 +433,7 @@ function RowLines({
 /** On a phone the grid is too small: one pair at a time, the same rules and the same save. */
 function PhoneEntry({ organizationId, skiers, doneHref }: Props) {
   const [row, setRow] = useState<SkiRow>(() => blankSkiRow(newKey()));
+  const say = useSay();
   const [added, setAdded] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -460,7 +464,7 @@ function PhoneEntry({ organizationId, skiers, doneHref }: Props) {
 
   const input = (f: SkiGridField, extra: Record<string, unknown> = {}) => (
     <label className="flex flex-col gap-1 text-sm font-medium">
-      {SKI_FIELD_LABELS[f]}
+      {say(SKI_FIELD_LABELS[f])}
       <input
         value={row[f]}
         onChange={(e) => set(f, e.target.value)}
@@ -469,7 +473,7 @@ function PhoneEntry({ organizationId, skiers, doneHref }: Props) {
         aria-invalid={problems[f] ? true : undefined}
         {...extra}
       />
-      {problems[f] && <span className="font-normal text-danger">{problems[f]}</span>}
+      {problems[f] && <span className="font-normal text-danger">{say(problems[f])}</span>}
     </label>
   );
 
@@ -483,7 +487,7 @@ function PhoneEntry({ organizationId, skiers, doneHref }: Props) {
       )}
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Skier
+          {say("Skier")}
           <select value={row.skier} onChange={(e) => set("skier", e.target.value)} className={textBox}>
             <option value="">Choose…</option>
             {skiers.map((k) => (
@@ -545,7 +549,7 @@ function PhoneEntry({ organizationId, skiers, doneHref }: Props) {
         </button>
         {message && (
           <p role="alert" className="text-sm text-danger">
-            Not saved yet. {message}
+            Not saved yet. {say(message)}
           </p>
         )}
       </div>

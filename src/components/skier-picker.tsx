@@ -1,5 +1,6 @@
 "use client";
 
+import { useSay } from "@/components/shop/say";
 import { useState, useSyncExternalStore } from "react";
 import { setCurrentSkier } from "@/lib/skiers/actions";
 import { SHOW_ALL_UP_TO, quickPicks, remember, search } from "@/lib/skiers/quick";
@@ -67,6 +68,7 @@ export function SkierPicker({
 }) {
   const recent = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
   const [query, setQuery] = useState("");
+  const say = useSay();
   const big = skiers.length > SHOW_ALL_UP_TO;
   const quick = quickPicks(skiers, current, recent);
   const found = big && query.trim() ? search(skiers, query) : [];
@@ -119,8 +121,8 @@ export function SkierPicker({
               // Enter must not submit the form with no skier chosen.
               if (e.key === "Enter") e.preventDefault();
             }}
-            placeholder={`Find one of ${skiers.length} skiers`}
-            aria-label="Find a skier"
+            placeholder={say(`Find one of ${skiers.length} skiers`)}
+            aria-label={say("Find a skier")}
             autoComplete="off"
             className={textBox}
           />
@@ -131,7 +133,7 @@ export function SkierPicker({
               </div>
             ) : (
               <p className="text-sm text-muted" aria-live="polite">
-                No skier matches “{query.trim()}”.
+                {say("No skier matches")} “{query.trim()}”.
               </p>
             ))}
         </div>

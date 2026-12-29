@@ -28,7 +28,7 @@ export const SKI_FIELD_LABELS: Record<SkiGridField, string> = {
 
 /** Header words a pasted or imported first line may use for each column. */
 const HEADERS: Record<SkiGridField, string[]> = {
-  skier: ["skier", "athlete", "name", "name of skier", "skier name", "who", "owner"],
+  skier: ["skier", "customer", "customer name", "athlete", "name", "name of skier", "skier name", "who", "owner"],
   name: ["name of the pair", "pair", "pair name", "ski name", "skis", "ski"],
   technique: ["classic or skate", "technique", "style", "ski type"],
   category: ["grip type", "grip", "type", "kick", "base type"],

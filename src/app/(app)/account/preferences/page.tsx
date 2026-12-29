@@ -13,6 +13,7 @@ import { seasonStart } from "@/lib/history/filters";
 import { birthYears } from "@/lib/skiers/body";
 import { SettingsForm } from "../settings-form";
 import { pageMain } from "@/components/ui";
+import { loadShop } from "@/lib/shop/load";
 
 export const metadata: Metadata = { title: "Your Preferences · My Wax Planner" };
 
@@ -36,8 +37,9 @@ export default function PreferencesPage() {
 
 async function Preferences() {
   const supabase = await createClient();
-  const [user, venues, who, profile] = await Promise.all([
+  const [user, shop, venues, who, profile] = await Promise.all([
     currentUser(),
+    loadShop(),
     loadVenues(supabase),
     loadSkierContext(),
     supabase
@@ -49,8 +51,8 @@ async function Preferences() {
   ]);
   return (
     <SettingsForm
-      // Your own photo, shown with your name wherever you pick whose skis. Saved on pick, outside the form.
-      photo={user ? <SkierPhoto who="me" userId={user.id} name={who.me} url={who.mePhoto} /> : null}
+      // Your own photo, shown with your name wherever you pick whose skis (a shop shows its logo there instead). Saved on pick, outside the form.
+      photo={user && !shop ? <SkierPhoto who="me" userId={user.id} name={who.me} url={who.mePhoto} /> : null}
       venues={venues.map((v) => ({ id: v.id, name: v.name }))}
       home={(profile.data?.home_venue_id as string | null) ?? null}
       mode={(profile.data?.default_mode as string) ?? "recreational"}

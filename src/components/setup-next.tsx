@@ -7,6 +7,7 @@ import { SetupChecklist } from "./setup-checklist";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
 import { btnLink } from "@/components/ui";
+import { loadShop } from "@/lib/shop/load";
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
@@ -25,6 +26,8 @@ export function SetupNext({ step, searchParams }: { step: StepKey; searchParams:
 }
 
 async function Card({ step, searchParams }: { step: StepKey; searchParams: Params }) {
+  // A shop has its own short list, on Today.
+  if (await loadShop()) return null;
   const fromChecklist = (await searchParams).start !== undefined;
   const steps = await loadSetupSteps(await createClient());
   const card = nextCard(steps, step, fromChecklist);

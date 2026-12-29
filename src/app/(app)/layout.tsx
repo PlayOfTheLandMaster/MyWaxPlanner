@@ -9,6 +9,8 @@ import { loadMyPlan } from "@/lib/plans/load";
 import { UpdateBar } from "@/components/update-bar";
 import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { showsTeam } from "@/lib/profile/waxes-for";
+import { customersHref, loadShop } from "@/lib/shop/load";
+import { ShopWords } from "@/components/shop/say";
 
 // Every screen in this group needs a signed-in user. This is the page-level
 // check; Row Level Security is what actually keeps one skier's data from
@@ -42,22 +44,28 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
 /** "Feedback on this page", unless turned off in Your Preferences. */
 async function Feedback() {
-  return (await loadFeedbackLink()) ? <PageFeedback /> : null;
+  const [on, shop] = await Promise.all([loadFeedbackLink(), loadShop()]);
+  return on ? (
+    <ShopWords shop={shop !== null}>
+      <PageFeedback />
+    </ShopWords>
+  ) : null;
 }
 
-/** The tab bar, without Team for someone who waxes only their own skis. */
+/** The tab bar, without Team for someone who waxes only their own skis; a shop has Customers in its place. */
 async function Tabs() {
-  return <BottomTabs team={showsTeam(await loadWaxesFor())} />;
+  const [waxesFor, shop] = await Promise.all([loadWaxesFor(), loadShop()]);
+  return <BottomTabs team={shop !== null || showsTeam(waxesFor)} customers={shop ? customersHref(shop) : undefined} />;
 }
 
 async function RequireUser({ children }: { children: React.ReactNode }) {
   // Read with the user, so the bar arrives with the page and pushes nothing down.
-  const [user] = await Promise.all([currentUser(), loadMyPlan()]);
+  const [user, , shop] = await Promise.all([currentUser(), loadMyPlan(), loadShop()]);
   if (!user) redirect("/login");
   return (
-    <>
+    <ShopWords shop={shop !== null}>
       <ReadOnlyBar />
       {children}
-    </>
+    </ShopWords>
   );
 }

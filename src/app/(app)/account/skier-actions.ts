@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { readBody, type Body } from "@/lib/skiers/body";
+import { customersHref, loadShop } from "@/lib/shop/load";
 import { displayName, readName } from "@/lib/profile/name";
 import { safeBack } from "@/lib/nav/trail";
 import { looksLikeEmail } from "@/lib/organizations/vocab";
@@ -83,7 +84,8 @@ export async function deleteSkier(id: string) {
   const { supabase } = await signedIn();
   await supabase.from("skiers").delete().eq("id", id);
   revalidatePath("/account");
-  redirect("/account");
+  const shop = await loadShop();
+  redirect(shop ? customersHref(shop) : "/account");
 }
 
 /**

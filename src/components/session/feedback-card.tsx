@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { feedbackUrl, linkState, originFrom } from "@/lib/feedback/links";
 import { RATING_WORDS } from "@/lib/history/vocab";
 import { requestFeedback } from "@/app/(app)/session/feedback-actions";
+import { loadSay } from "@/lib/shop/load";
 import { FeedbackShare, RequestButton } from "./feedback-share";
 
 type Request = { token: string; created_at: string; expires_at: string; used_at: string | null };
@@ -27,6 +28,7 @@ export async function FeedbackCard({
   skierId: string;
   timeZone: string;
 }) {
+  const say = await loadSay();
   const [skier, requests, responses] = await Promise.all([
     supabase.from("skiers").select("name, first_name, feedback_consent").eq("id", skierId).maybeSingle(),
     supabase
@@ -40,7 +42,7 @@ export async function FeedbackCard({
   if (skier.error || requests.error || responses.error || !skier.data) {
     return (
       <section className="rounded-xl border border-line bg-surface p-4">
-        <h2 className="font-semibold">Skier feedback</h2>
+        <h2 className="font-semibold">{say("Skier feedback")}</h2>
         <p className="text-sm text-muted">Could not load the feedback for this wax job.</p>
       </section>
     );

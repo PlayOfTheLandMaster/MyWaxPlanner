@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsShop } from "@/components/shop/say";
 import { useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { LOGO_TYPES, logoProblem } from "@/lib/organizations/logo";
@@ -11,6 +12,7 @@ import { setOrganizationLogo } from "@/app/(app)/account/organizations/actions";
  * photo. Kept as the file was (no shrinking), so a PNG keeps its transparency.
  */
 export function OrgLogo({ organizationId, userId, url }: { organizationId: string; userId: string; url: string | null }) {
+  const shop = useIsShop();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,8 +89,10 @@ export function OrgLogo({ organizationId, userId, url }: { organizationId: strin
       </div>
       {!done && (
         <p className="text-xs text-muted">
-          PNG, JPG or WebP, up to 2 MB. Shown at the top of the feedback page your skiers open from a link, so anyone with that link can see
-          it.
+          PNG, JPG or WebP, up to 2 MB.{" "}
+          {shop
+            ? "Shown on Today and on the page your ski labels open, so anyone who scans one can see it."
+            : "Shown at the top of the feedback page your skiers open from a link, so anyone with that link can see it."}
         </p>
       )}
       {done && (
