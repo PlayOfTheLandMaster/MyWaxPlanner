@@ -14,7 +14,7 @@ import { saveWaxDetails } from "./actions";
 
 // The wax spreadsheet: one row a wax, the four detail cells editable and saved
 // as each changes. Wax stays put while the rest scrolls sideways, as on the
-// Skis chart. "Only missing" is decided when the page opens, so a row being
+// Skis chart. "Only waxes with gaps" is decided when the page opens, so a row being
 // filled in does not vanish under the finger; opening the page again drops it.
 // For the same reason a heading sorts once, when tapped: a cell filled in later
 // does not move its row until the heading is tapped again. Columns are chosen
@@ -96,7 +96,7 @@ export function WaxSheet({ rows, accountPref }: { rows: SheetRow[]; accountPref:
         </label>
         <label className="flex min-h-11 items-center gap-2 self-end text-sm">
           <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} className="size-5" />
-          Only missing
+          Only waxes with gaps
         </label>
       </div>
       <p className="text-sm text-muted">

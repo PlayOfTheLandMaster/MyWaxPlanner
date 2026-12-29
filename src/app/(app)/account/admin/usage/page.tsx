@@ -31,12 +31,15 @@ async function Accounts() {
   if (!(await isAdmin(supabase))) notFound();
   const [usage, plans, pref] = await Promise.all([loadUsage(supabase), loadPlans(supabase), loadChartPref("wax.adminAccounts")]);
   if (!usage) throw new Error("The accounts could not be loaded.");
-  const accounts = usage.rows.map((r) => ({ ...r, plan: plans.get(r.user_id)?.plan ?? "trial", free: plans.get(r.user_id)?.free ?? false }));
+  const accounts = usage.rows.map((r) => {
+    const p = plans.get(r.user_id);
+    return { ...r, plan: p?.plan ?? "trial", free: p?.free ?? false, labels: p?.labels ?? false };
+  });
   return (
     <>
       <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
         How many of each thing an account has, not what they are. Tick Free for anyone who should never have to pay; nothing is limited
-        or charged yet.
+        or charged yet. Tick Ski labels for a shop that may make them; you always can.
       </p>
       {/* Out of the page's column to the screen's width, as History's chart is. */}
       <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">

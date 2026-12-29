@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { originFrom } from "@/lib/feedback/links";
 import { labelFilename, labelUrl, readInitials } from "@/lib/labels/view";
 import { deleteLabel, saveLabel } from "@/app/(app)/session/label-actions";
+import { isAdmin } from "@/lib/learn/load";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { btnSecondaryLink } from "@/components/ui";
 import { LabelForm } from "./label-form";
@@ -12,11 +13,18 @@ import { LabelPrint } from "./label-print";
 
 /**
  * A wax job's ski label: the page its QR code opens, made here (step 1; the
- * page can print it). Admins only for now, which the database holds to.
+ * page can print it). For an admin and any account ticked for labels on
+ * Admin → Each account, which the database holds to; unticked, a label already
+ * made keeps its card.
  */
-export async function LabelCard({ supabase, sessionId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; skierId: string | null; skierName: string }) {
-  const [labels, orgs, memberships] = await Promise.all([
+export async function LabelCard({ supabase, sessionId, userId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string }) {
+  const [labels, admin, account] = await Promise.all([
     supabase.from("ski_labels").select("code, organization_id, initials, wax_private").eq("session_id", sessionId).maybeSingle(),
+    isAdmin(supabase),
+    supabase.from("account_plans").select("labels").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (!labels.data && !admin && !account.data?.labels) return null;
+  const [orgs, memberships] = await Promise.all([
     supabase.from("organizations").select("id, name, kind, website, archived_at").order("name"),
     skierId ? supabase.from("skier_organizations").select("organization_id").eq("skier_id", skierId) : null,
   ]);
