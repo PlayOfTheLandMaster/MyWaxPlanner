@@ -1476,8 +1476,9 @@ applied, for anyone who scans it, and never the skier. All of it as text in the
 code would print too fine for a 25 mm label. This widens "only the shop's name
 and logo", above, for these labels alone. A dated label is one for each wax
 job, printed again at the next waxing, not one for each pair.
-A made-up sample exists (a page and a printable label, 29 December 2026); at 54 ×
-25.4 mm a 50-character link reads back even at a label printer's 203 dpi.
+A made-up sample is at `/s/sample` (public, reads nothing; its first home, a
+private Claude page, showed nothing on the owner's phone). At 54 × 25.4 mm its
+link reads back even at a label printer's 203 dpi. Real pages would be `/s/<code>`.
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
