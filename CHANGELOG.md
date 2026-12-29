@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Places in Canada use Canada's own weather model.** The app showed about
+  +3 °C at Canmore on a −7 °C morning, because the weather service had picked an
+  American model for the Rockies. Sessions already saved keep their figures.
 - **Admin → Each account is a spreadsheet**, like History: choose and reorder
   the columns, tap a heading to sort, and filter by name or email, free, plan,
   last used and joined. Free is a tick in its own column.

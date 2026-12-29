@@ -1456,6 +1456,14 @@ on, so it is **switched off by default and made to come out cleanly**:
   asks by itself once per address every two minutes, then offers Try again,
   so a reply the server cannot use never loops. A new screen showing a
   forecast error must render `DeviceForecast` when `deviceUrl` is set.
+- **A venue in Canada asks for Canada's model** (`gem_seamless`, `inCanada` in
+  `lib/weather/canada.ts`; the owner's yes, 29 December 2026). Open-Meteo's
+  own choice for the Rockies was the American HRRR, near its northern edge:
+  about +3 °C at Canmore on a −7 °C morning, when Canada's model said −7.3.
+  Elsewhere the choice is left to Open-Meteo. A forecast is a model's figure,
+  not a thermometer's. To compare models, add `models=a,b,c` to the request
+  (api.open-meteo.com is on this environment's allowed hosts; a 429 there is
+  the shared address, so try again).
 - To test the search from a session: `NODE_USE_ENV_PROXY=1
   NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npx tsx` a script calling
   `searchPlaces`; plain Node fetch ignores the proxy.
@@ -1607,7 +1615,7 @@ on, so it is **switched off by default and made to come out cleanly**:
   component. If Docker is down, start `dockerd`, then the stopped
   `supabase_*_mywaxplanner` containers (or `npx supabase start`); apply any
   newer migration files; `npm run build`; `npx next start -p 3100`; sign in
-  as the demo season below. Open-Meteo is not reachable here, so open the
+  as the demo season below. Open-Meteo is often busy (429) from here, so open the
   skis screen with a made-up draft (`encodeDraft`) and Record a wax job with
   a past `day`. Remove what a test added, and stop the containers after.
 - **The demo season is kept for the owner's promotional screenshots**
