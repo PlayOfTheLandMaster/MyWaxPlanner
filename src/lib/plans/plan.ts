@@ -12,9 +12,3 @@ export const PLAN_LABELS: Record<string, string> = {
   club_large: "Club, over 100 skiers",
   shop: "Shop",
 };
-
-/** An account's plan in words. No row in account_plans means a trial that is not free. */
-export function planLabel(row: Pick<AccountPlan, "plan" | "free"> | undefined): string {
-  if (row?.free) return "Free";
-  return PLAN_LABELS[row?.plan ?? "trial"] ?? "Trial";
-}

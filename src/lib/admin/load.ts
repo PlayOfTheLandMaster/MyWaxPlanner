@@ -4,11 +4,12 @@ import type { AccountPlan } from "@/lib/plans/plan";
 import { totals, type AccountUsage } from "./usage";
 
 /** Every account's counts, or null when they could not be read (or the reader is not an admin: the database refuses). */
-export async function loadUsage(supabase: SupabaseClient): Promise<{ rows: AccountUsage[]; totals: ReturnType<typeof totals> } | null> {
+export async function loadUsage(supabase: SupabaseClient): Promise<{ rows: AccountUsage[]; totals: ReturnType<typeof totals>; at: number } | null> {
   const { data, error } = await supabase.rpc("admin_usage");
   if (error) return null;
   const rows = (data ?? []) as AccountUsage[];
-  return { rows, totals: totals(rows, Date.now()) };
+  const at = Date.now();
+  return { rows, totals: totals(rows, at), at };
 }
 
 /** Each account's plan, by account; one with no row is on a trial. Row Level Security shows an admin every row. */

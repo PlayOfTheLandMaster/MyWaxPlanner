@@ -1321,14 +1321,21 @@ count an organization's skiers and staff.
   - With no plan, a person sees everything and cannot create new records.
   - A trial account stays active six months from the day it was created,
     unless they subscribe; then read only for one year, then deleted.
-    Whether a lapsed paid plan is deleted too has not been said: ask, and
-    ask before building any deletion.
   - Read only still lets a session under way be rated, and History be
     downloaded.
   - **Built (step 1):** `account_plans` (`20261296000000`), a row only once
-    needed (none means a trial), and a Free account tick on Admin → Each
+    needed (none means a trial), and a Free tick on Admin → Each
     account. An admin may write only `free`; `plan` waits for the payment
     service. Next: trial limits and read only, then Stripe, then the scan.
+  - **Admin → Each account is a `DataChart`** (the owner's request: a list
+    would grow unwieldy), its filters worked on the page. A row just ticked
+    stays put and in view until a filter or the sort changes (`settled`), so
+    ticking down the list never puts another account under the finger.
+  - **The owner took the suggestions for the rest** (29 December): a lapsed
+    paid plan is read only for three years, then deleted; an email goes 30
+    days and again 7 days before any deletion; everyone's six months start on
+    the day the limits go live, not the day they joined. The deletion itself
+    still needs the owner's separate yes before it is switched on.
   - Scanning a group of waxes is for paid plans, never the trial (4 waxes
     leave nothing to scan). How many scans waits until one has been tried on
     real waxes. Until then Add a wax shows it greyed, marked Paid feature.

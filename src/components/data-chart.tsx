@@ -106,6 +106,7 @@ export function DataChart({
   stickyClass,
   renderCell,
   rowHref,
+  onSort,
   accountPref = null,
 }: {
   set: ColumnSet;
@@ -123,6 +124,8 @@ export function DataChart({
   renderCell?: (key: string, cell: NonNullable<Cell>, row: ChartRow) => React.ReactNode | undefined;
   /** Where tapping a row goes, if anywhere. */
   rowHref?: (row: ChartRow) => string;
+  /** Told when a heading is tapped, for a chart whose rows wait to move until then. */
+  onSort?: () => void;
   /** The choice saved on the account, read by the page; null when it has none. */
   accountPref?: ChartPref | null;
 }) {
@@ -279,9 +282,10 @@ export function DataChart({
                   >
                     <button
                       type="button"
-                      onClick={() =>
-                        setSort(on ? { key: c.key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: c.kind === "text" ? "asc" : "desc" })
-                      }
+                      onClick={() => {
+                        onSort?.();
+                        setSort(on ? { key: c.key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: c.kind === "text" ? "asc" : "desc" });
+                      }}
                       className="flex min-h-11 w-full items-center gap-1 px-3 text-left active:bg-tile"
                     >
                       {c.label}

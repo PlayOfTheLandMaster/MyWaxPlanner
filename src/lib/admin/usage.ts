@@ -32,21 +32,3 @@ export function totals(rows: AccountUsage[], now: number) {
     organizations: sum(rows, (r) => r.organizations),
   };
 }
-
-const count = (n: number, one: string, many: string) => (n === 0 ? null : `${n} ${n === 1 ? one : many}`);
-
-/** "2 skiers · 8 pairs of skis · 1 wax job": what an account holds, leaving out what it has none of. */
-export function describeUsage(r: AccountUsage): string {
-  const parts = [
-    count(r.skiers, "skier", "skiers"),
-    count(r.skis, "pair of skis", "pairs of skis"),
-    count(r.waxes, "wax", "waxes"),
-    count(r.wax_jobs, "wax job", "wax jobs"),
-    count(r.organizations, "organization", "organizations"),
-  ].filter(Boolean);
-  return parts.length ? parts.join(" · ") : "Nothing added yet";
-}
-
-/** Most recently used first; never used last. */
-export const byLastUsed = (rows: AccountUsage[]): AccountUsage[] =>
-  [...rows].sort((a, b) => (b.last_used ? Date.parse(b.last_used) : 0) - (a.last_used ? Date.parse(a.last_used) : 0));
