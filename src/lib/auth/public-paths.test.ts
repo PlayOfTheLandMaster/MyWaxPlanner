@@ -22,3 +22,9 @@ test("Stripe's messages arrive with no session, and nothing else under /api does
   assert.equal(isPublicPath("/api/stripe"), false);
   assert.equal(isPublicPath("/api/wax-scan"), false);
 });
+
+test("the sample ski label opens with no session, and no other label page yet", () => {
+  assert.equal(isPublicPath("/s/sample"), true);
+  assert.equal(isPublicPath("/s/abc123"), false);
+  assert.equal(isPublicPath("/sessions"), false);
+});
