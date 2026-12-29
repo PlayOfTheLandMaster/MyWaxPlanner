@@ -75,7 +75,8 @@ export function WaxSheet({ rows }: { rows: SheetRow[] }) {
             <table className="w-max min-w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line text-left">
-                  <th className="sticky left-0 z-10 min-w-40 max-w-48 bg-surface px-3 py-2 font-semibold">Wax</th>
+                  <th className="px-3 py-2 font-semibold">Brand</th>
+                  <th className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-2 font-semibold">Wax</th>
                   <th className="min-w-32 px-3 py-2 font-semibold">Type</th>
                   <th className="min-w-36 px-3 py-2 font-semibold">Range</th>
                   <th className="min-w-24 px-3 py-2 font-semibold">Iron °C</th>
@@ -139,8 +140,9 @@ function Row({ row }: { row: SheetRow }) {
 
   return (
     <tr className="border-b border-line align-middle last:border-b-0">
-      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-48 bg-surface px-3 py-px text-left font-normal">
-        <span className="block text-xs text-muted">{row.brand}</span>
+      {/* Brand slides away on a sideways scroll; the wax's name is what stays (the owner's request: no two lines in one cell). */}
+      <td className="px-3 py-px whitespace-nowrap">{row.brand}</td>
+      <th scope="row" className="sticky left-0 z-10 min-w-40 max-w-60 bg-surface px-3 py-px text-left font-normal">
         <span className="block leading-tight font-medium">{row.name}</span>
         {pending ? (
           <span className="block text-xs text-muted">Saving…</span>

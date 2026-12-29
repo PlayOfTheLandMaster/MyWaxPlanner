@@ -15,7 +15,8 @@ in the pull requests on GitHub.
   200 were missing from Add a wax, Wax details and the waxes suggested to buy.
 - **The wax lists are closer together**: Wax box, both searches for a wax to add,
   and Wax details. Every row is still at least 44 px tall.
-- **Wax details (Admin) is closer still**: 47 px a row, as near as its buttons allow.
+- **Wax details (Admin) is closer still**: 47 px a row, as near as its buttons
+  allow, and the brand has a column of its own.
 - **Admin → Sources** lists where the shared waxes, places and videos come
   from: the links, what we take, any rule, and when each was last checked. The
   waxes and their missing figures are counted live. Every source is due again
