@@ -47,7 +47,9 @@ function firstRangeText(p: Ranged): string | null {
 }
 
 function both(air: string | null, snow: string | null, yours: boolean): string | null {
-  const snowText = snow ? `${snow} snow${yours ? " (your range)" : ""}` : null;
-  if (air && snowText) return `${air} air · ${snowText}`;
-  return air ? `${air} air` : snowText;
+  // "−2 to −8 °C air", but "−12 °C and colder, air": "colder air" reads as one thing.
+  const of = (range: string, what: string) => `${range}${range.endsWith("C") ? "" : ","} ${what}`;
+  const snowText = snow ? `${of(snow, "snow")}${yours ? " (your range)" : ""}` : null;
+  if (air && snowText) return `${of(air, "air")} · ${snowText}`;
+  return air ? of(air, "air") : snowText;
 }

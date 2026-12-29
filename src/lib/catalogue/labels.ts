@@ -134,12 +134,12 @@ export const AMOUNT_LABELS = {
   empty: "Empty",
 } as const;
 
-/** "−6 to −12 °C" (warmer end first), "up to 0 °C", "from −4 °C", or null for no range. */
+/** "−6 to −12 °C" (warmer end first), "−12 °C and colder", "−4 °C and warmer", or null for no range. */
 export function formatRange(min: number | null, max: number | null): string | null {
   const t = (n: number) => `${n > 0 ? "+" : ""}${n}`.replace("-", "−");
   // Warmer end first ("−1 to −10 °C"), as wax packaging prints it (the owner's choice).
   if (min !== null && max !== null) return `${t(max)} to ${t(min)} °C`;
-  if (max !== null) return `up to ${t(max)} °C`;
-  if (min !== null) return `from ${t(min)} °C`;
+  if (max !== null) return `${t(max)} °C and colder`;
+  if (min !== null) return `${t(min)} °C and warmer`;
   return null;
 }
