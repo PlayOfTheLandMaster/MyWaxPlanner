@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { weatherHeading } from "@/lib/weather/label";
+import { RATING_COLUMNS, ratedLine, type LabelRating } from "@/lib/labels/rating";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +11,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { loadCarryRefusal } from "@/lib/history/carry-check";
 import { loadSession, type Conditions, type SessionLayer, type SessionPlan } from "@/lib/history/load";
-import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
+import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS, rangeBeside } from "@/lib/catalogue/labels";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import {
   KICK_FEEL_LABELS,
@@ -97,6 +98,10 @@ export async function SessionView({
     : [];
   const urlFor = new Map(photoUrls.map((u) => [u.path, u.signedUrl]));
 
+  // What the customer said, by scanning the label.
+  const customer = shop
+    ? (((await supabase.from("label_ratings").select(RATING_COLUMNS).eq("session_id", id).maybeSingle()).data as LabelRating | null) ?? null)
+    : null;
   // A shop's wax job is finished once waxed (the owner's rule): the skiing and the rating are the customer's.
   const stage = shop && s.waxed_at ? "done" : stageOf(s, new Date());
   // Taken in, not waxed yet: Save for later. Its form is the only thing to do with it.
@@ -126,11 +131,11 @@ export async function SessionView({
   if (planned) {
     const { data } = await supabase
       .from("user_products")
-      .select("id, product:products!inner (name, category_group, brand:brands (name))")
+      .select("id, product:products!inner (name, category_group, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c, brand:brands (name))")
       .neq("amount_left", "empty");
     for (const r of data ?? []) {
-      const p = r.product as unknown as { name: string; category_group: string; brand: { name: string } | null };
-      box.push({ id: r.id as string, group: p.category_group, name: p.brand ? `${p.brand.name} ${p.name}` : p.name });
+      const p = r.product as unknown as { name: string; category_group: string; brand: { name: string } | null } & Parameters<typeof rangeBeside>[0];
+      box.push({ id: r.id as string, group: p.category_group, name: [p.brand ? `${p.brand.name} ${p.name}` : p.name, rangeBeside(p)].filter(Boolean).join(" · ") });
     }
     box.sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -445,7 +450,7 @@ export async function SessionView({
                   ["Lasted", s.durability_rating],
                 ] as const
               ).map(([name, r]) =>
-                r === null && name === "Grip" ? null : (
+                r === null && (name === "Grip" || shop) ? null : (
                   <div key={name} className="rounded-lg bg-tile p-2">
                     <dt className="text-xs text-muted">{name}</dt>
                     <dd className="text-lg font-semibold">{r ?? "–"}</dd>
@@ -454,6 +459,12 @@ export async function SessionView({
                 ),
               )}
             </dl>
+            {customer && (
+              <>
+                <p className="text-sm">{ratedLine(customer)}</p>
+                {customer.comment && <p className="whitespace-pre-line wrap-anywhere">“{customer.comment}”</p>}
+              </>
+            )}
             {s.kick_feel && <p className="text-sm">Kick: {KICK_FEEL_LABELS[s.kick_feel]}</p>}
             {/* In the track or out of it (the owner's request), when answered. */}
             {(s.glide_track || (classic && s.grip_track)) && (

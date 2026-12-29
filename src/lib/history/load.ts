@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SkiCategory, Technique } from "@/lib/skis/input";
 import type { PlannedLayer } from "./plan-compare";
 import { loadHiddenVenueIds } from "@/lib/venues/load";
+import { rangeBeside } from "@/lib/catalogue/labels";
 import { tinForRange, type Tin } from "@/lib/weather/tin";
 
 // The history's reads. All run as the signed-in user, so Row Level Security
@@ -23,6 +24,8 @@ export type WaxOption = {
   roto_wool: boolean;
   /** The wax-tin colour of its range, for the stripe beside a layer (tinForRange); null with no range. */
   tin: Tin | null;
+  /** "−2 to −8 °C", shown beside the name (the owner's request); null when none is printed. */
+  range: string | null;
 };
 
 export type FormOptions = { skis: SkiOption[]; venues: VenueOption[]; waxes: WaxOption[] };
@@ -72,6 +75,7 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
       form: r.product.form,
       roto_wool: r.product.roto_wool === true,
       tin: tinForRange(r.product),
+      range: rangeBeside(r.product),
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 

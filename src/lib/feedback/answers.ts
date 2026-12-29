@@ -1,7 +1,7 @@
 // The skiers' answers as History shows them: the latest answer per wax job.
 // Pure; the History page and its spreadsheet read the rows, then this.
 
-export type SkierAnswer = { glide: number; grip: number | null; comment: string | null };
+export type SkierAnswer = { glide: number; grip: number | null; comment: string | null; /** Where they skied and the weather then, when a scanned label's rating says. */ place?: string | null; snow?: number | null; air?: number | null };
 type AnswerRow = SkierAnswer & { session_id: string; created_at: string };
 
 /** Each wax job's latest answer (a job asked again keeps the newest). */

@@ -143,3 +143,9 @@ export function formatRange(min: number | null, max: number | null): string | nu
   if (min !== null) return `${t(min)} °C and warmer`;
   return null;
 }
+
+/** The range beside a wax's name in a list: the air range printed on it, else its snow range, said to be snow. Null with neither. */
+export function rangeBeside(p: { published_temp_min_c: number | null; published_temp_max_c: number | null; temp_min_c: number | null; temp_max_c: number | null }): string | null {
+  const snow = formatRange(p.temp_min_c, p.temp_max_c);
+  return formatRange(p.published_temp_min_c, p.published_temp_max_c) ?? (snow && `${snow} snow`);
+}

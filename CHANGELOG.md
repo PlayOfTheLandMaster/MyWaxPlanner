@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Shop accounts, step 3: the customer's rating.** Scanning a shop's label offers Rate your
+  first day: glide, and grip if there is grip wax, with no account. They may add when and
+  where they skied, and the app adds that day's weather. It can be sent once and never
+  changed. The shop sees it on the wax job, in History and in the Excel file.
+- **A wax's temperature range is beside its name** when choosing waxes for a wax job.
 - **Shop accounts, step 2: the shop's own wax job.** It starts with the Customer ID and
   Transaction number, then the customer's skis and the waxes, with Suggest on each
   layer, an optional expected temperature and a Hot Box tick. Finish opens Print label,

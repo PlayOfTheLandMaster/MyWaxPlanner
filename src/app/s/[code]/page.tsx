@@ -6,7 +6,10 @@ import { supabaseUrl } from "@/lib/supabase/env";
 import { logoUrl } from "@/lib/organizations/logo";
 import { LabelPage } from "@/components/labels/label-page";
 import { WaxLines } from "@/components/labels/wax-lines";
-import { isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
+import { placeLabel } from "@/lib/labels/rating";
+import { SKI_AREAS_CANADA } from "@/lib/venues/ski-areas-canada";
+import { RateFirstDay, Rated } from "./rate";
+import { dayInZone, isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
 
 // What the QR code on a shop's ski label opens, for anyone holding the ski:
 // outside the (app) group and in isPublicPath. It reads no table, only
@@ -27,13 +30,23 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
   const { code } = await params;
   if (!isLabelCode(code)) return <Gone />;
   // The visitor's own session when there is one, so the shop sees its private wax.
-  const { data, error } = await (await createClient()).rpc("label_view", { p_code: code });
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("label_view", { p_code: code });
   if (error) throw new Error("Could not open this label. Try again in a moment.");
   const v = data as LabelView | null;
   if (!v) return <Gone />;
+  // The shop's own way back: the installed app has no back button (the owner was
+  // stuck here). Its own row, by the ordinary rules; nobody else is sent the job's id.
+  const job = v.mine ? ((await supabase.from("ski_labels").select("session_id").eq("code", code).maybeSingle()).data?.session_id as string | undefined) : undefined;
   const logo = logoUrl(supabaseUrl(), v.shop.logo_path);
   const waxedOn = v.waxed_at ? labelDay(v.waxed_at, v.time_zone, false) : null;
   return (
+    <>
+      {v.mine && (
+        <Link href={job ? `/session/${job}` : "/history"} className="-my-2 inline-flex min-h-11 items-center self-start text-link underline">
+          {job ? "← Back to the wax job" : "← Back to History"}
+        </Link>
+      )}
     <LabelPage
       shop={v.shop}
       logo={
@@ -56,8 +69,18 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       expected={v.expected_temp_c}
       ahead={Boolean(v.waxed_at && v.ski_day && labelDay(v.ski_day, v.time_zone, false) !== waxedOn && v.ski_day > v.waxed_at)}
       conditions={v.conditions}
+      rate={rating(code, v)}
     />
+    </>
   );
+}
+
+/** The first day, rated once by whoever has the skis (step 3 of shop accounts). Never by the shop, signed in. */
+function rating(code: string, v: LabelView) {
+  if (v.rating === "off") return null;
+  if (v.rating === "done") return <Rated />;
+  if (v.mine) return <p className="rounded-lg bg-tile p-3 text-sm">Your customer can rate their first day here, once. Signed in as the shop, you can&apos;t.</p>;
+  return <RateFirstDay code={code} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} places={SKI_AREAS_CANADA.map(placeLabel)} />;
 }
 
 function Gone() {

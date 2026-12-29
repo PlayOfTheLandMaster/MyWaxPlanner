@@ -916,6 +916,41 @@ select pg_temp.expect(public.label_view(current_setting('my.code'))::text not li
 select pg_temp.expect((select count(*) from public.ski_labels) = 0, 'B cannot see A''s labels');
 select pg_temp.expect_error($$insert into public.ski_labels (session_id, organization_id, initials)
   values ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-00ff-0000000000a2', 'B.B.')$$, 'an account not ticked for labels cannot make one');
+
+-- The customer's one rating: refused until the maker is a shop, then once, then never changed.
+select pg_temp.expect(public.label_view(current_setting('my.code')) ->> 'rating' = 'off'
+  and public.label_rate(current_setting('my.code'), 4::smallint, null, null, null, null, null, null) = 'off', 'only a shop''s label takes a rating');
+reset role;
+insert into public.account_plans (user_id, shop) values ('00000000-0000-0000-0000-00000000000a', true) on conflict (user_id) do update set shop = true;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(public.label_rate(current_setting('my.code'), 5::smallint, null, null, null, null, null, null) = 'own', 'a shop cannot rate its own wax job');
+select pg_temp.expect_error($$insert into public.label_ratings (session_id, user_id, glide) values ('00000000-0000-0000-00ff-0000000000b1', '00000000-0000-0000-0000-00000000000a', 5)$$, 'nor write a rating itself');
+reset role;
+select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
+select set_config('role', 'anon', true);
+select pg_temp.expect(public.label_view(current_setting('my.code')) ->> 'rating' = 'open', 'a visitor is offered the rating');
+select pg_temp.expect(public.label_rate('AAAAAAAAAAA', 4::smallint, null, null, null, null, null, null) = 'missing', 'a wrong code rates nothing');
+select pg_temp.expect(public.label_rate(current_setting('my.code'), 6::smallint, null, null, null, null, null, null) = 'invalid', 'a rating is 1 to 5');
+select pg_temp.expect(public.label_rate(current_setting('my.code'), 4::smallint, null, null, current_date - 30, null, null, null) = 'day', 'never for a day before the waxing');
+select pg_temp.expect(public.label_rate(current_setting('my.code'), 4::smallint, 2::smallint, ' Fast ', current_date, 'Canmore', -6, -8) = 'saved', 'a visitor can rate once');
+select pg_temp.expect(public.label_rate(current_setting('my.code'), 1::smallint, null, null, null, null, null, null) = 'done', 'and not again');
+select pg_temp.expect(public.label_view(current_setting('my.code')) ->> 'rating' = 'done'
+  and public.label_view(current_setting('my.code'))::text not like '%Fast%', 'the page says it is rated, never what was said');
+select pg_temp.expect_error($$select 1 from public.label_ratings limit 1$$, 'a signed-out visitor cannot read ratings');
+select pg_temp.expect_error($$select public.label_rating_state('00000000-0000-0000-00ff-0000000000b1')$$, 'nor ask about a wax job by its id');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect((select glide = 4 and grip is null and comment = 'Fast' and place = 'Canmore' and air_temp_c = -6 from public.label_ratings), 'the shop reads the rating, with no grip where none was waxed');
+select pg_temp.expect((select glide_rating = 4 from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1'), 'and it is the wax job''s rating');
+select pg_temp.expect_error($$update public.label_ratings set glide = 5$$, 'the shop cannot change a rating');
+select pg_temp.expect_error($$delete from public.label_ratings$$, 'nor delete one');
+delete from public.ski_labels where code = current_setting('my.code');
+insert into public.ski_labels (session_id, organization_id, initials, wax_private) values ('00000000-0000-0000-00ff-0000000000b1', '00000000-0000-0000-00ff-0000000000a1', 'A.S.', true);
+select pg_temp.expect((select public.label_view(code) ->> 'rating' from public.ski_labels) = 'done', 'a new label for the same wax job does not open it again');
+select set_config('my.code', (select code from public.ski_labels), true);
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from public.label_ratings) = 0, 'B cannot see A''s ratings');
 delete from public.ski_labels;
 select pg_temp.expect_error($$insert into public.account_plans (user_id, labels) values ('00000000-0000-0000-0000-00000000000b', true)$$, 'an account cannot tick itself for labels');
 update public.account_plans set labels = true;
