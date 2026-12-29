@@ -1452,10 +1452,10 @@ owner's answers:
 - **A sold or deleted pair's sticker is switched off**, never handed on.
 
 **Ski labels for shops, as a paid extra** (the owner's idea, 29 December 2026,
-not built): set-up for printing labels with the shop's logo, the skier's name,
-a QR code and the date, at $299 once plus $39.89 for maintenance, on top of the
-yearly plan. Two things to settle first: the skier's name goes against "ever"
-above, and how often the $39.89 is charged.
+not built; after the Stripe steps): set-up for printing labels with the shop's
+logo, the skier's **initials** (the owner's answer, never the name), a QR code
+and the date, at $299 once plus $39.89 **a year** for maintenance, on top of the
+yearly plan.
 The owner wants the QR code to give the shop's web address, the day's conditions
 and the waxes applied. Suggested, not yet agreed: the code holds a short link to
 a page showing those three (and no name), because all of it as text makes a code
