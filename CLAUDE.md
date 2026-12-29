@@ -1479,7 +1479,9 @@ job, printed again at the next waxing, not one for each pair.
 A made-up sample is at `/s/sample` (public, reads nothing; its first home, a
 private Claude page, showed nothing on the owner's phone). At 54 × 25.4 mm its
 link reads back even at a label printer's 203 dpi. Real pages would be `/s/<code>`,
-and end with a link to www.mywaxplanner.com (the owner's request).
+and end with a link to www.mywaxplanner.com (the owner's request). Its heading is
+"Finishing glide for A.S.": the initials printed on the label (the owner's words,
+29 December 2026), and nothing else about the skier.
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
