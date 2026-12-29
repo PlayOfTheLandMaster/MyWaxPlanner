@@ -5,6 +5,12 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 29 December 2026
+
+- **The how-to guide has the owner's own edits**, from a printed copy: clearer
+  page names, the wax job steps in the order they are done, and two feedback
+  steps taken out (the app says when a skier's consent is missing).
+
 ## 28 December 2026
 
 - **How to use My Wax Planner is a fifth of its old length**: about 1,000 words
