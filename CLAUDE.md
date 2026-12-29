@@ -1467,6 +1467,10 @@ then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
 decided on the server, not hidden on the screen. Taken as one choice for the
 whole wax job, changeable after printing, since the page is read at each scan.
+Every layer is listed, as the link's size does not depend on them, the finishing
+glide first. Most shops apply no grip wax (the owner's word), so Grip shows only
+when there is one, never as missing. If waxes are ever printed on the label
+itself, where room is short: the finishing glide, and the grip if any.
 
 So a code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.
