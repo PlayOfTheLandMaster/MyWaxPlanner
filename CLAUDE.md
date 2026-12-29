@@ -1312,6 +1312,18 @@ count an organization's skiers and staff.
   skis and waxes. The numbers are the owner's to choose.
 - Counting goes through one place (as `can_use_organization()` does for
   access), so a rule changes in one function.
+- **Prices and limits, the owner's decisions of 29 December 2026** (nothing
+  built yet; currency not yet said):
+  - Trial: free, 2 pairs of skis, 4 waxes (2 glide, 2 grip), 1 skier.
+  - Individual $19.95, Family $29.95, Club $69.95 (up to 100 skiers) or $89.95
+    (over 100), Shop $99.95 (no limit on skiers), all a year.
+  - With no plan, a person sees everything and cannot create new records.
+  - A trial account stays active six months from the day it was created,
+    unless they subscribe. What happens to it after that is still to be
+    asked: delete nothing on a guess.
+  - The admin can tick an account as free, beside its row on Admin.
+  - Scanning a group of waxes is meant for some plans only; which, and how
+    many scans, waits until one has been tried on real waxes.
 
 ## Ski stickers (an idea for later, not built)
 
