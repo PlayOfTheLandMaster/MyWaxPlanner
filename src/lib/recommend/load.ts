@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "@/lib/supabase/all-rows";
 import { usableTool } from "@/lib/tools/condition";
 import type { Candidate, Conditions, HistoryRow, Mode, Request, Rule, GripType } from "./engine";
 import { recommend, toolKey } from "./engine";
@@ -128,7 +129,7 @@ export async function buildRecommendation(supabase: SupabaseClient, conditions: 
       .select("technique, mode, layer_role, snow_temp_min_c, snow_temp_max_c, snow_types, snow_humidity_bands, product_category, weight, notes")
       .eq("active", true),
     supabase.from("user_products").select(`id, amount_left, discontinued, product:products!inner (${PRODUCT})`),
-    supabase.from("products").select(PRODUCT).is("created_by", null).eq("active", true),
+    allRows((from, to) => supabase.from("products").select(PRODUCT).is("created_by", null).eq("active", true).order("id").range(from, to)),
     supabase.from("user_tools").select("condition, tool:tools!inner (type, sub_type)"),
     supabase
       .from("wax_session_list")

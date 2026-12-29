@@ -208,6 +208,10 @@ RLS-bound Supabase clients; `createServiceClient()` exists and nothing uses it.
   for that reason. Where a refusal is possible, add `.select("id")` and check
   that a row came back (`removeVenue`).
 
+- **A read stops at 1,000 rows and says nothing.** The shared wax list passed
+  that on 11 December 2026 and nearly 200 waxes went missing from the search,
+  Wax details and what to buy, until 29 December. A read that can grow past
+  it goes through `allRows` (`lib/supabase/all-rows.ts`), ordered by `id`.
 - **Hosted Supabase grants anon and signed-in users everything on a new
   table.** It happened twice for anon (`20261201000000`, then
   `20261244000000` for signup_invites and device_forecasts), and the

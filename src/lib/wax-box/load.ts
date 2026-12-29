@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "@/lib/supabase/all-rows";
 import type { KnownBrand } from "@/app/(app)/wax-box/wax-form";
 import type { FluoroStatus, ProductCategory, TemperatureBasis } from "@/lib/catalogue/vocab";
 import type { AMOUNT_LABELS } from "@/lib/catalogue/labels";
@@ -122,7 +123,9 @@ export async function loadBoxRow(supabase: SupabaseClient, id: string): Promise<
 
 /** Every wax the user can see, for the search on Add a wax. */
 export async function loadProducts(supabase: SupabaseClient): Promise<Product[]> {
-  const { data, error } = await supabase.from("products").select(PRODUCT_COLUMNS).eq("active", true);
+  const { data, error } = await allRows((from, to) =>
+    supabase.from("products").select(PRODUCT_COLUMNS).eq("active", true).order("id").range(from, to),
+  );
   if (error) throw new Error(`Could not read your waxes: ${error.message}`);
   return (data ?? []) as unknown as Product[];
 }

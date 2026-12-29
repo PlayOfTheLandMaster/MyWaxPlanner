@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BackLink } from "@/components/nav-trail";
+import { allRows } from "@/lib/supabase/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { currentUser } from "@/lib/auth/current-user";
 import { isAdmin } from "@/lib/learn/load";
@@ -37,16 +38,19 @@ async function Sheet({ searchParams }: { searchParams: PageProps<"/account/waxes
   if (!user || !admin) notFound();
   const mine = sp.tab === "mine";
 
-  let query = supabase
-    .from("products")
-    .select(
-      `id, name, category, category_group, form, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c,
-       old_published_temp_min_c, old_published_temp_max_c, old_temp_min_c, old_temp_max_c,
-       snow_types, humidity_bands, fluoro_status, iron_temp_c, brand:brands!inner (name, temperature_basis)`,
-    )
-    .eq("active", true);
-  query = mine ? query.eq("created_by", user.id) : query.is("created_by", null);
-  const { data, error } = await query;
+  const { data, error } = await allRows((from, to) => {
+    const query = supabase
+      .from("products")
+      .select(
+        `id, name, category, category_group, form, published_temp_min_c, published_temp_max_c, temp_min_c, temp_max_c,
+         old_published_temp_min_c, old_published_temp_max_c, old_temp_min_c, old_temp_max_c,
+         snow_types, humidity_bands, fluoro_status, iron_temp_c, brand:brands!inner (name, temperature_basis)`,
+      )
+      .eq("active", true)
+      .order("id")
+      .range(from, to);
+    return mine ? query.eq("created_by", user.id) : query.is("created_by", null);
+  });
   if (error) throw new Error(`The waxes could not be loaded: ${error.message}`);
 
   const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
