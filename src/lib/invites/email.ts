@@ -17,4 +17,4 @@ export function isRefusedSignUp(message: string): boolean {
 }
 
 export const NOT_INVITED =
-  "This app is by invitation for now, and that email address isn’t on the list. Use the address your invitation went to, or ask the person who invited you to add this one.";
+  "This app is by invitation for now, and that email address isn’t on the list. Use the address you were invited with, or ask the person who invited you to add this one.";
