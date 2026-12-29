@@ -13,3 +13,6 @@ export const PRICE_CENTS: Record<PaidPlan, number> = {
 };
 
 export const isPaidPlan = (v: unknown): v is PaidPlan => typeof v === "string" && (PAID_PLANS as readonly string[]).includes(v);
+
+/** "$19.95" */
+export const priceText = (p: PaidPlan): string => `$${(PRICE_CENTS[p] / 100).toFixed(2)}`;

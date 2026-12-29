@@ -21,7 +21,9 @@ import { birthYears, describeBody, type Body } from "@/lib/skiers/body";
 import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
 import { describeMembership } from "@/lib/organizations/vocab";
 import { PlanNote } from "@/components/plan-notice";
+import { loadMyPayments } from "@/lib/payments/load";
 import { loadMyPlan } from "@/lib/plans/load";
+import { PLAN_LABELS } from "@/lib/plans/plan";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Account · My Wax Planner" };
@@ -247,10 +249,12 @@ function SkierRow({ href, skisHref, photo, name, line }: { href: string; skisHre
   );
 }
 
-/** Your plan, only for an account the free trial limits. */
+/** Your plan: for an account the free trial limits, one that is paying, or one that can buy. */
 async function PlanLink() {
-  const plan = await loadMyPlan();
-  return plan && <Row href="/account/plan" title="Your plan" detail={plan.readOnly ? "Free trial, ended" : "Free trial"} />;
+  const [plan, pay] = await Promise.all([loadMyPlan(), loadMyPayments()]);
+  if (pay?.subscription) return <Row href="/account/plan" title="Your plan" detail={PLAN_LABELS[pay.subscription.plan]} />;
+  if (!plan && !pay?.offered) return null;
+  return <Row href="/account/plan" title="Your plan" detail={!plan ? "Paid plans" : plan.readOnly ? "Free trial, ended" : "Free trial"} />;
 }
 
 /** The admin's own screen (the owner's request, 22 December 2026): Invitations and Wax details moved there. */

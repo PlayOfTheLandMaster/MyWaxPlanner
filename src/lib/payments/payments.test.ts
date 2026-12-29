@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { canBuy, modeRefusal, readSetup } from "./mode";
-import { PAID_PLANS, PRICE_CENTS } from "./plans";
+import { PAID_PLANS, PRICE_CENTS, priceText } from "./plans";
 import { subscriptionIn, subscriptionRecord } from "./subscription";
+import { isRightPrice, lookupKey, readCatalogue, setUpCatalogue } from "./catalogue";
+import { customerOf, mySubscription, type SubscriptionRow } from "./mine";
 import { PLAN_LABELS } from "../plans/plan";
 
 const USER = "11111111-2222-3333-4444-555555555555";
@@ -59,4 +61,70 @@ test("every plan sold has a price and a name, and the database knows it", () => 
     assert.ok(PRICE_CENTS[p] > 0 && PLAN_LABELS[p], p);
     assert.equal(sql.split(`'${p}'`).length - 1, 2, `${p}: once in the check, once in the order of size`);
   }
+});
+
+const row = (over: Partial<SubscriptionRow> = {}): SubscriptionRow => ({
+  id: "sub_1", customer_id: "cus_1", plan: "family", status: "active", live: true, paid_until: "2028-01-01T00:00:00Z", ends_at: null, ...over,
+});
+
+test("your plan: the largest current one, of the world the key belongs to", () => {
+  assert.equal(mySubscription([], true), null);
+  assert.equal(mySubscription([row({ status: "canceled" }), row({ status: "incomplete" })], true), null);
+  assert.equal(mySubscription([row({ live: false })], true), null, "a test purchase is not a plan");
+  assert.equal(mySubscription([row(), row({ plan: "shop" })], true)!.plan, "shop");
+  assert.equal(mySubscription([row()], true)!.state, "renews");
+  assert.equal(mySubscription([row({ status: "past_due" })], true)!.state, "card");
+  const ending = mySubscription([row({ ends_at: "2027-06-01T00:00:00Z" })], true)!;
+  assert.deepEqual([ending.state, ending.date], ["ends", "2027-06-01T00:00:00Z"]);
+  assert.equal(customerOf([row({ live: false, customer_id: "cus_t" }), row({ status: "canceled" })], true), "cus_1");
+  assert.equal(customerOf([row({ live: false })], true), null);
+});
+
+test("a price in Stripe that is not what the screen says is never sold", () => {
+  const price = { id: "p", active: true, unit_amount: 1995, currency: "cad", recurring: { interval: "year", interval_count: 1 }, metadata: { plan: "individual" }, lookup_key: "x" };
+  const right = (over: object) => isRightPrice("individual", { ...price, ...over } as unknown as Parameters<typeof isRightPrice>[1]);
+  assert.equal(right({}), true);
+  for (const wrong of [{ unit_amount: 1996 }, { currency: "usd" }, { recurring: { interval: "month", interval_count: 1 } }, { metadata: {} }, { active: false }])
+    assert.equal(right(wrong), false, JSON.stringify(wrong));
+  assert.equal(isRightPrice("individual", undefined), false);
+  assert.equal(priceText("individual"), "$19.95");
+});
+
+test("set-up makes the plans once, and a changed price is a new one", async () => {
+  type P = { id: string; lookup_key: string; unit_amount: number; metadata: { plan: string }; active: boolean; currency: string; recurring: object };
+  const prices: P[] = [], products = new Set<string>(), portals: { id: string; metadata: object }[] = [];
+  const stripe = {
+    prices: {
+      list: async () => ({ data: prices.filter((p) => p.lookup_key) }),
+      create: async (o: Omit<P, "id" | "active"> & { recurring: object }) => {
+        for (const p of prices) if (p.lookup_key === o.lookup_key) p.lookup_key = "";
+        const made = { ...o, id: `price_${prices.length}`, active: true, recurring: { ...o.recurring, interval_count: 1 } };
+        prices.push(made);
+        return made;
+      },
+    },
+    products: {
+      create: async (o: { id: string }) => {
+        if (products.has(o.id)) throw Object.assign(new Error("exists"), { code: "resource_already_exists" });
+        products.add(o.id);
+      },
+      update: async () => {},
+    },
+    billingPortal: {
+      configurations: {
+        list: async () => ({ data: portals }),
+        create: async (o: { metadata: object }) => void portals.push({ id: "bpc_1", metadata: o.metadata }),
+        update: async () => {},
+      },
+    },
+  } as unknown as Parameters<typeof setUpCatalogue>[0];
+  assert.equal((await readCatalogue(stripe)).ready, false);
+  await setUpCatalogue(stripe);
+  assert.equal((await readCatalogue(stripe)).ready, true);
+  await setUpCatalogue(stripe);
+  assert.deepEqual([prices.length, products.size, portals.length], [5, 5, 1], "a second press makes nothing");
+  prices.find((p) => p.lookup_key === lookupKey("shop"))!.unit_amount = 5000;
+  assert.equal((await readCatalogue(stripe)).ready, false);
+  await setUpCatalogue(stripe);
+  assert.deepEqual([(await readCatalogue(stripe)).ready, prices.length], [true, 6]);
 });
