@@ -7,11 +7,15 @@ import { PLAN_LABELS } from "@/lib/plans/plan";
 import { displayName } from "@/lib/profile/name";
 import type { AccountUsage } from "./usage";
 
-export type Account = AccountUsage & { plan: string; free: boolean };
+export type Account = AccountUsage & { plan: string; free: boolean; labels: boolean };
+/** What an admin ticks on an account; the keys are account_plans' columns. */
+export type AccountTicks = Pick<Account, "free" | "labels">;
+export type AccountTickKey = keyof AccountTicks;
 
 const ACCOUNT_COLUMNS: ChartColumn[] = [
   { key: "name", label: "Name", first: true, kind: "text" },
   { key: "free", label: "Free", first: true, kind: "number" },
+  { key: "labels", label: "Ski labels", first: true, kind: "number" },
   { key: "plan", label: "Plan", first: true, kind: "text" },
   { key: "email", label: "Email", first: true, kind: "text" },
   { key: "used", label: "Last used", first: true, kind: "date" },
@@ -31,15 +35,16 @@ export const accountName = (a: Pick<Account, "first_name" | "last_initial" | "em
   a.first_name ? displayName(a.first_name, a.last_initial) : (a.email ?? "No email");
 
 /**
- * One account's cells. `freeAt` is the tick to sort by, which may be older
- * than the one shown: a row must not move the moment it is ticked.
+ * One account's cells. `at` is the ticks to sort by, which may be older
+ * than the ones shown: a row must not move the moment it is ticked.
  */
-export function accountRow(a: Account, freeAt: boolean): ChartRow {
+export function accountRow(a: Account, at: AccountTicks): ChartRow {
   return {
     id: a.user_id,
     cells: {
       name: textCell(accountName(a)),
-      free: numCell(freeAt ? 1 : 0),
+      free: numCell(at.free ? 1 : 0),
+      labels: numCell(at.labels ? 1 : 0),
       plan: textCell(PLAN_LABELS[a.plan] ?? PLAN_LABELS.trial),
       email: textCell(a.email),
       used: a.last_used ? { text: a.last_used, sort: Date.parse(a.last_used) } : null,
@@ -58,13 +63,14 @@ export type AccountFilters = {
   text: string;
   /** Ticked kinds, "yes" and "no"; none or both means either. */
   free: string[];
+  labels: string[];
   /** Ticked plan keys; none means any. */
   plans: string[];
   used: "any" | "7" | "30" | "not30";
   joined: "any" | "30";
 };
 
-export const NO_FILTERS: AccountFilters = { text: "", free: [], plans: [], used: "any", joined: "any" };
+export const NO_FILTERS: AccountFilters = { text: "", free: [], labels: [], plans: [], used: "any", joined: "any" };
 
 export const USED_LABELS: Record<AccountFilters["used"], string> = {
   any: "Any time",
@@ -76,16 +82,17 @@ export const JOINED_LABELS: Record<AccountFilters["joined"], string> = { any: "A
 
 /** How many of the filters are in use. */
 export const filterCount = (f: AccountFilters): number =>
-  [f.text.trim() !== "", f.free.length > 0, f.plans.length > 0, f.used !== "any", f.joined !== "any"].filter(Boolean).length;
+  [f.text.trim() !== "", f.free.length > 0, f.labels.length > 0, f.plans.length > 0, f.used !== "any", f.joined !== "any"].filter(Boolean).length;
 
 const DAY = 86_400_000;
 
 /** Whether an account passes the filters. Ticks in one group mean any of them; the groups all apply. */
-export function matches(a: Account, freeAt: boolean, f: AccountFilters, now: number): boolean {
+export function matches(a: Account, at: AccountTicks, f: AccountFilters, now: number): boolean {
   const within = (iso: string | null, days: number) => iso !== null && now - Date.parse(iso) <= days * DAY;
   const text = f.text.trim().toLowerCase();
   if (text && !`${accountName(a)} ${a.email ?? ""}`.toLowerCase().includes(text)) return false;
-  if (f.free.length > 0 && !f.free.includes(freeAt ? "yes" : "no")) return false;
+  if (f.free.length > 0 && !f.free.includes(at.free ? "yes" : "no")) return false;
+  if (f.labels.length > 0 && !f.labels.includes(at.labels ? "yes" : "no")) return false;
   if (f.plans.length > 0 && !f.plans.includes(a.plan)) return false;
   // Never used counts as not used lately.
   if (f.used === "not30" ? within(a.last_used, 30) : f.used !== "any" && !within(a.last_used, Number(f.used))) return false;

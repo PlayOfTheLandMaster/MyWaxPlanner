@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **Admin → Each account has a Ski labels tick**: which accounts may make ski
+  labels. Yours always can. Unticking stops new ones; labels already made still work.
+- **Only waxes with gaps** is the new name of Only missing, on Wax details.
 - **Ski labels, step 2: printing.** A wax job's Ski label card has Print label, a
   PDF the size of the label (54 × 25.4 mm) for a label printer, and Try it on
   ordinary paper, the same label at true size on a Letter page.

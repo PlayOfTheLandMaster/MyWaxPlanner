@@ -1064,7 +1064,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   which, like `set_catalogue_photo`, is the one door to those columns of a
   shared wax and changes nothing else (the advisor flags it as callable by
   signed-in users, as it does that one; intended, and the refusals are in
-  `rls_check.sql`). "Only missing" is fixed when the page
+  `rls_check.sql`). "Only waxes with gaps" is fixed when the page
   opens, so a row being filled does not vanish. Brand, name, type and range
   are read-only there. "Ironed" is one rule (`isIroned` in
   `lib/catalogue/ironed.ts`: the type, and never a liquid), used by Add a
@@ -1526,8 +1526,10 @@ itself, where room is short: the finishing glide, and the grip if any.
 `components/labels`): a wax job's page has Make a ski label once waxed (never on
 a later day, which is the same waxing), and the page is `/s/<code>`, drawn by the
 same card as the sample. Step 3 is the shop's numbers and the spreadsheet.
-- **Only admins can make one**, by the insert policy and the card alike: change
-  both when labels are sold.
+- **An admin, or an account ticked Ski labels on Admin → Each account**
+  (`account_plans.labels`, `20261303000000`, the owner's yes), by the insert policy
+  and the card alike. This is how labels are turned on for a paying shop. Unticked,
+  no new ones; those made keep working, and keep their card (print, change, delete).
 - **The code is 11 characters and no longer**: with `https://www.mywaxplanner.com/s/`
   that is 42 bytes, the most a version 3 code holds; one more and every dot
   shrinks. The app cannot choose it, and it never changes.

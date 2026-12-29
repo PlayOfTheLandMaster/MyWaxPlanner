@@ -8,7 +8,7 @@ import { readDetails } from "@/lib/wax-box/details";
  * policy, so this goes through set_wax_details(), which changes the four
  * detail columns only and checks the admin (shared) or the owner (typed-in).
  * No refresh: the sheet keeps its own rows, so a filled row stays in view
- * under "Only missing" until the page is opened again.
+ * under "Only waxes with gaps" until the page is opened again.
  */
 export async function saveWaxDetails(productId: string, raw: unknown): Promise<{ error?: string }> {
   const read = readDetails(raw);

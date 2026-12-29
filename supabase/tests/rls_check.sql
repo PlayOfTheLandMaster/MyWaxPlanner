@@ -915,7 +915,28 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect(public.label_view(current_setting('my.code'))::text not like '%Secret%', 'another account is not sent a private wax');
 select pg_temp.expect((select count(*) from public.ski_labels) = 0, 'B cannot see A''s labels');
 select pg_temp.expect_error($$insert into public.ski_labels (session_id, organization_id, initials)
-  values ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-00ff-0000000000a2', 'B.B.')$$, 'only an admin can make a label for now');
+  values ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-00ff-0000000000a2', 'B.B.')$$, 'an account not ticked for labels cannot make one');
+delete from public.ski_labels;
+select pg_temp.expect_error($$insert into public.account_plans (user_id, labels) values ('00000000-0000-0000-0000-00000000000b', true)$$, 'an account cannot tick itself for labels');
+update public.account_plans set labels = true;
+select pg_temp.expect((select count(*) from public.account_plans where labels) = 0, 'nor change its own row to be ticked');
+
+reset role;
+delete from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.account_plans (user_id, labels) values ('00000000-0000-0000-0000-00000000000b', true);
+select pg_temp.expect((select labels and not free and plan = 'trial' from public.account_plans where user_id = '00000000-0000-0000-0000-00000000000b'), 'an admin can tick an account for labels, and nothing else changes');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+insert into public.ski_labels (session_id, organization_id, initials) values ('00000000-0000-0000-00ff-0000000000b3', '00000000-0000-0000-00ff-0000000000a2', 'B.B.');
+select pg_temp.expect((select count(*) from public.ski_labels) = 1, 'a ticked account can make a label for its own wax job');
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update public.account_plans set labels = false where user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+update public.ski_labels set initials = 'B.C.';
+select pg_temp.expect((select initials from public.ski_labels) = 'B.C.', 'unticked, a label already made can still be changed');
 delete from public.ski_labels;
 
 reset role;

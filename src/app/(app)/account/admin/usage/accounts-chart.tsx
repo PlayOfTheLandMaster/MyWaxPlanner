@@ -5,13 +5,13 @@ import { DataChart } from "@/components/data-chart";
 import { LocalTime } from "@/components/local-time";
 import { textBox } from "@/components/ui";
 import {
-  ACCOUNT_SET, accountName, accountRow, filterCount, JOINED_LABELS, matches, NO_FILTERS, USED_LABELS, type Account, type AccountFilters,
+  ACCOUNT_SET, accountName, accountRow, filterCount, JOINED_LABELS, matches, NO_FILTERS, USED_LABELS, type Account, type AccountFilters, type AccountTicks,
 } from "@/lib/admin/accounts-chart";
 import type { ChartPref } from "@/lib/chart/prefs";
 import { PLAN_LABELS } from "@/lib/plans/plan";
-import { FreeBox } from "./free-box";
+import { AccountTick } from "./account-tick";
 
-const freeNow = (accounts: Account[]) => new Map(accounts.map((a) => [a.user_id, a.free]));
+const ticksNow = (accounts: Account[]) => new Map<string, AccountTicks>(accounts.map((a) => [a.user_id, { free: a.free, labels: a.labels }]));
 
 /**
  * Every account in one chart, drawn as History is, with its filters. All the
@@ -23,16 +23,16 @@ const freeNow = (accounts: Account[]) => new Map(accounts.map((a) => [a.user_id,
  */
 export function AccountsChart({ accounts, now, accountPref }: { accounts: Account[]; now: number; accountPref: ChartPref | null }) {
   const [f, setF] = useState<AccountFilters>(NO_FILTERS);
-  const [settled, setSettled] = useState(() => freeNow(accounts));
+  const [settled, setSettled] = useState(() => ticksNow(accounts));
   const change = (next: Partial<AccountFilters>) => {
     setF({ ...f, ...next });
-    setSettled(freeNow(accounts));
+    setSettled(ticksNow(accounts));
   };
   const flip = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
   const byId = useMemo(() => new Map(accounts.map((a) => [a.user_id, a])), [accounts]);
   const rows = useMemo(() => {
-    const at = (a: Account) => settled.get(a.user_id) ?? a.free;
+    const at = (a: Account) => settled.get(a.user_id) ?? a;
     return accounts.filter((a) => matches(a, at(a), f, now)).map((a) => accountRow(a, at(a)));
   }, [accounts, settled, f, now]);
   const n = filterCount(f);
@@ -72,6 +72,11 @@ export function AccountsChart({ accounts, now, accountPref }: { accounts: Accoun
                 <Tick key={k} label={label} checked={f.free.includes(k)} onChange={() => change({ free: flip(f.free, k) })} />
               ))}
             </Group>
+            <Group title="Ski labels">
+              {[["yes", "Can make them"], ["no", "Cannot"]].map(([k, label]) => (
+                <Tick key={k} label={label} checked={f.labels.includes(k)} onChange={() => change({ labels: flip(f.labels, k) })} />
+              ))}
+            </Group>
             <Group title="Plan">
               {Object.entries(PLAN_LABELS).map(([k, label]) => (
                 <Tick key={k} label={label} checked={f.plans.includes(k)} onChange={() => change({ plans: flip(f.plans, k) })} />
@@ -95,17 +100,17 @@ export function AccountsChart({ accounts, now, accountPref }: { accounts: Accoun
         storeKey="wax.adminAccounts"
         rows={rows}
         initialSort={{ key: "used", dir: "desc" }}
-        onSort={() => setSettled(freeNow(accounts))}
+        onSort={() => setSettled(ticksNow(accounts))}
         fixedNote="Name stays first."
         widths={{
-          name: "min-w-32 max-w-40 break-words", free: "min-w-20", plan: "min-w-28", email: "min-w-56 whitespace-nowrap",
+          name: "min-w-32 max-w-40 break-words", free: "min-w-20", labels: "min-w-28", plan: "min-w-28", email: "min-w-56 whitespace-nowrap",
           used: "min-w-36 whitespace-nowrap", joined: "min-w-36 whitespace-nowrap", skis: "min-w-20", waxes: "min-w-20", jobs: "min-w-24 whitespace-nowrap",
         }}
         stickyClass={(key) => (key === "name" ? "sticky left-0 z-10" : "")}
         renderCell={(key, cell, r) => {
           if (key === "used" || key === "joined") return <LocalTime iso={cell.text} format="date" />;
           const a = byId.get(r.id);
-          return key === "free" && a ? <FreeBox userId={a.user_id} free={a.free} who={a.email ?? accountName(a)} /> : undefined;
+          return (key === "free" || key === "labels") && a ? <AccountTick userId={a.user_id} tick={key} value={a[key]} who={a.email ?? accountName(a)} /> : undefined;
         }}
         accountPref={accountPref}
       />

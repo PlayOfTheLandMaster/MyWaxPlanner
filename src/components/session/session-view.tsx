@@ -39,7 +39,6 @@ import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
 import { LabelCard } from "./label-card";
-import { isAdmin } from "@/lib/learn/load";
 import { StravaCard } from "./strava-card";
 import { formatPace } from "@/lib/history/pace";
 import { TinBand, TIN_BG } from "@/components/weather-fold";
@@ -84,7 +83,7 @@ export async function SessionView({
   from: "session" | "history";
 }) {
   const supabase = await createClient();
-  const [s, user, who, admin] = await Promise.all([loadSession(supabase, id), currentUser(), loadSkierContext(), isAdmin(supabase)]);
+  const [s, user, who] = await Promise.all([loadSession(supabase, id), currentUser(), loadSkierContext()]);
   // An expert records their own waxes: no step-by-step list.
   const expert = isExpert(who.style);
   if (!s || !user) notFound();
@@ -358,9 +357,9 @@ export async function SessionView({
       )}
 
       {/* The shop's label for these skis, once waxed. Not on a later day: the
-          label is the waxing's. Admins only until it is offered to shops. */}
-      {s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && admin && (
-        <LabelCard supabase={supabase} sessionId={s.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />
+          label is the waxing's. The card draws nothing for an account not allowed labels. */}
+      {s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && (
+        <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />
       )}
 
       {/* While skiing and rating, the waxes, Glide Finish and forecast folds are
