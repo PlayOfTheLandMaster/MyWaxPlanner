@@ -6,7 +6,7 @@ import { DataChart } from "@/components/data-chart";
 import { SubmitButton } from "@/components/submit-button";
 import { textBox } from "@/components/ui";
 import type { ChartPref } from "@/lib/chart/prefs";
-import { filterCount, matches, NO_FILTERS, OWNER_LABELS, VENUE_SET, venueRow, type ChartVenue, type VenueFilters, type VenueOwner } from "@/lib/venues/chart";
+import { filterCount, matches, NO_FILTERS, OWNER_LABELS, placeChoices, VENUE_SET, venueRow, type ChartVenue, type VenueFilters, type VenueOwner } from "@/lib/venues/chart";
 import { hideVenue, removeVenue, setHomeVenue, unhideVenue } from "./actions";
 
 const cellButton = "min-h-11 whitespace-nowrap px-1 text-sm text-link underline active:opacity-70 disabled:opacity-60";
@@ -21,6 +21,7 @@ export function VenuesChart({ venues, admin, accountPref }: { venues: ChartVenue
   const rows = useMemo(() => venues.filter((v) => matches(v, f)).map(venueRow), [venues, f]);
   const hidden = venues.filter((v) => v.hidden).length;
   const n = filterCount(f);
+  const { countries, provinces } = useMemo(() => placeChoices(venues, f.country), [venues, f.country]);
   const flip = (k: VenueOwner) => setF({ ...f, owners: f.owners.includes(k) ? f.owners.filter((o) => o !== k) : [...f.owners, k] });
 
   return (
@@ -53,6 +54,10 @@ export function VenuesChart({ venues, admin, accountPref }: { venues: ChartVenue
             Name or area
             <input type="search" value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} className={`${textBox} font-normal`} />
           </label>
+          <div className="grid grid-cols-2 gap-3">
+            <Pick label="Country" value={f.country} choices={countries} onPick={(country) => setF({ ...f, country, province: "" })} />
+            <Pick label="Province or state" value={f.province} choices={provinces} onPick={(province) => setF({ ...f, province })} />
+          </div>
           <fieldset>
             <legend className="text-sm font-semibold">Whose</legend>
             {(Object.keys(OWNER_LABELS) as VenueOwner[]).map((k) => (
@@ -86,6 +91,20 @@ export function VenuesChart({ venues, admin, accountPref }: { venues: ChartVenue
       />
       {rows.length === 0 && n > 0 && <p className="rounded-xl border border-line bg-surface p-4 text-sm">No venues match. Clear the filter to see them all.</p>}
     </div>
+  );
+}
+
+function Pick({ label, value, choices, onPick }: { label: string; value: string; choices: string[]; onPick: (v: string) => void }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+      {label}
+      <select value={value} onChange={(e) => onPick(e.target.value)} className={`${textBox} font-normal`}>
+        <option value="">Any</option>
+        {choices.map((c) => (
+          <option key={c}>{c}</option>
+        ))}
+      </select>
+    </label>
   );
 }
 

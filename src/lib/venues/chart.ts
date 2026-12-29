@@ -4,6 +4,7 @@
 
 import { columnSet, numCell, textCell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
 import type { VenueRow } from "./load";
+import { placeOf } from "./place";
 
 export type VenueOwner = "yours" | "shared" | "hidden";
 export type ChartVenue = VenueRow & { home: boolean; sessions: number };
@@ -47,15 +48,29 @@ export function venueRow(v: ChartVenue): ChartRow {
   };
 }
 
-export type VenueFilters = { text: string; owners: VenueOwner[] };
-export const NO_FILTERS: VenueFilters = { text: "", owners: [] };
+/** `country` and `province` are "" for any (the owner's request: the list will grow with the places added). */
+export type VenueFilters = { text: string; country: string; province: string; owners: VenueOwner[] };
+export const NO_FILTERS: VenueFilters = { text: "", country: "", province: "", owners: [] };
 
-export const filterCount = (f: VenueFilters): number => [f.text.trim() !== "", f.owners.length > 0].filter(Boolean).length;
+export const filterCount = (f: VenueFilters): number =>
+  [f.text.trim() !== "", f.country !== "", f.province !== "", f.owners.length > 0].filter(Boolean).length;
 
 /** Whether a venue passes the filters. Hidden ones show only when Hidden is ticked. */
 export function matches(v: ChartVenue, f: VenueFilters): boolean {
   const text = f.text.trim().toLowerCase();
   if (text && !`${v.name} ${v.region ?? ""}`.toLowerCase().includes(text)) return false;
+  const place = placeOf(v.region);
+  if (f.country && place.country !== f.country) return false;
+  if (f.province && place.province !== f.province) return false;
   const owner = ownerOf(v);
   return f.owners.length > 0 ? f.owners.includes(owner) : owner !== "hidden";
+}
+
+/** The countries, and the picked country's provinces or states, that the venues are in; A to Z, "Other places" last. */
+export function placeChoices(venues: Pick<VenueRow, "region">[], country: string): { countries: string[]; provinces: string[] } {
+  const places = venues.map((v) => placeOf(v.region));
+  const last = (s: string) => (s === "Other places" ? 1 : 0);
+  const countries = [...new Set(places.map((p) => p.country))].sort((a, b) => last(a) - last(b) || a.localeCompare(b));
+  const provinces = [...new Set(places.filter((p) => !country || p.country === country).flatMap((p) => p.province ?? []))].sort((a, b) => a.localeCompare(b));
+  return { countries, provinces };
 }
