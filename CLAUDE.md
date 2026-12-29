@@ -1425,8 +1425,8 @@ less than $30,000 in 2027).
   promises that email.
 - Tested so far only against a stand-in for Stripe.
 - **What a paid plan holds** (step 3, `20261301000000`, in `plan_state()`):
-  skiers besides you, Individual 1 (as in the trial, so paying never holds
-  less; not yet confirmed by the owner), Family 5, the smaller Club 100, the
+  skiers besides you, Individual 1 (the owner's yes, 29 December 2026:
+  one extra skier within the one account, never a second sign-in), Family 5, the smaller Club 100, the
   larger Club and Shop no limit. Skis and waxes have none, staff never count. **The
   trial's switch (`limits_from`) starts these too**: until then nobody is held
   to anything, or someone paying would get less than someone who is not. A
@@ -1478,7 +1478,8 @@ and logo", above, for these labels alone. A dated label is one for each wax
 job, printed again at the next waxing, not one for each pair.
 A made-up sample is at `/s/sample` (public, reads nothing; its first home, a
 private Claude page, showed nothing on the owner's phone). At 54 × 25.4 mm its
-link reads back even at a label printer's 203 dpi. Real pages would be `/s/<code>`.
+link reads back even at a label printer's 203 dpi. Real pages would be `/s/<code>`,
+and end with a link to www.mywaxplanner.com (the owner's request).
 A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
