@@ -174,19 +174,22 @@ export async function removeStaff(organizationId: string, staffId: string) {
 /**
  * The organization's logo, uploaded by the browser to the public org-logos
  * bucket under <user>/<organization>/; null removes it. The old file goes once
- * the new path is saved.
+ * the new path is saved. `icon` is a shop's second picture, for small circles.
  */
-export async function setOrganizationLogo(organizationId: string, path: string | null): Promise<string | null> {
+export async function setOrganizationLogo(organizationId: string, which: "logo" | "icon", path: string | null): Promise<string | null> {
   const supabase = await signedIn();
   const { data: user } = await supabase.auth.getUser();
   const userId = user.user!.id;
-  if (path !== null && !path.startsWith(`${userId}/${organizationId}/`)) return "That logo is not in your folder.";
-  const { data: row, error } = await supabase.from("organizations").select("logo_path").eq("id", organizationId).maybeSingle();
+  if (path !== null && !path.startsWith(`${userId}/${organizationId}/`)) return "That picture is not in your folder.";
+  const { data: row, error } = await supabase.from("organizations").select("logo_path, icon_path").eq("id", organizationId).maybeSingle();
   if (error || !row) return "That organization is no longer on your account.";
-  const { data: saved, error: saveError } = await supabase.from("organizations").update({ logo_path: path }).eq("id", organizationId).select("id");
-  if (saveError) return `Could not save the logo: ${saveError.message}`;
-  if (!saved?.length) return "Could not save the logo. Reload the page and try again.";
-  if (row.logo_path && row.logo_path !== path) await supabase.storage.from("org-logos").remove([row.logo_path as string]);
+  // The name comes from the browser: only these two columns.
+  const column = which === "icon" ? "icon_path" : "logo_path";
+  const was = row[column] as string | null;
+  const { data: saved, error: saveError } = await supabase.from("organizations").update({ [column]: path }).eq("id", organizationId).select("id");
+  if (saveError) return `Could not save the picture: ${saveError.message}`;
+  if (!saved?.length) return "Could not save the picture. Reload the page and try again.";
+  if (was && was !== path) await supabase.storage.from("org-logos").remove([was]);
   revalidatePath("/", "layout");
   return null;
 }

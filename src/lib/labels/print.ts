@@ -60,6 +60,9 @@ export function fitLines(text: string, width: number, measure: (t: string, size:
   };
 }
 
+/** A wide logo carries the shop's name already, so it goes on the label without the name typed beside it (the owner's yes). */
+export const standsAlone = (logo: { width: number; height: number }) => logo.width >= 2 * logo.height;
+
 /** One label with its bottom left corner at x, y (points). */
 async function draw(doc: PDFDocument, page: PDFPage, font: PDFFont, l: PrintedLabel, x: number, y: number) {
   const has = (c: string) => {
@@ -74,17 +77,21 @@ async function draw(doc: PDFDocument, page: PDFPage, font: PDFFont, l: PrintedLa
   const top = mm(LABEL_MM.height - PAD);
   const wide = mm(LABEL_MM.width - 2 * PAD - QR - GAP);
 
-  let nameAt = mm(PAD);
+  let nameAt: number | null = mm(PAD);
   if (l.logo) {
     const image = await doc.embedPng(l.logo);
-    // A wide logo may take up to half the column, so the name keeps the rest.
-    const box = image.scaleToFit(wide / 2, mm(8.5));
+    const alone = standsAlone(image);
+    // A logo beside the name may take up to half the column, so the name keeps the rest.
+    const box = image.scaleToFit(alone ? wide : wide / 2, mm(8.5));
     page.drawImage(image, { x: x + mm(PAD), y: y + top - box.height, width: box.width, height: box.height });
-    nameAt += box.width + mm(1.2);
+    nameAt = alone ? null : nameAt + box.width + mm(1.2);
   }
-  const name = fitLines(printable(l.shop, has), mm(PAD) + wide - nameAt, (t, s) => font.widthOfTextAtSize(t, s), [10, 9, 8, 7, 6], 3);
-  // Three lines only where they are small enough to stay above the initials.
-  name.lines.forEach((t, i) => write(t, name.size, nameAt, top - name.size * 0.74 - i * name.size * 1.08));
+  if (nameAt !== null) {
+    const left = nameAt;
+    const name = fitLines(printable(l.shop, has), mm(PAD) + wide - left, (t, s) => font.widthOfTextAtSize(t, s), [10, 9, 8, 7, 6], 3);
+    // Three lines only where they are small enough to stay above the initials.
+    name.lines.forEach((t, i) => write(t, name.size, left, top - name.size * 0.74 - i * name.size * 1.08));
+  }
 
   write(printable(l.initials, has), 17, mm(PAD), mm(PAD) + 19.5);
   if (l.waxed) write(printable(l.waxed, has), 8.5, mm(PAD), mm(PAD) + 9.5);

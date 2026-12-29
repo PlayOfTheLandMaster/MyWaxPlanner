@@ -39,7 +39,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       logo={
         logo && (
           // eslint-disable-next-line @next/next/no-img-element -- the shop's public logo
-          <img src={logo} alt="" className="max-h-16 max-w-[40%] shrink-0 rounded-lg border border-line bg-white object-contain p-1" />
+          <img src={logo} alt="" className="max-h-24 max-w-[min(100%,18rem)] rounded-lg border border-line bg-white object-contain p-2" />
         )
       }
       wax={

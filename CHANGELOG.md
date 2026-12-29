@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 29 December 2026
 
+- **A shop can have two pictures**: its logo, and a round icon for the circle on Today.
+  A wide logo now fills the top of a ski label in place of the typed name, and heads
+  the page the label opens.
 - **Shop accounts, step 1.** Admin → Each account has a **Shop** tick. A shop sees
   customers, not skiers; Today shows only its name, its logo and Record a wax job;
   a Customers tab takes Team's place, with + Add a customer and a Customer ID that

@@ -1470,6 +1470,11 @@ pitch (`LabelsPitch`), which must promise only what is built.
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
   screens check it; the Shop numbers card and the database do not yet.
+- **Two pictures, for shops only** (`organizations.icon_path`, `20261306000000`, the owner's
+  yes): the logo for labels, their page and Customers, and an optional round icon for
+  small circles. On a label, a logo twice as wide as it is tall stands alone
+  (`standsAlone`): it holds the name. **A real shop's logo is never committed**, not as a
+  sample or a fixture; the shop uploads its own.
 - Lists start on Everyone (`listKey`): nobody is picked on Today.
 - **Step 2, the shop's wax job, is next**: Customer ID and Transaction number first;
   a known customer's skis to pick from, or add them; Suggest on each layer; an

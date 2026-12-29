@@ -42,7 +42,7 @@ export function SkierAvatar({
           className={`flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-full border-2 bg-tile text-muted ${selected ? "border-on-accent" : named ? "border-accent" : "border-line"}`}
         >
           {photo ? (
-            <ThumbImg src={photo} alt="" className={`size-full ${photo.includes("/org-logos/") ? "bg-white object-contain p-1.5" : "object-cover"}`} />
+            <ThumbImg src={photo} alt="" className={`size-full ${photo.includes("/org-logos/") ? "bg-white object-contain p-1" : "object-cover"}`} />
           ) : group ? (
             <svg viewBox="0 0 24 24" aria-hidden className="size-2/3" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round">
               <circle cx="9" cy="8" r="3.5" />

@@ -11,6 +11,8 @@ export type Shop = {
   /** Its name, logo and customers. Null until the shop has added itself. */
   org: Organization | null;
   logo: string | null;
+  /** For small circles: its round icon, else its logo. */
+  icon: string | null;
   /** Ticked Ski labels as well: its own tick, a paid extra. */
   labels: boolean;
 };
@@ -27,7 +29,9 @@ export const loadShop = cache(async (): Promise<Shop | null> => {
   if (!data?.shop) return null;
   const active = (await loadOrganizations(supabase)).filter((o) => !o.archived_at);
   const org = active.find((o) => o.kind === "shop") ?? active[0] ?? null;
-  return { org, logo: org ? logoUrl(supabaseUrl(), org.logo_path) : null, labels: data.labels === true };
+  const logo = org ? logoUrl(supabaseUrl(), org.logo_path) : null;
+  const icon = org ? logoUrl(supabaseUrl(), org.icon_path) : null;
+  return { org, logo, icon: icon ?? logo, labels: data.labels === true };
 });
 
 /** Where a shop's Customers tab goes: its own page, or the form that adds the shop. */

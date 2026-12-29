@@ -23,7 +23,7 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
     <>
       <div className="flex items-center gap-2 text-sm">
         <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
-        <SkierAvatar name="" photo={shop.logo} size="md" named />
+        <SkierAvatar name="" photo={shop.icon} size="md" named />
         <span className="font-display min-w-0 text-xl font-semibold wrap-anywhere">{shop.org?.name ?? "Your shop"}</span>
       </div>
       {todo.length > 0 && (

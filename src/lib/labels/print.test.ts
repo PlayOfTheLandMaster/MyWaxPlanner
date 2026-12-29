@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
-import { fitLines, labelPdf, printable, type PrintedLabel } from "./print";
+import { fitLines, labelPdf, printable, standsAlone, type PrintedLabel } from "./print";
 
 const label: PrintedLabel = { shop: "Vernon Ski Shop", initials: "A.S.", waxed: "29 Dec 2026", url: "https://www.mywaxplanner.com/s/abcDEF123-_", logo: null };
 // Every letter as wide as it is tall, so widths are easy to count.
@@ -26,4 +26,9 @@ test("a shop's name takes the largest size that fits, and a very long one is cut
   const cut = fitLines("Internationaler Skiverein von Oberstdorf", 50, square, [10, 5], 2);
   assert.equal(cut.size, 5);
   assert.ok(cut.lines.length === 2 && cut.lines.every((l) => l.endsWith("…") && square(l, 5) <= 50));
+});
+
+test("a wide logo stands alone; a round or squarish one keeps the shop's name", () => {
+  assert.ok(standsAlone({ width: 1206, height: 420 }));
+  assert.ok(!standsAlone({ width: 420, height: 420 }) && !standsAlone({ width: 600, height: 320 }));
 });
