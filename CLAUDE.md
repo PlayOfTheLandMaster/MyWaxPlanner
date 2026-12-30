@@ -791,6 +791,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   selected. Typing a name for one job only is the last resort. Add a wax and
   this share `lib/wax-box/create.ts`, so one set of rules decides a new wax.
   The panel is not a `<form>`: it sits inside the wax job's form.
+- **A shop's unfinished job is offered, never put back unasked** (the owner's point, 30 December 2026):
+  one customer may bring two pairs in a day. `UnfinishedJobs` lists every one begun for that customer today,
+  whatever Transaction number came with it; Wax another pair gets a draft name of its own.
 - **One layer until somebody asks for another** (the owner's call, 29 December 2026): + Another glide
   layer shows only once the last glide layer has its wax, folds the finished ones, and a draft never
   brings back an added layer left empty (`withoutEmptyExtras`).

@@ -6,7 +6,8 @@ import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
 import { ironForWax, methodForWax } from "@/lib/history/iron";
 import { PaceField, StravaLinkField } from "@/components/session/strava-fields";
-import { draftFields, hasWax, withoutEmptyExtras, draftKey, readDraft, worthRestoring, type Draft } from "@/lib/history/draft";
+import { draftFields, draftKey, freeDraftName, hasWax, readDraft, shopDrafts, unfinishedDrafts, withoutEmptyExtras, worthRestoring, type Draft, type UnfinishedDraft } from "@/lib/history/draft";
+import { UnfinishedJobs } from "./unfinished-jobs";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackLink } from "@/components/nav-trail";
 import { panel } from "@/components/fold";
@@ -157,7 +158,47 @@ export function SessionForm(props: Omit<SessionFormProps, "draft" | "draftReady"
   // One form per draft name, which names the skier: picking another skier draws
   // a new form (theirs, with their own draft). It kept the previous skier's
   // skis and waxes, and could have saved them as the new skier's draft.
+  if (props.skiOwner && props.draftName?.startsWith(shopDrafts(props.skiOwner))) return <ShopForm key={props.draftName} {...props} customer={props.skiOwner} name={props.draftName} />;
   return <DraftedForm key={props.draftName ?? "none"} {...props} />;
+}
+
+/** A shop's new wax job: one begun for this customer today is offered, never put back unasked (UnfinishedJobs). */
+function ShopForm({ customer, name, ...props }: Omit<SessionFormProps, "draft" | "draftReady"> & { customer: string; name: string }) {
+  const [jobs, setJobs] = useState<UnfinishedDraft[] | null>(null);
+  const [open, setOpen] = useState<{ name: string; draft: Draft | null } | null>(null);
+  useEffect(() => {
+    let found: UnfinishedDraft[] = [];
+    try {
+      found = unfinishedDrafts(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]), shopDrafts(customer), localDay());
+    } catch {
+      // No storage (a private window): the form simply starts empty.
+    }
+    // Browser storage can only be read after hydration, so this one read sets state here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setJobs(found);
+  }, [customer]);
+  if (jobs === null) return <SessionFormInner key="reading" {...props} draftName={name} draft={null} draftReady={false} />;
+  if (jobs.length === 0 || open) {
+    const at = open ?? { name, draft: null };
+    // Another pair is not one already under way, so none of those is chosen to begin with.
+    const busy = open && !open.draft ? jobs.map((j) => (j.draft.state as Partial<DraftState>).skiId ?? "") : [];
+    const { initial } = props;
+    const fresh = initial?.ski_id && busy.includes(initial.ski_id) ? { ...initial, ski_id: null, technique: initial.layers.length > 0 ? initial.technique : ("" as const) } : initial;
+    return <SessionFormInner key={at.name} {...props} initial={fresh} busySkis={busy} draftName={at.name} draft={at.draft} draftReady />;
+  }
+  return (
+    <UnfinishedJobs
+      jobs={jobs}
+      options={props.options}
+      who={props.skiOwnerName ?? "this customer"}
+      onCarryOn={setOpen}
+      onNew={() => setOpen({ name: freeDraftName(name, jobs.map((j) => j.name)), draft: null })}
+      onDelete={(job) => {
+        localStorage.removeItem(draftKey(job.name));
+        setJobs(jobs.filter((j) => j !== job));
+      }}
+    />
+  );
 }
 
 function DraftedForm(props: Omit<SessionFormProps, "draft" | "draftReady">) {
@@ -196,6 +237,7 @@ function SessionFormInner({
   skiOwner = null,
   skiOwnerName,
   shop,
+  busySkis = [],
 }: {
   /** The unsaved draft to start from (SessionForm reads it), or null. */
   draft: Draft | null;
@@ -217,6 +259,8 @@ function SessionFormInner({
   skiOwner?: string | null;
   /** Their name, for the label: "Anna E's Skis". */
   skiOwnerName?: string;
+  /** Pairs with an unfinished job of their own today (ShopForm). */
+  busySkis?: string[];
   /** A shop's wax job (step 2 of shop accounts): its number, the temperature it is for, the Hot Box, and Suggest on each layer. */
   shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean };
 }) {
@@ -226,8 +270,8 @@ function SessionFormInner({
   const [addedWaxes, setAddedWaxes] = useState<WaxOption[]>(saved.addedWaxes ?? []);
   // Pairs added from the skis list (Add a pair of skis…), likewise.
   const [addedSkis, setAddedSkis] = useState<FormOptions["skis"]>(saved.addedSkis ?? []);
-  // A shop's new customer has no skis yet, so the boxes for a pair are open.
-  const [addingSki, setAddingSki] = useState(Boolean(shop) && options.skis.length === 0 && !saved.addedSkis?.length);
+  // A shop's new customer has no skis yet, or none but the pair already under way, so the boxes for a pair are open.
+  const [addingSki, setAddingSki] = useState(Boolean(shop) && options.skis.every((k) => busySkis.includes(k.id)) && !saved.addedSkis?.length);
   const allOptions: FormOptions = {
     ...options,
     skis: [...options.skis, ...addedSkis.filter((a) => !options.skis.some((k) => k.id === a.id))],
@@ -304,7 +348,7 @@ function SessionFormInner({
     timer.current = setTimeout(() => {
       const form = formRef.current;
       if (!form || off.current || !latest.current) return;
-      const d: Draft = { v: 1, day: localDay(), state: latest.current, fields: draftFields(new FormData(form).entries(), skip) };
+      const d: Draft = { v: 1, day: localDay(), at: new Date().toISOString(), state: latest.current, fields: draftFields(new FormData(form).entries(), skip) };
       try {
         localStorage.setItem(draftKey(draftName), JSON.stringify(d));
       } catch {
@@ -416,11 +460,13 @@ function SessionFormInner({
       }}
       className="flex flex-col gap-5"
     >
-      {draft && (
+      {/* A shop's new job was picked by name a moment ago, so it needs no telling. */}
+      {draft && !draftName?.startsWith("shop:") && (
         <p role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent bg-tile p-3 text-sm">
           <span>
-            You started this wax job earlier today and didn&apos;t save it, so it&apos;s back as you left it. It isn&apos;t in My Sessions
-            until you tap {shop ? "Save for later" : "Save"}.
+            {draftName?.startsWith("edit:")
+              ? "You changed this wax job earlier today and didn't save it, so your changes are back. They count only once you save."
+              : "You started this wax job earlier today and didn't save it, so it's back as you left it. It isn't in My Sessions until you tap Save."}
           </span>
           <button
             type="button"

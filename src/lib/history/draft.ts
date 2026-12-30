@@ -10,6 +10,8 @@ export type Draft = {
   v: 1;
   /** The reader's own date it was started, "2026-11-18": only today's is restored. */
   day: string;
+  /** The moment it was last touched, for a shop to tell two apart. Drafts from before have none. */
+  at?: string;
   /** The form's own state: technique, skis, layers and the rest. */
   state: Record<string, unknown>;
   /** Plain named fields (notes, conditions…), as typed: name → value(s). */
@@ -74,4 +76,51 @@ export const hasWax = (l: Pick<DraftLayer, "user_product_id" | "custom_product">
 export function withoutEmptyExtras<L extends DraftLayer>(layers: L[]): L[] {
   const kept = layers.filter((l) => hasWax(l) || [l.iron_temp_c, l.passes, l.scrape_brush_steps].some((v) => v?.trim()));
   return kept.length > 0 ? kept : layers.slice(0, 1);
+}
+
+/** Every new wax job begun for one of a shop's customers, whatever was typed with their ID. */
+export const shopDrafts = (customer: string) => `shop:${customer}:`;
+
+export type UnfinishedDraft = { name: string; draft: Draft };
+
+/**
+ * A customer's unfinished wax jobs on this device today, the latest first. A
+ * Transaction number alone is not one: it is filled in before the form opens,
+ * so a single stray tap would count.
+ */
+export function unfinishedDrafts(stored: Iterable<[string, string | null]>, prefix: string, today: string): UnfinishedDraft[] {
+  const out: UnfinishedDraft[] = [];
+  for (const [key, raw] of stored) {
+    if (!key.startsWith(draftKey(prefix))) continue;
+    const draft = readDraft(raw, today);
+    if (!draft) continue;
+    const { transaction_no, ...fields } = draft.fields;
+    void transaction_no;
+    if (worthRestoring({ ...draft, fields })) out.push({ name: key.slice(DRAFT_PREFIX.length), draft });
+  }
+  return out.sort((a, b) => (b.draft.at ?? "").localeCompare(a.draft.at ?? ""));
+}
+
+/** A name of its own for another job, so it is never written over an unfinished one. */
+export function freeDraftName(name: string, taken: readonly string[]): string {
+  if (!taken.includes(name)) return name;
+  let n = 2;
+  while (taken.includes(`${name}#${n}`)) n++;
+  return `${name}#${n}`;
+}
+
+/** What an unfinished job is, in words: its skis, its waxes and its number. */
+export function draftSummary(
+  draft: Draft,
+  options: { skis: { id: string; name: string }[]; waxes: { id: string; label: string }[] },
+): { ski: string | null; waxes: string[]; transaction: string | null; at: string | null } {
+  const s = draft.state as { skiId?: string; technique?: string; layers?: DraftLayer[]; addedSkis?: { id: string; name: string }[]; addedWaxes?: { id: string; label: string }[] };
+  const ski = [...options.skis, ...(s.addedSkis ?? [])].find((k) => k.id === s.skiId)?.name ?? null;
+  const box = [...options.waxes, ...(s.addedWaxes ?? [])];
+  const waxes = (s.layers ?? [])
+    .filter((l) => s.technique === "classic" || l.zone !== "grip")
+    .map((l) => box.find((w) => w.id === l.user_product_id)?.label ?? l.custom_product?.trim() ?? "")
+    .filter((w) => w !== "");
+  const tx = draft.fields.transaction_no;
+  return { ski, waxes, transaction: (typeof tx === "string" && tx.trim()) || null, at: draft.at ?? null };
 }
