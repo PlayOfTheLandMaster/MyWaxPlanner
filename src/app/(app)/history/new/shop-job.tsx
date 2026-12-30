@@ -31,7 +31,9 @@ const number = { maxLength: NUMBER_MAX, autoComplete: "off", autoCapitalize: "no
 /**
  * Record a wax job, for a shop (step 2 of shop accounts, CLAUDE.md): who it is
  * for comes first, by Customer ID and Transaction number, then the job itself.
- * `source` is an earlier job to repeat, whose customer is then already known.
+ * `source` is an earlier job to repeat (Wax the same way again), for the next
+ * customer (the owner's request, 30 December 2026): they are chosen as always,
+ * and all but the skis and the Transaction number starts as it was.
  */
 export async function ShopWaxJob({
   supabase,
@@ -44,9 +46,9 @@ export async function ShopWaxJob({
   shop: Shop;
   sp: Params;
   options: FormOptions;
-  source: { id: string; skier_id: string | null; initial: SessionInitial } | null;
+  source: { id: string; skier_id: string | null; name: string | null; expected: number | null; hotBox: boolean; initial: SessionInitial } | null;
 }) {
-  const title = <h1 className="text-2xl font-bold">Record a wax job</h1>;
+  const title = <h1 className="text-2xl font-bold">{source ? "Wax the same way again" : "Record a wax job"}</h1>;
   if (!shop.org) {
     return (
       <>
@@ -63,8 +65,9 @@ export async function ShopWaxJob({
   }
   const typed = one(sp.customer_id);
   const tx = one(sp.tx);
-  const picked = source?.skier_id ?? one(sp.customer);
-  const start = `/history/new?${new URLSearchParams({ record: "1", ...(tx && { tx }) })}`;
+  const picked = one(sp.customer);
+  const again: Record<string, string> = source ? { from: source.id } : {};
+  const start = `/history/new?${new URLSearchParams({ record: "1", ...again, ...(tx && { tx }) })}`;
 
   let customer: Customer | null = null;
   let matches: Customer[] = [];
@@ -90,27 +93,38 @@ export async function ShopWaxJob({
     const skis = skisOf(options.skis, id);
     // Typed at the start, for a customer who had none: kept with this job.
     const newId = !customer.customer_id && typed ? typed : null;
-    const only = skis.length === 1 ? skis[0] : null;
-    const initial: SessionInitial = source?.initial ?? {
-      ...blankAt(null),
-      occurred_at: new Date().toISOString(),
-      ...(only && { ski_id: only.id, technique: only.technique }),
-    };
+    // The waxes copied are for one kind of ski, so only a pair of that kind is chosen for them.
+    const fits = source ? skis.filter((k) => k.technique === source.initial.technique) : skis;
+    const only = fits.length === 1 ? fits[0] : null;
+    const initial: SessionInitial = source
+      ? { ...source.initial, ski_id: source.skier_id === id ? source.initial.ski_id : (only?.id ?? null) }
+      : {
+          ...blankAt(null),
+          occurred_at: new Date().toISOString(),
+          ...(only && { ski_id: only.id, technique: only.technique }),
+        };
+    const kind = source?.initial.technique === "classic" ? "classic" : "skate";
+    const note = [
+      newId && "This Customer ID is saved with the wax job.",
+      source && skis.length > 0 && fits.length === 0 && `These waxes were on ${kind} skis, and ${name} has none here yet. Add the pair below.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
     return (
       <>
         <div>
           <BackLink fallback="/">✕ Cancel</BackLink>
           {title}
         </div>
-        <CustomerCard name={name} customerId={customer.customer_id ?? newId} change={source ? null : start} note={newId ? "This Customer ID is saved with the wax job." : null} />
+        <CustomerCard name={name} customerId={customer.customer_id ?? newId} change={start} note={note || null} />
         <SessionForm
           options={{ ...options, skis }}
           save={saveShopJob.bind(null, null)}
           initial={{ ...initial, venue_id: null }}
           submitLabel="Finish"
-          cancelHref="/"
+          cancelHref={source ? `/session/${source.id}` : "/"}
           hidden={{ record: "1", later: "1", ...(newId && { new_customer_id: newId }) }}
-          shop={{ transaction: tx, expected: null, hotBox: false, finished: false }}
+          shop={{ transaction: tx, expected: source?.expected ?? null, hotBox: source?.hotBox ?? false, finished: false }}
           skiOwner={id}
           skiOwnerName={name}
           draftName={`shop:${id}:${source?.id ?? tx}`}
@@ -119,7 +133,7 @@ export async function ShopWaxJob({
     );
   }
 
-  const asked = sp.customer_id !== undefined || (picked !== "" && !source);
+  const asked = sp.customer_id !== undefined || picked !== "";
   if (!asked) {
     return (
       <>
@@ -129,6 +143,12 @@ export async function ShopWaxJob({
         </div>
         <form action="/history/new" className={card}>
           <input type="hidden" name="record" value="1" />
+          {source && (
+            <>
+              <input type="hidden" name="from" value={source.id} />
+              <p>Who is next? The waxes{source.expected !== null && ", temperature"} and the rest are copied from {source.name ? `${source.name}'s` : "the last"} wax job. You can change them.</p>
+            </>
+          )}
           <CustomerIdBox customers={await loadCustomers(supabase, shop.org.id)} />
           <label className={label}>
             Transaction number
@@ -152,7 +172,7 @@ export async function ShopWaxJob({
   const people = (named.length > 0 ? named : customers).map((c) => ({
     ...c,
     // The typed number goes along only for somebody who has none.
-    href: `/history/new?${new URLSearchParams({ record: "1", customer: c.id, ...(tx && { tx }), ...(newId && !c.customer_id && { customer_id: newId }) })}`,
+    href: `/history/new?${new URLSearchParams({ record: "1", ...again, customer: c.id, ...(tx && { tx }), ...(newId && !c.customer_id && { customer_id: newId }) })}`,
   }));
   const pick = people.length > 0 && (
     <section aria-labelledby="pick-h" className="flex flex-col gap-2">
@@ -179,7 +199,7 @@ export async function ShopWaxJob({
           <h2 id="new-h">{named.length > 0 ? "Or a new customer" : "New customer"}</h2>
           <div className={card}>
             {typed && named.length === 0 && <p role="status">No customer has the ID or name {typed} yet. Add them here.</p>}
-            <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx)} customerId={newId} submitLabel="Add and continue" />
+            <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx, source?.id ?? "")} customerId={newId} submitLabel="Add and continue" />
           </div>
         </section>
       )}

@@ -51,12 +51,12 @@ export async function addCustomer(shopId: string, _prev: CustomerFormState, form
   return "error" in r ? { error: r.error } : { done: `${r.name} is added. Tap their name to add skis, or add the next.` };
 }
 
-/** A new customer at the start of a wax job, which then carries on with them. */
-export async function addCustomerAndWax(shopId: string, transaction: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
+/** A new customer at the start of a wax job, which then carries on with them; `from` is the wax job being repeated, if any. */
+export async function addCustomerAndWax(shopId: string, transaction: string, from: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
   const { supabase, userId } = await signedIn();
   const r = await createCustomer(supabase, userId, shopId, form);
   if ("error" in r) return { error: r.error };
-  redirect(`/history/new?${new URLSearchParams({ record: "1", customer: r.id, tx: transaction })}`);
+  redirect(`/history/new?${new URLSearchParams({ record: "1", customer: r.id, tx: transaction, ...(from && { from }) })}`);
 }
 
 /** Changes a customer's ID; empty clears it. */

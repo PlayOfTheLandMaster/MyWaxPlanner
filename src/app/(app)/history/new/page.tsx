@@ -122,7 +122,11 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         shop={shop}
         sp={sp}
         options={allOptions}
-        source={source && initial ? { id: source.id, skier_id: source.skier_id, initial } : null}
+        source={
+          source && initial
+            ? { id: source.id, skier_id: source.skier_id, name: source.skier?.name ?? null, expected: source.expected_temp_c, hotBox: source.hot_box, initial }
+            : null
+        }
       />
     );
 

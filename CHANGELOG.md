@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Wax the same way again is for the next customer, in a shop.** It asks who is next, then
+  opens the wax job with the same waxes, expected temperature, Hot Box and the rest. The skis
+  are the new customer's, and the Transaction number starts empty.
 - **A shop's Customer ID box finds a customer by name too.** Typing part of a name lists the
   customers with their IDs, and a tap picks one: on Record a wax job, History, Compare
   sessions and Skis. The last two no longer show a row of every customer's photo.

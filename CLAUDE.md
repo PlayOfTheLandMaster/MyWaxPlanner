@@ -1505,6 +1505,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its columns are saved
     under their own key, `wax.shopHistoryChart`.
+  - **Wax the same way again asks for the next customer** (the owner's request, 30 December):
+    `from` rides through every step of choosing one, and only the skis, chosen when they have
+    one pair of that technique, and the Transaction number are not copied.
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.
