@@ -1775,7 +1775,10 @@ on, so it is **switched off by default and made to come out cleanly**:
   Black Jack Cross Country Ski Club, so the search also looks around the
   first resort or town found (`anchorOf`, a bounded viewbox, about 40 km)
   for "ski", "nordic" and "cross country", keeping only places that are ski
-  places by kind. These are English words: a German "Loipe" is not found.
+  places by kind. Norway, Sweden and Finland are asked in their own
+  words (`NEARBY_LOCAL`; "skistadion" is cross-country, "skisenter" may be downhill), and "Nordic" in a name there
+  is not skiing: Vestmarka was listed under a bible museum. Elsewhere the words are English, so a German "Loipe"
+  is not found. At most eight nearby places, or they push the one searched for off the list.
   OpenStreetMap's Overpass API (trails by tag, any language) would be the
   worldwide fix; it was unreachable from the coding session, so it is untried.
 - **A place named exactly as searched comes first** (`isTheOne`, 29 December

@@ -266,6 +266,8 @@ export type Place = {
   longitude: number;
   elevation_m: number | null;
   source: "osm" | "geonames";
+  /** ISO code, "no": what a ski place is called depends on it. */
+  country?: string;
   /** Found by looking around this town, which the place's own name may not mention. Shown, not saved. */
   near?: string;
 };
@@ -299,6 +301,7 @@ const KIND_WORDS: Record<string, string> = {
   sports_centre: "Sports centre",
   park: "Park",
   nature_reserve: "Nature reserve",
+  protected_area: "Protected area",
   peak: "Peak",
   lake: "Lake",
   water: "Lake",
@@ -316,9 +319,19 @@ const KIND_WORDS: Record<string, string> = {
 
 const WATER_SKI = /\bwater[- ]?ski/i;
 
-function kindOf(type: string, name: string): string | null {
+/** Where "Nordic" says which part of the world, not which kind of skiing: a bible museum in Oslo led the list. */
+const NORDIC_COUNTRIES = new Set(["no", "se", "fi", "dk", "is"]);
+
+/** A cross-country stadium, and a ski centre or hill, in Norwegian, Swedish and Finnish. */
+const LOCAL_NORDIC = /skistadion|skidstadion|langrenn|längdskid|hiihtostadion/i;
+const LOCAL_SKI = /skisenter|skianlegg|skidanläggning|hiihtokeskus/i;
+
+export function kindOf(type: string, name: string, country?: string): string | null {
   if (WATER_SKI.test(name)) return KIND_WORDS[type] ?? null;
-  if (/nordic|cross[- ]country|ski club|xc /i.test(name)) return "Nordic centre";
+  if (LOCAL_NORDIC.test(name)) return "Nordic centre";
+  if (LOCAL_SKI.test(name)) return "Ski area";
+  if (/cross[- ]country|ski club|xc /i.test(name)) return "Nordic centre";
+  if (/nordic(?! spa)/i.test(name) && !NORDIC_COUNTRIES.has(country ?? "")) return "Nordic centre";
   return KIND_WORDS[type] ?? null;
 }
 
@@ -397,7 +410,8 @@ async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude:
     return {
       name,
       detail: [a.city ?? a.town ?? a.village ?? a.county, a.state ?? a.province, a.country].filter(Boolean).join(", "),
-      kind: kindOf(r.type, name),
+      kind: kindOf(r.type, name, a.country_code),
+      country: a.country_code,
       latitude: Math.round(Number(r.lat) * 1e5) / 1e5,
       longitude: Math.round(Number(r.lon) * 1e5) / 1e5,
       elevation_m: null,
@@ -417,16 +431,18 @@ async function searchGeonames(text: string, area: SearchArea = {}): Promise<Plac
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) return [];
   const data = (await res.json()) as {
-    results?: { name: string; latitude: number; longitude: number; elevation?: number; admin1?: string; country?: string; feature_code?: string }[];
+    results?: { name: string; latitude: number; longitude: number; elevation?: number; admin1?: string; country?: string; country_code?: string; feature_code?: string }[];
   };
   const codes: Record<string, string> = { PPL: "Town", PPLA: "Town", PPLX: "Village", MT: "Peak", PK: "Peak", LK: "Lake", PRK: "Park", RSRT: "Resort" };
   return (data.results ?? []).map((r) => ({
     name: r.name,
     detail: [r.admin1, r.country].filter(Boolean).join(", "),
-    kind: kindOf("", r.name) ?? codes[r.feature_code ?? ""] ?? null,
+    kind: kindOf("", r.name, r.country_code?.toLowerCase()) ?? codes[r.feature_code ?? ""] ?? null,
     latitude: Math.round(r.latitude * 1e5) / 1e5,
     longitude: Math.round(r.longitude * 1e5) / 1e5,
-    elevation_m: typeof r.elevation === "number" ? Math.round(r.elevation) : null,
+    // −9999 is its way of saying unknown.
+    elevation_m: typeof r.elevation === "number" && r.elevation > -500 ? Math.round(r.elevation) : null,
+    country: r.country_code?.toLowerCase(),
     source: "geonames" as const,
   }));
 }
@@ -452,7 +468,7 @@ export async function fillElevations(places: Place[]): Promise<void> {
 }
 
 // Kinds people ski at that the map does not call a ski place: Hardwood Ski and Bike is a "Nature reserve" there.
-const SKIABLE_KINDS = new Set(["Park", "Nature reserve", "Sports centre", "Trailhead"]);
+const SKIABLE_KINDS = new Set(["Park", "Nature reserve", "Protected area", "Sports centre", "Trailhead"]);
 
 /** A name with capitals, accents, punctuation and "&" set aside, for comparing with what was typed. */
 const plainName = (s: string) =>
@@ -513,13 +529,14 @@ export function assumedVariants(text: string): string[] {
 }
 
 /** A place the assumed words may add: one that is about skiing, not a "Hinton Park" picked up by "Trails". */
-export function isSkiPlace(p: Pick<Place, "name" | "kind">): boolean {
+export function isSkiPlace(p: Pick<Place, "name" | "kind" | "country">): boolean {
   if (WATER_SKI.test(p.name)) return false;
+  const name = NORDIC_COUNTRIES.has(p.country ?? "") ? p.name.replace(/nordic/gi, "") : p.name;
   return (
     p.kind === "Nordic centre" ||
     p.kind === "Ski area" ||
     p.kind === "Ski resort" ||
-    /\b(nordic|ski|skiing|cross[- ]country|trails?|langlauf)\b/i.test(p.name)
+    /\b(nordic|ski|skiing|cross[- ]country|trails?|langlauf)\b/i.test(name)
   );
 }
 
@@ -539,7 +556,7 @@ export function anchorOf(places: Place[]): Place | null {
   // centre, whose neighbours are worth listing too; then whatever was found.
   return (
     places.find((p) => p.kind === "Ski area" || p.kind === "Ski resort") ??
-    places.find((p) => p.kind === null || TOWN_KINDS.has(p.kind)) ??
+    places.find((p) => p.kind === null || p.kind === "Protected area" || TOWN_KINDS.has(p.kind)) ??
     places.find((p) => p.kind === "Nordic centre") ??
     places[0] ??
     null
@@ -549,9 +566,24 @@ export function anchorOf(places: Place[]): Place | null {
 // What a skier's place is called, asked for around a town: "ski" finds a
 // ski club or resort, "nordic" a Nordic centre (Sovereign Lake, near
 // Vernon), "cross country" a recreation site (Paulson, near Rossland). Each
-// word is another request a second apart, so the list is short. They are
-// English words: OpenStreetMap matches names, so a "Loipe" is not found.
+// word is another request a second apart, so the list is short. OpenStreetMap
+// matches names, so Norway, Sweden and Finland are asked in their own words;
+// the rest still in English, so a "Loipe" is not found.
 const NEARBY_WORDS = ["ski", "nordic", "cross country"];
+const NEARBY_LOCAL: Record<string, string[]> = {
+  no: ["skistadion", "skisenter", "skianlegg"],
+  se: ["skidstadion", "skidanläggning", "ski"],
+  fi: ["hiihtostadion", "hiihtokeskus", "ski"],
+};
+/** So the place searched for is not pushed off a list of twelve: there are twenty ski hills around Oslo. */
+const NEARBY_MOST = 8;
+
+/** The places found around the anchor to list: each once, Nordic centres first, then the nearest. */
+export function nearest(places: Place[], anchor: Pick<Place, "latitude" | "longitude">): Place[] {
+  const once = places.filter((p, i) => places.findIndex((q) => kmBetween(p, q) < 1 && p.name === q.name) === i);
+  const rank = (p: Place) => (p.kind === "Nordic centre" ? 0 : 1000) + kmBetween(p, anchor);
+  return once.sort((a, b) => rank(a) - rank(b)).slice(0, NEARBY_MOST);
+}
 const SKI_KINDS = new Set(["Nordic centre", "Ski area", "Ski resort"]);
 
 export async function searchPlaces(text: string, area: SearchArea = {}): Promise<Place[]> {
@@ -583,18 +615,18 @@ export async function searchPlaces(text: string, area: SearchArea = {}): Promise
   const anchor = anchorOf(lists.flat());
   const extra = await Promise.allSettled(
     anchor
-      ? NEARBY_WORDS.map((w) =>
+      ? (NEARBY_LOCAL[anchor.country ?? ""] ?? NEARBY_WORDS).map((w) =>
           searchOsm(w, area, anchor).then((ps) =>
             ps.filter((p) => p.kind && SKI_KINDS.has(p.kind) && p.name !== anchor.name).map((p) => ({ ...p, near: anchor.name })),
           ),
         )
       : [],
   );
-  lists.push(...keep(extra));
+  if (anchor) lists.push(nearest(keep(extra).flat(), anchor));
   if ([...settled, ...extra].every((r) => r.status === "rejected")) {
     throw new ForecastError("The place search did not answer. Try again in a minute.");
   }
-  const places = mergePlaces(lists, variants);
+  const places = mergePlaces(lists, [...variants, text.split(",")[0]]);
   await fillElevations(places);
   return places;
 }
