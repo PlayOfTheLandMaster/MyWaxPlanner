@@ -4,15 +4,22 @@ import { SkierAvatar } from "@/components/skier-avatar";
 import { panel } from "@/components/fold";
 import { Row } from "@/components/row";
 import { mainBtn } from "@/components/ui";
+import { loadFormOptions } from "@/lib/history/load";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { inUse, readDayWax, stillInBox } from "@/lib/shop/day-wax";
 import { customersHref, type Shop } from "@/lib/shop/load";
+import { DayWaxCard } from "./day-wax-card";
 
 /**
- * Today for a shop (the owner's request, 29 December 2026): who it is, and
- * Record a wax job. No location, weather, day or mode: a shop does not know
+ * Today for a shop (the owner's request, 29 December 2026): who it is, today's
+ * wax and Record a wax job. No location, weather, day or mode: a shop does not know
  * where or when its customers will ski, and always picks its own waxes.
  */
 export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: SupabaseClient }) {
-  const waxes = await supabase.from("user_products").select("id", { count: "exact", head: true });
+  const [waxes, options, tz] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone()]);
+  const day = readDayWax(shop.org?.day_wax);
+  const kept = stillInBox(day, options.waxes);
+  const today = inUse(day, new Date(), tz);
   const todo = [
     !shop.org && { href: customersHref(shop), title: "Add your shop", detail: "Its name, and your website if you have one" },
     shop.org && !shop.logo && { href: `${customersHref(shop)}?edit=1`, title: "Add your logo", detail: "Shown here, and on your ski labels" },
@@ -37,6 +44,9 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
             ))}
           </div>
         </section>
+      )}
+      {shop.org && options.waxes.some((w) => w.group === "glide" || w.group === "grip") && (
+        <DayWaxCard waxes={options.waxes} layers={today ? kept : []} last={today ? [] : kept} missing={today && kept.length < (day?.layers.length ?? 0)} />
       )}
       {shop.org && (
         <Link href="/history/new?record=1" className={mainBtn}>

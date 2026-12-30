@@ -479,6 +479,9 @@ select pg_temp.expect((select count(*) from public.trip_skiers) >= 1, 'A can put
 update public.organizations set archived_at = now() where id = '00000000-0000-0000-0000-0000000000f2';
 select pg_temp.expect((select archived_at is not null from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'),
   'A can archive their organization');
+update public.organizations set day_wax = '{"set_at": "2026-12-30T15:00:00Z", "layers": []}' where id = '00000000-0000-0000-0000-0000000000f2';
+select pg_temp.expect((select day_wax is not null from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'),
+  'A can set today''s wax');
 -- Feedback consent: the database stamps the date, and clears it on untick.
 update public.skiers set feedback_consent = true, contact_email = 'a@example.com' where id = '00000000-0000-0000-0000-0000000000f1';
 select pg_temp.expect((select feedback_consent_at is not null from public.skiers where id = '00000000-0000-0000-0000-0000000000f1'),
@@ -534,11 +537,14 @@ select pg_temp.expect_error($$insert into public.trips (name, starts_on, organiz
 insert into public.organizations (name) values ('Club B');
 select pg_temp.expect((select count(*) from public.organizations) = 1, 'B can make an organization of their own');
 update public.organizations set name = 'Taken' where id = '00000000-0000-0000-0000-0000000000f2';
+update public.organizations set day_wax = null where id = '00000000-0000-0000-0000-0000000000f2';
 -- Archived above, so only the owner rule stands in the way; the check below reads it still there.
 delete from public.organizations where id = '00000000-0000-0000-0000-0000000000f2';
 reset role;
 select pg_temp.expect((select name from public.organizations where id = '00000000-0000-0000-0000-0000000000f2') = 'Club A',
   'B cannot rename or delete A''s organization');
+select pg_temp.expect((select day_wax is not null from public.organizations where id = '00000000-0000-0000-0000-0000000000f2'),
+  'B cannot clear A''s today''s wax');
 
 -- ------------------------------------------------------ skier feedback
 reset role;
