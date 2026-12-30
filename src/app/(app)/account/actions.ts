@@ -22,15 +22,16 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
   const home = String(form.get("home_venue_id") ?? "");
   const mode = form.get("default_mode") === "race" ? "race" : "recreational";
   const season_start_month = seasonStart(form.get("season_start_month"));
-  const name = readName(form);
-  if ("error" in name) return { error: name.error };
-  const body = readBody(form);
-  if ("error" in body) return { error: body.error };
+  // A shop's form asks none of these (settings-form.tsx): what it does not ask is left as it was.
+  const name = form.has("first_name") ? readName(form) : null;
+  if (name && "error" in name) return { error: name.error };
+  const body = form.has("first_name") ? readBody(form) : null;
+  if (body && "error" in body) return { error: body.error };
   const { error } = await supabase
     .from("profiles")
     .update({
-      home_venue_id: UUID.test(home) ? home : null,
-      default_mode: mode,
+      ...(form.has("home_venue_id") ? { home_venue_id: UUID.test(home) ? home : null } : {}),
+      ...(form.has("default_mode") ? { default_mode: mode } : {}),
       season_start_month,
       // A tick box sends "on" when ticked and nothing at all when not.
       hide_discontinued: form.get("hide_discontinued") === "on",

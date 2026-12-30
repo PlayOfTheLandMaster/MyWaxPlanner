@@ -18,6 +18,8 @@ import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
 import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { showsTeam } from "@/lib/profile/waxes-for";
 import { describeMembership, groupLabels } from "@/lib/organizations/vocab";
+import { CustomerIdForm } from "../../organizations/customer-forms";
+import { saveCustomerId } from "../../organizations/customer-actions";
 import { MemberFields } from "../../organizations/member-fields";
 import { joinOrganization, removeMember, updateMember } from "../../organizations/actions";
 import { btn, pageMain, textBox } from "@/components/ui";
@@ -51,6 +53,7 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
   if (error && error.code !== "22P02") throw new Error(`Could not read the skier: ${error.message}`);
   if (!skier || !user) notFound();
   const zone = await readerTimeZone();
+  const member = memberships.find((m) => m.skier_id === id && m.organization_id === shop?.org?.id);
   const consentDate = skier.feedback_consent_at
     ? new Date(skier.feedback_consent_at).toLocaleDateString("en-CA", { timeZone: zone, year: "numeric", month: "short", day: "numeric" })
     : null;
@@ -62,6 +65,12 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
         <h1 className="text-2xl font-bold">{skier.name}</h1>
         {describeBody(skier) && <p className="text-muted">{describeBody(skier)}</p>}
       </div>
+      {/* A shop's older customers are opened from the chart, so their number is changed here too. */}
+      {shop?.org && member && (
+        <section className="rounded-xl border border-line bg-surface p-4" aria-label="Customer ID">
+          <CustomerIdForm save={saveCustomerId.bind(null, shop.org.id, id)} value={member.customer_id} />
+        </section>
+      )}
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4" aria-labelledby="skier-photo">
         <h2 id="skier-photo" className="font-semibold">
           Photo

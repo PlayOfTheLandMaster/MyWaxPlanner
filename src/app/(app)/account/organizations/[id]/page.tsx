@@ -26,6 +26,10 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { loadShop } from "@/lib/shop/load";
 import { sayFor } from "@/lib/shop/words";
+import { OlderCustomers } from "@/components/shop/older-customers";
+import { loadChartPref } from "@/lib/chart/prefs-load";
+import { loadCustomerSummaries } from "@/lib/shop/customers";
+import { splitRecent } from "@/lib/shop/customers-chart";
 import { LabelsPitch } from "@/components/shop/labels-pitch";
 import { AddCustomerForm, CustomerIdForm } from "../customer-forms";
 import { addCustomer, saveCustomerId } from "../customer-actions";
@@ -76,6 +80,12 @@ async function Organization({
     .map((m) => ({ ...m, skier: skierById.get(m.skier_id) }))
     .filter((m) => m.skier)
     .sort((a, b) => a.skier!.name.localeCompare(b.skier!.name));
+  // A shop lists only the last 24 hours' customers; the rest are in the folded chart (the owner's request, 30 December 2026).
+  const everyone = isShop ? await loadCustomerSummaries(supabase, id) : [];
+  const { recent, older } = splitRecent(everyone, new Date());
+  const listed = isShop
+    ? recent.map((c) => ({ skier_id: c.id, customer_id: c.customer_id, role: null, group_label: null, skier: { name: c.name, photo_url: skierById.get(c.id)?.photo_url ?? null }, note: c.lastActive === c.added_at ? "New" : null }))
+    : shown.map((m) => ({ ...m, note: null }));
   const notIn = who.skiers.filter((k) => !members.some((m) => m.skier_id === k.id));
   const added = Number(q.added);
 
@@ -193,7 +203,8 @@ async function Organization({
               </details>
             </li>
           )}
-          {shown.map((m) => (
+          {isShop && members.length > 0 && <li className="px-4 py-2 text-sm text-muted">New, or waxed for in the last 24 hours</li>}
+          {listed.map((m) => (
             <li key={m.skier_id}>
               <details className="group">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 before:hidden active:bg-tile">
@@ -201,9 +212,7 @@ async function Organization({
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{m.skier!.name}</span>
                     <span className="truncate text-sm text-muted">{isShop
-                        ? m.customer_id
-                          ? `Customer ID ${m.customer_id}`
-                          : "No Customer ID"
+                        ? [m.customer_id ? `Customer ID ${m.customer_id}` : "No Customer ID", m.note].filter(Boolean).join(" · ")
                         : [describeMembership(m), m.customer_id && `Customer ${m.customer_id}`].filter(Boolean).join(" · ") || "No role or group"}</span>
                   </span>
                   <span className="text-sm font-semibold text-link group-open:hidden">Edit</span>
@@ -236,7 +245,9 @@ async function Organization({
               </details>
             </li>
           ))}
-          {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : say("No skiers yet.")}</li>}
+          {listed.length === 0 && (
+            <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : isShop && members.length > 0 ? "Nobody yet. Older customers are below." : say("No skiers yet.")}</li>
+          )}
           <li>
             <Link href={`${here}/add`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
               <span className="font-semibold text-link">{say("+ Add new skiers as a spreadsheet")}</span>
@@ -247,7 +258,7 @@ async function Organization({
             <li>
               <Link href={`${here}/skis`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
                 <span className="font-semibold text-link">+ Add skis as a spreadsheet</span>
-                <span className="text-sm text-muted">{say("A row per pair, for the skiers above")}</span>
+                <span className="text-sm text-muted">{isShop ? "A row per pair, for any of your customers" : "A row per pair, for the skiers above"}</span>
               </Link>
             </li>
           )}
@@ -295,6 +306,7 @@ async function Organization({
           </li>
           )}
         </ul>
+        {older.length > 0 && <OlderCustomers all={everyone} olderIds={older.map((c) => c.id)} timeZone={tz} accountPref={await loadChartPref("wax.customersChart")} />}
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/history?org=${id}&period=all`}

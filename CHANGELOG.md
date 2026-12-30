@@ -7,6 +7,13 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's name is entered in one place**, Edit this shop. Account shows it, with Edit your
+  shop beside it, and Your Preferences no longer asks a shop for a person's name, body, home
+  venue or how plans start, none of which it uses.
+- **A shop's Customers page lists only the last 24 hours**: customers who are new, or had a
+  wax job begun or finished. Everyone else is under Older customers, folded, as a spreadsheet
+  with chosen columns and a Customer ID or name search. A customer's own page now has their
+  Customer ID.
 - **Wax the same way again is for the next customer, in a shop.** It asks who is next, then
   opens the wax job with the same waxes, expected temperature, Hot Box and the rest. The skis
   are the new customer's, and the Transaction number starts empty.
