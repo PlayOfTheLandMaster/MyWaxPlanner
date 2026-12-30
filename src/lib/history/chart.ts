@@ -45,7 +45,8 @@ export const HISTORY_SET = columnSet(HISTORY_COLUMNS, ["date"]);
 
 /**
  * A shop's: whose skis, with the shop's own two numbers, right after the date (the owner's request,
- * 30 December 2026), and no Strava or Pace, shown or under Columns, as it never fills them in. Its
+ * 30 December 2026), and no Strava or Pace, shown or under Columns, as it never fills them in.
+ * Nor the customer's own glide and grip: a shop rates nothing, so Glide and Grip are already theirs. Its
  * choice of columns is saved apart from a skier's ("wax.shopHistoryChart"): one saved before the
  * numbers existed would have hidden them.
  */
@@ -56,7 +57,7 @@ const SHOP_LEADS: ChartColumn[] = [
 ];
 const [DATE, ...REST] = HISTORY_COLUMNS;
 export const SHOP_HISTORY_SET = columnSet(
-  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier"].includes(c.key))],
+  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip"].includes(c.key))],
   ["date"],
 );
 

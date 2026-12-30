@@ -71,6 +71,9 @@ test("a shop's chart has no Strava or Pace, even when an earlier choice saved th
   assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "glide", "grip"]);
   assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
   assert.ok(!SHOP_HISTORY_SET.readOrder(["pace", "strava", "venue"]).some((k) => k === "pace" || k === "strava"));
+  // Its Glide and Grip are the customer's already; the comment stays.
+  const offered = SHOP_HISTORY_SET.columns.map((c) => c.key);
+  assert.ok(!offered.includes("skierGlide") && !offered.includes("skierGrip") && offered.includes("skierComment"));
   assert.ok(HISTORY_SET.first.includes("strava") && HISTORY_SET.first.includes("pace"));
 });
 

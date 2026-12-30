@@ -12,6 +12,8 @@ in the pull requests on GitHub.
 - **A shop's History chart has no Strava or Pace columns**, as a shop never fills them in.
 - **A shop's History chart shows Customer, Customer ID and Transaction number** right after
   the date, and Compare sessions has the Customer ID under Ski info.
+- **A shop's History no longer offers Customer's glide and Customer's grip**: Glide and Grip are
+  already the customer's own rating.
 - **Download as an Excel file** now reads Download past wax jobs as an Excel file.
 
 ## 29 December 2026
