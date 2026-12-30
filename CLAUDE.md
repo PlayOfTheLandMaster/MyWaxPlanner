@@ -1513,7 +1513,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
     only way in; it refuses the shop itself and any account not ticked Shop. The advisor
     flags it as callable by anyone: intended.
   - The page says only that a wax was rated, never what was said. The answer is also the
-    job's own rating, so History and the spreadsheet have it.
+    job's own rating, so History and the spreadsheet have it, **in place of any older one**
+    (`20261309000000`: "Customer's rating is the important one"); `keepCustomerRating` holds it
+    through an edit.
   - The day and the place are optional. A place on our ski area list, with a day, gets that
     noon's weather; any other place is kept as words. The open page never uses the map
     search: it allows one request a second, and strangers would use it up. When the weather

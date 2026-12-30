@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A customer's rating replaces any older one** on a shop's wax job, so every screen and the
+  Excel file show the customer's. An edit cannot change it back.
 - **A shop's History has no row of customers' photos.** A shop finds a customer by their ID.
   Opened for one customer, History says so, with Show everyone.
 - **A shop's History chart has no Strava or Pace columns**, as a shop never fills them in.
