@@ -2005,6 +2005,9 @@ on, so it is **switched off by default and made to come out cleanly**:
   a past `day`. Remove what a test added, and stop the containers after.
   To see a screen with no forecast, delete `.next/cache/fetch-cache` and start the app with `NODE_USE_ENV_PROXY=1` and
   `HTTPS_PROXY=http://127.0.0.1:9` (and `NO_PROXY=127.0.0.1,localhost`, for the database): otherwise it reads the stored forecast, or reaches the service directly.
+  To see one with a forecast you choose, insert a made-up reply in the local `device_forecasts` for the test user
+  (`isOpenMeteo` is its shape, `placeKey` its place, 14 `past_days`): it is read before the service is asked. Never go
+  round this environment's proxy to get past a refusal.
 - **The demo season is kept for the owner's promotional screenshots**
   (`scripts/demo-season/`, 19 December 2026): Sam T., `season@test.local`,
   four pairs, 20 shared waxes and about 80 rated days, loaded into the
