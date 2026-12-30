@@ -8,6 +8,7 @@ import { fold } from "@/components/fold";
 import { AddCustomerForm } from "@/app/(app)/account/organizations/customer-forms";
 import { addCustomerAndWax } from "@/app/(app)/account/organizations/customer-actions";
 import type { FormOptions } from "@/lib/history/load";
+import { inUse, prefilled, readDayWax, stillInBox } from "@/lib/shop/day-wax";
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { withCustomerId } from "@/lib/shop/customer-id";
 import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
@@ -139,6 +140,10 @@ export async function ShopWaxJob({
           ...(only && { ski_id: only.id, technique: only.technique }),
         };
     const kind = source?.initial.technique === "classic" ? "classic" : "skate";
+    const tz = await readerTimeZone();
+    const day = readDayWax(shop.org.day_wax);
+    // Wax the same way again keeps the waxes of the job it came from.
+    const dayWax = !source && inUse(day, new Date(), tz) ? prefilled(stillInBox(day, options.waxes), options.waxes) : undefined;
     const note = [
       newId && "This Customer ID is saved with the wax job.",
       source && skis.length > 0 && fits.length === 0 && `These waxes were on ${kind} skis, and ${name} has none here yet. Add the pair below.`,
@@ -152,7 +157,7 @@ export async function ShopWaxJob({
           <BackLink fallback="/">✕ Cancel</BackLink>
           {title}
         </div>
-        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, await readerTimeZone())}` : "No finished wax jobs yet"} change={start} note={note || null} />
+        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, tz)}` : "No finished wax jobs yet"} change={start} note={note || null} />
         <SessionForm
           options={{ ...options, skis }}
           save={saveShopJob.bind(null, null)}
@@ -160,7 +165,7 @@ export async function ShopWaxJob({
           submitLabel="Finish"
           cancelHref={source ? `/session/${source.id}` : "/"}
           hidden={{ record: "1", later: "1", ...(newId && { new_customer_id: newId }) }}
-          shop={{ transaction: tx, expected: source?.expected ?? null, hotBox: source?.hotBox ?? false, finished: false }}
+          shop={{ transaction: tx, expected: source?.expected ?? null, hotBox: source?.hotBox ?? false, finished: false, dayWax }}
           skiOwner={id}
           skiOwnerName={name}
           draftName={`shop:${id}:${source?.id ?? tx}${pair ? `:${pair.code}` : ""}`}

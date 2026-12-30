@@ -32,6 +32,8 @@ test("only a wax job somebody started is worth restoring", () => {
   const d = (state: Record<string, unknown>, fields: Record<string, string> = {}): Draft => ({ v: 1, day: "2026-11-19", state, fields });
   assert.equal(worthRestoring(d({ technique: "classic", skiId: "x", layers: [{ user_product_id: "", custom_product: "" }], tags: [] })), false);
   assert.equal(worthRestoring(d({ layers: [{ user_product_id: "w1" }], tags: [] })), true);
+  // Today's wax, filled in for a shop, is nobody's work until it is changed.
+  assert.equal(worthRestoring(d({ layers: [{ user_product_id: "w1", day: true }], tags: [] })), false);
   assert.equal(worthRestoring(d({ layers: [], tags: ["Nylon brush"] })), true);
   assert.equal(worthRestoring(d({ layers: [], tags: [] }, { finish_notes: "two passes" })), true);
 });

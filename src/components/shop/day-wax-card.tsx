@@ -1,0 +1,157 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { clearDayWax, repeatDayWax, setDayWax, type DayWaxState } from "@/app/(app)/day-wax-actions";
+import { btn, btnSecondary } from "@/components/ui";
+import { TIN_BG } from "@/components/weather-fold";
+import type { WaxOption } from "@/lib/history/load";
+import type { Zone } from "@/lib/history/vocab";
+import type { DayWaxLayer } from "@/lib/shop/day-wax";
+
+const ZONES: { zone: Zone; name: string }[] = [
+  { zone: "glide", name: "Glide" },
+  { zone: "grip", name: "Grip" },
+];
+
+/**
+ * Today's wax, on a shop's Today (the owner's request, 30 December 2026): set
+ * once, and every wax job started today begins with it.
+ */
+export function DayWaxCard({ waxes, layers, last, missing }: { waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [state, run, pending] = useActionState<DayWaxState, () => Promise<DayWaxState>>(async (_, act) => {
+    const r = await act();
+    if (!r.error) setEditing(false);
+    return r;
+  }, {});
+  const go = (act: () => Promise<DayWaxState>) => startTransition(() => run(act));
+  const set = layers.length > 0;
+  return (
+    <section aria-labelledby="day-wax-h" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+      <h2 id="day-wax-h" className="text-xl font-semibold">
+        Today&apos;s wax
+      </h2>
+      {editing ? (
+        <Editor waxes={waxes} layers={layers} pending={pending} onSave={(form) => go(() => setDayWax(form))} onCancel={() => setEditing(false)} />
+      ) : (
+        <>
+          {set ? (
+            <>
+              <Waxes layers={layers} waxes={waxes} />
+              <p className="text-sm text-muted">Every wax job you start today begins with this. You can still change it for one customer.</p>
+            </>
+          ) : last.length > 0 ? (
+            <>
+              <p className="text-sm">Not set for today. The last one was:</p>
+              <Waxes layers={last} waxes={waxes} />
+            </>
+          ) : (
+            <p className="text-sm">Using the same wax all day? Set it once, and every wax job you start today begins with it.</p>
+          )}
+          {missing && <p className="text-sm">A wax you set is no longer in your wax box, so it is left out.</p>}
+          <div className="flex flex-wrap gap-2">
+            {!set && last.length > 0 && (
+              <button type="button" disabled={pending} onClick={() => go(repeatDayWax)} className={btnSecondary}>
+                {pending ? "Saving…" : "Use the last one again"}
+              </button>
+            )}
+            <button type="button" disabled={pending} onClick={() => setEditing(true)} className={btnSecondary}>
+              {set ? "Change" : "Set Today's Wax"}
+            </button>
+            {set && (
+              <button type="button" disabled={pending} onClick={() => go(clearDayWax)} className={btnSecondary}>
+                {pending ? "Clearing…" : "Clear"}
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {state.error && !pending && (
+        <p role="alert" className="text-sm text-danger">
+          {state.error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Waxes({ layers, waxes }: { layers: DayWaxLayer[]; waxes: WaxOption[] }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {layers.map((l, i) => {
+        const wax = waxes.find((w) => w.id === l.wax);
+        return (
+          <li key={i} className="flex items-center gap-3">
+            <span aria-hidden className={`w-2.5 shrink-0 self-stretch rounded-full ${wax?.tin ? TIN_BG[wax.tin] : "bg-line"}`} />
+            <span className="w-12 shrink-0 text-sm text-muted">{l.zone === "glide" ? "Glide" : "Grip"}</span>
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold wrap-anywhere">{wax?.label}</span>
+              {wax?.range && <span className="text-sm">{wax.range}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Editor({ waxes, layers, pending, onSave, onCancel }: { waxes: WaxOption[]; layers: DayWaxLayer[]; pending: boolean; onSave: (form: FormData) => void; onCancel: () => void }) {
+  // One pull-down to begin with in each, as most jobs have one layer.
+  const start = (zone: Zone) => {
+    const ids = layers.filter((l) => l.zone === zone).map((l) => l.wax);
+    return ids.length > 0 ? ids : [""];
+  };
+  const [picks, setPicks] = useState<Record<Zone, string[]>>(() => ({ glide: start("glide"), grip: start("grip") }));
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(new FormData(e.currentTarget));
+      }}
+      className="flex flex-col gap-3"
+    >
+      {ZONES.map(({ zone, name }) => {
+        const own = waxes.filter((w) => w.group === zone);
+        return (
+          <fieldset key={zone} className="flex flex-col gap-2">
+            <legend className="mb-1 text-sm font-medium">
+              {name} {zone === "grip" && <span className="font-normal text-muted">· optional, goes on classic skis only</span>}
+            </legend>
+            {picks[zone].map((id, i) => (
+              <select
+                key={i}
+                name={zone}
+                aria-label={i === 0 ? `${name} wax` : `${name} wax, layer ${i + 1}`}
+                value={id}
+                onChange={(e) => setPicks((p) => ({ ...p, [zone]: p[zone].map((x, j) => (j === i ? e.target.value : x)) }))}
+                className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
+              >
+                <option value="">{i === 0 ? `No ${name.toLowerCase()} wax` : "No wax"}</option>
+                {own.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {[w.label, w.range].filter(Boolean).join(" · ")}
+                  </option>
+                ))}
+              </select>
+            ))}
+            {picks[zone].every(Boolean) && picks[zone].length < 4 && (
+              <button type="button" onClick={() => setPicks((p) => ({ ...p, [zone]: [...p[zone], ""] }))} className="inline-flex min-h-11 items-center self-start text-sm text-link underline">
+                + Another {name.toLowerCase()} layer
+              </button>
+            )}
+          </fieldset>
+        );
+      })}
+      <p className="text-sm text-muted">Choose them in the order they go on. Wax jobs already started keep their own waxes.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={btn}>
+          {pending ? "Saving…" : "Save today's wax"}
+        </button>
+        <button type="button" disabled={pending} onClick={onCancel} className={btnSecondary}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

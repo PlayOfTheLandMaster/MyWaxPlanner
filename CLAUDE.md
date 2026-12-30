@@ -1480,6 +1480,13 @@ pitch (`LabelsPitch`), which must promise only what is built.
   screen a shop can reach does the same.
 - **Always expert, and Today is the shop, its logo and Record a wax job**: a shop
   does not know where or when its customers ski. No picker, weather, day or rating.
+- **Today's wax** (the owner's idea and choices, 30 December 2026; `organizations.day_wax`,
+  `20261312000000`, `lib/shop/day-wax.ts`): set on Today, it fills in each new wax job until the shop's own day
+  ends, worked out from `set_at` on reading, so nothing clears it. It only starts a form: never write it into a
+  job already begun, finished or saved for later, and Wax the same way again keeps its own job's waxes. A layer
+  from it is marked `day` until anything on it is changed; grip ones hide on skate and on classic pairs that take
+  no grip wax (`layersFor`), and an untouched one does not make a draft worth restoring. Shops only for now; clubs
+  and teams are a later idea, and it is of no use to a person or a family.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences

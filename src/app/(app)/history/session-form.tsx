@@ -39,6 +39,7 @@ import {
 import { stickyBar } from "@/components/ui";
 import { suggestForLayer } from "./shop-actions";
 import type { LayerSuggestion } from "@/lib/shop/wax-job";
+import { layersFor } from "@/lib/shop/day-wax";
 
 const addLayer = "min-h-11 rounded-lg border border-dashed border-accent bg-surface px-3 text-sm font-semibold text-link active:bg-tile";
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
@@ -82,6 +83,8 @@ export type LayerDraft = {
   iron_temp_c: string;
   passes: string;
   scrape_brush_steps: string;
+  /** Filled in from a shop's Today's wax, and not changed since. */
+  day?: boolean;
 };
 
 export type SessionInitial = {
@@ -145,7 +148,8 @@ type DraftState = {
   addedSkis: FormOptions["skis"];
 };
 // Fields the form's state already holds, or that are not the person's typing.
-const STATE_FIELDS = ["tz_offset", "status", "technique", "ski_id", "mode", "venue_id", "occurred_at", "layers", "finish_tags"];
+// (ski_owner is always filled in, so keeping it made a stray tap a started job.)
+const STATE_FIELDS = ["tz_offset", "ski_owner", "status", "technique", "ski_id", "mode", "venue_id", "occurred_at", "layers", "finish_tags"];
 
 type SessionFormProps = Parameters<typeof SessionFormInner>[0];
 
@@ -262,7 +266,7 @@ function SessionFormInner({
   /** Pairs with an unfinished job of their own today (ShopForm). */
   busySkis?: string[];
   /** A shop's wax job (step 2 of shop accounts): its number, the temperature it is for, the Hot Box, and Suggest on each layer. */
-  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean };
+  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean; /** Today's wax, for a new job to begin with (lib/shop/day-wax.ts). */ dayWax?: Omit<LayerDraft, "key">[] };
 }) {
   const [state, action, pending] = useActionState<SessionFormState, FormData>(save, {});
   // Waxes added from a layer (Add a wax…) join the box's list for every layer at once.
@@ -287,7 +291,8 @@ function SessionFormInner({
       ? withoutEmptyExtras(saved.layers).map((l) => ({ ...l, key: nextKey++ }))
       : initial?.layers.length
         ? initial.layers.map((l) => ({ ...l, key: nextKey++ }))
-        : [blankLayer("glide", "temperature")],
+        : // A day with only grip wax set still asks for the glide.
+          [...(shop?.dayWax?.some((l) => l.zone === "glide") ? [] : [blankLayer("glide", "temperature")]), ...(shop?.dayWax ?? []).map((l) => ({ ...l, key: nextKey++ }))],
   );
   // The time and zone are set in the browser, after the first render, so the
   // page drawn on the server (which has no idea where you are) matches.
@@ -308,12 +313,9 @@ function SessionFormInner({
     setFolds((f) => ({ ...f, ...Object.fromEntries(layers.filter(hasWax).map((l) => [l.key, (f[l.key] ?? 0) + 1])) }));
     setLayers((ls) => [...ls, blankLayer(zone, role)]);
   };
-  const shownLayers = classic ? layers : layers.filter((l) => l.zone === "glide");
+  const shownLayers = layersFor(layers, technique, allOptions.skis.find((k) => k.id === skiId)?.category);
   const canAdd = (zone: Zone) => shownLayers.every((l) => l.zone !== zone || hasWax(l));
-  const skisForTechnique = useMemo(
-    () => allOptions.skis.filter((k) => !technique || k.technique === technique),
-    [allOptions.skis, technique],
-  );
+  const skisForTechnique = allOptions.skis.filter((k) => !technique || k.technique === technique);
   const a = initial?.actual ?? {};
   const hasActual = Object.values(a).some((v) => v !== null && v !== "" && v !== true && v !== false);
 
@@ -406,12 +408,15 @@ function SessionFormInner({
   }, [state, saveDraftSoon]);
 
   const update = (key: number, change: Partial<LayerDraft>) =>
-    setLayers((ls) => ls.map((l) => (l.key === key ? { ...l, ...change } : l)));
+    setLayers((ls) => ls.map((l) => (l.key === key ? { ...l, ...change, day: undefined } : l)));
   const move = (key: number, by: -1 | 1) =>
     setLayers((ls) => {
       const i = ls.findIndex((l) => l.key === key);
-      const j = i + by;
-      if (i < 0 || j < 0 || j >= ls.length) return ls;
+      // Its neighbour on the screen: a layer these skis do not take is in the list but not shown.
+      const at = shownLayers.findIndex((l) => l.key === key);
+      const next = shownLayers[at + by]?.key;
+      const j = ls.findIndex((l) => l.key === next);
+      if (i < 0 || at < 0 || j < 0) return ls;
       const copy = [...ls];
       [copy[i], copy[j]] = [copy[j], copy[i]];
       return copy;
@@ -445,8 +450,9 @@ function SessionFormInner({
           "layers",
           JSON.stringify(
             shownLayers.map((l) => {
-              const { key, ...layer } = l;
+              const { key, day, ...layer } = l;
               void key; // React's list key, not data
+              void day; // only for the screen
               return layer;
             }),
           ),
@@ -675,6 +681,7 @@ function SessionFormInner({
             </span>
           )}
         </div>
+        {shownLayers.some((l) => l.day) && <p className="rounded-lg border border-line bg-surface px-4 py-2 text-sm">Filled in with today&apos;s wax. Edit a layer to change it for this customer only.</p>}
         <div className={panel}>
         {shownLayers.length === 0 && <p className="px-4 py-3 text-sm text-muted">No layers yet.</p>}
         {shownLayers.length > 0 && (
@@ -1037,6 +1044,7 @@ function LayerRow({
             <span className="text-xs text-muted">
               {n}. {ZONE_LABELS[layer.zone]}
               {role ? ` · ${role}` : ""}
+              {layer.day && <span className="font-semibold text-link"> · Today&apos;s wax</span>}
             </span>
             <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
               <span className={`max-w-full truncate font-semibold ${wax || layer.custom_product ? "" : "text-muted"}`}>{waxName}</span>

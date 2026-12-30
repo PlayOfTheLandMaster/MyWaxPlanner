@@ -19,11 +19,13 @@ export type Organization = {
   icon_path: string | null;
   /** Checked by readWebsite; shown on the shop's ski labels. */
   website: string | null;
+  /** A shop's Today's wax; read it with readDayWax. */
+  day_wax: unknown;
 };
 
 export type Membership = { skier_id: string; organization_id: string; role: string | null; group_label: string | null; /** The shop's own number for them. */ customer_id: string | null };
 
-const ORG_COLUMNS = "id, user_id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at, logo_path, icon_path, website";
+const ORG_COLUMNS = "id, user_id, name, kind, city, contact_name, contact_email, contact_phone, notes, archived_at, logo_path, icon_path, website, day_wax";
 
 /** The account's organizations, A–Z, archived ones included (each screen decides whether to show them). */
 export async function loadOrganizations(supabase: SupabaseClient): Promise<Organization[]> {

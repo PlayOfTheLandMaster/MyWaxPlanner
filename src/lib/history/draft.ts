@@ -55,12 +55,13 @@ export function hasContent(fields: Record<string, string | string[]>): boolean {
  * Whether a draft holds a wax job someone actually started: a wax on a layer,
  * a finish step, or something typed. A tap on the technique or the skis alone
  * is not one, or every visit after a stray tap said "restored" (the owner was
- * confused by exactly that, with nothing on the Sessions tab).
+ * confused by exactly that, with nothing on the Sessions tab). Nor is a shop's
+ * today's wax, filled in before anyone touched the form.
  */
 export function worthRestoring(d: Draft): boolean {
-  const layers = Array.isArray(d.state.layers) ? (d.state.layers as { user_product_id?: string; custom_product?: string }[]) : [];
+  const layers = Array.isArray(d.state.layers) ? (d.state.layers as { user_product_id?: string; custom_product?: string; day?: boolean }[]) : [];
   const tags = Array.isArray(d.state.tags) ? d.state.tags : [];
-  return layers.some((l) => !!l.user_product_id || !!l.custom_product?.trim()) || tags.length > 0 || hasContent(d.fields);
+  return layers.some((l) => !l.day && (!!l.user_product_id || !!l.custom_product?.trim())) || tags.length > 0 || hasContent(d.fields);
 }
 
 type DraftLayer = { zone?: string; user_product_id?: string; custom_product?: string; iron_temp_c?: string; passes?: string; scrape_brush_steps?: string };
