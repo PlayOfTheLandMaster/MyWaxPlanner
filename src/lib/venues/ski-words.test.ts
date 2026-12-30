@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { COUNTRIES } from "./search-area";
-import { kindFromName, kindFromTags, nearbyWords } from "./ski-words";
+import { kindFromName, kindFromTags, nameWithTown, nearbyKm, nearbyWords } from "./ski-words";
 
 test("every country offered is asked in its own words, English where that is its language", () => {
   const english = COUNTRIES.filter((c) => nearbyWords(c.code) === nearbyWords(undefined)).map((c) => c.name);
   assert.deepEqual(english, ["Canada", "United States", "New Zealand"]);
-  for (const c of COUNTRIES) assert.ok(nearbyWords(c.code).length <= 4, c.name);
+  for (const c of COUNTRIES) assert.ok(nearbyWords(c.code).length <= 6, c.name);
 });
 
 test("names from the map, in each language", () => {
@@ -31,4 +31,18 @@ test("the map's tags or a lift in the name settle downhill; the rest is not gues
   assert.equal(kindFromTags("Both", { "piste:type": "downhill;nordic" }), "Nordic centre");
   for (const n of ["Seefeld / Birkenlift & Geigenbühellift", "Sonnenberglift in Gries", "Serlesbahnen", "Wyciąg narciarski Przy Kolibie"]) assert.equal(kindFromTags(n, {}), "Downhill", n);
   for (const n of ["Seefeld - Rosshütte", "Les Moussières", "Parsenn", "Clifton"]) assert.equal(kindFromTags(n, { sport: "skiing" }), null, n);
+});
+
+test("a skills park is no venue, and an Alpine ski club is not a Nordic centre", () => {
+  assert.equal(kindFromName("Cross Country Cross Skills Park", "ch"), null);
+  assert.equal(kindFromName("Corviglia Ski Club", "ch"), null);
+  assert.equal(kindFromName("Lappe Ski Club", "ca"), "Nordic centre");
+  assert.equal(kindFromName("Biathlon Arena Lenzerheide", "ch"), "Nordic centre");
+});
+
+test("a bare word for a centre gets its town, and the Alps are looked at more closely", () => {
+  assert.equal(nameWithTown("Langlaufzentrum", "Davos"), "Langlaufzentrum Davos");
+  assert.equal(nameWithTown("Nordisches Zentrum Goms", "Goms"), "Nordisches Zentrum Goms");
+  assert.equal(nameWithTown("Langlaufzentrum", undefined), "Langlaufzentrum");
+  assert.deepEqual([nearbyKm("ch"), nearbyKm("ca"), nearbyKm(undefined)], [15, 40, 40]);
 });

@@ -1784,7 +1784,8 @@ on, so it is **switched off by default and made to come out cleanly**:
   still not found. **The town searched for leads the ski areas**
   (`markTown`, the owner's yes, 30 December 2026: Seefeld in Tirol was ninth). "Downhill" only where the map's tags or a
   lift in the name say so (`kindFromTags`); most ski areas say neither, so a line above the list explains, and none is
-  guessed. At most eight nearby places, or they push the one searched for off the list.
+  guessed. A place 10 km or more from the town says how far (`away`), and comes after the town; in the Alps nothing past
+  15 km is listed (`nearbyKm`), or the same few places repeat for every town. At most eight nearby places, or they push the one searched for off the list.
   OpenStreetMap's Overpass API (trails by tag, any language) was tried that day from two public servers: every
   request was refused, timed out or found nothing, so it is no good for a search somebody waits for.
 - **A place named exactly as searched comes first** (`isTheOne`, 29 December

@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Swiss venue searches no longer repeat the same skills park.** The cross-country centre in Davos and the Biathlon
+  Arena in Lenzerheide are found instead, and a place 10 km or more from the town says how far away it is.
 - **The venue search helps choose.** The town searched for comes near the top, marked as the best choice for
   cross-country when no Nordic centre is close; places the map knows are downhill say so; and heights are no longer cut off.
 - **Country and Region columns on Venues.** The filters read the same way, now for every country (Region was
