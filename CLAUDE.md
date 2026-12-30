@@ -1513,6 +1513,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   the older ones for a day and was hidden with none, which the owner took for missing.
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
   screens, the wax job and the Shop numbers card check it (`idTaken`); the database does not.
+- **A Transaction number may repeat, but another customer's is asked about** (the owner's yes, 30 December 2026;
+  `numberInUse`, `lib/shop/same-number.ts`): one receipt may cover two pairs or a family, so never make it unique. **Use it
+  anyway** is not a submit button: Enter presses a form's first one, and a scanner types Enter.
 - **Two pictures, for shops only** (`organizations.icon_path`, `20261306000000`, the owner's
   yes): the logo for labels, their page and Customers, and an optional round icon for
   small circles. On a label, a logo twice as wide as it is tall stands alone

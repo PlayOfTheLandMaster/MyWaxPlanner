@@ -7,8 +7,9 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { readInitials } from "@/lib/labels/view";
 import { readNumber } from "@/lib/labels/shop-jobs";
 import { idTaken } from "@/lib/shop/customer-id";
+import { numberInUse } from "@/lib/shop/transaction-no";
 
-export type LabelFormState = { error?: string; saved?: boolean };
+export type LabelFormState = { error?: string; saved?: boolean; /** Another customer's Transaction number too: Use it anyway is offered. */ sameNumber?: string };
 
 /** Makes this wax job's ski label, or changes its shop, initials or privacy. The code never changes, so a printed label keeps working. */
 export async function saveLabel(sessionId: string, code: string | null, _prev: LabelFormState, form: FormData): Promise<LabelFormState> {
@@ -51,6 +52,8 @@ export async function saveNumbers(sessionId: string, skierId: string | null, org
   // One Customer ID, one customer, as on the Customers screens.
   const taken = customer.value && organizationId ? await idTaken(supabase, organizationId, customer.value, skierId ?? undefined) : null;
   if (taken) return { error: taken };
+  const inUse = await numberInUse(supabase, transaction.value, { jobId: sessionId, skierId }, form.get("allow_transaction"));
+  if (inUse) return inUse;
   const failed = { error: "Could not save the numbers. Reload the page and try again." };
   // An update RLS refuses is no error, so a row must come back.
   const job = await supabase.from("wax_sessions").update({ transaction_no: transaction.value }).eq("id", sessionId).select("id");

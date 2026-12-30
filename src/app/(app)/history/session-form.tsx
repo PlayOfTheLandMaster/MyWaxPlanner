@@ -38,6 +38,7 @@ import {
 } from "@/lib/history/vocab";
 import { stickyBar } from "@/components/ui";
 import { suggestForLayer } from "./shop-actions";
+import { UseAnyway } from "@/components/shop/use-anyway";
 import type { LayerSuggestion } from "@/lib/shop/wax-job";
 import { layersFor } from "@/lib/shop/day-wax";
 
@@ -269,6 +270,9 @@ function SessionFormInner({
   shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean; /** Today's wax, for a new job to begin with (lib/shop/day-wax.ts). */ dayWax?: Omit<LayerDraft, "key">[]; /** Where the expected temperature came from, when Today's wax filled it in. */ expectedFor?: string };
 }) {
   const [state, action, pending] = useActionState<SessionFormState, FormData>(save, {});
+  // Use it anyway, for the next submit only: the number it was tapped for, and which button had been pressed.
+  const refused = useRef<HTMLDivElement>(null);
+  const allow = useRef<{ number: string; later: boolean } | null>(null);
   // Waxes added from a layer (Add a wax…) join the box's list for every layer at once.
   const saved = (draft?.state ?? {}) as Partial<DraftState>;
   const [addedWaxes, setAddedWaxes] = useState<WaxOption[]>(saved.addedWaxes ?? []);
@@ -406,6 +410,8 @@ function SessionFormInner({
     if (state.error) {
       off.current = false;
       saveDraftSoon();
+      // Save stays in reach all the way up a long form, so the reason may be off the screen.
+      refused.current?.scrollIntoView({ block: "center" });
     }
   }, [state, saveDraftSoon]);
 
@@ -462,6 +468,11 @@ function SessionFormInner({
         data.set("finish_tags", tags.join(", "));
         // Save for later, a shop's second button.
         if ((e.nativeEvent as SubmitEvent).submitter?.getAttribute("name") === "unfinished") data.set("unfinished", "1");
+        if (allow.current) {
+          data.set("allow_transaction", allow.current.number);
+          if (allow.current.later) data.set("unfinished", "1");
+          allow.current = null;
+        }
         // Saved for real now; a refused save writes the draft again (above).
         discardDraft();
         startTransition(() => action(data));
@@ -918,10 +929,22 @@ function SessionFormInner({
       </section>
       )}
 
+      {/* On a card: no text sits on the background photo. */}
       {state.error && (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
+        <div ref={refused} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+          <p role="alert" className="text-sm text-danger">
+            {state.error}
+          </p>
+          {state.sameNumber && (
+            <UseAnyway
+              pending={pending}
+              onUse={() => {
+                allow.current = { number: state.sameNumber!, later: Boolean(state.later) };
+                formRef.current?.requestSubmit();
+              }}
+            />
+          )}
+        </div>
       )}
       {/* Stays above the tab bar while the form scrolls, as I'm Done Waxing does on the session page. */}
       <div className={`${stickyBar} flex gap-2`}>
