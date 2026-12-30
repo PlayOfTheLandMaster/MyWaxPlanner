@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **On a shop's finished job, Wax the same way again now comes before Record the next wax job.**
+- **A shop adding skis reads "Add a pair of skis for" the customer**, on a wax job, on the
+  customer's page and on the page it opens, which no longer asks whose they are.
 - **A shop's Customers page always has its table, now All customers** (it was Older customers, and
   hidden when everybody was new or waxed for in the last 24 hours).
 - **A shop's Insights has no Which skate pair to take**: its pairs belong to different customers.

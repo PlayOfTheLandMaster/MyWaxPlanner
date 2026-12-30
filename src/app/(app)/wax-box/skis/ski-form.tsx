@@ -25,6 +25,7 @@ export function SkiForm({
   skiers,
   me,
   defaultSkier,
+  ownerId,
 }: {
   save: (prev: SkiFormState, data: FormData) => Promise<SkiFormState>;
   initial?: SkiInput;
@@ -34,6 +35,8 @@ export function SkiForm({
   /** The account holder's name ("Finn P."), for their own choice. */
   me: string;
   defaultSkier?: string;
+  /** Whose pair this is, already settled: the pull-down is left out. */
+  ownerId?: string;
 }) {
   const [state, action, pending] = useActionState<SkiFormState, FormData>(save, {});
   const [technique, setTechnique] = useState<Technique | "">(initial?.technique ?? "");
@@ -61,7 +64,8 @@ export function SkiForm({
     >
       {/* Save returns to the list or chart as it was left, skier filter included. */}
       <BackField fallback="/wax-box/skis" />
-      {skiers.length > 0 && (
+      {ownerId && <input type="hidden" name="skier_id" value={ownerId} />}
+      {!ownerId && skiers.length > 0 && (
         <label className={label}>
           Owner
           <select name="skier_id" defaultValue={initial ? (initial.skier_id ?? "") : (defaultSkier ?? "")} className={field}>
