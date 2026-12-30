@@ -1478,7 +1478,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **A customer is a `skiers` row**; only the word differs. Write a sentence once,
   with "skier" in it, through `loadSay()` (server) or `useSay()` (client). A new
   screen a shop can reach does the same.
-- **Always expert, and Today is the shop, its logo and Record a wax job**: a shop
+- **Always expert, and Today is the shop, its logo, Today's wax and Record a wax job**: a shop
   does not know where or when its customers ski. No picker, weather, day or rating.
 - **Today's wax** (the owner's idea and choices, 30 December 2026; `organizations.day_wax`,
   `20261312000000`, `lib/shop/day-wax.ts`): set on Today, it fills in each new wax job until the shop's own day
@@ -1541,8 +1541,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):
     `from` rides through every step of choosing one, and only the skis and the Transaction number are not copied.
   - **A customer waxed for before starts on "Choose the skis"** (the owner's request, 30 December), even with one
-    pair, and on Wax the same way again: they may have brought another. Only a Ski ID typed or scanned picks the
-    pair; a first job starts on their only one.
+    pair, and on Wax the same way again: they may have brought another. Only a Ski ID, or a ski
+    label scanned where that is switched on, picks the pair; a first job starts on their only one.
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.
