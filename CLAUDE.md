@@ -1471,6 +1471,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   does not know where or when its customers ski. No picker, weather, day or rating.
 - **Customers takes Team's place** and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
+- **Customers lists only who is new or was waxed for in the last 24 hours** (the owner's
+  request, 30 December; `splitRecent`), and the rest are a folded `DataChart`, Older customers.
+  Its search looks through everybody, or somebody listed above would read as missing.
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
   screens, the wax job and the Shop numbers card check it (`idTaken`); the database does not.
 - **Two pictures, for shops only** (`organizations.icon_path`, `20261306000000`, the owner's
