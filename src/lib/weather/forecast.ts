@@ -17,6 +17,7 @@ import type { HumidityBand, SnowType } from "@/lib/catalogue/vocab";
 import type { Sky } from "@/lib/history/vocab";
 import { inCanada } from "./canada";
 import { inProvince } from "@/lib/venues/search-area";
+import { kindFromName, nearbyWords, nordicIsAPlace, SKI_AREA_TAG } from "@/lib/venues/ski-words";
 
 export type Venue = { id: string; name: string; latitude: number; longitude: number; elevation_m: number | null };
 
@@ -319,20 +320,9 @@ const KIND_WORDS: Record<string, string> = {
 
 const WATER_SKI = /\bwater[- ]?ski/i;
 
-/** Where "Nordic" says which part of the world, not which kind of skiing: a bible museum in Oslo led the list. */
-const NORDIC_COUNTRIES = new Set(["no", "se", "fi", "dk", "is"]);
-
-/** A cross-country stadium, and a ski centre or hill, in Norwegian, Swedish and Finnish. */
-const LOCAL_NORDIC = /skistadion|skidstadion|langrenn|längdskid|hiihtostadion/i;
-const LOCAL_SKI = /skisenter|skianlegg|skidanläggning|hiihtokeskus/i;
-
 export function kindOf(type: string, name: string, country?: string): string | null {
   if (WATER_SKI.test(name)) return KIND_WORDS[type] ?? null;
-  if (LOCAL_NORDIC.test(name)) return "Nordic centre";
-  if (LOCAL_SKI.test(name)) return "Ski area";
-  if (/cross[- ]country|ski club|xc /i.test(name)) return "Nordic centre";
-  if (/nordic(?! spa)/i.test(name) && !NORDIC_COUNTRIES.has(country ?? "")) return "Nordic centre";
-  return KIND_WORDS[type] ?? null;
+  return kindFromName(name, country) ?? KIND_WORDS[type] ?? null;
 }
 
 const kmBetween = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) => {
@@ -383,7 +373,8 @@ async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude:
   url.searchParams.set("limit", near ? "40" : area.province ? "20" : "8");
   if (area.country) url.searchParams.set("countrycodes", area.country);
   if (near) {
-    url.searchParams.set("viewbox", viewboxAround(near));
+    // The Alps have more than forty ski areas within 40 km, and forty is the most it gives.
+    url.searchParams.set("viewbox", viewboxAround(near, text === SKI_AREA_TAG ? 25 : 40));
     url.searchParams.set("bounded", "1");
   }
   url.searchParams.set("addressdetails", "1");
@@ -495,7 +486,10 @@ function isTheOne(p: Place, typed: Set<string>): boolean {
 export function mergePlaces(lists: Place[][], names: string[] = []): Place[] {
   const out: Place[] = [];
   for (const p of lists.flat()) {
-    const dupe = out.find((q) => kmBetween(p, q) < 1 && (q.name.toLowerCase() === p.name.toLowerCase() || kmBetween(p, q) < 0.2));
+    // Two names on one spot are one place, unless one is a ski place and the other the town it is in: Livigno's
+    // centre was listed as a Nordic centre, and the ski place there not at all.
+    const same = (q: Place) => q.name.toLowerCase() === p.name.toLowerCase();
+    const dupe = out.find((q) => kmBetween(p, q) < 1 && (same(q) || (kmBetween(p, q) < 0.2 && isSkiPlace(p) === isSkiPlace(q))));
     if (dupe) {
       if (dupe.elevation_m === null) dupe.elevation_m = p.elevation_m;
       if (!dupe.kind) dupe.kind = p.kind;
@@ -531,7 +525,7 @@ export function assumedVariants(text: string): string[] {
 /** A place the assumed words may add: one that is about skiing, not a "Hinton Park" picked up by "Trails". */
 export function isSkiPlace(p: Pick<Place, "name" | "kind" | "country">): boolean {
   if (WATER_SKI.test(p.name)) return false;
-  const name = NORDIC_COUNTRIES.has(p.country ?? "") ? p.name.replace(/nordic/gi, "") : p.name;
+  const name = nordicIsAPlace(p.country) ? p.name.replace(/nordic/gi, "") : p.name;
   return (
     p.kind === "Nordic centre" ||
     p.kind === "Ski area" ||
@@ -563,18 +557,6 @@ export function anchorOf(places: Place[]): Place | null {
   );
 }
 
-// What a skier's place is called, asked for around a town: "ski" finds a
-// ski club or resort, "nordic" a Nordic centre (Sovereign Lake, near
-// Vernon), "cross country" a recreation site (Paulson, near Rossland). Each
-// word is another request a second apart, so the list is short. OpenStreetMap
-// matches names, so Norway, Sweden and Finland are asked in their own words;
-// the rest still in English, so a "Loipe" is not found.
-const NEARBY_WORDS = ["ski", "nordic", "cross country"];
-const NEARBY_LOCAL: Record<string, string[]> = {
-  no: ["skistadion", "skisenter", "skianlegg"],
-  se: ["skidstadion", "skidanläggning", "ski"],
-  fi: ["hiihtostadion", "hiihtokeskus", "ski"],
-};
 /** So the place searched for is not pushed off a list of twelve: there are twenty ski hills around Oslo. */
 const NEARBY_MOST = 8;
 
@@ -615,7 +597,7 @@ export async function searchPlaces(text: string, area: SearchArea = {}): Promise
   const anchor = anchorOf(lists.flat());
   const extra = await Promise.allSettled(
     anchor
-      ? (NEARBY_LOCAL[anchor.country ?? ""] ?? NEARBY_WORDS).map((w) =>
+      ? nearbyWords(anchor.country).map((w) =>
           searchOsm(w, area, anchor).then((ps) =>
             ps.filter((p) => p.kind && SKI_KINDS.has(p.kind) && p.name !== anchor.name).map((p) => ({ ...p, near: anchor.name })),
           ),

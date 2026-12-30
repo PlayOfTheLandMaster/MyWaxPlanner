@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **The venue search asks in each country's own words.** Germany, Austria, Switzerland, France, Italy, Czechia,
+  Estonia, Poland, Slovenia and Japan join Norway, Sweden and Finland, and ski areas there are found whatever their
+  name. A ski place in the middle of a town is no longer hidden behind the town.
 - **Finding a venue in Norway, Sweden and Finland.** Vestmarka, near Asker, was sixth on its own search, under a
   bible museum and padel courts with "Nordic" in their names. It comes first now, and the search looks for ski
   stadiums and ski centres nearby by their local names.
