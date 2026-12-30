@@ -5,6 +5,11 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 30 December 2026
+
+- **A shop's History has no row of customers' photos.** A shop finds a customer by their ID.
+  Opened for one customer, History says so, with Show everyone.
+
 ## 29 December 2026
 
 - **Shop accounts, step 3: the customer's rating.** Scanning a shop's label offers Rate your

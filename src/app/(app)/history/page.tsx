@@ -102,7 +102,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   return (
     <div className="flex flex-col gap-4">
       {shop?.org && <PastJobs orgId={shop.org.id} find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""} who={who} />}
-      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" />
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" photos={!shop} />
 
       {rows.length === 0 ? (
         n > 0 || f.period !== "all" ? (
