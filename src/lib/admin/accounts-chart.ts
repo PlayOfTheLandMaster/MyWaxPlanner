@@ -7,9 +7,9 @@ import { PLAN_LABELS } from "@/lib/plans/plan";
 import { displayName } from "@/lib/profile/name";
 import type { AccountUsage } from "./usage";
 
-export type Account = AccountUsage & { plan: string; free: boolean; shop: boolean; labels: boolean };
+export type Account = AccountUsage & { plan: string; free: boolean; shop: boolean; labels: boolean; scan: boolean };
 /** What an admin ticks on an account; the keys are account_plans' columns. */
-export type AccountTicks = Pick<Account, "free" | "shop" | "labels">;
+export type AccountTicks = Pick<Account, "free" | "shop" | "labels" | "scan">;
 export type AccountTickKey = keyof AccountTicks;
 
 const ACCOUNT_COLUMNS: ChartColumn[] = [
@@ -17,6 +17,7 @@ const ACCOUNT_COLUMNS: ChartColumn[] = [
   { key: "free", label: "Free", first: true, kind: "number" },
   { key: "shop", label: "Shop", first: true, kind: "number" },
   { key: "labels", label: "Ski labels", first: true, kind: "number" },
+  { key: "scan", label: "Label scanning", first: true, kind: "number" },
   { key: "plan", label: "Plan", first: true, kind: "text" },
   { key: "email", label: "Email", first: true, kind: "text" },
   { key: "used", label: "Last used", first: true, kind: "date" },
@@ -47,6 +48,7 @@ export function accountRow(a: Account, at: AccountTicks): ChartRow {
       free: numCell(at.free ? 1 : 0),
       shop: numCell(at.shop ? 1 : 0),
       labels: numCell(at.labels ? 1 : 0),
+      scan: numCell(at.scan ? 1 : 0),
       plan: textCell(PLAN_LABELS[a.plan] ?? PLAN_LABELS.trial),
       email: textCell(a.email),
       used: a.last_used ? { text: a.last_used, sort: Date.parse(a.last_used) } : null,

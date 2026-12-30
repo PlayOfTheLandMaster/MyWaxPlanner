@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLabelCode, labelDay, labelFilename, labelShortDay, labelSnow, labelUrl, labelWaxes, readInitials, readWebsite, shownWebsite, type LabelLayer } from "./view";
+import { isLabelCode, labelDay, labelFilename, labelShortDay, labelSnow, labelUrl, labelWaxes, readInitials, readWebsite, shownWebsite, type LabelLayer, readLabelLink } from "./view";
 
 const layer = (zone: "glide" | "grip", position: number, layer_role: string | null, wax: string | null): LabelLayer => ({ zone, position, layer_role, wax });
 
@@ -63,4 +63,9 @@ test("the printed day is short, and the file's name is plain", () => {
   assert.equal(labelShortDay("2027-05-03T12:00:00Z", "UTC"), "3 May 2027");
   assert.equal(labelFilename("Å.S.", "2 Sep 2027"), "ski-label-AS-2-Sep-2027.pdf");
   assert.equal(labelFilename("Ø.", null), "ski-label.pdf");
+});
+
+test("a scanned label gives its code, and nothing else does", () => {
+  for (const t of ["https://www.mywaxplanner.com/s/abcDEF123-_", " www.mywaxplanner.com/s/abcDEF123-_/ ", "http://localhost:3100/s/abcDEF123-_", "/s/abcDEF123-_"]) assert.equal(readLabelLink(t), "abcDEF123-_");
+  for (const t of ["abcDEF123-_", "C-1042", "K7M-4QX", "Anna", "", "https://www.mywaxplanner.com/s/sample", "https://www.mywaxplanner.com/s/abcDEF123-_/x"]) assert.equal(readLabelLink(t), null);
 });

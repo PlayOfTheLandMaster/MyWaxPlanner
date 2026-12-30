@@ -1,6 +1,7 @@
 // The shop's own numbers and its spreadsheet of wax jobs (ski labels, step 3).
 // Pure, so it can be tested; the page and the download route fetch.
 
+import { readLabelLink } from "@/lib/labels/view";
 import { dateAndTime, layerText, type ExportDetails } from "@/lib/history/csv";
 import { NO_GRIP, gripWaxed } from "@/lib/shop/grip";
 import { labelWaxes } from "./view";
@@ -13,6 +14,8 @@ export const NUMBER_MAX = 60;
 /** A Customer ID or Transaction number as typed or scanned: any text, spaces trimmed, null when empty. */
 export function readNumber(typed: unknown, name: string): { value: string | null } | { error: string } {
   const value = String(typed ?? "").trim().replace(/\s+/g, " ");
+  // A ski label scanned into the wrong box.
+  if (readLabelLink(value)) return { error: `That is the link from a ski label, not a ${name}.` };
   if (value.length > NUMBER_MAX) return { error: `${name} can be up to ${NUMBER_MAX} characters.` };
   return { value: value || null };
 }

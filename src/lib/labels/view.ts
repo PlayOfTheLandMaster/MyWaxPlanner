@@ -121,6 +121,15 @@ export function labelUrl(origin: string, code: string, live: boolean): string {
   return `${live ? "https://www.mywaxplanner.com" : origin.replace(/\/$/, "")}/s/${code}`;
 }
 
+/**
+ * The label's code in what a scanner types: the QR code's whole address, or
+ * just the end of it. Null for anything else. Never a Customer ID, whether or
+ * not the shop may scan.
+ */
+export function readLabelLink(typed: string): string | null {
+  return /^(?:(?:https?:\/\/)?[^\s/]+)?\/s\/([A-Za-z0-9_-]{11})\/?$/i.exec(typed.trim())?.[1] ?? null;
+}
+
 /** Initials as a label prints them, "A.S.": up to three letters, or null for none. Typed or from a name. */
 export function readInitials(typed: string): string | null {
   const t = typed.trim();

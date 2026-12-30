@@ -6,6 +6,8 @@ import { supabaseUrl } from "@/lib/supabase/env";
 import { logoUrl } from "@/lib/organizations/logo";
 import { LabelPage } from "@/components/labels/label-page";
 import { WaxLines } from "@/components/labels/wax-lines";
+import { btnLink } from "@/components/ui";
+import { loadShop } from "@/lib/shop/load";
 import { RateFirstDay, Rated } from "./rate";
 import { dayInZone, isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
 
@@ -36,6 +38,8 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
   // The shop's own way back: the installed app has no back button (the owner was
   // stuck here). Its own row, by the ordinary rules; nobody else is sent the job's id.
   const job = v.mine ? ((await supabase.from("ski_labels").select("session_id").eq("code", code).maybeSingle()).data?.session_id as string | undefined) : undefined;
+  // Only for the shop, and only when it is ticked for scanning: a phone's camera does what a scanner would.
+  const again = v.mine && (await loadShop())?.scan === true;
   const logo = logoUrl(supabaseUrl(), v.shop.logo_path);
   const waxedOn = v.waxed_at ? labelDay(v.waxed_at, v.time_zone, false) : null;
   return (
@@ -43,6 +47,11 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       {v.mine && (
         <Link href={job ? `/session/${job}` : "/history"} className="-my-2 inline-flex min-h-11 items-center self-start text-link underline">
           {job ? "← Back to the wax job" : "← Back to History"}
+        </Link>
+      )}
+      {again && (
+        <Link href={`/history/new?record=1&customer_id=/s/${code}`} className={btnLink}>
+          Wax these skis again
         </Link>
       )}
     <LabelPage

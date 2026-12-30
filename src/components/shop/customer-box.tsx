@@ -10,6 +10,8 @@ import { btn, textBox } from "@/components/ui";
 import { findCustomers, type ShopCustomer } from "@/lib/shop/find-customer";
 
 const SHOWN = 6;
+// A label's link is longer than any Customer ID, on a preview above all.
+export const LINK_MAX = 200;
 const typing = { maxLength: 60, autoComplete: "off", autoCapitalize: "none", autoCorrect: "off", spellCheck: false } as const;
 const idLine = (c: ShopCustomer) => (c.customer_id ? `Customer ID ${c.customer_id}` : "No Customer ID");
 
@@ -41,7 +43,7 @@ function Matches({ customers, typed, row, sayNone = false }: { customers: ShopCu
  * December 2026): part of a name lists the customers, and a tap picks one and
  * their ID. The ID typed or scanned whole works as it always did.
  */
-export function CustomerIdBox({ customers }: { customers: ShopCustomer[] }) {
+export function CustomerIdBox({ customers, scan }: { customers: ShopCustomer[]; /** Ticked Label scanning. */ scan: boolean }) {
   const [typed, setTyped] = useState("");
   const [picked, setPicked] = useState<ShopCustomer | null>(null);
   const id = useId();
@@ -64,7 +66,7 @@ export function CustomerIdBox({ customers }: { customers: ShopCustomer[] }) {
       <label htmlFor={id} className="text-sm font-medium">
         Customer ID, name or Ski ID
       </label>
-      <input id={id} name="customer_id" value={typed} onChange={(e) => setTyped(e.target.value)} {...typing} className={textBox} />
+      <input id={id} name="customer_id" value={typed} onChange={(e) => setTyped(e.target.value)} {...typing} maxLength={LINK_MAX} className={textBox} />
       <Matches
         customers={customers}
         typed={typed}
@@ -82,6 +84,13 @@ export function CustomerIdBox({ customers }: { customers: ShopCustomer[] }) {
         )}
       />
       <span className="text-sm text-muted">Type or scan the Customer ID or Ski ID, or type part of a name. Leave it empty to see everyone or add a new customer.</span>
+      {/* Kept quiet, and greyed until an admin ticks it (the owner's request): nothing to tap either way, as a scanner types into the box. */}
+      <span className={`mt-1 inline-flex items-center gap-2 text-sm ${scan ? "text-muted" : "text-muted opacity-60"}`}>
+        <svg viewBox="0 0 24 24" aria-hidden className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+          <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
+        </svg>
+        {scan ? "Or tap the box and scan the skis' label." : "Scan the skis' label · not switched on"}
+      </span>
     </div>
   );
 }

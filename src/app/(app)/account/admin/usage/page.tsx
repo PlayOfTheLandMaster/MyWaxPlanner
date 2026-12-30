@@ -33,7 +33,7 @@ async function Accounts() {
   if (!usage) throw new Error("The accounts could not be loaded.");
   const accounts = usage.rows.map((r) => {
     const p = plans.get(r.user_id);
-    return { ...r, plan: p?.plan ?? "trial", free: p?.free ?? false, shop: p?.shop ?? false, labels: p?.labels ?? false };
+    return { ...r, plan: p?.plan ?? "trial", free: p?.free ?? false, shop: p?.shop ?? false, labels: p?.labels ?? false, scan: p?.scan ?? false };
   });
   return (
     <>
@@ -46,6 +46,9 @@ async function Accounts() {
         <br />
         <strong>Ski labels:</strong> a paid extra that puts the shop&apos;s logo and a QR code on every ski it waxes, so each customer can
         scan what went on and find the shop again. You always have it.
+        <br />
+        <strong>Label scanning:</strong> scanning one of those labels starts the next wax job with the customer and the skis filled in.
+        Not yet tried with a real scanner.
       </p>
       {/* Out of the page's column to the screen's width, as History's chart is. */}
       <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">

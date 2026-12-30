@@ -19,13 +19,13 @@ export async function deleteFeedback(id: string) {
 }
 
 /**
- * Ticks an account as free, as a shop, or as allowed to make ski labels, or unticks it. An account has no row until its first tick,
+ * Ticks an account as free, as a shop, or as allowed to make or scan ski labels, or unticks it. An account has no row until its first tick,
  * so this updates, then adds one if there was none (an upsert would need
  * permission to change user_id). The database refuses anyone but an admin.
  */
 export async function setAccountTick(userId: string, tick: AccountTickKey, on: boolean) {
   // The name comes from the browser: only these columns.
-  if (tick !== "free" && tick !== "shop" && tick !== "labels") throw new Error("Could not save.");
+  if (tick !== "free" && tick !== "shop" && tick !== "labels" && tick !== "scan") throw new Error("Could not save.");
   const change = { [tick]: on === true };
   const supabase = await createClient();
   const { data, error } = await supabase.from("account_plans").update(change).eq("user_id", userId).select("user_id");

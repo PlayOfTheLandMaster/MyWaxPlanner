@@ -29,6 +29,7 @@ const job = (o: Partial<ShopJob> = {}): ShopJob => ({
 test("a number is any text, trimmed, and empty is none", () => {
   assert.deepEqual(readNumber("  00-A 7 ", "Customer ID"), { value: "00-A 7" });
   assert.deepEqual(readNumber("  ", "Customer ID"), { value: null });
+  assert.ok("error" in readNumber("https://www.mywaxplanner.com/s/abcDEF123-_", "Customer ID"));
   assert.match((readNumber("x".repeat(61), "Customer ID") as { error: string }).error, /Customer ID.*60/);
 });
 
