@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's Customers tab comes right after Today**, on a phone, an iPad and a desktop. Other
+  accounts' tabs keep their order.
 - **On a shop's finished job, Wax the same way again now comes before Record the next wax job.**
 - **A shop adding skis reads "Add a pair of skis for" the customer**, on a wax job, on the
   customer's page and on the page it opens, which no longer asks whose they are.
