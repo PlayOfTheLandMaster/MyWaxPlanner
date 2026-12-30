@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's Insights has no Which skate pair to take**: its pairs belong to different customers.
 - **Which skate pair to take draws each dot exactly on its rating.** Dots were spread a little
   up and down so none hid another, and a 5 looked higher than 5.
 - **A shop's Insights uses its customers' weather**: a rating from a label that says the day and
