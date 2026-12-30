@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ChartRow } from "@/lib/chart/columns";
 import type { ChartPref } from "@/lib/chart/prefs";
-import { HISTORY_SET } from "@/lib/history/chart";
+import { HISTORY_SET, SHOP_HISTORY_SET } from "@/lib/history/chart";
 import type { Sort } from "@/components/data-chart";
 import { DataChart } from "../data-chart";
 import { LocalTime } from "../local-time";
@@ -11,7 +11,17 @@ import { LocalTime } from "../local-time";
 // History's sessions as a chart (the owner's request), drawn as Wax box →
 // Skis → Chart is. A tap on a row opens the session; deleting is on its page,
 // as a row in a table is too easy to hit by mistake.
-export function HistoryChart({ rows, initialSort, accountPref }: { rows: ChartRow[]; initialSort: Sort; accountPref: ChartPref | null }) {
+export function HistoryChart({
+  rows,
+  initialSort,
+  accountPref,
+  forShop,
+}: {
+  rows: ChartRow[];
+  initialSort: Sort;
+  accountPref: ChartPref | null;
+  forShop: boolean;
+}) {
   return (
     <div className="flex flex-col gap-3">
       {/* Only on a phone held upright (narrow and portrait): turned, or on the iPad, it never shows. */}
@@ -19,7 +29,7 @@ export function HistoryChart({ rows, initialSort, accountPref }: { rows: ChartRo
         <span aria-hidden>⟲ </span>Turn your phone sideways to see more columns.
       </p>
       <DataChart
-        set={HISTORY_SET}
+        set={forShop ? SHOP_HISTORY_SET : HISTORY_SET}
         storeKey="wax.historyChart"
         rows={rows}
         initialSort={initialSort}

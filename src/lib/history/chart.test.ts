@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HISTORY_SET, historyRow, initialSort, type HistoryRow } from "./chart";
+import { SHOP_HISTORY_SET, HISTORY_SET, historyRow, initialSort, type HistoryRow } from "./chart";
 
 const row: HistoryRow = {
   id: "s1",
@@ -65,4 +65,11 @@ test("the Strava column holds the day's link, and only a Strava one", () => {
   assert.equal(historyRow({ ...row, strava_url: link }, "Finn P.").cells.strava?.text, link);
   assert.equal(historyRow(row, "Finn P.").cells.strava, null);
   assert.equal(historyRow({ ...row, strava_url: "https://evil.example/x" }, "Finn P.").cells.strava, null);
+});
+
+test("a shop's chart has no Strava or Pace, even when an earlier choice saved them", () => {
+  assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip"]);
+  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
+  assert.ok(!SHOP_HISTORY_SET.readOrder(["pace", "strava", "venue"]).some((k) => k === "pace" || k === "strava"));
+  assert.ok(HISTORY_SET.first.includes("strava") && HISTORY_SET.first.includes("pace"));
 });

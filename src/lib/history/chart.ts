@@ -43,6 +43,12 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
 /** Date stays on the left, where it sticks while the rest scrolls. */
 export const HISTORY_SET = columnSet(HISTORY_COLUMNS, ["date"]);
 
+/** A shop's: no Strava or Pace, shown or under Columns, as it never fills them in (the owner's call). */
+export const SHOP_HISTORY_SET = columnSet(
+  HISTORY_COLUMNS.filter((c) => c.key !== "strava" && c.key !== "pace"),
+  ["date"],
+);
+
 export type HistoryRow = {
   id: string;
   occurred_at: string;

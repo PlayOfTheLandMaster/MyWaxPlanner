@@ -9,6 +9,7 @@ in the pull requests on GitHub.
 
 - **A shop's History has no row of customers' photos.** A shop finds a customer by their ID.
   Opened for one customer, History says so, with Show everyone.
+- **A shop's History chart has no Strava or Pace columns**, as a shop never fills them in.
 
 ## 29 December 2026
 
