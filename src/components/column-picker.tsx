@@ -180,7 +180,9 @@ export function ColumnPicker({
       <div className="flex flex-col gap-3 px-4 pb-4">
         <p className="text-sm text-muted">Tick what to show. Drag a column by its grip to move it; {say(fixedNote)}</p>
         <ul className="flex flex-col">
-          {order.map((k, i) => {
+          {/* While dragging, rows move by CSS order alone and stay put in the page: a browser lets go of a pointer whose
+              row is moved in the page, so the drop went unseen and the move was shown but never saved. */}
+          {saved.map((k, i) => {
             const c = labels.get(k)!;
             const fixed = set.fixed.includes(k);
             return (
@@ -190,6 +192,7 @@ export function ColumnPicker({
                   if (el) rowRefs.current.set(k, el);
                   else rowRefs.current.delete(k);
                 }}
+                style={dragging ? { order: order.indexOf(k) } : undefined}
                 className={`flex items-center gap-2 border-b border-line last:border-b-0 ${dragging?.key === k ? "bg-tile" : ""}`}
               >
                 {fixed ? (

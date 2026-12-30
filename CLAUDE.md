@@ -566,7 +566,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   not by dragging the headings: the owner chose this over a press-and-hold on
   a heading, which already sorts on a tap and scrolls on a swipe. Skier and
   Ski stay first, as the sticky pair. The grip alone is `touch-action: none`,
-  so the list still scrolls; Reset puts back the first columns and the order.
+  so the list still scrolls, and while dragging the rows move by CSS `order` only (moving the row in the page
+  makes the browser drop the pointer, and the move is never saved); Reset puts back the first columns and the order.
 - **A pair's length** (`skis.length_cm`, `20261247000000`, the owner's
   request) is optional whole centimetres, 50 to 250, checked by `readSki`
   and the table alike; a length typed in metres is refused, not guessed.

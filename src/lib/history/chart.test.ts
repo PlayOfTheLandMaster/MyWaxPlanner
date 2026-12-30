@@ -40,7 +40,9 @@ test("cells read as the app writes them, and an empty one is a dash", () => {
 
 test("seven columns to start, Date fixed first, and the address's sort", () => {
   assert.deepEqual(HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip", "strava", "pace"]);
-  assert.deepEqual(HISTORY_SET.readOrder(["glide", "date", "venue"]).slice(0, 3), ["date", "glide", "venue"]);
+  const order = HISTORY_SET.readOrder(["glide", "date", "venue"]);
+  assert.equal(order[0], "date");
+  assert.deepEqual(order.filter((k) => ["date", "glide", "venue"].includes(k)), ["date", "glide", "venue"], "the saved ones keep their order");
   assert.deepEqual(initialSort("glide"), { key: "glide", dir: "desc" });
   assert.deepEqual(initialSort("date"), { key: "date", dir: "desc" });
 });
@@ -72,6 +74,9 @@ test("a shop's chart has no Strava or Pace, even when an earlier choice saved th
   assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "rated", "glide", "grip"]);
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "rated"), "a shop's only");
   assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
+  // A choice saved before Rated existed gets it before Glide, not at the foot of the list.
+  const before = SHOP_HISTORY_SET.defaultOrder.filter((k) => k !== "rated");
+  assert.deepEqual(SHOP_HISTORY_SET.readOrder(before), SHOP_HISTORY_SET.defaultOrder);
   assert.ok(!SHOP_HISTORY_SET.readOrder(["pace", "strava", "venue"]).some((k) => k === "pace" || k === "strava"));
   // Its Glide and Grip are the customer's already; the comment stays.
   const offered = SHOP_HISTORY_SET.columns.map((c) => c.key);
