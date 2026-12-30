@@ -14,6 +14,8 @@ export type Draft = {
   at?: string;
   /** The form's own state: technique, skis, layers and the rest. */
   state: Record<string, unknown>;
+  /** Fields the form came with (a shop's Expected temperature from Today's wax): left as they were, they are nobody's work. */
+  prefilled?: Record<string, string>;
   /** Plain named fields (notes, conditions…), as typed: name → value(s). */
   fields: Record<string, string | string[]>;
 };
@@ -61,7 +63,7 @@ export function hasContent(fields: Record<string, string | string[]>): boolean {
 export function worthRestoring(d: Draft): boolean {
   const layers = Array.isArray(d.state.layers) ? (d.state.layers as { user_product_id?: string; custom_product?: string; day?: boolean }[]) : [];
   const tags = Array.isArray(d.state.tags) ? d.state.tags : [];
-  return layers.some((l) => !l.day && (!!l.user_product_id || !!l.custom_product?.trim())) || tags.length > 0 || hasContent(d.fields);
+  return layers.some((l) => !l.day && (!!l.user_product_id || !!l.custom_product?.trim())) || tags.length > 0 || hasContent(Object.fromEntries(Object.entries(d.fields).filter(([k, v]) => d.prefilled?.[k] !== v)));
 }
 
 type DraftLayer = { zone?: string; user_product_id?: string; custom_product?: string; iron_temp_c?: string; passes?: string; scrape_brush_steps?: string };

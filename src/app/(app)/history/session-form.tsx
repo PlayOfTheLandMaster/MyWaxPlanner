@@ -266,7 +266,7 @@ function SessionFormInner({
   /** Pairs with an unfinished job of their own today (ShopForm). */
   busySkis?: string[];
   /** A shop's wax job (step 2 of shop accounts): its number, the temperature it is for, the Hot Box, and Suggest on each layer. */
-  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean; /** Today's wax, for a new job to begin with (lib/shop/day-wax.ts). */ dayWax?: Omit<LayerDraft, "key">[] };
+  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean; /** Today's wax, for a new job to begin with (lib/shop/day-wax.ts). */ dayWax?: Omit<LayerDraft, "key">[]; /** Where the expected temperature came from, when Today's wax filled it in. */ expectedFor?: string };
 }) {
   const [state, action, pending] = useActionState<SessionFormState, FormData>(save, {});
   // Waxes added from a layer (Add a wax…) join the box's list for every layer at once.
@@ -344,20 +344,22 @@ function SessionFormInner({
   };
   });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // What the job began with, not what Today's wax says when an unfinished one is opened again.
+  const [prefilled] = useState(() => (draft ? draft.prefilled : shop?.expectedFor ? { expected_temp_c: s(shop.expected) } : undefined));
   const saveDraftSoon = useCallback(() => {
     if (!draftName || !draftReady || off.current) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       const form = formRef.current;
       if (!form || off.current || !latest.current) return;
-      const d: Draft = { v: 1, day: localDay(), at: new Date().toISOString(), state: latest.current, fields: draftFields(new FormData(form).entries(), skip) };
+      const d: Draft = { v: 1, day: localDay(), at: new Date().toISOString(), state: latest.current, ...(prefilled && { prefilled }), fields: draftFields(new FormData(form).entries(), skip) };
       try {
         localStorage.setItem(draftKey(draftName), JSON.stringify(d));
       } catch {
         // Storage full or refused: the form still works, just without a draft.
       }
     }, 500);
-  }, [draftName, draftReady, skip]);
+  }, [draftName, draftReady, skip, prefilled]);
   // Plain browser listeners, not React state: redrawing the whole form on every
   // keystroke left the Add a wax and Add a pair of skis boxes unable to take typing.
   useEffect(() => {
@@ -664,6 +666,7 @@ function SessionFormInner({
           <label className={label}>
             Expected temperature, °C
             <input name="expected_temp_c" type="number" step="any" defaultValue={s(shop.expected)} autoComplete="off" className={field} />
+            {shop.expectedFor && !draft && <span className="font-normal">Filled in from today&apos;s wax, for {shop.expectedFor}. Change it if this customer skis somewhere else.</span>}
             <span className="font-normal text-muted">The air on the day they ski, if they know it. For example −8. Suggest uses it, and it shows when the label is scanned.</span>
           </label>
         </section>

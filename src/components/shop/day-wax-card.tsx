@@ -1,12 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
-import { clearDayWax, repeatDayWax, setDayWax, type DayWaxState } from "@/app/(app)/day-wax-actions";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { clearDayWax, repeatDayWax, setDayWax, suggestDayWax, type DayWaxState } from "@/app/(app)/day-wax-actions";
 import { btn, btnSecondary } from "@/components/ui";
 import { TIN_BG } from "@/components/weather-fold";
 import type { WaxOption } from "@/lib/history/load";
 import type { Zone } from "@/lib/history/vocab";
-import type { DayWaxLayer } from "@/lib/shop/day-wax";
+import { placeLine, type DayPlace, type DayWaxLayer } from "@/lib/shop/day-wax";
+import { DayWaxPlace, type PlaceOption } from "./day-wax-place";
 
 const ZONES: { zone: Zone; name: string }[] = [
   { zone: "glide", name: "Glide" },
@@ -17,7 +18,7 @@ const ZONES: { zone: Zone; name: string }[] = [
  * Today's wax, on a shop's Today (the owner's request, 30 December 2026): set
  * once, and every wax job started today begins with it.
  */
-export function DayWaxCard({ waxes, layers, last, missing }: { waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
+export function DayWaxCard({ waxes, layers, last, missing, place, venues, start }: { /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
   const [editing, setEditing] = useState(false);
   const [state, run, pending] = useActionState<DayWaxState, () => Promise<DayWaxState>>(async (_, act) => {
     const r = await act();
@@ -32,13 +33,14 @@ export function DayWaxCard({ waxes, layers, last, missing }: { waxes: WaxOption[
         Today&apos;s wax
       </h2>
       {editing ? (
-        <Editor waxes={waxes} layers={layers} pending={pending} onSave={(form) => go(() => setDayWax(form))} onCancel={() => setEditing(false)} />
+        <Editor waxes={waxes} layers={layers} place={place} venues={venues} start={start} snowWrong={Boolean(state.snow) && !pending} pending={pending} onSave={(form) => go(() => setDayWax(form))} onCancel={() => setEditing(false)} />
       ) : (
         <>
           {set ? (
             <>
               <Waxes layers={layers} waxes={waxes} />
-              <p className="text-sm text-muted">Every wax job you start today begins with this. You can still change it for one customer.</p>
+              {place && <p className="text-sm">For {placeLine(place)}.</p>}
+              <p className="text-sm text-muted">Every wax job you start today begins with this{place ? ", and with that temperature" : ""}. You can still change it for one customer.</p>
             </>
           ) : last.length > 0 ? (
             <>
@@ -65,6 +67,11 @@ export function DayWaxCard({ waxes, layers, last, missing }: { waxes: WaxOption[
             )}
           </div>
         </>
+      )}
+      {state.note && !pending && !editing && set && (
+        <p role="status" className="text-sm">
+          {state.note}
+        </p>
       )}
       {state.error && !pending && (
         <p role="alert" className="text-sm text-danger">
@@ -95,15 +102,40 @@ function Waxes({ layers, waxes }: { layers: DayWaxLayer[]; waxes: WaxOption[] })
   );
 }
 
-function Editor({ waxes, layers, pending, onSave, onCancel }: { waxes: WaxOption[]; layers: DayWaxLayer[]; pending: boolean; onSave: (form: FormData) => void; onCancel: () => void }) {
+function Editor({ waxes, layers, place, venues, start: startVenue, snowWrong, pending, onSave, onCancel }: { waxes: WaxOption[]; layers: DayWaxLayer[]; place: DayPlace | null; venues: PlaceOption[]; start: string; /** The last save was refused for the snow: open those questions. */ snowWrong: boolean; pending: boolean; onSave: (form: FormData) => void; onCancel: () => void }) {
   // One pull-down to begin with in each, as most jobs have one layer.
   const start = (zone: Zone) => {
     const ids = layers.filter((l) => l.zone === zone).map((l) => l.wax);
     return ids.length > 0 ? ids : [""];
   };
   const [picks, setPicks] = useState<Record<Zone, string[]>>(() => ({ glide: start("glide"), grip: start("grip") }));
+  const formRef = useRef<HTMLFormElement>(null);
+  const [ready, setReady] = useState(false);
+  const [asking, setAsking] = useState<Zone | null>(null);
+  const [said, setSaid] = useState<Partial<Record<Zone, string>>>({});
+  useEffect(() => {
+    if (snowWrong) formRef.current?.querySelector("details[data-snow]")?.setAttribute("open", "");
+  }, [snowWrong]);
+  const suggest = async (zone: Zone) => {
+    if (!formRef.current) return;
+    setAsking(zone);
+    setSaid((x) => ({ ...x, [zone]: undefined }));
+    const r = await suggestDayWax(new FormData(formRef.current), zone).catch(() => ({ waxId: null, note: "Could not get a suggestion. Check the connection and try again." }));
+    // Into the empty layer, or the last one: a base wax goes on before the day's.
+    const id = r.waxId;
+    if (id && waxes.some((x) => x.id === id && x.group === zone))
+      setPicks((p) => {
+        const list = p[zone];
+        if (list.includes(id)) return p;
+        const at = list.includes("") ? list.indexOf("") : list.length - 1;
+        return { ...p, [zone]: list.map((x, i) => (i === at ? id : x)) };
+      });
+    setSaid((x) => ({ ...x, [zone]: r.note }));
+    setAsking(null);
+  };
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -111,6 +143,7 @@ function Editor({ waxes, layers, pending, onSave, onCancel }: { waxes: WaxOption
       }}
       className="flex flex-col gap-3"
     >
+      <DayWaxPlace venues={venues} start={startVenue} saved={place} onReady={setReady} />
       {ZONES.map(({ zone, name }) => {
         const own = waxes.filter((w) => w.group === zone);
         return (
@@ -135,6 +168,16 @@ function Editor({ waxes, layers, pending, onSave, onCancel }: { waxes: WaxOption
                 ))}
               </select>
             ))}
+            {ready && own.length > 0 && (
+              <button type="button" disabled={asking !== null} onClick={() => void suggest(zone)} className="min-h-11 self-start rounded-lg border border-accent bg-surface px-4 text-sm font-semibold text-link active:bg-tile disabled:opacity-60">
+                {asking === zone ? "Looking…" : `Suggest a ${name.toLowerCase()} wax`}
+              </button>
+            )}
+            {said[zone] && (
+              <p role="status" className="text-sm">
+                {said[zone]}
+              </p>
+            )}
             {picks[zone].every(Boolean) && picks[zone].length < 4 && (
               <button type="button" onClick={() => setPicks((p) => ({ ...p, [zone]: [...p[zone], ""] }))} className="inline-flex min-h-11 items-center self-start text-sm text-link underline">
                 + Another {name.toLowerCase()} layer
