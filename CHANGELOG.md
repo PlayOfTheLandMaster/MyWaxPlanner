@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's History has a Rated column**: Y once the customer has rated the wax job, N until then. Tap the
+  heading to sort by it.
 - **A customer rating their first day only needs to say where.** The day starts on Today, so the temperature
   is fetched as soon as they enter a place, and a town that isn't on our ski area list works too, in any
   country. They can still change the day or the temperature.

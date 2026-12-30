@@ -1517,7 +1517,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     **Grip has three answers there** (the owner's rule, 30 December 2026; `lib/shop/grip.ts`): the
     customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
-    and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its columns are saved
+    and leads with Customer, Customer ID and Transaction number (`shopNumbers`). **Rated**, before Glide, is Y or N:
+    whether the customer has answered, not whether the job holds a rating. Its columns are saved
     under their own key, `wax.shopHistoryChart`.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):
     `from` rides through every step of choosing one, and only the skis, chosen when they have

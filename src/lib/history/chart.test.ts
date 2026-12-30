@@ -69,7 +69,8 @@ test("the Strava column holds the day's link, and only a Strava one", () => {
 });
 
 test("a shop's chart has no Strava or Pace, even when an earlier choice saved them", () => {
-  assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "glide", "grip"]);
+  assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "rated", "glide", "grip"]);
+  assert.ok(!HISTORY_SET.columns.some((c) => c.key === "rated"), "a shop's only");
   assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
   assert.ok(!SHOP_HISTORY_SET.readOrder(["pace", "strava", "venue"]).some((k) => k === "pace" || k === "strava"));
   // Its Glide and Grip are the customer's already; the comment stays.
@@ -96,4 +97,10 @@ test("a shop's numbers are cells, sorted as numbers, and never offered to anyone
   assert.ok(cell("INV-9").transaction!.sort! < cell("INV-10").transaction!.sort!);
   assert.equal(cell(null).transaction, null);
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "customerId" || c.key === "transaction"));
+});
+
+test("Rated is the customer's answer, not a rating the job already had", () => {
+  const job = { id: "a", occurred_at: "2026-12-30T00:00:00Z", technique: "skate", mode: "recreational", glide_rating: 4, waxes: "" } as unknown as HistoryRow;
+  assert.equal(historyRow(job, "Me").cells.rated?.text, "N");
+  assert.equal(historyRow({ ...job, answer: { glide: 4, grip: null, comment: null } as HistoryRow["answer"] }, "Me").cells.rated?.text, "Y");
 });
