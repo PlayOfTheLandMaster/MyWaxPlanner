@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Label scanning, switched off until ticked.** Admin → Each account has a Label scanning tick. A shop with it can scan
+  the label on skis that come back, into the Customer ID box, and the customer and the pair are filled in; the
+  label's page has Wax these skis again, for a phone. Without it the box shows the option greyed. A label's link is
+  never saved as a Customer ID or a Transaction number, with or without the tick.
 - **Today's wax, for shops.** A shop sets the glide wax, and a grip wax if it uses one, on Today, and every wax
   job started that day begins with it. Skate and skin skis get the glide only. Any layer can be changed for one
   customer, and the day's wax can be changed or cleared at any time; it stops by itself overnight, and **Use the

@@ -971,7 +971,7 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect((select count(*) from public.label_ratings) = 0, 'B cannot see A''s ratings');
 delete from public.ski_labels;
 select pg_temp.expect_error($$insert into public.account_plans (user_id, labels) values ('00000000-0000-0000-0000-00000000000b', true)$$, 'an account cannot tick itself for labels');
-update public.account_plans set labels = true;
+update public.account_plans set labels = true, scan = true;
 select pg_temp.expect((select count(*) from public.account_plans where labels) = 0, 'nor change its own row to be ticked');
 select pg_temp.expect_error($$insert into public.account_plans (user_id, shop) values ('00000000-0000-0000-0000-00000000000b', true)$$, 'an account cannot tick itself as a shop');
 update public.account_plans set shop = true;

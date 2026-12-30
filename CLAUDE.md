@@ -1690,6 +1690,11 @@ same card as the sample.
   a CSV** (the owner's request, 29 December 2026): Excel drops a CSV's leading zeros
   (0042 opens as 42). `lib/xlsx/write.ts` writes it with no library: text cells stay
   text and days are real dates. History's download stays a CSV.
+- **Label scanning** (the owner's idea and choice, 30 December 2026; `account_plans.scan`, `20261313000000`): a tick of
+  its own on Admin → Each account, off by default, quiet and greyed where a shop would use it, until a real scanner
+  has been tried. A scanner types the QR code's link and Enter into the Customer ID box (`readLabelLink`); the label
+  leads to its wax job, so to the customer and the pair, read from the shop's own rows. The tick only shows it; no
+  policy depends on it. `readNumber` refuses a label's link as anyone's number, ticked or not.
 - **Every pair has a Ski ID** (`skis.code`, `20261310000000`, `lib/skis/code.ts`, the owner's
   request, 30 December 2026), in every account: six letters and digits made by a trigger, shown as
   K7M-4QX, never changed or given out again (`ski_codes` keeps the used ones). It is **not in the QR

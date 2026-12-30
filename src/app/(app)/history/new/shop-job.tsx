@@ -12,6 +12,7 @@ import { expectedFrom, inUse, placeLine, prefilled, readDayWax, stillInBox } fro
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { withCustomerId } from "@/lib/shop/customer-id";
 import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
+import { readLabelLink } from "@/lib/labels/view";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { shortDay } from "@/lib/shop/customers-chart";
 import { loadCustomers } from "@/lib/shop/customers";
@@ -68,6 +69,8 @@ export async function ShopWaxJob({
     );
   }
   const typed = one(sp.customer_id);
+  // A ski label scanned into the Customer ID box, or its page's Wax these skis again. Never somebody's ID.
+  const scanned = readLabelLink(String((Array.isArray(sp.customer_id) ? sp.customer_id[0] : sp.customer_id) ?? "").slice(0, 200));
   const tx = one(sp.tx);
   const picked = one(sp.customer);
   const again: Record<string, string> = source ? { from: source.id } : {};
@@ -86,6 +89,24 @@ export async function ShopWaxJob({
       .maybeSingle();
     if (error) throw new Error(`Could not read the customer: ${error.message}`);
     customer = data as unknown as Customer | null;
+  } else if (scanned) {
+    if (shop.scan) {
+      // Its own labels only, by the ordinary rules.
+      const { data: made, error } = await supabase.from("ski_labels").select("job:wax_sessions (skier_id, ski:skis (id, code))").eq("code", scanned).eq("organization_id", shop.org.id).maybeSingle();
+      if (error) throw new Error(`Could not look for the label: ${error.message}`);
+      const job = made?.job as unknown as { skier_id: string | null; ski: { id: string; code: string } | null } | null;
+      if (job?.skier_id) {
+        const { data: owner, error: ownerError } = await supabase
+          .from("skier_organizations")
+          .select("skier_id, customer_id, skier:skiers (name)")
+          .eq("organization_id", shop.org.id)
+          .eq("skier_id", job.skier_id)
+          .maybeSingle();
+        if (ownerError) throw new Error(`Could not read the customer: ${ownerError.message}`);
+        customer = owner as unknown as Customer | null;
+        if (customer) pair = job.ski;
+      }
+    }
   } else if (typed) {
     const r = await withCustomerId(supabase, shop.org.id, typed);
     if ("error" in r) throw new Error(r.error);
@@ -125,7 +146,7 @@ export async function ShopWaxJob({
     const name = customer.skier?.name ?? "Customer";
     const skis = skisOf(options.skis, id);
     // Typed at the start, for a customer who had none: kept with this job.
-    const newId = !customer.customer_id && typed && !pair ? typed : null;
+    const newId = !customer.customer_id && typed && !pair && !scanned ? typed : null;
     // The waxes copied are for one kind of ski, so only a pair of that kind is chosen for them.
     const fits = source ? skis.filter((k) => k.technique === source.initial.technique) : skis;
     // A returning customer may bring any pair, so the skis are chosen, never assumed (the owner's request, 30 December
@@ -191,7 +212,7 @@ export async function ShopWaxJob({
               <p>Who is next? The waxes{source.expected !== null && ", temperature"} and the rest are copied from {source.name ? `${source.name}'s` : "the last"} wax job. You can change them.</p>
             </>
           )}
-          <CustomerIdBox customers={await loadCustomers(supabase, shop.org.id)} />
+          <CustomerIdBox customers={await loadCustomers(supabase, shop.org.id)} scan={shop.scan} />
           <label className={label}>
             Transaction number
             <input name="tx" defaultValue={tx} {...number} />
@@ -208,9 +229,9 @@ export async function ShopWaxJob({
   const customers = await loadCustomers(supabase, shop.org.id);
   // Part of a name, sent without picking from the list: the same customers, to pick from here.
   const sameId = matches.length > 1;
-  const named = sameId ? customers.filter((c) => matches.some((m) => m.skier_id === c.id)) : findCustomers(customers, typed);
+  const named = sameId ? customers.filter((c) => matches.some((m) => m.skier_id === c.id)) : scanned ? [] : findCustomers(customers, typed);
   // A name typed in the box is never offered as somebody's ID.
-  const newId = named.length === 0 && looksLikeId(typed) ? typed : "";
+  const newId = named.length === 0 && !scanned && looksLikeId(typed) ? typed : "";
   const people = (named.length > 0 ? named : customers).map((c) => ({
     ...c,
     // The typed number goes along only for somebody who has none.
@@ -218,7 +239,7 @@ export async function ShopWaxJob({
   }));
   const pick = people.length > 0 && (
     <section aria-labelledby="pick-h" className="flex flex-col gap-2">
-      <h2 id="pick-h">{named.length > 0 ? "Pick the customer" : "Or pick a customer"}</h2>
+      <h2 id="pick-h">{named.length > 0 || scanned ? "Pick the customer" : "Or pick a customer"}</h2>
       <CustomerPick customers={people} />
     </section>
   );
@@ -235,17 +256,22 @@ export async function ShopWaxJob({
           More than one customer has the ID {typed}. Pick the right one.
         </p>
       )}
-      {named.length > 0 && pick}
+      {scanned && (
+        <p role="status" className={`${fold} p-4`}>
+          {shop.scan ? "That label is not one of yours, or it was deleted." : "That is a ski label, and label scanning is not switched on for your shop."} Pick the customer below, or go back and type their Customer ID.
+        </p>
+      )}
+      {(named.length > 0 || scanned) && pick}
       {!sameId && (
         <section aria-labelledby="new-h" className="flex flex-col gap-2">
-          <h2 id="new-h">{named.length > 0 ? "Or a new customer" : "New customer"}</h2>
+          <h2 id="new-h">{named.length > 0 || scanned ? "Or a new customer" : "New customer"}</h2>
           <div className={card}>
-            {typed && named.length === 0 && <p role="status">No customer or skis have the ID or name {typed} yet. Add them here.</p>}
+            {typed && !scanned && named.length === 0 && <p role="status">No customer or skis have the ID or name {typed} yet. Add them here.</p>}
             <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx, source?.id ?? "")} customerId={newId} submitLabel="Add and continue" />
           </div>
         </section>
       )}
-      {named.length === 0 && pick}
+      {named.length === 0 && !scanned && pick}
     </>
   );
 }

@@ -5,7 +5,7 @@ import { accountRow, filterCount, matches, NO_FILTERS, type Account, type Accoun
 const now = Date.parse("2026-12-29T18:00:00Z");
 const account = (o: Partial<Account>): Account => ({
   user_id: "u", email: "anna@example.com", first_name: "Anna", last_initial: "S", joined_at: "2026-10-01T00:00:00Z", last_used: null,
-  skiers: 0, skis: 0, waxes: 0, wax_jobs: 0, organizations: 0, plan: "trial", free: false, shop: false, labels: false, ...o,
+  skiers: 0, skis: 0, waxes: 0, wax_jobs: 0, organizations: 0, plan: "trial", free: false, shop: false, labels: false, scan: false, ...o,
 });
 const passes = (o: Partial<Account>, f: Partial<AccountFilters>) => {
   const a = account(o);
@@ -39,13 +39,13 @@ test("shop is its own tick, and its own filter", () => {
 test("ski labels is its own tick, and its own filter", () => {
   assert.ok(passes({ labels: true }, { labels: ["yes"] }) && !passes({ free: true }, { labels: ["yes"] }));
   assert.equal(filterCount({ ...NO_FILTERS, labels: ["no"] }), 1);
-  assert.equal(accountRow(account({}), { free: false, shop: false, labels: true }).cells.labels?.sort, 1);
+  assert.equal(accountRow(account({}), { free: false, shop: false, labels: true, scan: false }).cells.labels?.sort, 1);
 });
 
 test("a tick just made does not move or hide its row", () => {
   const a = account({ free: true });
-  assert.ok(matches(a, { free: false, shop: false, labels: false }, { ...NO_FILTERS, free: ["no"] }, now));
-  assert.equal(accountRow(a, { free: false, shop: false, labels: false }).cells.free?.sort, 0);
+  assert.ok(matches(a, { free: false, shop: false, labels: false, scan: false }, { ...NO_FILTERS, free: ["no"] }, now));
+  assert.equal(accountRow(a, { free: false, shop: false, labels: false, scan: false }).cells.free?.sort, 0);
 });
 
 test("last used and joined", () => {
