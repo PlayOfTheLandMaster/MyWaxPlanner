@@ -1498,10 +1498,16 @@ pitch (`LabelsPitch`), which must promise only what is built.
     call, same day), never on Customers: there the box read as the start of a new wax job.
     Other accounts keep them on the organization's page.
     So a shop's History has **no row of customers' photos** (the owner's call, 30 December):
-    opened for one customer it says so, with Show everyone. Compare and Skis keep the row.
+    opened for one customer it says so, with Show everyone. Compare and Skis have none either.
+    **Every Customer ID box takes part of a name too** (the owner's request, same day;
+    `components/shop/customer-box.tsx`, `lib/shop/find-customer.ts`): it lists customers with
+    their IDs, and a tap picks one. A name typed there is never saved as an ID (`looksLikeId`).
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its columns are saved
     under their own key, `wax.shopHistoryChart`.
+  - **Wax the same way again asks for the next customer** (the owner's request, 30 December):
+    `from` rides through every step of choosing one, and only the skis, chosen when they have
+    one pair of that technique, and the Transaction number are not copied.
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.

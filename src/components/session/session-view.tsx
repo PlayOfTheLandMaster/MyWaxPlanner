@@ -336,7 +336,7 @@ export async function SessionView({
           >
             Wax the same way again
           </Link>
-          <p className="text-center text-sm text-muted">Starts a new wax job with these waxes, to adjust and save.</p>
+          <p className="text-center text-sm text-muted">{shop ? "For the next customer, with these waxes. You can change them." : "Starts a new wax job with these waxes, to adjust and save."}</p>
         </div>
       )}
       {/* Skied on it again on a later day without re-waxing: a new session for
