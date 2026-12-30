@@ -2,7 +2,8 @@
 // not a check: the database refuses the same things, but its messages are
 // written for programmers.
 
-export const TECHNIQUES = ["classic", "skate"] as const;
+/** In the order the buttons are drawn: Skate on the left (the owner, 30 December 2026). */
+export const TECHNIQUES = ["skate", "classic"] as const;
 export const SKI_CATEGORIES = ["waxable", "skin", "zero", "hairies"] as const;
 
 export type Technique = (typeof TECHNIQUES)[number];
