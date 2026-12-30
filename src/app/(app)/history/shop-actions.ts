@@ -10,6 +10,7 @@ import { readInitials } from "@/lib/labels/view";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { loadShop } from "@/lib/shop/load";
 import { idTaken } from "@/lib/shop/customer-id";
+import { numberInUse } from "@/lib/shop/transaction-no";
 import { readExpected, suggestionFor, type LayerSuggestion } from "@/lib/shop/wax-job";
 import { buildRecommendation, loadSkis } from "@/lib/recommend/load";
 import { guessSnowType } from "@/lib/weather/snow";
@@ -49,6 +50,10 @@ export async function saveShopJob(id: string | null, _prev: SessionFormState, fo
     : null;
   if (place?.error) return { error: `Could not check the customer: ${place.error.message}` };
   if (!skierId || !place?.data) return { error: "Those skis are not one of your customers'. Start again from Today." };
+
+  // Asked before anything is written.
+  const inUse = await numberInUse(supabase, transaction.value, { jobId: id, skierId }, form.get("allow_transaction"));
+  if (inUse) return { ...inUse, later };
 
   // A number typed at the start for a customer who had none: kept, never written over one they have.
   const given = readNumber(form.get("new_customer_id"), "Customer ID");

@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A Transaction number already on another customer's wax job is asked about.** The app says whose and which day, and the
+  shop changes it or taps **Use it anyway**, for a family on one receipt. The same customer again is let through.
 - **A shop's History says Waiting under Venue** until the customer rates the wax job, in place of a dash: only they
   know where they skied. A dash there now means they rated it and gave no place.
 - **The temperature under Today's wax can be refreshed.** The arrow beside it reads the forecast again, from now on, and

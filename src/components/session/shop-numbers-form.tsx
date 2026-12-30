@@ -1,8 +1,9 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useRef } from "react";
 import type { LabelFormState } from "@/app/(app)/session/label-actions";
 import { btn, textBox } from "@/components/ui";
+import { UseAnyway } from "@/components/shop/use-anyway";
 
 const label = "flex flex-col gap-1 text-sm font-medium";
 // As printed on the shop's own paperwork: no capitals or corrections of the phone's.
@@ -20,13 +21,20 @@ export function ShopNumbersForm({
   transaction: string | null;
 }) {
   const [state, action, pending] = useActionState<LabelFormState, FormData>(save, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const send = (allow?: string) => {
+    if (!formRef.current) return;
+    const data = new FormData(formRef.current);
+    if (allow) data.set("allow_transaction", allow);
+    startTransition(() => action(data));
+  };
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        startTransition(() => action(data));
+        send();
       }}
       className="flex flex-col gap-3"
     >
@@ -49,6 +57,7 @@ export function ShopNumbersForm({
           {state.error}
         </p>
       )}
+      {state.sameNumber && <UseAnyway pending={pending} onUse={() => send(state.sameNumber)} />}
       {state.saved && !pending && (
         <p role="status" className="text-sm text-link">
           Saved.
