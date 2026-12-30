@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's Customers page always has its table, now All customers** (it was Older customers, and
+  hidden when everybody was new or waxed for in the last 24 hours).
 - **A shop's Insights has no Which skate pair to take**: its pairs belong to different customers.
 - **Which skate pair to take draws each dot exactly on its rating.** Dots were spread a little
   up and down so none hid another, and a 5 looked higher than 5.

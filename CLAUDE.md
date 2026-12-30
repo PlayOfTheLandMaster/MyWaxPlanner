@@ -1475,8 +1475,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
   leaves out the person's name, body, home venue and Plans start as, and `saveSettings`
   leaves alone any field the form did not send.
 - **Customers lists only who is new or was waxed for in the last 24 hours** (the owner's
-  request, 30 December; `splitRecent`), and the rest are a folded `DataChart`, Older customers.
-  Its search looks through everybody, or somebody listed above would read as missing.
+  request, 30 December; `splitRecent`), above a folded `DataChart` of everyone, All customers. It held only
+  the older ones for a day and was hidden with none, which the owner took for missing.
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
   screens, the wax job and the Shop numbers card check it (`idTaken`); the database does not.
 - **Two pictures, for shops only** (`organizations.icon_path`, `20261306000000`, the owner's
