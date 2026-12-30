@@ -148,3 +148,12 @@ test("Ski info is last, with no Date or Venue rows", () => {
   assert.equal(find([a, b], "Date"), undefined);
   assert.equal(find([a, b], "Venue"), undefined);
 });
+
+test("a shop's Customer ID sits under the name in Ski info, dashes and all; nobody else has the row", () => {
+  const two = [session({}), session({ id: id(2) })];
+  const info = (ids?: (string | null)[]) => compareSections(two, "Shop", ids).find((s) => s.title === "Ski info")!.rows;
+  assert.deepEqual(info(["C-1042", "C-1043"]).slice(0, 2).map((r) => r.label), ["Skier", "Customer ID"]);
+  assert.equal(info(["C-1042", "C-1043"])[1].differs, true);
+  assert.deepEqual(info([null, null])[1].values, [null, null]);
+  assert.ok(!info().some((r) => r.label === "Customer ID"));
+});

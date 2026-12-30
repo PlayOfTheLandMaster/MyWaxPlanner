@@ -20,6 +20,7 @@ import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
 import { btnSecondaryLink, pageMain } from "@/components/ui";
 import { loadShop } from "@/lib/shop/load";
+import { shopNumbers } from "@/lib/labels/shop-numbers";
 
 export const metadata: Metadata = { title: "History · My Wax Planner" };
 
@@ -78,7 +79,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
 
   const query = historyQuery(
     supabase,
-    "id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, durability_rating, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, waxes, fluoro_free, carry_day, strava_url, pace_s_per_km",
+    "id, skier_id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, durability_rating, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, waxes, fluoro_free, carry_day, strava_url, pace_s_per_km",
     f,
     skier,
     now,
@@ -95,9 +96,10 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       </p>
     );
   }
-  const rows = (list.data ?? []) as unknown as HistoryRow[];
+  const rows = (list.data ?? []) as unknown as (HistoryRow & { skier_id: string | null })[];
   const n = activeCount(f);
-  const chartRows = rows.map((r) => historyRow({ ...r, answer: answers.get(r.id) ?? null }, who.me));
+  const numbers = shop?.org ? await shopNumbers(supabase, shop.org.id, rows) : null;
+  const chartRows = rows.map((r) => historyRow({ ...r, ...numbers?.(r), answer: answers.get(r.id) ?? null }, who.me));
 
   return (
     <div className="flex flex-col gap-4">
@@ -121,7 +123,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
         <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
-          <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} accountPref={await loadChartPref("wax.historyChart")} forShop={shop !== null} />
+          <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} accountPref={await loadChartPref(shop ? "wax.shopHistoryChart" : "wax.historyChart")} forShop={shop !== null} />
         </div>
       )}
 

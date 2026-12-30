@@ -79,7 +79,8 @@ function gripWaxes(s: Session): string | null {
 
 const rating = (n: number | null) => (n ? `${n}/5` : null);
 
-export function compareSections(sessions: Session[], me = "Me"): CompareSection[] {
+/** `customerIds`: a shop's number for each session's customer, in column order; only a shop has the row. */
+export function compareSections(sessions: Session[], me = "Me", customerIds?: (string | null)[]): CompareSection[] {
   const cond = (s: Session) => s.actual ?? s.forecast;
   const forecastOnly = (s: Session) => !s.actual && Boolean(s.forecast);
   const anyClassic = sessions.some((s) => s.technique === "classic");
@@ -158,6 +159,8 @@ export function compareSections(sessions: Session[], me = "Me"): CompareSection[
       title: "Ski info",
       rows: [
         row("Skier", sessions.map((s) => s.skier?.name ?? me)),
+        // Under the name, dashes when none is entered (the owner's request, 30 December 2026).
+        ...(customerIds ? [{ ...row("Customer ID", customerIds), always: true }] : []),
         row("Skis", sessions.map((s) => s.ski?.name ?? null)),
         row("Technique", sessions.map((s) => TECHNIQUE_LABELS[s.technique as "classic"] ?? s.technique)),
         row("Kind", sessions.map((s) => MODE_LABELS[s.mode])),

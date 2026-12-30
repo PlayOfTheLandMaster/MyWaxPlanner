@@ -43,9 +43,21 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
 /** Date stays on the left, where it sticks while the rest scrolls. */
 export const HISTORY_SET = columnSet(HISTORY_COLUMNS, ["date"]);
 
-/** A shop's: no Strava or Pace, shown or under Columns, as it never fills them in (the owner's call). */
+/**
+ * A shop's: whose skis, with the shop's own two numbers, right after the date (the owner's request,
+ * 30 December 2026), and no Strava or Pace, shown or under Columns, as it never fills them in.
+ * Nor the customer's own glide and grip: a shop rates nothing, so Glide and Grip are already theirs. Its
+ * choice of columns is saved apart from a skier's ("wax.shopHistoryChart"): one saved before the
+ * numbers existed would have hidden them.
+ */
+const SHOP_LEADS: ChartColumn[] = [
+  { key: "skier", label: "Skier", first: true, kind: "text" },
+  { key: "customerId", label: "Customer ID", first: true, kind: "text" },
+  { key: "transaction", label: "Transaction number", first: true, kind: "text" },
+];
+const [DATE, ...REST] = HISTORY_COLUMNS;
 export const SHOP_HISTORY_SET = columnSet(
-  HISTORY_COLUMNS.filter((c) => c.key !== "strava" && c.key !== "pace"),
+  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip"].includes(c.key))],
   ["date"],
 );
 
@@ -75,11 +87,16 @@ export type HistoryRow = {
   strava_url?: string | null;
   /** Moving pace as typed while rating, in seconds per km. */
   pace_s_per_km?: number | null;
+  /** A shop's own numbers: the customer's, and the wax job's. */
+  customer_id?: string | null;
+  transaction_no?: string | null;
   /** The skier's own answer from a feedback link (Part 3), when there is one. */
   answer?: SkierAnswer | null;
 };
 
 const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
+/** A shop's number: text, sorted so that 9 comes before 10. */
+const idCell = (v: string | null | undefined): Cell => (v ? { text: v, sort: v.toLowerCase().replace(/\d+/g, (d) => d.padStart(15, "0")) } : null);
 const rating = (n: number | null) => numCell(n, n ? `${n}/5` : undefined);
 
 function paceCell(s: number | string | null | undefined): Cell {
@@ -112,6 +129,8 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       // The link itself, checked again so the chart can only ever link to Strava; sorts linked days first.
       strava: stravaCell(r.strava_url),
       skier: textCell(r.skier_name ?? me),
+      customerId: idCell(r.customer_id),
+      transaction: idCell(r.transaction_no),
       technique: textCell(TECHNIQUE_LABELS[r.technique]),
       mode: textCell(MODE_LABELS[r.mode]),
       air: temp(r.air_temp_c ?? r.answer?.air ?? null),

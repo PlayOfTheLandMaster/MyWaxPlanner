@@ -15,6 +15,8 @@ import { historyQuery } from "@/lib/history/query";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import type { SkierContext } from "@/lib/skiers/current";
+import { loadSay, loadShop } from "@/lib/shop/load";
+import { shopNumbers } from "@/lib/labels/shop-numbers";
 import { btn } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Compare · My Wax Planner" };
@@ -49,7 +51,12 @@ async function Compare({ searchParams }: { searchParams: PageProps<"/history/com
   if (sessions.length < 2) return <Picker chosen={sessions.map((s) => s.id)} f={f} who={who} note="Some of those sessions are no longer in your history." />;
 
   // Dates are drawn by LocalTime in the reader's zone, so the table carries the raw moment.
-  const sections = compareSections(sessions, who.me);
+  const [shop, say] = await Promise.all([loadShop(), loadSay()]);
+  const numbers = shop?.org ? await shopNumbers(supabase, shop.org.id, sessions) : null;
+  const sections = compareSections(sessions, who.me, numbers ? sessions.map((s) => numbers(s).customer_id) : undefined).map((sec) => ({
+    ...sec,
+    rows: sec.rows.map((r) => ({ ...r, label: say(r.label) })),
+  }));
   // Back to the picker with the same ticks and the same filters.
   const filters = toQuery(f);
   const pickAgain = `/history/compare${filters}${filters ? "&" : "?"}${sessions.map((s) => `ids=${s.id}`).join("&")}&pick=1`;

@@ -30,11 +30,11 @@ export function HistoryChart({
       </p>
       <DataChart
         set={forShop ? SHOP_HISTORY_SET : HISTORY_SET}
-        storeKey="wax.historyChart"
+        storeKey={forShop ? "wax.shopHistoryChart" : "wax.historyChart"}
         rows={rows}
         initialSort={initialSort}
         fixedNote="Date stays first."
-        widths={{ date: "min-w-36 whitespace-nowrap", glide: "min-w-20", grip: "min-w-20", strava: "min-w-24", snow: "min-w-24", waxes: "min-w-64" }}
+        widths={{ date: "min-w-36 whitespace-nowrap", glide: "min-w-20", grip: "min-w-20", strava: "min-w-24", snow: "min-w-24", waxes: "min-w-64", customerId: "min-w-28", transaction: "min-w-32" }}
         stickyClass={(key) => (key === "date" ? "sticky left-0 z-10" : "")}
         renderCell={(key, cell, r) =>
           key === "date" ? (
