@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Country and Region columns on Venues.** The filters read the same way, now for every country (Region was
+  Province or state). A venue added abroad keeps its region: "Spikkestad, Akershus, Norway".
 - **The venue search asks in each country's own words.** Germany, Austria, Switzerland, France, Italy, Czechia,
   Estonia, Poland, Slovenia and Japan join Norway, Sweden and Finland, and ski areas there are found whatever their
   name. A ski place in the middle of a town is no longer hidden behind the town.

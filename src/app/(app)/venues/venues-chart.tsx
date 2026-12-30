@@ -56,7 +56,7 @@ export function VenuesChart({ venues, admin, accountPref }: { venues: ChartVenue
           </label>
           <div className="grid grid-cols-2 gap-3">
             <Pick label="Country" value={f.country} choices={countries} onPick={(country) => setF({ ...f, country, province: "" })} />
-            <Pick label="Province or state" value={f.province} choices={provinces} onPick={(province) => setF({ ...f, province })} />
+            <Pick label="Region" value={f.province} choices={provinces} onPick={(province) => setF({ ...f, province })} />
           </div>
           <fieldset>
             <legend className="text-sm font-semibold">Whose</legend>
@@ -76,8 +76,8 @@ export function VenuesChart({ venues, admin, accountPref }: { venues: ChartVenue
         initialSort={{ key: "name", dir: "asc" }}
         fixedNote="Venue stays first."
         widths={{
-          name: "min-w-36 max-w-48 break-words", region: "min-w-40 max-w-56 break-words", height: "min-w-20 whitespace-nowrap",
-          sessions: "min-w-24", home: "min-w-28 whitespace-nowrap", owner: "min-w-20", remove: "min-w-32 whitespace-nowrap", position: "min-w-36 whitespace-nowrap",
+          name: "min-w-36 max-w-44 break-words", region: "min-w-36 max-w-44 break-words", country: "min-w-20 max-w-28 break-words", province: "min-w-20 max-w-32 break-words", height: "min-w-20 whitespace-nowrap",
+          sessions: "min-w-20 max-w-24", home: "min-w-28 whitespace-nowrap", owner: "min-w-20", remove: "min-w-32 whitespace-nowrap", position: "min-w-36 whitespace-nowrap",
         }}
         stickyClass={(key) => (key === "name" ? "sticky left-0 z-10" : "")}
         renderCell={(key, _cell, r) => {

@@ -1148,7 +1148,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   filtered on the page. Home sits second so Make home is in view on a phone.
   Hidden ones show only with Hidden ticked, where Show again is. Its Filter
   has Country and Province or state (the owner's request, same day), read from
-  each venue's Area by `placeOf`; only places in the list are offered.
+  each venue's Area by `placeOf`; only places in the list are offered. **Country and Region are columns too** (30
+  December 2026), read the same way, never stored: an Area abroad is always town, region, country (`detailOf`).
 - **Venues the admin adds are shared; everyone else's are their own.** A
   trigger (`share_admin_venue`) clears `user_id` on an admin's insert, and a
   second insert policy allows exactly that. It follows the admin role, not an

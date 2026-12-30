@@ -1,4 +1,4 @@
-// Country and province/state from a venue's free-text region. Regions come
+// Country and region (a province, a state, a county) from a venue's free-text region. Regions come
 // from the place search ("Kimberley, British Columbia, Canada") or were typed
 // ("Canmore, AB"), so both full names and postal abbreviations are read.
 // Pure, so it can be tested.
@@ -62,17 +62,24 @@ const US_NAMES = byName(US);
 
 export type Place = { country: string; province: string | null };
 
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 /** Where a region is; anything unreadable goes under "Other places". */
 export function placeOf(region: string | null): Place {
   const parts = (region ?? "")
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean);
+  // Abroad the map writes town, region, country ("Spikkestad, Akershus, Norway"). With two parts there is no
+  // telling a town from a region, so none is given.
+  const end = plain(parts.at(-1) ?? "");
+  const northAmerica = COUNTRY_ALIASES[end] || CA[end.toUpperCase()] || US[end.toUpperCase()] || CA_NAMES.has(end) || US_NAMES.has(end);
+  if (parts.length > 2 && !northAmerica) return { country: parts[parts.length - 1], province: parts[parts.length - 2] };
   let country: string | null = null;
   let province: string | null = null;
   for (const raw of [...parts].reverse()) {
     // "Québec" as the map writes it is the Quebec of the table.
-    const p = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const p = plain(raw);
     if (!country && COUNTRY_ALIASES[p]) {
       country = COUNTRY_ALIASES[p];
       continue;

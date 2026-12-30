@@ -77,7 +77,7 @@ test("venue time comes from the venue's offset, not the phone's", () => {
   assert.deepEqual(venueNow(-7 * 3600, new Date("2026-11-15T17:20:00Z")), { date: "2026-11-15", hour: "11:00" });
 });
 
-import { anchorOf, assumedVariants, isSkiPlace, kindOf, mergePlaces, nearest, searchVariants, viewboxAround, type Place } from "./forecast";
+import { anchorOf, assumedVariants, detailOf, isSkiPlace, kindOf, mergePlaces, nearest, searchVariants, viewboxAround, type Place } from "./forecast";
 
 test("joined-up names are also searched with a space", () => {
   assert.deepEqual(searchVariants("Silverstar"), ["Silverstar", "Silver Star"]);
@@ -179,4 +179,12 @@ test("a ski place in the middle of a town is listed beside it, and does not lend
   const at = (name: string, kind: string | null): Place => ({ name, kind, latitude: 46.54, longitude: 10.13, detail: "", elevation_m: null, source: "osm" });
   const merged = mergePlaces([[at("Livigno", null), at("Centro Sci Fondo", "Nordic centre"), at("Municipio", null)]]);
   assert.deepEqual(merged.map((p) => [p.name, p.kind]), [["Centro Sci Fondo", "Nordic centre"], ["Livigno", null]]);
+});
+
+test("an address abroad is town, region and country, so its region can be read back", () => {
+  const no = { country: "Norway", country_code: "no", county: "Akershus" };
+  assert.equal(detailOf("Spikkestad skistadion", { ...no, village: "Spikkestad" }), "Spikkestad, Akershus, Norway");
+  assert.equal(detailOf("Vestmarka", no), "Vestmarka, Akershus, Norway");
+  assert.equal(detailOf("Planica", { country: "Slovenia", country_code: "si" }), "Planica, Slovenia");
+  assert.equal(detailOf("Banff", { state: "Alberta", country: "Canada", country_code: "ca" }), "Alberta, Canada");
 });

@@ -74,7 +74,7 @@ export function LocationPicker({ venues, current, home }: { venues: V[]; current
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Province / state
+          Region
           <select
             value={province}
             onChange={(e) => setProvince(e.target.value)}
