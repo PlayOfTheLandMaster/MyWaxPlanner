@@ -925,6 +925,8 @@ insert into public.account_plans (user_id, shop) values ('00000000-0000-0000-000
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect(public.label_rate(current_setting('my.code'), 5::smallint, null, null, null, null, null, null) = 'own', 'a shop cannot rate its own wax job');
 select pg_temp.expect_error($$insert into public.label_ratings (session_id, user_id, glide) values ('00000000-0000-0000-00ff-0000000000b1', '00000000-0000-0000-0000-00000000000a', 5)$$, 'nor write a rating itself');
+-- An older rating, which the customer's must replace.
+update public.wax_sessions set glide_rating = 1 where id = '00000000-0000-0000-00ff-0000000000b1';
 reset role;
 select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
 select set_config('role', 'anon', true);
@@ -941,7 +943,7 @@ select pg_temp.expect_error($$select public.label_rating_state('00000000-0000-00
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect((select glide = 4 and grip is null and comment = 'Fast' and place = 'Canmore' and air_temp_c = -6 from public.label_ratings), 'the shop reads the rating, with no grip where none was waxed');
-select pg_temp.expect((select glide_rating = 4 from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1'), 'and it is the wax job''s rating');
+select pg_temp.expect((select glide_rating = 4 and grip_rating is null from public.wax_sessions where id = '00000000-0000-0000-00ff-0000000000b1'), 'and it replaces the wax job''s older rating');
 select pg_temp.expect_error($$update public.label_ratings set glide = 5$$, 'the shop cannot change a rating');
 select pg_temp.expect_error($$delete from public.label_ratings$$, 'nor delete one');
 delete from public.ski_labels where code = current_setting('my.code');

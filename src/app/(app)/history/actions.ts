@@ -9,6 +9,7 @@ import { draftFromWindow } from "@/lib/history/record";
 import { loadSnowCheck } from "@/lib/snow/load";
 import { readSnowForm } from "@/lib/snow/check";
 import { redirect } from "next/navigation";
+import { keepCustomerRating } from "@/lib/labels/keep-rating";
 import { refresh, revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { claimForCurrentSkier } from "@/lib/skiers/current";
@@ -115,6 +116,7 @@ export async function saveSession(
       .eq("id", data as string);
     if (stravaError) return { error: `The session was saved, but not its Strava link or pace: ${stravaError.message}` };
   }
+  if (id) await keepCustomerRating(supabase, id);
   // A new session with no skis is for the skier picked on Today.
   if (!id) await claimForCurrentSkier(supabase, data as string);
   revalidatePath("/history");
