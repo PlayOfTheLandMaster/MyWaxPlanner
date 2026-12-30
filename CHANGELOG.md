@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Today's wax names its location in the heading**, once it is set for one.
 - **Today's wax no longer lists the last one's waxes when none is set.** They looked as if they were already chosen.
   **Use the last one again** is still there, and shows them once tapped.
 - **Label scanning, switched off until ticked.** Admin → Each account has a Label scanning tick. A shop with it can scan

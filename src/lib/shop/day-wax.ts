@@ -43,7 +43,12 @@ function readPlace(raw: unknown): DayPlace | null {
 
 /** "Canmore Nordic Centre today: −8 °C, new snow". */
 export function placeLine(p: DayPlace): string {
-  return `${p.venue} ${p.when}: ${temp(p.air)}, ${SNOW_TYPE_LABELS[p.snow.snow_type].split(",")[0].toLowerCase()}`;
+  return `${p.venue} ${dayLine(p)}`;
+}
+
+/** The same without the place, for under a heading that names it. */
+export function dayLine(p: DayPlace): string {
+  return `${p.when}: ${temp(p.air)}, ${SNOW_TYPE_LABELS[p.snow.snow_type].split(",")[0].toLowerCase()}`;
 }
 
 /** The Expected temperature a wax job begins with: the forecast's air, when it is one the form takes. */
