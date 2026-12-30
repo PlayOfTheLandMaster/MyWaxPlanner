@@ -1551,7 +1551,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   - **The day starts on Today, so a place alone fetches the temperature** (the owner's point, same day: they
     rated Lake Louise with no day tapped, and nothing was looked up). The place is optional: one on our ski
     area list, or a town by name (`lib/venues/town.ts`, Open-Meteo's names, Canada's first). The page names the
-    place and day it found; one it cannot find is kept as words. The open page never uses the map
+    place and day it found; one it cannot find is kept as words.
+    A province typed by itself lists its places to tap (`placeChoices`), and is never a namesake town: "Yukon"
+    found Yukon, Oklahoma. The open page never uses the map
     search: it allows one request a second, and strangers would use it up. When the weather
     service refuses the server, the visitor's phone asks it, as `DeviceForecast` does.
   - The weather stays beside the rating, never on the label's page: that shows what the wax

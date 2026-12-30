@@ -74,6 +74,16 @@ const allIn = (find: string[], text: string) => {
   return find.every((w) => have.some((h) => (w.length < 3 ? h === w : h.startsWith(w))));
 };
 
+/** A province or territory and nothing more: which place in it is still to be said. */
+export const isProvince = (text: string) => PROVINCES.some(([name]) => name === plain(text));
+
+/** Every listed area in the province or territory typed by itself: "Yukon", "yuk", "YT" or "Québec". */
+export function areasInProvince(text: string, list = SKI_AREAS_CANADA): SkiArea[] {
+  const t = plain(text);
+  const codes = PROVINCES.filter(([name, code]) => t === code.toLowerCase() || (t.length >= 3 && name.startsWith(t))).map(([, code]) => code);
+  return list.filter((a) => codes.includes(a.province)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
 type Area = { country?: string | null; province?: string | null; anyProvince?: boolean };
 
 /**

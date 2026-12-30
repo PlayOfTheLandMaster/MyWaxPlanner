@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { Rating } from "@/components/feedback/rating";
 import { btnSecondary, mainBtn, textBox } from "@/components/ui";
-import { dayChoices } from "@/lib/labels/rating";
+import { dayChoices, placeChoices } from "@/lib/labels/rating";
 import { temp } from "@/lib/history/share";
 import { lookUpDay, rateFirstDay, type RateState } from "./actions";
 
@@ -43,7 +43,7 @@ const chip = "min-h-11 flex-auto whitespace-nowrap rounded-lg border px-1 font-s
  * owner's request, 30 December 2026). Not a form action: React empties the boxes after one, and a refused
  * answer must keep what was typed.
  */
-export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: string; asksGrip: boolean; waxedDay: string | null; places: string[] }) {
+export function RateFirstDay({ code, asksGrip, waxedDay }: { code: string; asksGrip: boolean; waxedDay: string | null }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<RateState>({});
   const [pending, start] = useTransition();
@@ -106,6 +106,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
     ...(days.yesterday ? [{ key: "yesterday" as const, label: "Yesterday", value: days.yesterday }] : []),
     ...(days.earlier ? [{ key: "earlier" as const, label: "Another day", value: "" }] : []),
   ];
+  const choices = placeChoices(place);
   const found = own ? null : (weather?.found ?? null);
 
   const send = (el: HTMLFormElement) => {
@@ -192,16 +193,15 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
         <input
           id="place"
           name="place"
-          list="places"
           maxLength={120}
           autoComplete="off"
           value={place}
           onChange={(e) => {
             setPlace(e.target.value);
-            // Picked from the list: at once. Typed: after a pause, as the keyboard may stay open.
+            // After a pause, as the keyboard may stay open.
             const typed = e.target.value;
             if (pause.current) clearTimeout(pause.current);
-            pause.current = setTimeout(() => lookUp(day, typed), places.includes(typed) ? 0 : 1200);
+            pause.current = setTimeout(() => lookUp(day, typed), 1200);
           }}
           onBlur={() => {
             if (pause.current) clearTimeout(pause.current);
@@ -209,12 +209,28 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
           }}
           className={textBox}
         />
-        <datalist id="places">
-          {places.map((p) => (
-            <option key={p} value={p} />
-          ))}
-        </datalist>
-        <p className="text-sm text-muted">The ski area, or the nearest town. The temperature is filled in for you.</p>
+        {choices.length > 0 && (
+          // Our own list, not the browser's: that matched only the words printed, so "Yukon" missed "YT".
+          <div role="group" aria-label="Places to pick" className="flex max-h-60 flex-col overflow-y-auto rounded-lg border border-line bg-surface">
+            {choices.map((c) => (
+              <button
+                key={c}
+                type="button"
+                // Before the box loses focus, which would look up what was typed so far.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  if (pause.current) clearTimeout(pause.current);
+                  setPlace(c);
+                  lookUp(day, c);
+                }}
+                className="min-h-11 shrink-0 border-b border-line px-3 text-left last:border-b-0 active:bg-tile"
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="text-sm text-muted">The ski area, the nearest town or the province. The temperature is filled in for you.</p>
       </div>
       {weather?.busy && !own ? (
         <p role="status" className="rounded-lg bg-tile p-3">
@@ -239,7 +255,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
           {/* No inputMode: an iPhone's number keypads have no minus. */}
           <input id="air" type="number" step="any" name="air" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} className={textBox} />
           <p className="text-sm text-muted">
-            {weather && !own ? "We could not look this one up. " : ""}For example −7, with the minus when it is below zero.
+            {weather && !own ? (choices.length > 0 ? "Pick the place above to have it filled in, or type it. " : "We could not look this one up. ") : ""}For example −7, with the minus when it is below zero.
           </p>
         </div>
       )}

@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Typing a province on the customer's rating page lists its ski places to tap.** "Yukon" brought up nothing,
+  and then took the temperature of Yukon, Oklahoma. A province, state or country is no longer taken for a town.
 - **A shop's next wax job for the same customer asks which skis.** They start on "Choose the skis", not on the
   only pair or the pair waxed last, unless a Ski ID was typed or scanned.
 - **Long tables show 50 rows, then Show 50 more**, or Show all: History, Skis, Venues, All customers and the
