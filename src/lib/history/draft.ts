@@ -60,3 +60,18 @@ export function worthRestoring(d: Draft): boolean {
   const tags = Array.isArray(d.state.tags) ? d.state.tags : [];
   return layers.some((l) => !!l.user_product_id || !!l.custom_product?.trim()) || tags.length > 0 || hasContent(d.fields);
 }
+
+type DraftLayer = { zone?: string; user_product_id?: string; custom_product?: string; iron_temp_c?: string; passes?: string; scrape_brush_steps?: string };
+
+/** A layer with its wax, picked or typed. */
+export const hasWax = (l: Pick<DraftLayer, "user_product_id" | "custom_product">) => Boolean(l.user_product_id || l.custom_product?.trim());
+
+/**
+ * The layers a draft brings back: an added layer nobody filled in is dropped.
+ * One stray tap on + Glide layer once filled the screen with a second set of
+ * boxes on every visit (the owner's report, 29 December 2026).
+ */
+export function withoutEmptyExtras<L extends DraftLayer>(layers: L[]): L[] {
+  const kept = layers.filter((l) => hasWax(l) || [l.iron_temp_c, l.passes, l.scrape_brush_steps].some((v) => v?.trim()));
+  return kept.length > 0 ? kept : layers.slice(0, 1);
+}

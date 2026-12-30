@@ -1,6 +1,6 @@
 import type { InsightSession } from "./insights";
 
-/** A customer's rating from the label, with that day's weather when they gave the day and the place. */
+/** A customer's rating from the label, with that day's air: looked up from the day and the place, or typed by them (then with no snow). */
 export type CustomerDay = { skied_on: string | null; place: string | null; air_temp_c: number | null; snow_temp_c: number | null };
 
 /**

@@ -7,6 +7,12 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A second glide layer takes a tap, and only once the first has its wax.** The button now says
+  + Another glide layer, adding one folds the layer you have finished, and an added layer left empty no
+  longer comes back when you return to a half-filled job.
+- **A customer rating their first day now sees that day's temperature**, filled in as soon as they
+  pick the day and a listed place. They can correct it, or type it when it can't be looked up or
+  they give no place. Your Insights uses it either way.
 - **The Hot Box line on a label's page** now says the wax was stored warm "to ensure maximum wax
   penetration and longevity".
 - **A shop's Grip rating says NA** when the shop put no grip wax on. A dash now means it did, and

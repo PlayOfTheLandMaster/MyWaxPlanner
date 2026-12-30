@@ -938,6 +938,12 @@ select pg_temp.expect(public.label_view(current_setting('my.code')) ->> 'rating'
 select pg_temp.expect(public.label_rate('AAAAAAAAAAA', 4::smallint, null, null, null, null, null, null) = 'missing', 'a wrong code rates nothing');
 select pg_temp.expect(public.label_rate(current_setting('my.code'), 6::smallint, null, null, null, null, null, null) = 'invalid', 'a rating is 1 to 5');
 select pg_temp.expect(public.label_rate(current_setting('my.code'), 4::smallint, null, null, current_date - 30, null, null, null) = 'day', 'never for a day before the waxing');
+-- The air alone, typed by the customer: kept with no day or place, and never a snow figure without them.
+savepoint typed;
+select pg_temp.expect(public.label_rate(current_setting('my.code'), 4::smallint, 2::smallint, null, null, null, -7, -9) = 'saved', 'a visitor may give only the temperature');
+reset role;
+select pg_temp.expect((select air_temp_c = -7 and snow_temp_c is null from public.label_ratings where session_id = '00000000-0000-0000-00ff-0000000000b1'), 'and it is kept as their own figure');
+rollback to savepoint typed;
 select pg_temp.expect(public.label_rate(current_setting('my.code'), 4::smallint, 2::smallint, ' Fast ', current_date, 'Canmore', -6, -8) = 'saved', 'a visitor can rate once');
 select pg_temp.expect(public.label_rate(current_setting('my.code'), 1::smallint, null, null, null, null, null, null) = 'done', 'and not again');
 select pg_temp.expect(public.label_view(current_setting('my.code')) ->> 'rating' = 'done'
