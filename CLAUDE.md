@@ -1495,6 +1495,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   fills in each job's Expected temperature, marked `prefilled` in a draft so it does not count as work begun. The
   place never reaches the label's page: a shop does not know where one customer skis. Use the last one again takes
   a fresh forecast. The card never lists the last one's waxes while none is set: the owner read them as chosen.
+  **Its list is the places within 150 km of the shop's home**, nearest first, with the last one used (`nearbyIds`, the
+  owner's yes, same day: a shop in Alberta was offered Swiss ones). By distance, not province, for a shop near a
+  border; Show all locations brings in the rest, grouped, and with no home everything shows.
   Its heading names the place once set, not bold (the owner's layout), so the line under it does not (`dayLine`).
   A place chosen is always saved: saved before its forecast came to the screen, the save reads the forecast itself,
   and with none `air` and `snow` are null and the card says so. It was once dropped in silence.

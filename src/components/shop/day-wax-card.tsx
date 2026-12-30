@@ -20,7 +20,7 @@ const ZONES: { zone: Zone; name: string }[] = [
  * Today's wax, on a shop's Today (the owner's request, 30 December 2026): set
  * once, and every wax job started today begins with it.
  */
-export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venues, start }: { /** A line for each wax the temperature is outside the range of. */ unsuited: string[]; /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
+export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venues, near, start }: { /** A line for each wax the temperature is outside the range of. */ unsuited: string[]; /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The ids near the shop's home; null with no home. */ near: string[] | null; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
   const [editing, setEditing] = useState(false);
   const [state, run, pending] = useActionState<DayWaxState, () => Promise<DayWaxState>>(async (_, act) => {
     const r = await act();
@@ -48,7 +48,7 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
         )}
       </h2>
       {editing ? (
-        <Editor waxes={waxes} layers={layers} place={place} venues={venues} start={start} snowWrong={Boolean(state.snow) && !pending} pending={pending} onSave={(form) => go(() => setDayWax(form))} onCancel={() => setEditing(false)} />
+        <Editor waxes={waxes} layers={layers} place={place} venues={venues} near={near} start={start} snowWrong={Boolean(state.snow) && !pending} pending={pending} onSave={(form) => go(() => setDayWax(form))} onCancel={() => setEditing(false)} />
       ) : (
         <>
           {set ? (
@@ -134,7 +134,7 @@ function Waxes({ layers, waxes }: { layers: DayWaxLayer[]; waxes: WaxOption[] })
   );
 }
 
-function Editor({ waxes, layers, place, venues, start: startVenue, snowWrong, pending, onSave, onCancel }: { waxes: WaxOption[]; layers: DayWaxLayer[]; place: DayPlace | null; venues: PlaceOption[]; start: string; /** The last save was refused for the snow: open those questions. */ snowWrong: boolean; pending: boolean; onSave: (form: FormData) => void; onCancel: () => void }) {
+function Editor({ waxes, layers, place, venues, near, start: startVenue, snowWrong, pending, onSave, onCancel }: { waxes: WaxOption[]; layers: DayWaxLayer[]; place: DayPlace | null; venues: PlaceOption[]; /** The ids near the shop's home; null with no home. */ near: string[] | null; start: string; /** The last save was refused for the snow: open those questions. */ snowWrong: boolean; pending: boolean; onSave: (form: FormData) => void; onCancel: () => void }) {
   // One pull-down to begin with in each, as most jobs have one layer.
   const start = (zone: Zone) => {
     const ids = layers.filter((l) => l.zone === zone).map((l) => l.wax);
@@ -175,7 +175,7 @@ function Editor({ waxes, layers, place, venues, start: startVenue, snowWrong, pe
       }}
       className="flex flex-col gap-3"
     >
-      <DayWaxPlace venues={venues} start={startVenue} saved={place} onReady={setReady} />
+      <DayWaxPlace venues={venues} near={near} start={startVenue} saved={place} onReady={setReady} />
       {ZONES.map(({ zone, name }) => {
         const own = waxes.filter((w) => w.group === zone);
         return (
