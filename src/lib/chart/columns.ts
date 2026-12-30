@@ -55,13 +55,19 @@ export function columnSet(columns: ChartColumn[], fixed: string[]): ColumnSet {
     },
     /**
      * The order saved on a device, made whole: the fixed columns first, then
-     * the saved keys that still exist in their saved order, then any column
-     * added since, in its usual place.
+     * the saved keys that still exist in their saved order, and any column
+     * added since right after the one it usually follows.
      */
     readOrder(saved) {
       const kept = Array.isArray(saved) ? saved.filter((k): k is string => typeof k === "string" && movable.includes(k)) : [];
       const unique = [...new Set(kept)];
-      return [...fixed, ...unique, ...movable.filter((k) => !unique.includes(k))];
+      const order = [...fixed, ...unique];
+      keys.forEach((k, i) => {
+        if (order.includes(k)) return;
+        const after = keys.slice(0, i).findLast((b) => order.includes(b));
+        order.splice(Math.max(after ? order.indexOf(after) + 1 : 0, fixed.length), 0, k);
+      });
+      return order;
     },
     /** The order with one movable column put at another's place (`to` is an index in the whole order). */
     moveColumn(order, key, to) {

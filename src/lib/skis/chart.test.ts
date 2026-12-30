@@ -55,7 +55,8 @@ test("a skin ski's first grip layer is Skin, waxed or not", () => {
 test("a saved column order is made whole, Skier and Ski always first", () => {
   assert.deepEqual(readOrder(null), DEFAULT_ORDER);
   const order = readOrder(["snow", "ski", "nope", "waxed", "snow"]);
-  assert.deepEqual(order.slice(0, 4), ["skier", "ski", "snow", "waxed"]);
+  assert.deepEqual(order.slice(0, 2), ["skier", "ski"]);
+  assert.ok(order.indexOf("snow") < order.indexOf("waxed"), "the saved ones keep their order");
   assert.equal(order.length, DEFAULT_ORDER.length);
   assert.deepEqual([...order].sort(), [...DEFAULT_ORDER].sort());
 });

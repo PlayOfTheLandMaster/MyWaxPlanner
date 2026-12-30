@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Moving a column in the Columns list always holds.** Dragging one too far and back could leave it moved in
+  the list but not in the table, and nothing was saved. On every table with a Columns list. A column we add
+  later also joins the list in its usual place, not at the foot.
 - **A shop's History has a Rated column**: Y once the customer has rated the wax job, N until then. Tap the
   heading to sort by it.
 - **A customer rating their first day only needs to say where.** The day starts on Today, so the temperature
