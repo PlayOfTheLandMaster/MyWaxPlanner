@@ -52,6 +52,8 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   the system font. A base rule in `globals.css` gives every `h1` and `h2` the
   face, and an `h2` with no size of its own is `text-lg`, as the face
   reads a size smaller. Use `font-display` for a number meant to stand out.
+  Only its two bold weights (600, 700) are committed, so `font-normal` inside a
+  heading still draws bold: add `font-sans` too (Today's wax's location).
   Never `next/font/google`: it downloads while the build runs. The files are
   served from `/_next/static`, which `proxy.ts` skips, so the sign-in page gets
   the face too; a font put in `public/` would be sent to /login instead
@@ -1996,6 +1998,8 @@ on, so it is **switched off by default and made to come out cleanly**:
   as the demo season below. Open-Meteo is often busy (429) from here, so open the
   skis screen with a made-up draft (`encodeDraft`) and Record a wax job with
   a past `day`. Remove what a test added, and stop the containers after.
+  To see a screen with no forecast, delete `.next/cache/fetch-cache` and start the app with `NODE_USE_ENV_PROXY=1` and
+  `HTTPS_PROXY=http://127.0.0.1:9` (and `NO_PROXY=127.0.0.1,localhost`, for the database): otherwise it reads the stored forecast, or reaches the service directly.
 - **The demo season is kept for the owner's promotional screenshots**
   (`scripts/demo-season/`, 19 December 2026): Sam T., `season@test.local`,
   four pairs, 20 shared waxes and about 80 rated days, loaded into the
