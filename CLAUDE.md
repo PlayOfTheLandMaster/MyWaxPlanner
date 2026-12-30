@@ -1775,12 +1775,14 @@ on, so it is **switched off by default and made to come out cleanly**:
   Black Jack Cross Country Ski Club, so the search also looks around the
   first resort or town found (`anchorOf`, a bounded viewbox, about 40 km)
   for "ski", "nordic" and "cross country", keeping only places that are ski
-  places by kind. Norway, Sweden and Finland are asked in their own
-  words (`NEARBY_LOCAL`; "skistadion" is cross-country, "skisenter" may be downhill), and "Nordic" in a name there
-  is not skiing: Vestmarka was listed under a bible museum. Elsewhere the words are English, so a German "Loipe"
-  is not found. At most eight nearby places, or they push the one searched for off the list.
-  OpenStreetMap's Overpass API (trails by tag, any language) would be the
-  worldwide fix; it was unreachable from the coding session, so it is untried.
+  places by kind. So **each country is asked in its own words**
+  (`lib/venues/ski-words.ts`, the owner's idea, 30 December 2026), and `[landuse=winter_sports]` finds what the map
+  marks as a ski area in any language, mostly downhill. Add a word only after trying it on the real map: many
+  obvious ones find nothing. "Nordic" in a Nordic country is not skiing: Vestmarka was listed under a bible museum.
+  Cross-country trails mapped only as lines, with no named centre (common in Japan and parts of the Alps), are
+  still not found. At most eight nearby places, or they push the one searched for off the list.
+  OpenStreetMap's Overpass API (trails by tag, any language) was tried that day from two public servers: every
+  request was refused, timed out or found nothing, so it is no good for a search somebody waits for.
 - **A place named exactly as searched comes first** (`isTheOne`, 29 December
   2026), but never a town, a peak or a lake: "Rossland" is typed to find its
   ski club. The map has only a place's current name: "Hardwood Hills" does not

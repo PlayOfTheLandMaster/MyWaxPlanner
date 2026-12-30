@@ -174,3 +174,9 @@ test("a protected area named as searched comes first: Vestmarka, not a stadium b
   assert.equal(near.length, 8);
   assert.deepEqual(near.slice(0, 2).map((p) => p.name), ["Far stadium", "Hill 14"]);
 });
+
+test("a ski place in the middle of a town is listed beside it, and does not lend it its kind", () => {
+  const at = (name: string, kind: string | null): Place => ({ name, kind, latitude: 46.54, longitude: 10.13, detail: "", elevation_m: null, source: "osm" });
+  const merged = mergePlaces([[at("Livigno", null), at("Centro Sci Fondo", "Nordic centre"), at("Municipio", null)]]);
+  assert.deepEqual(merged.map((p) => [p.name, p.kind]), [["Centro Sci Fondo", "Nordic centre"], ["Livigno", null]]);
+});
