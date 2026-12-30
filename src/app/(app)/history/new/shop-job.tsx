@@ -127,10 +127,12 @@ export async function ShopWaxJob({
     const newId = !customer.customer_id && typed && !pair ? typed : null;
     // The waxes copied are for one kind of ski, so only a pair of that kind is chosen for them.
     const fits = source ? skis.filter((k) => k.technique === source.initial.technique) : skis;
+    // A returning customer may bring any pair, so the skis are chosen, never assumed (the owner's request, 30 December
+    // 2026). A Ski ID typed or scanned has chosen them; a first job starts on their only pair.
     const asked = pair && skis.find((k) => k.id === pair.id);
-    const only = asked ? (fits.find((k) => k.id === asked.id) ?? null) : fits.length === 1 ? fits[0] : null;
+    const only = asked ? (fits.find((k) => k.id === asked.id) ?? null) : !last && fits.length === 1 ? fits[0] : null;
     const initial: SessionInitial = source
-      ? { ...source.initial, ski_id: source.skier_id === id && !asked ? source.initial.ski_id : (only?.id ?? null) }
+      ? { ...source.initial, ski_id: only?.id ?? null }
       : {
           ...blankAt(null),
           occurred_at: new Date().toISOString(),

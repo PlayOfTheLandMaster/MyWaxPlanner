@@ -1525,8 +1525,10 @@ pitch (`LabelsPitch`), which must promise only what is built.
     whether the customer has answered, not whether the job holds a rating. Its columns are saved
     under their own key, `wax.shopHistoryChart`.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):
-    `from` rides through every step of choosing one, and only the skis, chosen when they have
-    one pair of that technique, and the Transaction number are not copied.
+    `from` rides through every step of choosing one, and only the skis and the Transaction number are not copied.
+  - **A customer waxed for before starts on "Choose the skis"** (the owner's request, 30 December), even with one
+    pair, and on Wax the same way again: they may have brought another. Only a Ski ID typed or scanned picks the
+    pair; a first job starts on their only one.
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.

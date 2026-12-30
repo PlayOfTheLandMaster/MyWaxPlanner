@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's next wax job for the same customer asks which skis.** They start on "Choose the skis", not on the
+  only pair or the pair waxed last, unless a Ski ID was typed or scanned.
 - **Long tables show 50 rows, then Show 50 more**, or Show all: History, Skis, Venues, All customers and the
   admin's two, and the list of sessions to tick on Compare sessions. Sorting and filtering still cover every row. On History, Compare sessions and Insights moved
   above the table.

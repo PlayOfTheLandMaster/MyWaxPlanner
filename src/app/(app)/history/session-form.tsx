@@ -593,7 +593,7 @@ function SessionFormInner({
             }}
             className={field}
           >
-            <option value="">{skisForTechnique.length > 0 && technique ? "Choose the skis" : "Not set"}</option>
+            <option value="">{skisForTechnique.length > 0 ? "Choose the skis" : "Not set"}</option>
             {skisForTechnique.map((k) => (
               <option key={k.id} value={k.id}>
                 {k.name}
