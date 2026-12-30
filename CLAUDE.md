@@ -1535,6 +1535,12 @@ pitch (`LabelsPitch`), which must promise only what is built.
   - The weather stays beside the rating, never on the label's page: that shows what the wax
     was chosen for. Insights reads it there (`withCustomerDay`) for a job with none of its own.
 
+- **The live shop test account is the owner's demo shop: keep its data** (their word, 30
+  December 2026). Five made-up customers and 80 made-up wax jobs, transaction numbers TEST-001
+  to TEST-080, 30 October to 26 December 2026, each with a customer's rating and weather.
+  Mostly skate and glide only, as a shop waxes; three classic jobs have grip wax. Never clear them
+  as test data. They were written straight into the live database, so no file here makes them again.
+
 ## Ski stickers (an idea for later, not built)
 
 The owner's idea (10 December 2026): a shop, club or individual sticks a
