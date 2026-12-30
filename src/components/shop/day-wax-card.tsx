@@ -6,7 +6,7 @@ import { btn, btnSecondary } from "@/components/ui";
 import { TIN_BG } from "@/components/weather-fold";
 import type { WaxOption } from "@/lib/history/load";
 import type { Zone } from "@/lib/history/vocab";
-import { placeLine, type DayPlace, type DayWaxLayer } from "@/lib/shop/day-wax";
+import { dayLine, type DayPlace, type DayWaxLayer } from "@/lib/shop/day-wax";
 import { DayWaxPlace, type PlaceOption } from "./day-wax-place";
 
 const ZONES: { zone: Zone; name: string }[] = [
@@ -31,6 +31,14 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
     <section aria-labelledby="day-wax-h" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
       <h2 id="day-wax-h" className="text-xl font-semibold">
         Today&apos;s wax
+        {/* The place it was chosen for (the owner's layout). Not while choosing, when it may be changing. */}
+        {set && place && !editing && (
+          // The ordinary text face: Barlow is here in its bold weight only.
+          <span className="font-sans text-lg font-normal wrap-anywhere">
+            {" "}
+            <span className="mx-2">-</span> {place.venue}
+          </span>
+        )}
       </h2>
       {editing ? (
         <Editor waxes={waxes} layers={layers} place={place} venues={venues} start={start} snowWrong={Boolean(state.snow) && !pending} pending={pending} onSave={(form) => go(() => setDayWax(form))} onCancel={() => setEditing(false)} />
@@ -39,7 +47,7 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
           {set ? (
             <>
               <Waxes layers={layers} waxes={waxes} />
-              {place && <p className="text-sm">For {placeLine(place)}.</p>}
+              {place && <p className="text-sm">For {dayLine(place)}.</p>}
               <p className="text-sm text-muted">Every wax job you start today begins with this{place ? ", and with that temperature" : ""}. You can still change it for one customer.</p>
             </>
           ) : last.length > 0 ? (

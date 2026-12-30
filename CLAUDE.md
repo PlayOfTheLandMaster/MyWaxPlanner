@@ -1493,6 +1493,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
   fills in each job's Expected temperature, marked `prefilled` in a draft so it does not count as work begun. The
   place never reaches the label's page: a shop does not know where one customer skis. Use the last one again takes
   a fresh forecast. The card never lists the last one's waxes while none is set: the owner read them as chosen.
+  Its heading names the place once set, not bold (the owner's layout), so the line under it does not (`dayLine`).
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences

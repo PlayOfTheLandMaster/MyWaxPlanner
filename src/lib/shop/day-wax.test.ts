@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { WaxOption } from "@/lib/history/load";
-import { dayLayers, expectedFrom, inUse, layersFor, prefilled, placeLine, readDayWax, skiStart, stillInBox } from "./day-wax";
+import { dayLayers, dayLine, expectedFrom, inUse, layersFor, prefilled, placeLine, readDayWax, skiStart, stillInBox } from "./day-wax";
 
 const wax = (id: string, group: string, layer_roles: string[], more: Partial<WaxOption> = {}): WaxOption => ({ id, label: id, group, layer_roles, iron_temp_c: null, category: "", form: null, roto_wool: false, tin: null, range: null, ...more });
 const BOX = [
@@ -63,6 +63,7 @@ test("where it was chosen for is read back whole, or not at all", () => {
   const read = readDayWax({ ...set("2026-12-30T15:00:00Z"), place })?.place;
   assert.deepEqual(read, place);
   assert.match(placeLine(read!), /^Canmore tomorrow: −8 °C, /);
+  assert.match(dayLine(read!), /^tomorrow: −8 °C, /);
   assert.equal(expectedFrom(read!), -8);
   assert.equal(expectedFrom({ ...read!, air: 19 }), null);
   assert.equal(expectedFrom(null), null);
