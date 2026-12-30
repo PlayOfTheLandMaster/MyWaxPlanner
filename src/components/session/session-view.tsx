@@ -316,14 +316,7 @@ export async function SessionView({
 
 
       {/* A shop's next step is the label, then the next customer. */}
-      {shop && stage === "done" && (
-        <>
-          {!s.carry_day && s.layers.length > 0 && labelCard}
-          <Link href="/history/new?record=1" className={saved === "shop" && !shop.labels ? mainBtn : `${btnSecondaryLink} w-full`}>
-            Record the next wax job
-          </Link>
-        </>
-      )}
+      {shop && stage === "done" && !s.carry_day && s.layers.length > 0 && labelCard}
 
       {/* The two ways on from a finished session, worded by the one difference
           the owner found unclear: re-waxing or not. A line under each says what
@@ -338,6 +331,12 @@ export async function SessionView({
           </Link>
           <p className="text-center text-sm text-muted">{shop ? "For the next customer, with these waxes. You can change them." : "Starts a new wax job with these waxes, to adjust and save."}</p>
         </div>
+      )}
+      {/* Below Wax the same way again: the owner's order, 30 December 2026. */}
+      {shop && stage === "done" && (
+        <Link href="/history/new?record=1" className={saved === "shop" && !shop.labels ? mainBtn : `${btnSecondaryLink} w-full`}>
+          Record the next wax job
+        </Link>
       )}
       {/* Skied on it again on a later day without re-waxing: a new session for
           today, with today's conditions and its own rating (the owner's idea).
