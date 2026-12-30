@@ -157,3 +157,17 @@ test("a shop's Customer ID sits under the name in Ski info, dashes and all; nobo
   assert.deepEqual(info([null, null])[1].values, [null, null]);
   assert.ok(!info().some((r) => r.label === "Customer ID"));
 });
+
+test("a shop's Grip row says NA where it waxed no grip, and a dash where nobody has rated it", () => {
+  const glide = layer("glide", 1, "temperature", "Blue");
+  const grip = layer("grip", 1, "kick", "Violet");
+  const jobs = [
+    session({ grip_rating: null, layers: [glide] }),
+    session({ id: id(2), grip_rating: null, layers: [glide, grip] }),
+    session({ id: id(3), grip_rating: 4, layers: [glide, grip] }),
+  ];
+  const row = (ids?: null[]) => compareSections(jobs, "Shop", ids).flatMap((s) => s.rows).find((r) => r.label === "Grip")?.values;
+  assert.deepEqual(row([null, null, null]), ["NA", null, "4/5"]);
+  // An account that is not a shop keeps its dashes.
+  assert.deepEqual(row(), [null, null, "4/5"]);
+});

@@ -1508,6 +1508,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     **Every Customer ID box takes part of a name too** (the owner's request, same day;
     `components/shop/customer-box.tsx`, `lib/shop/find-customer.ts`): it lists customers with
     their IDs, and a tap picks one. A name typed there is never saved as an ID (`looksLikeId`).
+    **Grip has three answers there** (the owner's rule, 30 December 2026; `lib/shop/grip.ts`): the
+    customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its columns are saved
     under their own key, `wax.shopHistoryChart`.

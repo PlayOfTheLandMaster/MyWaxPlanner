@@ -39,5 +39,5 @@ test("a row shows the shop's day, and IDs sort as numbers", () => {
   const row = (id: string) => customerRow(summarize([c("a", "2026-12-30T03:00:00Z", id)], [], [])[0], "America/Vancouver");
   assert.match(row("9").cells.added!.text, /29/);
   assert.equal(row("9").cells.lastWaxed, null);
-  assert.ok(row("C-9").cells.customerId!.sort < row("C-10").cells.customerId!.sort);
+  assert.ok(row("C-9").cells.customerId!.sort! < row("C-10").cells.customerId!.sort!);
 });

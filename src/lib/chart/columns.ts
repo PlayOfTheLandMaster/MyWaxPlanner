@@ -11,18 +11,18 @@ export type ChartColumn = {
   kind: "text" | "number" | "date";
 };
 
-/** One cell: what is shown, and (for dates and numbers) what it sorts by. Null is "–". */
-export type Cell = { text: string; sort: string | number } | null;
+/** One cell: what is shown, and (for dates and numbers) what it sorts by. Null is "–"; a null sort is words in place of a value, sorted with the empty ones. */
+export type Cell = { text: string; sort: string | number | null } | null;
 export type ChartRow = { id: string; cells: Record<string, Cell> };
 
 /** Rows sorted on one column; empty cells always last, whichever way. */
 export function sortRows(rows: ChartRow[], key: string, dir: "asc" | "desc"): ChartRow[] {
   const sign = dir === "asc" ? 1 : -1;
   return [...rows].sort((a, b) => {
-    const x = a.cells[key];
-    const y = b.cells[key];
-    if (!x || !y) return x ? -1 : y ? 1 : 0;
-    return (x.sort < y.sort ? -1 : x.sort > y.sort ? 1 : 0) * sign;
+    const x = a.cells[key]?.sort ?? null;
+    const y = b.cells[key]?.sort ?? null;
+    if (x === null || y === null) return x !== null ? -1 : y !== null ? 1 : 0;
+    return (x < y ? -1 : x > y ? 1 : 0) * sign;
   });
 }
 

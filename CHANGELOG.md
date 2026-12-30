@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's Grip rating says NA** when the shop put no grip wax on. A dash now means it did, and
+  the customer has not rated it. In History, Compare sessions and the Excel file.
 - **Every pair of skis has its own Ski ID**, such as K7M-4QX, in every account. It never changes
   and is never used again. It is on the pair's page, in the Skis list and chart, and a shop can
   type it to start a wax job on that pair. The page a ski label opens now names the maker, the
