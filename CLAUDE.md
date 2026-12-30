@@ -1498,6 +1498,11 @@ pitch (`LabelsPitch`), which must promise only what is built.
   Its heading names the place once set, not bold (the owner's layout), so the line under it does not (`dayLine`).
   A place chosen is always saved: saved before its forecast came to the screen, the save reads the forecast itself,
   and with none `air` and `snow` are null and the card says so. It was once dropped in silence.
+  **The arrow beside the temperature reads the forecast again, from now on** (the owner's idea, same day;
+  `refreshDayWax`): waxes, jobs already started and snow corrected by hand (`corrected`) stay. With no answer nothing
+  changes. A wax the air has left behind is named on the card (`outOfRange`, the planner's own `temperatureBasis`),
+  never changed. The forecast behind it is kept 15 minutes (`fetchHours`; an hour for one this
+  device fetched), so a second tap may show the same figure.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences

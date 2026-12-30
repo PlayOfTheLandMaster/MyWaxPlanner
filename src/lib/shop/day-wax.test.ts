@@ -59,7 +59,7 @@ test("grip wax only on skis that take it", () => {
 
 test("where it was chosen for is read back, and the place is kept with no forecast", () => {
   const snow = { day: "2026-12-30", venue_id: "v", snow_temp_c: -9, snow_humidity_band: "dry", snow_type: "fine_grained", track: null, measured: false, checked_at: "" };
-  const place = { venue: "Canmore", venue_id: "v", when: "tomorrow", air: -8, snow };
+  const place = { venue: "Canmore", venue_id: "v", when: "tomorrow", air: -8, snow, read_at: "2026-12-30T15:00:00.000Z", corrected: false };
   const read = readDayWax({ ...set("2026-12-30T15:00:00Z"), place })?.place;
   assert.deepEqual(read, place);
   assert.match(placeLine(read!), /^Canmore tomorrow: −8 °C, /);
@@ -68,13 +68,14 @@ test("where it was chosen for is read back, and the place is kept with no foreca
   assert.equal(expectedFrom({ ...read!, air: 19 }), null);
   assert.equal(expectedFrom(null), null);
   const first = { venue: "Canmore", when: "tomorrow", air: -8, snow };
-  assert.deepEqual(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: first })?.place, place, "the first ones had the id with the snow only");
+  assert.deepEqual(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: first })?.place, { ...place, read_at: null }, "the first ones had the id with the snow only");
   for (const bare of [{ ...place, air: null, snow: null }, { ...place, air: "x" }, { ...place, snow: {} }]) {
     const p = readDayWax({ ...set("2026-12-30T15:00:00Z"), place: bare })!.place!;
-    assert.deepEqual(p, { ...place, air: null, snow: null });
+    assert.deepEqual(p, { ...place, air: null, snow: null, read_at: null });
     assert.equal(dayLine(p), "tomorrow");
     assert.equal(expectedFrom(p), null);
   }
+  assert.equal(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: { ...place, snow: { ...snow, measured: true } } })?.place?.corrected, true, "snow typed in is left by a refresh");
   for (const bad of [{ venue: "Canmore" }, 3]) assert.equal(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: bad })?.place, null);
 });
 

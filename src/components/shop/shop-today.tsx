@@ -7,6 +7,7 @@ import { mainBtn } from "@/components/ui";
 import { loadFormOptions } from "@/lib/history/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { inUse, readDayWax, stillInBox } from "@/lib/shop/day-wax";
+import { outOfRange, RANGE_COLUMNS, type RangeRow } from "@/lib/shop/day-wax-range";
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
@@ -25,6 +26,16 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
   // A location used or added today, then the last one, then home.
   const places = venues.filter(forecastable).map((v) => ({ id: v.id, name: v.name }));
   const start = [spot.id !== spot.home ? spot.id : null, day?.place?.venue_id, spot.home].find((id) => places.some((p) => p.id === id)) ?? "";
+  // A wax the temperature has left behind. A side line: without it the card is still right.
+  const place = today ? (day?.place ?? null) : null;
+  const ranges = place && kept.length > 0 ? await supabase.from("user_products").select(`id, product:products!inner (${RANGE_COLUMNS})`).in("id", kept.map((l) => l.wax)) : null;
+  const unsuited = place
+    ? kept.flatMap((l) => {
+        const row = ranges?.data?.find((r) => r.id === l.wax);
+        const why = row && outOfRange(l.role, row.product as unknown as RangeRow, place);
+        return why ? [`${options.waxes.find((w) => w.id === l.wax)?.label} ${why}.`] : [];
+      })
+    : [];
   const todo = [
     !shop.org && { href: customersHref(shop), title: "Add your shop", detail: "Its name, and your website if you have one" },
     shop.org && !shop.logo && { href: `${customersHref(shop)}?edit=1`, title: "Add your logo", detail: "Shown here, and on your ski labels" },
@@ -51,7 +62,7 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
         </section>
       )}
       {shop.org && options.waxes.some((w) => w.group === "glide" || w.group === "grip") && (
-        <DayWaxCard waxes={options.waxes} layers={today ? kept : []} last={today ? [] : kept} place={today ? (day?.place ?? null) : null} venues={places} start={start} missing={today && kept.length < (day?.layers.length ?? 0)} />
+        <DayWaxCard waxes={options.waxes} layers={today ? kept : []} last={today ? [] : kept} place={place} unsuited={unsuited} venues={places} start={start} missing={today && kept.length < (day?.layers.length ?? 0)} />
       )}
       {shop.org && (
         <Link href="/history/new?record=1" className={mainBtn}>
