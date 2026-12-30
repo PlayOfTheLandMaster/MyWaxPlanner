@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's Insights uses its customers' weather**: a rating from a label that says the day and
+  the place now counts in the temperature charts. The Waxing for photos are gone from it, as a
+  shop picks nobody.
 - **A shop's wax job says "Date of this wax job"**, where it said When you waxed, and the card
   with the customer's name says when they were last waxed for.
 - **A shop's name is entered in one place**, Edit this shop. Account shows it, with Edit your

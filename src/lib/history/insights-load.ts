@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { InsightSession } from "./insights";
+import { withCustomerDay, type CustomerDay } from "./customer-weather";
 
 // Insights' read: every finished session for one skier (or everyone), with the
 // waxes used. Runs as the signed-in user, so Row Level Security keeps it to
@@ -31,6 +32,7 @@ export async function loadInsightSessions(supabase: SupabaseClient, skier: strin
   }
 
   const waxes = new Map<string, InsightSession["waxes"]>();
+  const customers = new Map<string, CustomerDay>();
   const extra = new Map<string, { forecast_air_c: number | null; ski_category: string | null }>();
   for (let i = 0; i < rows.length; i += CHUNK) {
     const ids = rows.slice(i, i + CHUNK).map((r) => r.id);
@@ -70,12 +72,26 @@ export async function loadInsightSessions(supabase: SupabaseClient, skier: strin
       if (cError) throw new Error(`Could not read your forecasts: ${cError.message}`);
       for (const c of cs ?? []) air.set(c.id as string, num(c.air_temp_c));
     }
+    // What a shop's customers said, with their day's weather; nobody else has any.
+    const { data: said, error: saidError } = await supabase
+      .from("label_ratings")
+      .select("session_id, skied_on, place, air_temp_c, snow_temp_c")
+      .in("session_id", ids);
+    if (saidError) throw new Error(`Could not read your customers' ratings: ${saidError.message}`);
+    for (const c of said ?? []) {
+      customers.set(c.session_id as string, {
+        skied_on: c.skied_on as string | null,
+        place: c.place as string | null,
+        air_temp_c: num(c.air_temp_c),
+        snow_temp_c: num(c.snow_temp_c),
+      });
+    }
     for (const m of links) {
       extra.set(m.id, { forecast_air_c: m.forecast_conditions_id ? (air.get(m.forecast_conditions_id) ?? null) : null, ski_category: m.ski?.category ?? null });
     }
   }
 
-  return rows.map((r) => ({
+  return rows.map((r) => withCustomerDay({
     ...r,
     snow_temp_c: r.snow_temp_c === null ? null : Number(r.snow_temp_c),
     // A numeric column can arrive as text.
@@ -84,7 +100,7 @@ export async function loadInsightSessions(supabase: SupabaseClient, skier: strin
     forecast_air_c: extra.get(r.id)?.forecast_air_c ?? null,
     ski_category: extra.get(r.id)?.ski_category ?? null,
     waxes: waxes.get(r.id) ?? [],
-  }));
+  }, customers.get(r.id)));
 }
 
 // A numeric column can arrive as text.

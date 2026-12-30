@@ -1533,7 +1533,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
     search: it allows one request a second, and strangers would use it up. When the weather
     service refuses the server, the visitor's phone asks it, as `DeviceForecast` does.
   - The weather stays beside the rating, never on the label's page: that shows what the wax
-    was chosen for.
+    was chosen for. Insights reads it there (`withCustomerDay`) for a job with none of its own.
 
 ## Ski stickers (an idea for later, not built)
 
