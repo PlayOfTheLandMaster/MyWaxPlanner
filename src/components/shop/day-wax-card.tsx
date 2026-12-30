@@ -1,8 +1,10 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
-import { clearDayWax, repeatDayWax, setDayWax, suggestDayWax, type DayWaxState } from "@/app/(app)/day-wax-actions";
+import { clearDayWax, refreshDayWax, repeatDayWax, setDayWax, suggestDayWax, type DayWaxState } from "@/app/(app)/day-wax-actions";
 import { btn, btnSecondary } from "@/components/ui";
+import { DeviceForecast } from "@/components/device-forecast";
+import { LocalTime } from "@/components/local-time";
 import { TIN_BG } from "@/components/weather-fold";
 import type { WaxOption } from "@/lib/history/load";
 import type { Zone } from "@/lib/history/vocab";
@@ -18,14 +20,19 @@ const ZONES: { zone: Zone; name: string }[] = [
  * Today's wax, on a shop's Today (the owner's request, 30 December 2026): set
  * once, and every wax job started today begins with it.
  */
-export function DayWaxCard({ waxes, layers, last, missing, place, venues, start }: { /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
+export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venues, start }: { /** A line for each wax the temperature is outside the range of. */ unsuited: string[]; /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
   const [editing, setEditing] = useState(false);
   const [state, run, pending] = useActionState<DayWaxState, () => Promise<DayWaxState>>(async (_, act) => {
     const r = await act();
     if (!r.error) setEditing(false);
     return r;
   }, {});
-  const go = (act: () => Promise<DayWaxState>) => startTransition(() => run(act));
+  const [doing, setDoing] = useState<(() => Promise<DayWaxState>) | null>(null);
+  const go = (act: () => Promise<DayWaxState>) => {
+    setDoing(() => act);
+    startTransition(() => run(act));
+  };
+  const refreshing = pending && doing === refreshDayWax;
   const set = layers.length > 0;
   return (
     <section aria-labelledby="day-wax-h" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
@@ -48,10 +55,29 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
             <>
               <Waxes layers={layers} waxes={waxes} />
               {place && (
-                <p className="text-sm">
-                  For {dayLine(place)}.{place.air === null && " No forecast could be read, so Expected temperature starts empty. Tap Change to try again."}
-                </p>
+                <div className="flex items-center gap-1">
+                  <p className="min-w-0 text-sm" aria-live="polite">
+                    For {dayLine(place)}
+                    {place.read_at && (
+                      <span className="whitespace-nowrap text-muted">
+                        {" · "}
+                        <LocalTime iso={place.read_at} format="time" />
+                      </span>
+                    )}
+                    {place.air === null && ". No forecast could be read, so Expected temperature starts empty. Tap the arrow to try again."}
+                  </p>
+                  <button type="button" disabled={pending} onClick={() => go(refreshDayWax)} aria-label={refreshing ? "Refreshing the temperature" : "Refresh the temperature"} className="-my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-link active:bg-tile">
+                    <svg viewBox="0 0 24 24" aria-hidden className={`size-5 ${refreshing ? "animate-spin" : ""}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5M20 4v4.5h-4.5" />
+                    </svg>
+                  </button>
+                </div>
               )}
+              {unsuited.map((line) => (
+                <p key={line} className="text-sm">
+                  {line} Tap Change to choose another.
+                </p>
+              ))}
               <p className="text-sm text-muted">Every wax job you start today begins with this{place && place.air !== null ? ", and with that temperature" : ""}. You can still change it for one customer.</p>
             </>
           ) : last.length > 0 ? (
@@ -72,13 +98,14 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
             </button>
             {set && (
               <button type="button" disabled={pending} onClick={() => go(clearDayWax)} className={btnSecondary}>
-                {pending ? "Clearing…" : "Clear"}
+                {pending && !refreshing ? "Clearing…" : "Clear"}
               </button>
             )}
           </div>
         </>
       )}
-      {state.error && !pending && (
+      {state.error && !pending && state.deviceUrl && <DeviceForecast url={state.deviceUrl} message={state.error} onReady={() => go(refreshDayWax)} className="" />}
+      {state.error && !pending && !state.deviceUrl && (
         <p role="alert" className="text-sm text-danger">
           {state.error}
         </p>

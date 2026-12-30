@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **The temperature under Today's wax can be refreshed.** The arrow beside it reads the forecast again, from now on, and
+  the time shows when. New wax jobs start with the new figure; the waxes stay, and one the temperature is now outside
+  the range of is named.
 - **A location chosen for today's wax is always kept.** Saved before the forecast had loaded, it was dropped and
   nothing said so. Now the save fetches the forecast itself, and says when there is none.
 - **Today's wax names its location in the heading**, once it is set for one.

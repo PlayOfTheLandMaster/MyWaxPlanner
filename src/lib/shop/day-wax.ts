@@ -14,7 +14,7 @@ import { readExpected } from "@/lib/shop/wax-job";
 export type DayWaxLayer = { zone: Zone; role: string; wax: string };
 export type DayWhen = "today" | "tomorrow";
 /** Where and when most customers will ski, the forecast's air then, and the snow as the shop left or corrected it. Both null when no forecast could be read: the place is kept all the same. */
-export type DayPlace = { venue: string; venue_id: string; when: DayWhen; air: number | null; snow: SnowCheck | null };
+export type DayPlace = { venue: string; venue_id: string; when: DayWhen; air: number | null; snow: SnowCheck | null; /** When the forecast was read (ISO); null when not known. */ read_at: string | null; /** The shop changed the snow by hand, so a refresh leaves it. */ corrected: boolean };
 export type DayWax = { set_at: string; cleared: boolean; layers: DayWaxLayer[]; /** Null when only the waxes were chosen. */ place: DayPlace | null };
 
 /** More than anyone puts on: the form's own limit is 30. */
@@ -35,12 +35,12 @@ export function readDayWax(raw: unknown): DayWax | null {
 }
 
 function readPlace(raw: unknown): DayPlace | null {
-  const { venue, venue_id, when, air, snow } = (raw ?? {}) as Record<string, unknown>;
+  const { venue, venue_id, when, air, snow, read_at, corrected } = (raw ?? {}) as Record<string, unknown>;
   const check = readSnowCheck(snow);
   // The first ones saved have the id with the snow only.
   const id = typeof venue_id === "string" ? venue_id : check?.venue_id;
   if (typeof venue !== "string" || !id) return null;
-  const known = typeof air === "number" && check ? { air, snow: check } : { air: null, snow: null };
+  const known = typeof air === "number" && check ? { air, snow: check, read_at: typeof read_at === "string" && !Number.isNaN(Date.parse(read_at)) ? read_at : null, corrected: corrected === true || check.measured } : { air: null, snow: null, read_at: null, corrected: false };
   return { venue, venue_id: id, when: when === "tomorrow" ? "tomorrow" : "today", ...known };
 }
 

@@ -8,7 +8,7 @@ import { headlines } from "@/lib/recommend/headline";
 import { buildRecommendation, draftConditions } from "@/lib/recommend/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { loadShop } from "@/lib/shop/load";
-import { dayLayers, MAX_DAY_LAYERS, readDayWax, skiStart, stillInBox, type DayPlace, type DayWax, type DayWhen } from "@/lib/shop/day-wax";
+import { dayLayers, inUse, MAX_DAY_LAYERS, readDayWax, skiStart, stillInBox, type DayPlace, type DayWax, type DayWhen } from "@/lib/shop/day-wax";
 import { suggestionFor, type LayerSuggestion } from "@/lib/shop/wax-job";
 import { readSnowForm } from "@/lib/snow/check";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +18,7 @@ import type { ForecastWindow } from "@/lib/weather/forecast";
 import { forecastFor } from "@/lib/weather/window";
 
 /** `snow`: the refusal is about the snow questions, so they are opened. */
-export type DayWaxState = { error?: string; snow?: boolean };
+export type DayWaxState = { error?: string; snow?: boolean; /** The weather service refused the server: this device asks instead (DeviceForecast). */ deviceUrl?: string };
 export type DayForecast = { window: ForecastWindow; error?: undefined; deviceUrl?: undefined } | { window?: undefined; error: string; deviceUrl?: string };
 
 const NOT_SAVED = "Today's wax was not saved. Check the connection and try again.";
@@ -26,7 +26,7 @@ const NOT_SAVED = "Today's wax was not saved. Check the connection and try again
 const HOURS = 4;
 
 type Waxes = Awaited<ReturnType<typeof loadFormOptions>>["waxes"];
-type Refusal = { error: string; snow?: boolean };
+type Refusal = { error: string; snow?: boolean; deviceUrl?: string };
 
 async function write(change: (now: DayWax | null, waxes: Waxes) => Promise<DayWax | Refusal>): Promise<DayWaxState> {
   try {
@@ -71,9 +71,10 @@ export async function dayForecast(venueId: string, when: string): Promise<DayFor
 /** A place with the forecast's own estimate of the snow, or by itself when there is no forecast. */
 function placeAt(where: Pick<DayPlace, "venue" | "venue_id" | "when">, w: ForecastWindow | undefined): DayPlace {
   const { venue, venue_id, when } = where;
-  if (!w) return { venue, venue_id, when, air: null, snow: null };
-  const snow = { day: w.start.slice(0, 10), venue_id, snow_temp_c: w.snow_temp_c, snow_humidity_band: w.snow_humidity_band, snow_type: w.snow_type, track: null, measured: false, checked_at: new Date().toISOString() };
-  return { venue, venue_id, when, air: w.air_temp_c, snow };
+  if (!w) return { venue, venue_id, when, air: null, snow: null, read_at: null, corrected: false };
+  const read_at = new Date().toISOString();
+  const snow = { day: w.start.slice(0, 10), venue_id, snow_temp_c: w.snow_temp_c, snow_humidity_band: w.snow_humidity_band, snow_type: w.snow_type, track: null, measured: false, checked_at: read_at };
+  return { venue, venue_id, when, air: w.air_temp_c, snow, read_at, corrected: false };
 }
 
 /**
@@ -91,7 +92,9 @@ async function readPlaceForm(form: FormData): Promise<{ place: DayPlace; window?
   if (!window || form.get("snow_type") === null) return { place: placeAt({ venue: venue.name, venue_id: venueId, when }, window), window };
   const snow = readSnowForm(form, { venue_id: venueId, day: window.start.slice(0, 10) }, new Date());
   if ("error" in snow) return { error: snow.error, snow: true };
-  return { place: { venue: venue.name, venue_id: venueId, when, air: window.air_temp_c, snow: snow.check }, window };
+  const c = snow.check;
+  const corrected = c.measured || c.track !== null || c.snow_type !== window.snow_type || c.snow_humidity_band !== window.snow_humidity_band;
+  return { place: { read_at: c.checked_at, corrected, venue: venue.name, venue_id: venueId, when, air: window.air_temp_c, snow: snow.check }, window };
 }
 
 /** Set Today's Wax, or Change: the waxes picked, checked against the shop's own box, and what they were picked for. */
@@ -121,6 +124,23 @@ export async function repeatDayWax(): Promise<DayWaxState> {
     if (!now || layers.length === 0) return { error: "Those waxes are no longer in your wax box." };
     const place = now.place && placeAt(now.place, (await dayForecast(now.place.venue_id, now.place.when)).window);
     return { set_at: new Date().toISOString(), cleared: false, layers, place };
+  });
+}
+
+/**
+ * The forecast again for the place set, from now on (the owner's request, 30
+ * December 2026). The waxes stay, and so does snow corrected by hand; wax jobs
+ * already started keep their own temperature. With no answer nothing changes.
+ */
+export async function refreshDayWax(): Promise<DayWaxState> {
+  const tz = await readerTimeZone();
+  return write(async (now) => {
+    if (!now?.place || !inUse(now, new Date(), tz)) return { error: "Set today's wax first." };
+    const { place } = now;
+    const { window, deviceUrl } = await dayForecast(place.venue_id, place.when);
+    if (!window) return { error: `The forecast could not be read${place.air === null ? "" : ", so the temperature is still the earlier one"}. Try again in a moment.`, deviceUrl };
+    const next = placeAt(place, window);
+    return { ...now, place: place.corrected && place.snow ? { ...next, snow: { ...place.snow, day: window.start.slice(0, 10) }, corrected: true } : next };
   });
 }
 

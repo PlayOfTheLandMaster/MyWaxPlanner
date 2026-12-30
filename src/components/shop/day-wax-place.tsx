@@ -49,7 +49,8 @@ export function DayWaxPlace({ venues, start, saved, onReady }: { venues: PlaceOp
 
   const w = answer?.window;
   const forecast = w && { snow_temp_c: w.snow_temp_c, snow_humidity_band: w.snow_humidity_band, snow_type: w.snow_type, track: null };
-  const kept = saved?.snow && saved.when === when && saved.venue_id === venue && w && saved.snow.day === w.start.slice(0, 10) ? saved.snow : null;
+  // Only snow put right by hand: an estimate from this morning gives way to the forecast now.
+  const kept = saved?.corrected && saved.snow && saved.when === when && saved.venue_id === venue && w && saved.snow.day === w.start.slice(0, 10) ? saved.snow : null;
   const snow = kept ?? forecast;
   return (
     <div className="flex flex-col gap-3">
