@@ -16,6 +16,8 @@ import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import type { SkierContext } from "@/lib/skiers/current";
 import { loadSay, loadShop } from "@/lib/shop/load";
+import { CustomerSearch } from "@/components/shop/customer-box";
+import { loadCustomers } from "@/lib/shop/customers";
 import { shopNumbers } from "@/lib/labels/shop-numbers";
 import { btn } from "@/components/ui";
 
@@ -103,6 +105,7 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
   const now = new Date();
   // As on History: Today's skier unless the address names another, or Everyone.
   const skier = f.skier ?? (who.listKey);
+  const shop = await loadShop();
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
   const { data, error } = await historyQuery(supabase, PICKER_COLUMNS, f, skier, now, who.seasonStart, orgSkiers, waxedSessions).limit(300);
   if (error) return <p role="alert" className="text-sm text-danger">Could not read your history: {error.message}</p>;
@@ -119,7 +122,13 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
 
   return (
     <div className="flex flex-col gap-4">
-      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history/compare" keep={keep} />
+      {shop?.org && (
+        <CustomerSearch
+          customers={await loadCustomers(supabase, shop.org.id)}
+          to={`/history/compare${toQuery(f, { skier: "CUSTOMER" })}&${new URLSearchParams(keep)}`}
+        />
+      )}
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history/compare" keep={keep} photos={!shop} />
       {note && <p className="text-sm text-muted">{note}</p>}
       {rows.length + hidden.length < 2 ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">

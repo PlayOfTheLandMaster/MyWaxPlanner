@@ -4,9 +4,10 @@ import type { Membership } from "@/lib/organizations/load";
 import { findByNumber } from "@/lib/labels/load-jobs";
 import { finishingGlide, waxedOn } from "@/lib/labels/shop-jobs";
 import { labelDay } from "@/lib/labels/view";
-import { SubmitButton } from "@/components/submit-button";
+import { CustomerFind } from "@/components/shop/customer-box";
+import { loadCustomers } from "@/lib/shop/customers";
+import { findCustomers } from "@/lib/shop/find-customer";
 import { panel } from "@/components/fold";
-import { btn, textBox } from "@/components/ui";
 import { DownloadJobs } from "./download-jobs";
 import { loadSay } from "@/lib/shop/load";
 
@@ -38,7 +39,9 @@ export async function ShopJobs({
   const say = await loadSay();
   const org = `/account/organizations/${organizationId}`;
   const here = onHistory ? "/history" : org;
-  const found = find ? await findByNumber(supabase, organizationId, members, find) : null;
+  const customers = await loadCustomers(supabase, organizationId);
+  const named = new Set(findCustomers(customers, find).map((c) => c.id));
+  const found = find ? await findByNumber(supabase, organizationId, members, find, named) : null;
   return (
     <section aria-labelledby="jobs" className="flex flex-col gap-2">
       <h2 id="jobs" className="text-xl font-semibold">
@@ -47,20 +50,15 @@ export async function ShopJobs({
       <div className={panel}>
         <form action={here} className="flex flex-col gap-2 p-4">
           <label htmlFor="find" className="text-sm font-medium">
-            Customer ID or Transaction number
+            Customer ID, name or Transaction number
           </label>
-          <div className="flex gap-2">
-            <input id="find" name="find" type="search" defaultValue={find} maxLength={60} autoComplete="off" autoCapitalize="none" spellCheck={false} className={`${textBox} min-w-0 flex-1`} />
-            <SubmitButton pendingLabel="Finding…" className={btn}>
-              Find
-            </SubmitButton>
-          </div>
-          <p className="text-sm text-muted">Type it, or scan it with a barcode scanner. Part of a number is enough.</p>
+          <CustomerFind key={find} id="find" customers={customers} to="/history?skier=CUSTOMER&period=all" initial={find} />
+          <p className="text-sm text-muted">Type it, or scan a number with a barcode scanner. Part of a name or number is enough.</p>
         </form>
         {found?.customers.map((m) => (
           <div key={m.skier_id} className="px-4 py-2">
             <p className="font-semibold">{names.get(m.skier_id) ?? say("A skier")}</p>
-            <p className="text-sm wrap-anywhere text-muted">Customer {m.customer_id}</p>
+            <p className="text-sm wrap-anywhere text-muted">{m.customer_id ? `Customer ID ${m.customer_id}` : "No Customer ID"}</p>
             <div className="flex flex-wrap gap-x-5">
               <Link href={`/wax-box/skis?skier=${m.skier_id}`} className="inline-flex min-h-11 items-center text-link underline">
                 Skis
@@ -86,7 +84,7 @@ export async function ShopJobs({
           <div role="status" className="flex flex-wrap items-center justify-between gap-x-4 px-4 py-1 text-sm">
             <span>
               {found.customers.length + found.jobs.length === 0
-                ? `Nothing here has the number “${find}”.`
+                ? `Nothing here has the name or number “${find}”.`
                 : found.more
                   ? "The newest 50 wax jobs. A longer number finds fewer."
                   : `${found.jobs.length} ${found.jobs.length === 1 ? "wax job" : "wax jobs"}`}

@@ -19,6 +19,8 @@ import { SkiChart } from "@/components/ski-chart";
 import { loadChartPref } from "@/lib/chart/prefs-load";
 import { RememberSkisView } from "@/components/remember-skis-view";
 import { loadChartRows } from "@/lib/skis/chart-load";
+import { CustomerSearch } from "@/components/shop/customer-box";
+import { loadCustomers } from "@/lib/shop/customers";
 import { btnLink, pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Skis · My Wax Planner" };
@@ -91,8 +93,8 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
   // Grouped by owner: me first, then each skier A–Z. A chip shows one owner.
   // Everyone who has skis, plus the picked skier even before their first pair.
   const owners = [{ id: "me", name: who.me, photo_url: who.mePhoto }, ...skiers].filter(
-    // A shop picks its customer on each wax job, so nobody is picked here.
-    (o) => (!shop && o.id === who.key) || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
+    // A shop finds its customer in the box below, who may have no skis yet.
+    (o) => (shop ? o.id === wanted : o.id === who.key) || all.some((k) => (o.id === "me" ? k.skier_id === null : k.skier_id === o.id)),
   );
   // No choice in the address: Everyone (the owner's call; it was the skier picked on Today).
   const askedOwner = typeof wanted === "string" && owners.some((o) => o.id === wanted) ? wanted : undefined;
@@ -116,7 +118,18 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
     <div className="flex flex-col gap-5">
       {/* No "Waxing for" picker here (the owner's call): the skier waxed for is
           picked on Today. The photos below only choose whose skis this list shows. */}
-      {owners.length > 1 && (
+      {shop?.org && <CustomerSearch customers={await loadCustomers(supabase, shop.org.id)} to="/wax-box/skis?skier=CUSTOMER" />}
+      {shop && pick && (
+        <p className="flex flex-wrap items-center gap-x-3 rounded-xl border border-line bg-surface px-4 text-sm">
+          <span className="py-2">
+            Only <strong>{skierName(pick === "me" ? null : pick)}</strong>
+          </span>
+          <Link href="/wax-box/skis?skier=all" className="inline-flex min-h-11 items-center text-link underline">
+            Show everyone
+          </Link>
+        </p>
+      )}
+      {!shop && owners.length > 1 && (
         <nav aria-label="Owner" className="flex flex-wrap gap-2">
           {[{ id: undefined as string | undefined, name: "Everyone", photo_url: null as string | null | undefined }, ...owners].map((o) => (
             <Link

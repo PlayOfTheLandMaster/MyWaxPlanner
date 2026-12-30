@@ -40,8 +40,8 @@ export async function jobsBetween(supabase: SupabaseClient, organizationId: stri
 }
 
 /** The customers and wax jobs a typed or scanned number names, newest first, at most `limit`. */
-export async function findByNumber(supabase: SupabaseClient, organizationId: string, members: Membership[], find: string, limit = 50) {
-  const customers = members.filter((m) => contains(m.customer_id, find)).slice(0, 100);
+export async function findByNumber(supabase: SupabaseClient, organizationId: string, members: Membership[], find: string, named: ReadonlySet<string> = new Set(), limit = 50) {
+  const customers = members.filter((m) => contains(m.customer_id, find) || named.has(m.skier_id)).slice(0, 100);
   const read = () => supabase.from("wax_sessions").select(COLUMNS).is("carried_from", null).order("occurred_at", { ascending: false }).limit(limit + 1);
   const [mine, byNumber, byCustomer] = await Promise.all([
     belongs(supabase, organizationId, members),

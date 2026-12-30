@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BackLink } from "@/components/nav-trail";
+import { CustomerIdBox } from "@/components/shop/customer-box";
 import { CustomerPick } from "@/components/shop/customer-pick";
 import { btn, btnLink, textBox } from "@/components/ui";
 import { fold } from "@/components/fold";
@@ -10,7 +11,8 @@ import type { FormOptions } from "@/lib/history/load";
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { withCustomerId } from "@/lib/shop/customer-id";
 import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
-import { allRows } from "@/lib/supabase/all-rows";
+import { loadCustomers } from "@/lib/shop/customers";
+import { findCustomers, looksLikeId } from "@/lib/shop/find-customer";
 import { skisOf } from "@/lib/skis/owner";
 import { blankAt } from "./blank";
 import { SessionForm, type SessionInitial } from "../session-form";
@@ -127,11 +129,7 @@ export async function ShopWaxJob({
         </div>
         <form action="/history/new" className={card}>
           <input type="hidden" name="record" value="1" />
-          <label className={label}>
-            Customer ID
-            <input name="customer_id" {...number} />
-            <span className="font-normal text-muted">Type or scan it. Leave it empty to pick a name or add a new customer.</span>
-          </label>
+          <CustomerIdBox customers={await loadCustomers(supabase, shop.org.id)} />
           <label className={label}>
             Transaction number
             <input name="tx" defaultValue={tx} {...number} />
@@ -145,19 +143,23 @@ export async function ShopWaxJob({
     );
   }
 
-  const all = matches.length > 0 ? { data: matches, error: null } : await allRows<Customer>((a, b) =>
-    supabase.from("skier_organizations").select("skier_id, customer_id, skier:skiers (name)").eq("organization_id", shop.org!.id).order("skier_id").range(a, b).returns<Customer[]>(),
+  const customers = await loadCustomers(supabase, shop.org.id);
+  // Part of a name, sent without picking from the list: the same customers, to pick from here.
+  const sameId = matches.length > 1;
+  const named = sameId ? customers.filter((c) => matches.some((m) => m.skier_id === c.id)) : findCustomers(customers, typed);
+  // A name typed in the box is never offered as somebody's ID.
+  const newId = named.length === 0 && looksLikeId(typed) ? typed : "";
+  const people = (named.length > 0 ? named : customers).map((c) => ({
+    ...c,
+    // The typed number goes along only for somebody who has none.
+    href: `/history/new?${new URLSearchParams({ record: "1", customer: c.id, ...(tx && { tx }), ...(newId && !c.customer_id && { customer_id: newId }) })}`,
+  }));
+  const pick = people.length > 0 && (
+    <section aria-labelledby="pick-h" className="flex flex-col gap-2">
+      <h2 id="pick-h">{named.length > 0 ? "Pick the customer" : "Or pick a customer"}</h2>
+      <CustomerPick customers={people} />
+    </section>
   );
-  if (all.error) throw new Error(`Could not read your customers: ${all.error.message}`);
-  const people = (all.data ?? [])
-    .map((c) => ({
-      id: c.skier_id,
-      name: c.skier?.name ?? "Customer",
-      customer_id: c.customer_id,
-      // The typed number goes along only for somebody who has none.
-      href: `/history/new?${new URLSearchParams({ record: "1", customer: c.skier_id, ...(tx && { tx }), ...(typed && !c.customer_id && { customer_id: typed }) })}`,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
       <div>
@@ -166,25 +168,22 @@ export async function ShopWaxJob({
         </Link>
         {title}
       </div>
-      {matches.length > 1 ? (
+      {sameId && (
         <p role="status" className={`${fold} p-4`}>
           More than one customer has the ID {typed}. Pick the right one.
         </p>
-      ) : (
+      )}
+      {named.length > 0 && pick}
+      {!sameId && (
         <section aria-labelledby="new-h" className="flex flex-col gap-2">
-          <h2 id="new-h">New customer</h2>
+          <h2 id="new-h">{named.length > 0 ? "Or a new customer" : "New customer"}</h2>
           <div className={card}>
-            {typed && <p role="status">No customer has the ID {typed} yet. Add them here.</p>}
-            <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx)} customerId={typed} submitLabel="Add and continue" />
+            {typed && named.length === 0 && <p role="status">No customer has the ID or name {typed} yet. Add them here.</p>}
+            <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx)} customerId={newId} submitLabel="Add and continue" />
           </div>
         </section>
       )}
-      {people.length > 0 && (
-        <section aria-labelledby="pick-h" className="flex flex-col gap-2">
-          <h2 id="pick-h">{matches.length > 1 ? "Customers" : "Or pick a customer"}</h2>
-          <CustomerPick customers={people} />
-        </section>
-      )}
+      {named.length === 0 && pick}
     </>
   );
 }

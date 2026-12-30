@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export type Organization = {
   id: string;
@@ -40,11 +41,14 @@ export async function loadOrganization(supabase: SupabaseClient, id: string): Pr
 
 /** Every membership on the account, or one organization's. */
 export async function loadMemberships(supabase: SupabaseClient, organizationId?: string): Promise<Membership[]> {
-  let q = supabase.from("skier_organizations").select("skier_id, organization_id, role, group_label, customer_id");
-  if (organizationId) q = q.eq("organization_id", organizationId);
-  const { data, error } = await q;
+  // A shop may have more than the 1,000 rows one read returns.
+  const { data, error } = await allRows<Membership>((a, b) => {
+    let q = supabase.from("skier_organizations").select("skier_id, organization_id, role, group_label, customer_id");
+    if (organizationId) q = q.eq("organization_id", organizationId);
+    return q.order("skier_id").order("organization_id").range(a, b).returns<Membership[]>();
+  });
   if (error) throw new Error(`Could not read who is in your organizations: ${error.message}`);
-  return (data ?? []) as Membership[];
+  return data ?? [];
 }
 
 /**

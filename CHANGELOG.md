@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's Customer ID box finds a customer by name too.** Typing part of a name lists the
+  customers with their IDs, and a tap picks one: on Record a wax job, History, Compare
+  sessions and Skis. The last two no longer show a row of every customer's photo.
 - **A customer's rating replaces any older one** on a shop's wax job, so every screen and the
   Excel file show the customer's. An edit cannot change it back.
 - **A shop's History has no row of customers' photos.** A shop finds a customer by their ID.
