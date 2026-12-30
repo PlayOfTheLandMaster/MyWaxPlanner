@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop is asked before an unfinished wax job comes back.** When a customer has one from earlier the
+  same day, the app shows its skis and waxes and offers Carry on or Wax another pair. Another pair starts
+  fresh and leaves the unfinished one safe.
 - **A second glide layer takes a tap, and only once the first has its wax.** The button now says
   + Another glide layer, adding one folds the layer you have finished, and an added layer left empty no
   longer comes back when you return to a half-filled job.
