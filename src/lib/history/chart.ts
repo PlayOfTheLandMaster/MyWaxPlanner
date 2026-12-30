@@ -56,9 +56,11 @@ const SHOP_LEADS: ChartColumn[] = [
   { key: "customerId", label: "Customer ID", first: true, kind: "text" },
   { key: "transaction", label: "Transaction number", first: true, kind: "text" },
 ];
+/** Whether the customer has rated it, Y or N, beside what they gave (the owner's request, 30 December 2026). */
+const RATED: ChartColumn = { key: "rated", label: "Rated", first: true, kind: "text" };
 const [DATE, ...REST] = HISTORY_COLUMNS;
 export const SHOP_HISTORY_SET = columnSet(
-  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip"].includes(c.key))],
+  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
   ["date"],
 );
 
@@ -127,6 +129,7 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       venue: textCell(r.event_name ?? r.venue_name ?? r.answer?.place ?? null),
       ski: textCell(r.ski_name),
       snow: temp(r.snow_temp_c ?? r.answer?.snow ?? null),
+      rated: textCell(r.answer ? "Y" : "N"),
       glide: rating(r.glide_rating),
       grip: !r.grip_rating && r.grip_waxed === false ? { text: NO_GRIP, sort: null } : rating(r.grip_rating),
       // The link itself, checked again so the chart can only ever link to Strava; sorts linked days first.
