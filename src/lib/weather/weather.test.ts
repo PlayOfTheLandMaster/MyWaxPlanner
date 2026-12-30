@@ -197,5 +197,6 @@ test("the town searched for leads the lifts, and gives way to a Nordic centre cl
     return mergePlaces([list], ["Seef"]).map((p) => [p.name, p.main]);
   };
   assert.deepEqual(order(at("Far Loipe", "Nordic centre", 47.55)), [["Seefeld in Tirol", "best"], ["Far Loipe", undefined], ["Rosshütte", undefined]]);
+  assert.deepEqual(order({ ...at("Far", "Nordic centre", 47.55), away: 24 }).map((x) => x[0]), ["Seefeld in Tirol", "Far", "Rosshütte"]);
   assert.deepEqual(order(at("Nordic", "Nordic centre", 47.36)), [["Nordic", undefined], ["Seefeld in Tirol", "town"], ["Rosshütte", undefined]]);
 });

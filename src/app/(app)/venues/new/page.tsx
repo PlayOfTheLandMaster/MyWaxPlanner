@@ -160,7 +160,7 @@ function Results({ places, base }: { places: Place[]; base: string }) {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{r.name}</span>
                   <span className="block text-sm text-muted">
-                    {[r.main ? "The town" : r.kind, r.detail, r.elevation_m !== null ? `${r.elevation_m} m` : null].filter(Boolean).join(" · ")}
+                    {[r.main ? "The town" : r.kind, r.detail, r.elevation_m !== null ? `${r.elevation_m} m` : null, r.away ? `${r.away} km away` : null].filter(Boolean).join(" · ")}
                   </span>
                   {r.main === "best" && <span className="block text-sm">Best choice for cross-country trails around the town.</span>}
                 </span>

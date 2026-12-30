@@ -17,7 +17,7 @@ import type { HumidityBand, SnowType } from "@/lib/catalogue/vocab";
 import type { Sky } from "@/lib/history/vocab";
 import { inCanada } from "./canada";
 import { inProvince } from "@/lib/venues/search-area";
-import { kindFromName, kindFromTags, nearbyWords, nordicIsAPlace, SKI_AREA_TAG } from "@/lib/venues/ski-words";
+import { kindFromName, kindFromTags, nameWithTown, nearbyKm, nearbyWords, nordicIsAPlace, SKI_AREA_TAG } from "@/lib/venues/ski-words";
 
 export type Venue = { id: string; name: string; latitude: number; longitude: number; elevation_m: number | null };
 
@@ -271,6 +271,8 @@ export type Place = {
   country?: string;
   /** A city, town or village. */
   town?: boolean;
+  /** Whole kilometres from the town looked around, when that is too far to be its own. Shown, not saved. */
+  away?: number;
   /** The town the search was for; "best" when no Nordic centre is close, so the town is the one to pick. */
   main?: "best" | "town";
 };
@@ -374,7 +376,7 @@ export function viewboxAround(p: { latitude: number; longitude: number }, km = 4
 // shop, the lodge, the car park. A shop at a town's centre was also merged
 // with the town (within 200 m) and took its place in the list.
 const NOT_VENUES = new Set(["shop", "highway", "emergency", "building", "office", "craft"]);
-const NOT_VENUE_TYPES = new Set(["parking", "parking_space", "shelter", "first_aid_kit", "hotel", "motel", "guest_house", "hostel", "apartment"]);
+const NOT_VENUE_TYPES = new Set(["parking", "parking_space", "shelter", "first_aid_kit", "hotel", "motel", "guest_house", "hostel", "apartment", "bus_stop", "map", "board", "guidepost", "information", "emergency_access_point", "mountain_rescue", "defibrillator"]);
 
 const TOWN_TYPES = new Set(["city", "town", "village", "hamlet", "municipality", "city_district"]);
 
@@ -413,10 +415,12 @@ async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude:
     extratags?: Record<string, string> | null;
     address?: Record<string, string>;
   }[];
-  const kept = data.filter((r) => !NOT_VENUES.has(r.category ?? "") && !NOT_VENUE_TYPES.has(r.type));
+  // Lenzerheide's biathlon arena is on the map as a building.
+  const arena = /biathlon[ -]?(arena|zentrum|cent(re|er)|stadi)/i;
+  const kept = data.filter((r) => (!NOT_VENUES.has(r.category ?? "") || (r.category === "building" && arena.test(r.name ?? ""))) && !NOT_VENUE_TYPES.has(r.type));
   return kept.map((r) => {
     const a = r.address ?? {};
-    const name = r.name || r.display_name.split(",")[0];
+    const name = nameWithTown(r.name || r.display_name.split(",")[0], a.city ?? a.town ?? a.village ?? a.municipality);
     const byName = kindOf(r.type, name, a.country_code);
     return {
       name,
@@ -526,7 +530,7 @@ export function mergePlaces(lists: Place[][], names: string[] = []): Place[] {
   // The town searched for comes after them, or before them when none is close, and always before the lifts: Seefeld in
   // Tirol was ninth, under eight ski areas (the owner could not tell which to pick).
   const ski = (p: Place) =>
-    isTheOne(p, typed) ? -2 : p.main === "best" ? -1 : p.kind === "Nordic centre" ? 0 : p.main ? 1 : p.kind !== null && SKI_KINDS.has(p.kind) ? 2 : 3;
+    isTheOne(p, typed) ? -2 : p.main === "best" ? -1 : p.kind === "Nordic centre" && !p.away ? 0 : p.main ? 1 : p.kind === "Nordic centre" ? 1.5 : p.kind !== null && SKI_KINDS.has(p.kind) ? 2 : 3;
   return out.sort((a, b) => ski(a) - ski(b)).slice(0, 12);
 }
 
@@ -641,7 +645,10 @@ export async function searchPlaces(text: string, area: SearchArea = {}): Promise
     anchor
       ? nearbyWords(anchor.country).map((w) =>
           searchOsm(w, area, anchor).then((ps) =>
-            ps.filter((p) => p.kind && SKI_KINDS.has(p.kind) && p.name !== anchor.name),
+            ps.filter((p) => p.kind && SKI_KINDS.has(p.kind) && p.name !== anchor.name && kmBetween(p, anchor) <= nearbyKm(anchor.country)).map((p) => {
+              const km = kmBetween(p, anchor);
+              return km < CLOSE_KM ? p : { ...p, away: Math.round(km) };
+            }),
           ),
         )
       : [],
