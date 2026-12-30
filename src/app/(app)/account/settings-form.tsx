@@ -68,6 +68,9 @@ export function SettingsForm({
       {/* Save returns to the page this was opened from (the owner's request), else Account. */}
       <BackField fallback="/account" />
 
+      {/* Not for a shop (the owner, 30 December 2026): its name is set under Edit this shop, and this one was
+          shown nowhere else. Fields left out here are left alone by the save. */}
+      {!shop && (
       <section aria-labelledby="you-h" className="flex flex-col gap-2">
         <h2 id="you-h" className={heading}>
           You
@@ -95,8 +98,7 @@ export function SettingsForm({
             </div>
             <BodyFields initial={me} years={years} />
           </div>
-          {shop && <input type="hidden" name="waxes_for" value={waxesFor ?? "team"} />}
-          <fieldset className={cell} hidden={shop} disabled={shop}>
+          <fieldset className={cell}>
             {/* The welcome screen's first question (the UX plan's layout 5). */}
             <legend className="float-left text-sm font-medium">Who do you wax for?</legend>
             <div className="clear-both grid grid-cols-2 gap-2">
@@ -111,12 +113,14 @@ export function SettingsForm({
           </fieldset>
         </div>
       </section>
+      )}
 
       <section aria-labelledby="skiing-h" className="flex flex-col gap-2">
         <h2 id="skiing-h" className={heading}>
-          Skiing
+          {shop ? "History" : "Skiing"}
         </h2>
         <div className={panel}>
+          {!shop && (
           <div className={cell}>
             <label className={label}>
               {/* The owner's words beside the label. */}
@@ -134,6 +138,7 @@ export function SettingsForm({
               <span className="font-normal text-muted">Today starts here each morning, until you pick another location.</span>
             </label>
           </div>
+          )}
           <div className={cell}>
             <label className={label}>
               Ski season starts in
@@ -150,6 +155,7 @@ export function SettingsForm({
               </span>
             </label>
           </div>
+          {!shop && (
           <fieldset className={cell}>
             <legend className="float-left text-sm font-medium">Plans start as</legend>
             <div className="clear-both grid grid-cols-2 gap-2">
@@ -164,6 +170,7 @@ export function SettingsForm({
               ))}
             </div>
           </fieldset>
+          )}
         </div>
       </section>
 

@@ -1471,6 +1471,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   does not know where or when its customers ski. No picker, weather, day or rating.
 - **Customers takes Team's place** and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
+- **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
+  leaves out the person's name, body, home venue and Plans start as, and `saveSettings`
+  leaves alone any field the form did not send.
 - **Customers lists only who is new or was waxed for in the last 24 hours** (the owner's
   request, 30 December; `splitRecent`), and the rest are a folded `DataChart`, Older customers.
   Its search looks through everybody, or somebody listed above would read as missing.

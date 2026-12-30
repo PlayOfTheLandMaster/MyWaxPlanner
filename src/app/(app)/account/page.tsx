@@ -84,11 +84,14 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         <SkierAvatar name="" photo={who.mePhoto} size="md" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-display truncate text-xl font-semibold">
-            {displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)}
+            {shop ? who.me : displayName(profile.data?.first_name as string | null, profile.data?.last_initial as string | null)}
           </span>
           <span className="truncate text-sm text-muted">{user?.email}</span>
-          <Link href="/account/preferences" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-link">
-            Edit your details
+          <Link
+            href={shop ? `${customersHref(shop)}${shop.org ? "?edit=1" : ""}` : "/account/preferences"}
+            className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-link"
+          >
+            {!shop ? "Edit your details" : shop.org ? "Edit your shop" : "Add your shop"}
           </Link>
         </span>
       </section>
@@ -201,7 +204,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           Settings
         </h2>
         <div className={panel}>
-          <Row href="/account/preferences" title="Your Preferences" detail="Your details, home venue, season, suggestions" />
+          <Row href="/account/preferences" title="Your Preferences" detail={shop ? "Season, suggestions, feedback" : "Your details, home venue, season, suggestions"} />
           {shop ? (
             <Row href={customersHref(shop)} title="Your shop" detail="Its name, logo, customers and staff" />
           ) : (
