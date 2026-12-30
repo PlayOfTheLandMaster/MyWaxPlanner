@@ -6,7 +6,7 @@ import { AddSkiInline } from "@/components/add-ski-inline";
 import { skisLabel } from "@/lib/skiers/possessive";
 import { ironForWax, methodForWax } from "@/lib/history/iron";
 import { PaceField, StravaLinkField } from "@/components/session/strava-fields";
-import { draftFields, draftKey, readDraft, worthRestoring, type Draft } from "@/lib/history/draft";
+import { draftFields, hasWax, withoutEmptyExtras, draftKey, readDraft, worthRestoring, type Draft } from "@/lib/history/draft";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BackLink } from "@/components/nav-trail";
 import { panel } from "@/components/fold";
@@ -240,7 +240,7 @@ function SessionFormInner({
   const [tags, setTags] = useState<string[]>(saved.tags ?? initial?.finish_tags ?? []);
   const [layers, setLayers] = useState<LayerDraft[]>(() =>
     saved.layers?.length
-      ? saved.layers.map((l) => ({ ...l, key: nextKey++ }))
+      ? withoutEmptyExtras(saved.layers).map((l) => ({ ...l, key: nextKey++ }))
       : initial?.layers.length
         ? initial.layers.map((l) => ({ ...l, key: nextKey++ }))
         : [blankLayer("glide", "temperature")],
@@ -258,7 +258,14 @@ function SessionFormInner({
   const recording = hidden?.record === "1";
   // Waxed, not skied on yet: the date is the waxing, and there is no venue yet.
   const later = recording && hidden?.later === "1";
+  // Adding a layer folds the ones already filled in: a new key opens a row afresh, and one with a wax starts folded.
+  const [folds, setFolds] = useState<Record<number, number>>({});
+  const addLayerOf = (zone: Zone, role?: string) => {
+    setFolds((f) => ({ ...f, ...Object.fromEntries(layers.filter(hasWax).map((l) => [l.key, (f[l.key] ?? 0) + 1])) }));
+    setLayers((ls) => [...ls, blankLayer(zone, role)]);
+  };
   const shownLayers = classic ? layers : layers.filter((l) => l.zone === "glide");
+  const canAdd = (zone: Zone) => shownLayers.every((l) => l.zone !== zone || hasWax(l));
   const skisForTechnique = useMemo(
     () => allOptions.skis.filter((k) => !technique || k.technique === technique),
     [allOptions.skis, technique],
@@ -628,7 +635,7 @@ function SessionFormInner({
         <ol className="divide-y divide-line">
           {shownLayers.map((l, i) => (
             <LayerRow
-              key={l.key}
+              key={`${l.key}:${folds[l.key] ?? 0}`}
               n={i + 1}
               layer={l}
               options={allOptions}
@@ -643,16 +650,21 @@ function SessionFormInner({
           ))}
         </ol>
         )}
-        <div className={`grid gap-2 px-4 py-3 ${classic ? "grid-cols-2" : "grid-cols-1"}`}>
-          <button type="button" onClick={() => setLayers((ls) => [...ls, blankLayer("glide")])} className={addLayer}>
-            + Glide layer
-          </button>
-          {classic && (
-            <button type="button" onClick={() => setLayers((ls) => [...ls, blankLayer("grip", "kick")])} className={addLayer}>
-              + Grip layer
+        {/* Another layer is a tap, and only once the last one has its wax (the owner's call): most jobs have one. */}
+        {(canAdd("glide") || (classic && canAdd("grip"))) && (
+        <div className="flex flex-wrap gap-2 px-4 py-3">
+          {canAdd("glide") && (
+            <button type="button" onClick={() => addLayerOf("glide", shownLayers.some((l) => l.zone === "glide") ? "" : "temperature")} className={`${addLayer} flex-1`}>
+              {shownLayers.some((l) => l.zone === "glide") ? "+ Another glide layer" : "+ Glide layer"}
+            </button>
+          )}
+          {classic && canAdd("grip") && (
+            <button type="button" onClick={() => addLayerOf("grip", "kick")} className={`${addLayer} flex-1`}>
+              {shownLayers.some((l) => l.zone === "grip") ? "+ Another grip layer" : "+ Grip layer"}
             </button>
           )}
         </div>
+        )}
         </div>
         {allOptions.waxes.length === 0 && (
           <p className="text-sm text-muted">Your wax box is empty: tap + Add a wax to the list under a layer to find a wax and put it in your box as you go.</p>
@@ -1143,12 +1155,16 @@ function LayerRow({
         For example: {layer.zone === "grip" ? "corked between layers, 10 min outside" : "cooled 15 min, scraped, brass and nylon"}
       </p>
       <div className="flex gap-2">
+        {!(first && last) && (
+          <>
         <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`Move layer ${n} up`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
           ↑
         </button>
         <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`Move layer ${n} down`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
           ↓
         </button>
+          </>
+        )}
         <button type="button" onClick={onRemove} className="ml-auto min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-danger">
           Remove layer
         </button>

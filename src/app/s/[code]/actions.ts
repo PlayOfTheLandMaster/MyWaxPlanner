@@ -7,28 +7,29 @@ import { ForecastError, fetchHours, forecastUrl, hoursOf, isOpenMeteo, summarise
 import type { SkiArea } from "@/lib/venues/ski-areas";
 
 // Anyone holding the skis may send this, with no account. label_rate() checks
-// the code, the once and who is asking; this reads the form and adds the weather.
+// the code, the once and who is asking; this reads the form, and looks up the weather it shows.
 
 export type RateState = {
   error?: string;
   sent?: boolean;
   /** Rated already, or the label is gone. */
   closed?: "done" | "missing";
-  /** Open-Meteo refused the server: the phone asks this address instead, and sends the form again with the reply. */
-  weatherUrl?: string;
 };
+
+/** What the weather on a day at a place came to. `ask`: Open-Meteo refused the server, so the phone asks this address and sends the reply back. */
+export type DayWeather = { air: number; snow: number; at: string } | { ask: string } | null;
 
 type Weather = { air: number; snow: number };
 
 /** That day's weather about noon, or null: a rating is worth keeping without it. */
-async function weatherAt(area: SkiArea, day: string, reply: FormDataEntryValue | null): Promise<Weather | null | { ask: string }> {
+async function weatherAt(area: SkiArea, day: string, reply: string | null): Promise<Weather | null | { ask: string }> {
   const venue = { id: "", name: area.name, latitude: area.latitude, longitude: area.longitude, elevation_m: null };
   const back = (Date.now() - Date.parse(`${day}T00:00:00Z`)) / 86_400_000 + 2;
   // As far back as the weather service keeps.
   if (back > 90) return null;
   try {
     let data;
-    if (typeof reply === "string") {
+    if (reply !== null) {
       // A stranger's phone could send anything: only the shape is checked here, and
       // the database bounds the two figures. It can only ever mark this one rating.
       data = JSON.parse(reply);
@@ -39,9 +40,25 @@ async function weatherAt(area: SkiArea, day: string, reply: FormDataEntryValue |
     const w = summarise(hoursOf(data), venue, data, `${day}T${NOON}`, 1);
     return { air: w.air_temp_c, snow: Math.min(0, w.snow_temp_c) };
   } catch (e) {
-    if (typeof reply !== "string" && e instanceof ForecastError && e.refused) return { ask: forecastUrl(venue, back) };
+    if (reply === null && e instanceof ForecastError && e.refused) return { ask: forecastUrl(venue, back) };
     return null;
   }
+}
+
+/**
+ * That day's noon temperature, shown while the customer fills in the page. Only for a label still open to
+ * rating and a place on our list, so it is no weather service for strangers. Never an error: they can type it.
+ */
+export async function lookUpDay(code: string, place: string, day: string, reply: string | null = null): Promise<DayWeather> {
+  if (!isLabelCode(code) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return null;
+  if (Date.parse(`${day}T00:00:00Z`) > Date.now() + 86_400_000) return null;
+  const area = areaFor(String(place).slice(0, 120));
+  if (!area) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("label_view", { p_code: code });
+  if ((data as LabelView | null)?.rating !== "open") return null;
+  const w = await weatherAt(area, day, reply);
+  return w && "air" in w ? { ...w, at: area.name } : w;
 }
 
 export async function rateFirstDay(code: string, form: FormData): Promise<RateState> {
@@ -62,10 +79,6 @@ export async function rateFirstDay(code: string, form: FormData): Promise<RateSt
   const r = readRating(form, v.asks_grip, v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null, today);
   if ("error" in r) return { error: r.error };
 
-  const area = r.place ? areaFor(r.place) : null;
-  const weather = area && r.skiedOn ? await weatherAt(area, r.skiedOn, form.get("weather")) : null;
-  if (weather && "ask" in weather) return { weatherUrl: weather.ask };
-
   const { data, error } = await supabase.rpc("label_rate", {
     p_code: code,
     p_glide: r.glide,
@@ -73,8 +86,8 @@ export async function rateFirstDay(code: string, form: FormData): Promise<RateSt
     p_comment: r.comment,
     p_skied_on: r.skiedOn,
     p_place: r.place,
-    p_air: weather?.air ?? null,
-    p_snow: weather?.snow ?? null,
+    p_air: r.air,
+    p_snow: r.snow,
   });
   if (error) return { error: "Could not send it. Check the connection and try again." };
   if (data === "saved") return { sent: true };

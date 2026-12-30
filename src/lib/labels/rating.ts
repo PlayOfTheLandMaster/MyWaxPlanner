@@ -38,7 +38,7 @@ export function areaFor(place: string): SkiArea | null {
   return found.length === 1 ? found[0] : null;
 }
 
-export type RatingInput = { glide: number; grip: number | null; comment: string | null; skiedOn: string | null; place: string | null };
+export type RatingInput = { glide: number; grip: number | null; comment: string | null; skiedOn: string | null; place: string | null; air: number | null; snow: number | null };
 
 /** What the page sent, or why it cannot be saved. `today` is the customer's own day. */
 export function readRating(form: FormData, asksGrip: boolean, waxedDay: string | null, today: string): RatingInput | { error: string } {
@@ -52,10 +52,27 @@ export function readRating(form: FormData, asksGrip: boolean, waxedDay: string |
   }
   const place = String(form.get("place") ?? "").trim().replace(/\s+/g, " ");
   if (place.length > 120) return { error: "Keep the place under 120 characters." };
-  return { ...r, skiedOn: day || null, place: place || null };
+  const air = readTemp(form.get("air"));
+  if (air === undefined || (air !== null && (air < -60 || air > 40))) return { error: "That temperature could not be read. Use a number in °C, such as −7, or leave it empty." };
+  // Sent only with a temperature the app looked up: what was typed has no snow beside it.
+  const snow = air === null ? null : (readTemp(form.get("snow")) ?? null);
+  return { ...r, skiedOn: day || null, place: place || null, air, snow: snow !== null && snow >= -60 && snow <= 0 ? snow : null };
 }
 
-/** "Rated by the customer. Skied Saturday 2 January 2027 at Canmore Nordic Centre, AB. −6 °C air at noon." */
+/** A temperature as typed, a real minus sign included: null when empty, undefined when it is not a number. */
+function readTemp(v: FormDataEntryValue | null): number | null | undefined {
+  const t = String(v ?? "").trim().replace(/^[−–]/, "-").replace(",", ".");
+  if (!t) return null;
+  return /^[-+]?\d+(\.\d+)?$/.test(t) ? Math.round(Number(t) * 10) / 10 : undefined;
+}
+
+/** The days offered as buttons, none from before the waxing. `today` is the phone's own, "2026-12-29". */
+export function dayChoices(waxedDay: string | null, today: string): { today: boolean; yesterday: string | null; earlier: boolean } {
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  return { today: true, yesterday: !waxedDay || waxedDay <= yesterday ? yesterday : null, earlier: !waxedDay || waxedDay < yesterday };
+}
+
+/** "Rated by the customer. Skied Saturday 2 January 2027 at Canmore Nordic Centre, AB. −6 °C air at noon, snow about −8 °C." A temperature with no snow beside it is the customer's own. */
 export function ratedLine(r: LabelRating): string {
   const skied = [r.skied_on && labelDay(`${r.skied_on}T12:00:00Z`, "UTC"), r.place && `at ${r.place}`].filter(Boolean).join(" ");
   const air = num(r.air_temp_c);
@@ -63,7 +80,7 @@ export function ratedLine(r: LabelRating): string {
   return [
     "Rated by the customer.",
     skied && `Skied ${skied}.`,
-    air !== null && `${temp(air)} air at noon${snow !== null ? `, snow about ${temp(snow)}` : ""}.`,
+    air !== null && (snow !== null ? `${temp(air)} air at noon, snow about ${temp(snow)}.` : `About ${temp(air)}, the customer's own figure.`),
   ]
     .filter(Boolean)
     .join(" ");

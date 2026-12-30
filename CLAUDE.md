@@ -791,6 +791,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   selected. Typing a name for one job only is the last resort. Add a wax and
   this share `lib/wax-box/create.ts`, so one set of rules decides a new wax.
   The panel is not a `<form>`: it sits inside the wax job's form.
+- **One layer until somebody asks for another** (the owner's call, 29 December 2026): + Another glide
+  layer shows only once the last glide layer has its wax, folds the finished ones, and a draft never
+  brings back an added layer left empty (`withoutEmptyExtras`).
 - **Leaving a wax job half done loses nothing.** The wax job form keeps an
   unsaved draft in the browser (`lib/history/draft.ts`): per device, for the
   day only, one per form (`record:`, `new:`, `edit:` names), cleared by Save
@@ -1530,6 +1533,11 @@ pitch (`LabelsPitch`), which must promise only what is built.
     job's own rating, so History and the spreadsheet have it, **in place of any older one**
     (`20261309000000`: "Customer's rating is the important one"); `keepCustomerRating` holds it
     through an edit.
+  - **The temperature is what Insights needs and a shop cannot know** (the owner's request, 30
+    December 2026; `20261311000000`): a day and a listed place fill it in while the customer watches
+    (`lookUpDay`), and otherwise, or if it felt different, they type it. A rating's air with no snow
+    beside it is the customer's own figure, and the wax job says so (`ratedLine`). All optional: a
+    rating without it is still worth having.
   - The day and the place are optional. A place on our ski area list, with a day, gets that
     noon's weather; any other place is kept as words. The open page never uses the map
     search: it allows one request a second, and strangers would use it up. When the weather
@@ -1540,7 +1548,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **The live shop test account is the owner's demo shop: keep its data** (their word, 30
   December 2026). Five made-up customers and 80 made-up wax jobs, transaction numbers TEST-001
   to TEST-080, 30 October to 26 December 2026, each with a customer's rating and weather.
-  Mostly skate and glide only, as a shop waxes; three classic jobs have grip wax. Never clear them
+  Mostly skate and glide only, as a shop waxes; eight classic jobs have grip wax. Never clear them
   as test data. They were written straight into the live database, so no file here makes them again.
 
 ## Ski stickers (an idea for later, not built)

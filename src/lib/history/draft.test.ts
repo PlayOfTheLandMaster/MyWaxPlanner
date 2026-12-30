@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { draftFields, draftKey, hasContent, readDraft, worthRestoring, type Draft } from "./draft";
+import { draftFields, draftKey, hasContent, hasWax, readDraft, withoutEmptyExtras, worthRestoring, type Draft } from "./draft";
 
 test("only today's well-formed draft is restored", () => {
   const d = JSON.stringify({ v: 1, day: "2026-11-18", state: { technique: "classic" }, fields: { notes: "x" } });
@@ -34,4 +34,13 @@ test("only a wax job somebody started is worth restoring", () => {
   assert.equal(worthRestoring(d({ layers: [{ user_product_id: "w1" }], tags: [] })), true);
   assert.equal(worthRestoring(d({ layers: [], tags: ["Nylon brush"] })), true);
   assert.equal(worthRestoring(d({ layers: [], tags: [] }, { finish_notes: "two passes" })), true);
+});
+
+test("an added layer nobody filled in is not brought back", () => {
+  const wax = { zone: "glide", user_product_id: "w1", custom_product: "" };
+  const empty = { zone: "glide", user_product_id: "", custom_product: "", iron_temp_c: "", passes: "", scrape_brush_steps: "" };
+  assert.deepEqual(withoutEmptyExtras([wax, empty]), [wax]);
+  assert.equal(withoutEmptyExtras([empty, empty]).length, 1, "the first is where a job starts");
+  assert.equal(withoutEmptyExtras([wax, { ...empty, scrape_brush_steps: "brass" }]).length, 2, "typing is never dropped");
+  assert.deepEqual([hasWax(wax), hasWax(empty), hasWax({ custom_product: "Old block" })], [true, false, true]);
 });
