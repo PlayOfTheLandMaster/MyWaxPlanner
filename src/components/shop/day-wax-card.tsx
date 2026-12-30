@@ -78,7 +78,7 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
                   {line} Tap Change to choose another.
                 </p>
               ))}
-              <p className="text-sm text-muted">Every wax job you start today begins with this{place && place.air !== null ? ", and with that temperature" : ""}. You can still change it for any customer.</p>
+              <p className="text-sm text-muted">Every wax job today starts with these waxes{place && place.air !== null ? ", and temperature" : ""}. You can still change it for any customer.</p>
             </>
           ) : last.length > 0 ? (
             // Its waxes are not shown: they read as already chosen (the owner's report).
