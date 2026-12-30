@@ -11,7 +11,9 @@ test("abbreviations and full names both read", () => {
 });
 
 test("other countries, and nothing at all", () => {
-  assert.deepEqual(placeOf("Lillehammer, Innlandet, Norway"), { country: "Norway", province: null });
+  assert.deepEqual(placeOf("Lillehammer, Innlandet, Norway"), { country: "Norway", province: "Innlandet" });
+  assert.deepEqual(placeOf("Spikkestad, Norway"), { country: "Norway", province: null });
+  assert.deepEqual(placeOf("Berkovitsa, Montana, Bulgaria"), { country: "Bulgaria", province: "Montana" });
   assert.deepEqual(placeOf(null), { country: "Other places", province: null });
 });
 

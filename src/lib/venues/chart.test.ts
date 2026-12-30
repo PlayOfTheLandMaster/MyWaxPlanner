@@ -44,3 +44,10 @@ test("filters by country and by province or state, however each is written", () 
   assert.deepEqual(placeChoices(all, "Canada").provinces, ["Alberta", "Quebec"]);
   assert.equal(filterCount({ ...NO_FILTERS, country: "Canada", province: "Alberta" }), 2);
 });
+
+test("country and region have columns of their own, empty when the area does not say", () => {
+  const cells = (region: string | null) => [venueRow(v({ region })).cells.country?.text, venueRow(v({ region })).cells.province?.text];
+  assert.deepEqual(cells("Canmore, AB"), ["Canada", "Alberta"]);
+  assert.deepEqual(cells("Mora, Dalarna County, Sweden"), ["Sweden", "Dalarna County"]);
+  assert.deepEqual(cells(null), [undefined, undefined]);
+});

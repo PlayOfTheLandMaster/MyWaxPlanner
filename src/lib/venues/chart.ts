@@ -15,6 +15,8 @@ const VENUE_COLUMNS: ChartColumn[] = [
   { key: "name", label: "Venue", first: true, kind: "text" },
   { key: "home", label: "Home", first: true, kind: "number" },
   { key: "region", label: "Area", first: true, kind: "text" },
+  { key: "country", label: "Country", first: true, kind: "text" },
+  { key: "province", label: "Region", first: true, kind: "text" },
   { key: "height", label: "Height", first: true, kind: "number" },
   { key: "sessions", label: "Your sessions", first: true, kind: "number" },
   { key: "owner", label: "Whose", first: true, kind: "text" },
@@ -28,11 +30,14 @@ export const VENUE_SET = columnSet(VENUE_COLUMNS, ["name"]);
 export const ownerOf = (v: Pick<VenueRow, "user_id" | "hidden">): VenueOwner => (v.hidden ? "hidden" : v.user_id ? "yours" : "shared");
 
 export function venueRow(v: ChartVenue): ChartRow {
+  const place = placeOf(v.region);
   return {
     id: v.id,
     cells: {
       name: textCell(v.name),
       region: textCell(v.region),
+      country: textCell(place.country === "Other places" ? null : place.country),
+      province: textCell(place.province),
       height: numCell(v.elevation_m, `${v.elevation_m} m`),
       sessions: numCell(v.sessions),
       // Home first when sorted from the top.

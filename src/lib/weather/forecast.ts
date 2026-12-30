@@ -331,6 +331,18 @@ const kmBetween = (a: { latitude: number; longitude: number }, b: { latitude: nu
   return Math.hypot(dLat, dLon);
 };
 
+/**
+ * A place's address, saved as the venue's Area. In Canada and the United States the province is known by name;
+ * elsewhere it is read from its place, so town, region and country are always three parts (`placeOf`).
+ */
+export function detailOf(name: string, a: Record<string, string | undefined>): string {
+  const town = a.city ?? a.town ?? a.village;
+  const abroad = a.country_code !== "ca" && a.country_code !== "us";
+  if (!abroad) return [town ?? a.county, a.state ?? a.province, a.country].filter(Boolean).join(", ");
+  const region = a.state ?? a.province ?? a.county; // Norway and Sweden have only a county.
+  return [town ?? a.municipality ?? name, region, a.country].filter(Boolean).join(", ");
+}
+
 /** OpenStreetMap's gazetteer: knows ski areas, Nordic centres, trailheads and huts. */
 /** Narrowing a place search: an ISO country code, and a province or state name. */
 export type SearchArea = { country?: string | null; province?: string | null };
@@ -400,7 +412,7 @@ async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude:
     const name = r.name || r.display_name.split(",")[0];
     return {
       name,
-      detail: [a.city ?? a.town ?? a.village ?? a.county, a.state ?? a.province, a.country].filter(Boolean).join(", "),
+      detail: detailOf(name, a),
       kind: kindOf(r.type, name, a.country_code),
       country: a.country_code,
       latitude: Math.round(Number(r.lat) * 1e5) / 1e5,
@@ -427,7 +439,7 @@ async function searchGeonames(text: string, area: SearchArea = {}): Promise<Plac
   const codes: Record<string, string> = { PPL: "Town", PPLA: "Town", PPLX: "Village", MT: "Peak", PK: "Peak", LK: "Lake", PRK: "Park", RSRT: "Resort" };
   return (data.results ?? []).map((r) => ({
     name: r.name,
-    detail: [r.admin1, r.country].filter(Boolean).join(", "),
+    detail: detailOf(r.name, { state: r.admin1, country: r.country, country_code: r.country_code?.toLowerCase() }),
     kind: kindOf("", r.name, r.country_code?.toLowerCase()) ?? codes[r.feature_code ?? ""] ?? null,
     latitude: Math.round(r.latitude * 1e5) / 1e5,
     longitude: Math.round(r.longitude * 1e5) / 1e5,
