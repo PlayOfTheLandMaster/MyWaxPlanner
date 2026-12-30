@@ -26,7 +26,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { loadShop } from "@/lib/shop/load";
 import { sayFor } from "@/lib/shop/words";
-import { OlderCustomers } from "@/components/shop/older-customers";
+import { AllCustomers } from "@/components/shop/all-customers";
 import { loadChartPref } from "@/lib/chart/prefs-load";
 import { loadCustomerSummaries } from "@/lib/shop/customers";
 import { splitRecent } from "@/lib/shop/customers-chart";
@@ -82,7 +82,7 @@ async function Organization({
     .sort((a, b) => a.skier!.name.localeCompare(b.skier!.name));
   // A shop lists only the last 24 hours' customers; the rest are in the folded chart (the owner's request, 30 December 2026).
   const everyone = isShop ? await loadCustomerSummaries(supabase, id) : [];
-  const { recent, older } = splitRecent(everyone, new Date());
+  const { recent } = splitRecent(everyone, new Date());
   const listed = isShop
     ? recent.map((c) => ({ skier_id: c.id, customer_id: c.customer_id, role: null, group_label: null, skier: { name: c.name, photo_url: skierById.get(c.id)?.photo_url ?? null }, note: c.lastActive === c.added_at ? "New" : null }))
     : shown.map((m) => ({ ...m, note: null }));
@@ -246,7 +246,7 @@ async function Organization({
             </li>
           ))}
           {listed.length === 0 && (
-            <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : isShop && members.length > 0 ? "Nobody yet. Older customers are below." : say("No skiers yet.")}</li>
+            <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : isShop && members.length > 0 ? "Nobody yet. All customers are below." : say("No skiers yet.")}</li>
           )}
           <li>
             <Link href={`${here}/add`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
@@ -306,7 +306,7 @@ async function Organization({
           </li>
           )}
         </ul>
-        {older.length > 0 && <OlderCustomers all={everyone} olderIds={older.map((c) => c.id)} timeZone={tz} accountPref={await loadChartPref("wax.customersChart")} />}
+        {everyone.length > 0 && <AllCustomers all={everyone} timeZone={tz} accountPref={await loadChartPref("wax.customersChart")} />}
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/history?org=${id}&period=all`}
