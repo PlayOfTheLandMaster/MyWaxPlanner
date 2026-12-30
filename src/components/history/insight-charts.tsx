@@ -272,7 +272,8 @@ export function SkatePairsChart({ pairs }: { pairs: PairPoints[] }) {
               <Dot
                 key={q.session}
                 cx={f.x(q.air)}
-                cy={f.y(q.rating + jitter(q.session, 0.35))}
+                // Exactly on its rating: spread up and down, a 5 looked like 5.2 (the owner, 30 December 2026).
+                cy={f.y(q.rating)}
                 color={SERIES[i]}
                 title={`${p.ski}: ${deg(q.air)}C, glide ${q.rating}/5`}
               />
