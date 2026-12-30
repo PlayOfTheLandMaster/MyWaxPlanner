@@ -33,7 +33,7 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
         Today&apos;s wax
         {/* The place it was chosen for (the owner's layout). Not while choosing, when it may be changing. */}
         {set && place && !editing && (
-          // The ordinary text face: Barlow is here in its bold weight only.
+          // The ordinary text face: only bold weights of Barlow are in the app.
           <span className="font-sans text-lg font-normal wrap-anywhere">
             {" "}
             <span className="mx-2">-</span> {place.venue}
