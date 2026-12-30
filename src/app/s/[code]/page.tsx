@@ -59,7 +59,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       wax={
         <>
           <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} />
-          {v.hot_box && <p>Hot Box: stored warm for at least 24 hours after waxing, so the base takes in more wax.</p>}
+          {v.hot_box && <p>Hot Box: stored warm for at least 24 hours after waxing, to ensure maximum wax penetration and longevity.</p>}
           {v.mine && v.wax_private && (
             <p className="rounded-lg bg-tile p-3 text-sm">You see the waxes because this is your label. Anyone else sees “Wax: Private”.</p>
           )}

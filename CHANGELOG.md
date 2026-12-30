@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **The Hot Box line on a label's page** now says the wax was stored warm "to ensure maximum wax
+  penetration and longevity".
 - **A shop's Grip rating says NA** when the shop put no grip wax on. A dash now means it did, and
   the customer has not rated it. In History, Compare sessions and the Excel file.
 - **Every pair of skis has its own Ski ID**, such as K7M-4QX, in every account. It never changes
