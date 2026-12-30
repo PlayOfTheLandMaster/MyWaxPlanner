@@ -24,7 +24,7 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
   const today = inUse(day, new Date(), tz);
   // A location used or added today, then the last one, then home.
   const places = venues.filter(forecastable).map((v) => ({ id: v.id, name: v.name }));
-  const start = [spot.id !== spot.home ? spot.id : null, day?.place?.snow.venue_id, spot.home].find((id) => places.some((p) => p.id === id)) ?? "";
+  const start = [spot.id !== spot.home ? spot.id : null, day?.place?.venue_id, spot.home].find((id) => places.some((p) => p.id === id)) ?? "";
   const todo = [
     !shop.org && { href: customersHref(shop), title: "Add your shop", detail: "Its name, and your website if you have one" },
     shop.org && !shop.logo && { href: `${customersHref(shop)}?edit=1`, title: "Add your logo", detail: "Shown here, and on your ski labels" },

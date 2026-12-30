@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A location chosen for today's wax is always kept.** Saved before the forecast had loaded, it was dropped and
+  nothing said so. Now the save fetches the forecast itself, and says when there is none.
 - **Today's wax names its location in the heading**, once it is set for one.
 - **Today's wax no longer lists the last one's waxes when none is set.** They looked as if they were already chosen.
   **Use the last one again** is still there, and shows them once tapped.
