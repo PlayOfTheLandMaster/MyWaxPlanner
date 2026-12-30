@@ -34,6 +34,7 @@ import {
 import { forecastFinding, kickFinding, pairsFinding, rangeFinding, seasonFinding, skinFinding } from "@/lib/history/insight-findings";
 import { BackLink } from "@/components/nav-trail";
 import { SkierBanner } from "@/components/skier-banner";
+import { loadShop } from "@/lib/shop/load";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Insights · My Wax Planner" };
@@ -57,7 +58,7 @@ export default function InsightsPage({ searchParams }: PageProps<"/history/insig
 async function Insights({ searchParams }: { searchParams: PageProps<"/history/insights">["searchParams"] }) {
   const p = await searchParams;
   const supabase = await createClient();
-  const who = await loadSkierContext();
+  const [shop, who] = await Promise.all([loadShop(), loadSkierContext()]);
   const skier = who.listKey;
   const sessions = await loadInsightSessions(supabase, skier);
 
@@ -76,7 +77,9 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
   const days = seasonDays(sessions);
   const ranges = waxRanges(sessions, zone).filter((w) => w.points.length > 0);
   const rangePoints = ranges.reduce((n, w) => n + w.points.length, 0);
-  const pairs = zone === "glide" ? skatePairs(sessions) : [];
+  // Never for a shop (the owner, 30 December 2026): its pairs belong to different customers, and two
+  // customers' pairs with one name would count as one.
+  const pairs = zone === "glide" && !shop ? skatePairs(sessions) : [];
   const kickDays = zone === "grip" ? kickMisses(sessions) : [];
   const skin = zone === "grip" ? skinOrWax(sessions) : null;
   const forecast = forecastCheck(sessions);
