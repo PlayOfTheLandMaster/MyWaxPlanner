@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Finding a venue in Norway, Sweden and Finland.** Vestmarka, near Asker, was sixth on its own search, under a
+  bible museum and padel courts with "Nordic" in their names. It comes first now, and the search looks for ski
+  stadiums and ski centres nearby by their local names.
 - **Typing a province on the customer's rating page lists its ski places to tap.** "Yukon" brought up nothing,
   and then took the temperature of Yukon, Oklahoma. A province, state or country is no longer taken for a town.
 - **A shop's next wax job for the same customer asks which skis.** They start on "Choose the skis", not on the

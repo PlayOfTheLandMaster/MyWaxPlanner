@@ -77,7 +77,7 @@ test("venue time comes from the venue's offset, not the phone's", () => {
   assert.deepEqual(venueNow(-7 * 3600, new Date("2026-11-15T17:20:00Z")), { date: "2026-11-15", hour: "11:00" });
 });
 
-import { anchorOf, assumedVariants, isSkiPlace, mergePlaces, searchVariants, viewboxAround, type Place } from "./forecast";
+import { anchorOf, assumedVariants, isSkiPlace, kindOf, mergePlaces, nearest, searchVariants, viewboxAround, type Place } from "./forecast";
 
 test("joined-up names are also searched with a space", () => {
   assert.deepEqual(searchVariants("Silverstar"), ["Silverstar", "Silver Star"]);
@@ -153,4 +153,24 @@ test("the box around a town is about 40 km each way, west,north,east,south", () 
   const [w, n, e, s] = viewboxAround({ latitude: 49, longitude: -117 }).split(",").map(Number);
   assert.ok(Math.abs(n - s - 0.72) < 0.01);
   assert.ok(w < -117 && e > -117 && e - w > n - s); // longitude degrees are shorter at 49°N
+});
+
+test("in the Nordic countries the word Nordic is not skiing, and a ski stadium is", () => {
+  assert.equal(kindOf("museum", "Nordic Bible Museum", "no"), null);
+  assert.equal(isSkiPlace({ name: "Nordic Padel", kind: null, country: "no" }), false);
+  assert.equal(kindOf("sports_centre", "Spikkestad skistadion", "no"), "Nordic centre");
+  assert.equal(kindOf("recreation_ground", "Vardåsen Skisenter", "no"), "Ski area");
+  assert.equal(kindOf("spa", "Kananaskis Nordic Spa", "ca"), null);
+  assert.equal(kindOf("sports_centre", "Hinton Nordic Centre", "ca"), "Nordic centre");
+});
+
+test("a protected area named as searched comes first: Vestmarka, not a stadium beside it", () => {
+  const at = (name: string, kind: string | null, latitude: number): Place => ({ name, kind, latitude, longitude: 10.4, detail: "", elevation_m: 1, source: "osm", country: "no" });
+  const area = at("Vestmarka", "Protected area", 59.89);
+  assert.equal(mergePlaces([[area, at("Solli skistadion", "Nordic centre", 59.85)]], ["Vestmarka, Norway", "Vestmarka"])[0].name, "Vestmarka");
+  assert.equal(anchorOf([area, at("Vestmarka", "Hamlet", 59.93)]), area);
+  const many = Array.from({ length: 15 }, (_, i) => at(`Hill ${i}`, "Ski area", 60.2 - i / 50));
+  const near = nearest([...many, at("Far stadium", "Nordic centre", 60.2)], area);
+  assert.equal(near.length, 8);
+  assert.deepEqual(near.slice(0, 2).map((p) => p.name), ["Far stadium", "Hill 14"]);
 });
