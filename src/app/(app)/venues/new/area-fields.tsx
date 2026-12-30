@@ -36,7 +36,7 @@ export function AreaFields({ country: initialCountry, province: initialProvince 
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Province / state
+        Region
         {list.length > 0 ? (
           <select name="province" value={province} onChange={(e) => setProvince(e.target.value)} className={field}>
             <option value="">Any</option>

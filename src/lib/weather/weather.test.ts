@@ -77,7 +77,7 @@ test("venue time comes from the venue's offset, not the phone's", () => {
   assert.deepEqual(venueNow(-7 * 3600, new Date("2026-11-15T17:20:00Z")), { date: "2026-11-15", hour: "11:00" });
 });
 
-import { anchorOf, assumedVariants, detailOf, isSkiPlace, kindOf, mergePlaces, nearest, searchVariants, viewboxAround, type Place } from "./forecast";
+import { anchorOf, assumedVariants, detailOf, isSkiPlace, kindOf, markTown, mergePlaces, nearest, searchVariants, viewboxAround, type Place } from "./forecast";
 
 test("joined-up names are also searched with a space", () => {
   assert.deepEqual(searchVariants("Silverstar"), ["Silverstar", "Silver Star"]);
@@ -187,4 +187,15 @@ test("an address abroad is town, region and country, so its region can be read b
   assert.equal(detailOf("Vestmarka", no), "Vestmarka, Akershus, Norway");
   assert.equal(detailOf("Planica", { country: "Slovenia", country_code: "si" }), "Planica, Slovenia");
   assert.equal(detailOf("Banff", { state: "Alberta", country: "Canada", country_code: "ca" }), "Alberta, Canada");
+});
+
+test("the town searched for leads the lifts, and gives way to a Nordic centre close by", () => {
+  const at = (name: string, kind: string | null, latitude: number, town = false): Place => ({ name, kind, latitude, longitude: 11.19, detail: "", elevation_m: 1, source: "osm", town });
+  const order = (centre: Place) => {
+    const list = [at("Rosshütte", "Ski area", 47.34), at("Seefeld in Tirol", null, 47.33, true), centre];
+    markTown(list, list[1], ["Seef"]);
+    return mergePlaces([list], ["Seef"]).map((p) => [p.name, p.main]);
+  };
+  assert.deepEqual(order(at("Far Loipe", "Nordic centre", 47.55)), [["Seefeld in Tirol", "best"], ["Far Loipe", undefined], ["Rosshütte", undefined]]);
+  assert.deepEqual(order(at("Nordic", "Nordic centre", 47.36)), [["Nordic", undefined], ["Seefeld in Tirol", "town"], ["Rosshütte", undefined]]);
 });
