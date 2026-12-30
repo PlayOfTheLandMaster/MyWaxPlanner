@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { activeCount, parseFilters, toQuery } from "@/lib/history/filters";
+import { allRows } from "@/lib/supabase/all-rows";
 import { historyQuery } from "@/lib/history/query";
 import { ExportLink } from "@/components/history/export-link";
 import { HistoryFilters } from "@/components/history/history-filters";
@@ -77,7 +78,8 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const skier = f.skier ?? (who.listKey);
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
 
-  const query = historyQuery(
+  // Every one that matches: it stopped at the newest 300 and did not say so.
+  const query = allRows((from, to) => historyQuery(
     supabase,
     "id, skier_id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, durability_rating, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, waxes, fluoro_free, carry_day, strava_url, pace_s_per_km",
     f,
@@ -86,7 +88,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     who.seasonStart,
     orgSkiers,
     waxedSessions,
-  ).limit(300);
+  ).range(from, to));
 
   const [list, answers] = await Promise.all([query, loadAnswers(supabase)]);
   if (list.error) {
@@ -105,6 +107,18 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     <div className="flex flex-col gap-4">
       {shop?.org && <PastJobs orgId={shop.org.id} find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""} who={who} />}
       <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" photos={!shop} />
+
+      {/* Above the table: below it, they were under every row of a long history. */}
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/history/compare${toQuery(f, { skier })}`} className={btnSecondaryLink}>
+          Compare sessions
+        </Link>
+        <Link href="/history/insights" className={btnSecondaryLink}>
+          Insights
+        </Link>
+        {/* A shop has its own Excel file above, with its numbers in it. */}
+        {rows.length > 0 && !shop && <ExportLink href={`/history/export${toQuery(f, { skier })}`} />}
+      </div>
 
       {rows.length === 0 ? (
         n > 0 || f.period !== "all" ? (
@@ -126,17 +140,6 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
           <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} accountPref={await loadChartPref(shop ? "wax.shopHistoryChart" : "wax.historyChart")} forShop={shop !== null} />
         </div>
       )}
-
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/history/compare${toQuery(f, { skier })}`} className={btnSecondaryLink}>
-          Compare sessions
-        </Link>
-        <Link href="/history/insights" className={btnSecondaryLink}>
-          Insights
-        </Link>
-        {/* A shop has its own Excel file above, with its numbers in it. */}
-        {rows.length > 0 && !shop && <ExportLink href={`/history/export${toQuery(f, { skier })}`} />}
-      </div>
     </div>
   );
 }

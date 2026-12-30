@@ -6,6 +6,7 @@ import type React from "react";
 import { useMemo, useState } from "react";
 import { sortRows, type Cell, type ChartRow, type ColumnSet } from "@/lib/chart/columns";
 import type { ChartPref } from "@/lib/chart/prefs";
+import { useShowMore } from "@/components/show-more";
 import { ColumnPicker, chosenColumns, useColumns } from "@/components/column-picker";
 
 // A chart of rows with chosen columns: Wax box → Skis → Chart (the owner's
@@ -57,6 +58,8 @@ export function DataChart({
   const columns = chosenColumns(choice);
   const sorted = useMemo(() => sortRows(rows, sort.key, sort.dir), [rows, sort]);
 
+  const { count, more } = useShowMore(sorted.length);
+
   const cellClass = (key: string) => `${widths[key] ?? "min-w-32"} ${stickyClass(key, shown)}`;
 
   return (
@@ -95,7 +98,7 @@ export function DataChart({
             </tr>
           </thead>
           <tbody>
-            {sorted.map((r) => {
+            {sorted.slice(0, count).map((r) => {
               const href = rowHref?.(r);
               return (
                 <tr
@@ -121,6 +124,7 @@ export function DataChart({
           </tbody>
         </table>
       </div>
+      {more}
     </div>
   );
 }
