@@ -68,8 +68,17 @@ test("the Strava column holds the day's link, and only a Strava one", () => {
 });
 
 test("a shop's chart has no Strava or Pace, even when an earlier choice saved them", () => {
-  assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "venue", "ski", "snow", "glide", "grip"]);
+  assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "glide", "grip"]);
   assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
   assert.ok(!SHOP_HISTORY_SET.readOrder(["pace", "strava", "venue"]).some((k) => k === "pace" || k === "strava"));
   assert.ok(HISTORY_SET.first.includes("strava") && HISTORY_SET.first.includes("pace"));
+});
+
+test("a shop's numbers are cells, sorted as numbers, and never offered to anyone else", () => {
+  const cell = (n: string | null) => historyRow({ ...row, customer_id: "C-1042", transaction_no: n }, "Shop").cells;
+  assert.equal(cell("INV-9").customerId?.text, "C-1042");
+  assert.equal(cell("0042").transaction?.text, "0042");
+  assert.ok(cell("INV-9").transaction!.sort < cell("INV-10").transaction!.sort);
+  assert.equal(cell(null).transaction, null);
+  assert.ok(!HISTORY_SET.columns.some((c) => c.key === "customerId" || c.key === "transaction"));
 });
