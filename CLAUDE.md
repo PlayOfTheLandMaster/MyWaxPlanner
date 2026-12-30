@@ -1063,7 +1063,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Your Preferences stores null when the switch equals the default, so
   people who never chose follow the change.
 - **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
-  fold a month and pages; `useShowMore`, in `DataChart` and the wax sheet). Every row is still on the page, so
+  fold a month and pages; `useShowMore`, in `DataChart`, the wax sheet and Compare's picker, which draws a ticked session wherever it is). Every row is still on the page, so
   a sort covers them all. What must stay in reach goes above a table, not under it.
 - **The Columns fold is one component** (`components/column-picker.tsx`), shared by
   `DataChart` and Admin → Wax details, whose cells are edited in place and so draws
