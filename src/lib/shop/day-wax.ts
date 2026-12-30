@@ -13,8 +13,8 @@ import { readExpected } from "@/lib/shop/wax-job";
 
 export type DayWaxLayer = { zone: Zone; role: string; wax: string };
 export type DayWhen = "today" | "tomorrow";
-/** Where and when most customers will ski, the forecast's air then, and the snow as the shop left or corrected it. */
-export type DayPlace = { venue: string; when: DayWhen; air: number; snow: SnowCheck };
+/** Where and when most customers will ski, the forecast's air then, and the snow as the shop left or corrected it. Both null when no forecast could be read: the place is kept all the same. */
+export type DayPlace = { venue: string; venue_id: string; when: DayWhen; air: number | null; snow: SnowCheck | null };
 export type DayWax = { set_at: string; cleared: boolean; layers: DayWaxLayer[]; /** Null when only the waxes were chosen. */ place: DayPlace | null };
 
 /** More than anyone puts on: the form's own limit is 30. */
@@ -35,10 +35,13 @@ export function readDayWax(raw: unknown): DayWax | null {
 }
 
 function readPlace(raw: unknown): DayPlace | null {
-  const { venue, when, air, snow } = (raw ?? {}) as Record<string, unknown>;
+  const { venue, venue_id, when, air, snow } = (raw ?? {}) as Record<string, unknown>;
   const check = readSnowCheck(snow);
-  if (typeof venue !== "string" || typeof air !== "number" || !check) return null;
-  return { venue, when: when === "tomorrow" ? "tomorrow" : "today", air, snow: check };
+  // The first ones saved have the id with the snow only.
+  const id = typeof venue_id === "string" ? venue_id : check?.venue_id;
+  if (typeof venue !== "string" || !id) return null;
+  const known = typeof air === "number" && check ? { air, snow: check } : { air: null, snow: null };
+  return { venue, venue_id: id, when: when === "tomorrow" ? "tomorrow" : "today", ...known };
 }
 
 /** "Canmore Nordic Centre today: −8 °C, new snow". */
@@ -48,6 +51,7 @@ export function placeLine(p: DayPlace): string {
 
 /** The same without the place, for under a heading that names it. */
 export function dayLine(p: DayPlace): string {
+  if (p.air === null || !p.snow) return p.when;
   return `${p.when}: ${temp(p.air)}, ${SNOW_TYPE_LABELS[p.snow.snow_type].split(",")[0].toLowerCase()}`;
 }
 

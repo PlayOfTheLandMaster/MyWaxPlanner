@@ -47,8 +47,12 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
           {set ? (
             <>
               <Waxes layers={layers} waxes={waxes} />
-              {place && <p className="text-sm">For {dayLine(place)}.</p>}
-              <p className="text-sm text-muted">Every wax job you start today begins with this{place ? ", and with that temperature" : ""}. You can still change it for one customer.</p>
+              {place && (
+                <p className="text-sm">
+                  For {dayLine(place)}.{place.air === null && " No forecast could be read, so Expected temperature starts empty. Tap Change to try again."}
+                </p>
+              )}
+              <p className="text-sm text-muted">Every wax job you start today begins with this{place && place.air !== null ? ", and with that temperature" : ""}. You can still change it for one customer.</p>
             </>
           ) : last.length > 0 ? (
             // Its waxes are not shown: they read as already chosen (the owner's report).
@@ -73,11 +77,6 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
             )}
           </div>
         </>
-      )}
-      {state.note && !pending && !editing && set && (
-        <p role="status" className="text-sm">
-          {state.note}
-        </p>
       )}
       {state.error && !pending && (
         <p role="alert" className="text-sm text-danger">

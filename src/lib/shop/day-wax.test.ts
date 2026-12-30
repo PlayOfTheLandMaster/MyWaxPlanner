@@ -57,9 +57,9 @@ test("grip wax only on skis that take it", () => {
   assert.equal(layersFor([{ zone: "grip" as const }], "classic", "skin").length, 1);
 });
 
-test("where it was chosen for is read back whole, or not at all", () => {
+test("where it was chosen for is read back, and the place is kept with no forecast", () => {
   const snow = { day: "2026-12-30", venue_id: "v", snow_temp_c: -9, snow_humidity_band: "dry", snow_type: "fine_grained", track: null, measured: false, checked_at: "" };
-  const place = { venue: "Canmore", when: "tomorrow", air: -8, snow };
+  const place = { venue: "Canmore", venue_id: "v", when: "tomorrow", air: -8, snow };
   const read = readDayWax({ ...set("2026-12-30T15:00:00Z"), place })?.place;
   assert.deepEqual(read, place);
   assert.match(placeLine(read!), /^Canmore tomorrow: −8 °C, /);
@@ -67,7 +67,15 @@ test("where it was chosen for is read back whole, or not at all", () => {
   assert.equal(expectedFrom(read!), -8);
   assert.equal(expectedFrom({ ...read!, air: 19 }), null);
   assert.equal(expectedFrom(null), null);
-  for (const bad of [{ ...place, air: "x" }, { ...place, snow: {} }, 3]) assert.equal(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: bad })?.place, null);
+  const first = { venue: "Canmore", when: "tomorrow", air: -8, snow };
+  assert.deepEqual(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: first })?.place, place, "the first ones had the id with the snow only");
+  for (const bare of [{ ...place, air: null, snow: null }, { ...place, air: "x" }, { ...place, snow: {} }]) {
+    const p = readDayWax({ ...set("2026-12-30T15:00:00Z"), place: bare })!.place!;
+    assert.deepEqual(p, { ...place, air: null, snow: null });
+    assert.equal(dayLine(p), "tomorrow");
+    assert.equal(expectedFrom(p), null);
+  }
+  for (const bad of [{ venue: "Canmore" }, 3]) assert.equal(readDayWax({ ...set("2026-12-30T15:00:00Z"), place: bad })?.place, null);
 });
 
 test("the forecast is for when they ski, not for when the shop opens", () => {
