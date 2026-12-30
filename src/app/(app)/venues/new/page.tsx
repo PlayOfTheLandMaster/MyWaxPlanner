@@ -139,29 +139,37 @@ async function Content({ searchParams }: { searchParams: PageProps<"/venues/new"
 
 function Results({ places, base }: { places: Place[]; base: string }) {
   return (
-    <ul className={panel}>
-      {places.map((r) => {
-        const params = new URLSearchParams({
-          name: r.name,
-          region: r.detail,
-          lat: String(r.latitude),
-          lon: String(r.longitude),
-          ...(r.elevation_m !== null ? { elev: String(r.elevation_m) } : {}),
-        });
-        return (
-          <li key={`${r.name},${r.latitude},${r.longitude}`}>
-            <Link href={`/venues/new?${params}${base}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 active:bg-tile">
-              <span className="min-w-0">
-                <span className="block truncate font-medium">{r.name}</span>
-                <span className="block truncate text-sm text-muted">
-                  {[r.kind, r.near ? `near ${r.near}` : null, r.detail, r.elevation_m !== null ? `${r.elevation_m} m` : null].filter(Boolean).join(" · ")}
+    <>
+      {places.some((r) => r.kind === "Ski area") && (
+        <p className="rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+          A ski area is often downhill only. For cross-country, pick a Nordic centre or the town, at the height of the trails.
+        </p>
+      )}
+      <ul className={panel}>
+        {places.map((r) => {
+          const params = new URLSearchParams({
+            name: r.name,
+            region: r.detail,
+            lat: String(r.latitude),
+            lon: String(r.longitude),
+            ...(r.elevation_m !== null ? { elev: String(r.elevation_m) } : {}),
+          });
+          return (
+            <li key={`${r.name},${r.latitude},${r.longitude}`}>
+              <Link href={`/venues/new?${params}${base}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 active:bg-tile">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{r.name}</span>
+                  <span className="block text-sm text-muted">
+                    {[r.main ? "The town" : r.kind, r.detail, r.elevation_m !== null ? `${r.elevation_m} m` : null].filter(Boolean).join(" · ")}
+                  </span>
+                  {r.main === "best" && <span className="block text-sm">Best choice for cross-country trails around the town.</span>}
                 </span>
-              </span>
-              <span className="shrink-0 text-sm text-link">Use</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                <span className="shrink-0 text-sm text-link">Use</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

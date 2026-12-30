@@ -1781,7 +1781,10 @@ on, so it is **switched off by default and made to come out cleanly**:
   marks as a ski area in any language, mostly downhill. Add a word only after trying it on the real map: many
   obvious ones find nothing. "Nordic" in a Nordic country is not skiing: Vestmarka was listed under a bible museum.
   Cross-country trails mapped only as lines, with no named centre (common in Japan and parts of the Alps), are
-  still not found. At most eight nearby places, or they push the one searched for off the list.
+  still not found. **The town searched for leads the ski areas**
+  (`markTown`, the owner's yes, 30 December 2026: Seefeld in Tirol was ninth). "Downhill" only where the map's tags or a
+  lift in the name say so (`kindFromTags`); most ski areas say neither, so a line above the list explains, and none is
+  guessed. At most eight nearby places, or they push the one searched for off the list.
   OpenStreetMap's Overpass API (trails by tag, any language) was tried that day from two public servers: every
   request was refused, timed out or found nothing, so it is no good for a search somebody waits for.
 - **A place named exactly as searched comes first** (`isTheOne`, 29 December

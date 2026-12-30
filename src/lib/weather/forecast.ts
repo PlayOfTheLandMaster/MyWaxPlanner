@@ -17,7 +17,7 @@ import type { HumidityBand, SnowType } from "@/lib/catalogue/vocab";
 import type { Sky } from "@/lib/history/vocab";
 import { inCanada } from "./canada";
 import { inProvince } from "@/lib/venues/search-area";
-import { kindFromName, nearbyWords, nordicIsAPlace, SKI_AREA_TAG } from "@/lib/venues/ski-words";
+import { kindFromName, kindFromTags, nearbyWords, nordicIsAPlace, SKI_AREA_TAG } from "@/lib/venues/ski-words";
 
 export type Venue = { id: string; name: string; latitude: number; longitude: number; elevation_m: number | null };
 
@@ -269,8 +269,10 @@ export type Place = {
   source: "osm" | "geonames";
   /** ISO code, "no": what a ski place is called depends on it. */
   country?: string;
-  /** Found by looking around this town, which the place's own name may not mention. Shown, not saved. */
-  near?: string;
+  /** A city, town or village. */
+  town?: boolean;
+  /** The town the search was for; "best" when no Nordic centre is close, so the town is the one to pick. */
+  main?: "best" | "town";
 };
 
 // Words a skier often types joined up ("Silverstar", "Sovereignlake"), split
@@ -374,6 +376,8 @@ export function viewboxAround(p: { latitude: number; longitude: number }, km = 4
 const NOT_VENUES = new Set(["shop", "highway", "emergency", "building", "office", "craft"]);
 const NOT_VENUE_TYPES = new Set(["parking", "parking_space", "shelter", "first_aid_kit", "hotel", "motel", "guest_house", "hostel", "apartment"]);
 
+const TOWN_TYPES = new Set(["city", "town", "village", "hamlet", "municipality", "city_district"]);
+
 async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude: number; longitude: number }): Promise<Place[]> {
   await osmSlot();
   const url = new URL("https://nominatim.openstreetmap.org/search");
@@ -390,6 +394,7 @@ async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude:
     url.searchParams.set("bounded", "1");
   }
   url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("extratags", "1");
   url.searchParams.set("accept-language", "en");
   // Nominatim's usage policy asks every app to identify itself.
   const res = await fetch(url, {
@@ -404,16 +409,21 @@ async function searchOsm(text: string, area: SearchArea = {}, near?: { latitude:
     lon: string;
     type: string;
     category?: string;
+    addresstype?: string;
+    extratags?: Record<string, string> | null;
     address?: Record<string, string>;
   }[];
   const kept = data.filter((r) => !NOT_VENUES.has(r.category ?? "") && !NOT_VENUE_TYPES.has(r.type));
   return kept.map((r) => {
     const a = r.address ?? {};
     const name = r.name || r.display_name.split(",")[0];
+    const byName = kindOf(r.type, name, a.country_code);
     return {
       name,
       detail: detailOf(name, a),
-      kind: kindOf(r.type, name, a.country_code),
+      // The tags settle a ski place's kind, but do not make one of a park or a town.
+      kind: byName === "Ski area" || byName === "Sports centre" ? (kindFromTags(name, r.extratags ?? {}) ?? byName) : byName,
+      town: TOWN_TYPES.has(r.addresstype ?? ""),
       country: a.country_code,
       latitude: Math.round(Number(r.lat) * 1e5) / 1e5,
       longitude: Math.round(Number(r.lon) * 1e5) / 1e5,
@@ -446,6 +456,7 @@ async function searchGeonames(text: string, area: SearchArea = {}): Promise<Plac
     // −9999 is its way of saying unknown.
     elevation_m: typeof r.elevation === "number" && r.elevation > -500 ? Math.round(r.elevation) : null,
     country: r.country_code?.toLowerCase(),
+    town: r.feature_code?.startsWith("PPL") ?? false,
     source: "geonames" as const,
   }));
 }
@@ -505,13 +516,17 @@ export function mergePlaces(lists: Place[][], names: string[] = []): Place[] {
     if (dupe) {
       if (dupe.elevation_m === null) dupe.elevation_m = p.elevation_m;
       if (!dupe.kind) dupe.kind = p.kind;
+      if (p.main && dupe.town) dupe.main = p.main;
       continue;
     }
     out.push({ ...p });
   }
   // Ski places first: they are what a skier is usually looking for.
   const typed = new Set(names.map(plainName));
-  const ski = (p: Place) => (isTheOne(p, typed) ? -1 : p.kind === "Nordic centre" ? 0 : p.kind === "Ski area" || p.kind === "Ski resort" ? 1 : 2);
+  // The town searched for comes after them, or before them when none is close, and always before the lifts: Seefeld in
+  // Tirol was ninth, under eight ski areas (the owner could not tell which to pick).
+  const ski = (p: Place) =>
+    isTheOne(p, typed) ? -2 : p.main === "best" ? -1 : p.kind === "Nordic centre" ? 0 : p.main ? 1 : p.kind !== null && SKI_KINDS.has(p.kind) ? 2 : 3;
   return out.sort((a, b) => ski(a) - ski(b)).slice(0, 12);
 }
 
@@ -542,6 +557,7 @@ export function isSkiPlace(p: Pick<Place, "name" | "kind" | "country">): boolean
     p.kind === "Nordic centre" ||
     p.kind === "Ski area" ||
     p.kind === "Ski resort" ||
+    p.kind === "Downhill" ||
     /\b(nordic|ski|skiing|cross[- ]country|trails?|langlauf)\b/i.test(name)
   );
 }
@@ -561,7 +577,7 @@ export function anchorOf(places: Place[]): Place | null {
   // leaves a town's kind empty (an administrative boundary). Then a Nordic
   // centre, whose neighbours are worth listing too; then whatever was found.
   return (
-    places.find((p) => p.kind === "Ski area" || p.kind === "Ski resort") ??
+    places.find((p) => p.kind === "Ski area" || p.kind === "Ski resort" || p.kind === "Downhill") ??
     places.find((p) => p.kind === null || p.kind === "Protected area" || TOWN_KINDS.has(p.kind)) ??
     places.find((p) => p.kind === "Nordic centre") ??
     places[0] ??
@@ -578,7 +594,21 @@ export function nearest(places: Place[], anchor: Pick<Place, "latitude" | "longi
   const rank = (p: Place) => (p.kind === "Nordic centre" ? 0 : 1000) + kmBetween(p, anchor);
   return once.sort((a, b) => rank(a) - rank(b)).slice(0, NEARBY_MOST);
 }
-const SKI_KINDS = new Set(["Nordic centre", "Ski area", "Ski resort"]);
+const SKI_KINDS = new Set(["Nordic centre", "Ski area", "Ski resort", "Downhill"]);
+
+/** How close a Nordic centre must be to be picked over its town. */
+const CLOSE_KM = 10;
+
+/** Marks the town the search was for: the one looked around, or (around a resort) the first of the name typed. */
+export function markTown(places: Place[], anchor: Place | null, names: string[]): void {
+  const typed = new Set(names.map(plainName));
+  const town = anchor?.town ? anchor : places.find((p) => p.town && typed.has(plainName(p.name)));
+  if (!town || isSkiPlace(town)) return;
+  const near = (p: Place, km: number) => kmBetween(p, town) < km;
+  // Where nothing nearby is for skiing, there is nothing to choose between.
+  if (!places.some((p) => p.kind !== null && SKI_KINDS.has(p.kind) && near(p, 40))) return;
+  town.main = places.some((p) => p.kind === "Nordic centre" && near(p, CLOSE_KM)) ? "town" : "best";
+}
 
 export async function searchPlaces(text: string, area: SearchArea = {}): Promise<Place[]> {
   const variants = searchVariants(text);
@@ -611,16 +641,18 @@ export async function searchPlaces(text: string, area: SearchArea = {}): Promise
     anchor
       ? nearbyWords(anchor.country).map((w) =>
           searchOsm(w, area, anchor).then((ps) =>
-            ps.filter((p) => p.kind && SKI_KINDS.has(p.kind) && p.name !== anchor.name).map((p) => ({ ...p, near: anchor.name })),
+            ps.filter((p) => p.kind && SKI_KINDS.has(p.kind) && p.name !== anchor.name),
           ),
         )
       : [],
   );
   if (anchor) lists.push(nearest(keep(extra).flat(), anchor));
+  const names = [...variants, text.split(",")[0]];
+  markTown(lists.flat(), anchor, names);
   if ([...settled, ...extra].every((r) => r.status === "rejected")) {
     throw new ForecastError("The place search did not answer. Try again in a minute.");
   }
-  const places = mergePlaces(lists, [...variants, text.split(",")[0]]);
+  const places = mergePlaces(lists, names);
   await fillElevations(places);
   return places;
 }

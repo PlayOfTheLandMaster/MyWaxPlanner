@@ -45,6 +45,18 @@ const CROSS_COUNTRY = [
 ];
 const SKI_AREA = /skisenter|skianlegg|skidanläggning|hiihtokeskus|skigebiet|skizentrum|station de ski|skiareál|ski areál|lyžařsk|suusakeskus|narciarsk|smučišče|smučarski center|スキー場/i;
 
+const LIFT = /(ski|schlepp|sessel)?lifte?\b|bergbahn|seilbahn|\w+bahnen\b|téléski|télésiège|snow ?park|wyciąg|sciovia|seggiovia|skihei[sz]/i;
+
+/**
+ * What the map's own tags, or a lift in the name, settle: "Nordic centre" or "Downhill". Null for most ski areas,
+ * whose kind the map does not say (Seefeld's Rosshütte is one), so nothing is guessed.
+ */
+export function kindFromTags(name: string, tags: Record<string, string | undefined>): "Nordic centre" | "Downhill" | null {
+  const piste = tags["piste:type"] ?? "";
+  if (/nordic/.test(piste) || /cross_country_skiing/.test(tags.sport ?? "")) return "Nordic centre";
+  return /downhill/.test(piste) || LIFT.test(name) ? "Downhill" : null;
+}
+
 /** What a place's name says it is: "Nordic centre", "Ski area", or null when it says nothing about skiing. */
 export function kindFromName(name: string, country?: string): "Nordic centre" | "Ski area" | null {
   if (/schie(ß|ss)|shooting/i.test(name)) return null; // A biathlon range on its own.

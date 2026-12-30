@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **The venue search helps choose.** The town searched for comes near the top, marked as the best choice for
+  cross-country when no Nordic centre is close; places the map knows are downhill say so; and heights are no longer cut off.
 - **Country and Region columns on Venues.** The filters read the same way, now for every country (Region was
   Province or state). A venue added abroad keeps its region: "Spikkestad, Akershus, Norway".
 - **The venue search asks in each country's own words.** Germany, Austria, Switzerland, France, Italy, Czechia,

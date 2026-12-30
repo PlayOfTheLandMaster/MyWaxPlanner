@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { COUNTRIES } from "./search-area";
-import { kindFromName, nearbyWords } from "./ski-words";
+import { kindFromName, kindFromTags, nearbyWords } from "./ski-words";
 
 test("every country offered is asked in its own words, English where that is its language", () => {
   const english = COUNTRIES.filter((c) => nearbyWords(c.code) === nearbyWords(undefined)).map((c) => c.name);
@@ -23,4 +23,12 @@ test("names from the map, in each language", () => {
   assert.equal(kindFromName("Nordic Padel", "no"), null);
   for (const name of ["Kananaskis Nordic Spa", "Nordic Walking Kurse", "Nordic-Walking-Netz", "Biathlon Schießanlage", "Our di Fondo", "Stade des Alpes", "Tekaški klub MARATON Ptuj"])
     assert.equal(kindFromName(name, "ch"), null, name);
+});
+
+test("the map's tags or a lift in the name settle downhill; the rest is not guessed", () => {
+  assert.equal(kindFromTags("Modum skisenter", { "piste:type": "downhill" }), "Downhill");
+  assert.equal(kindFromTags("Porte d'Herbouilly", { sport: "cross_country_skiing" }), "Nordic centre");
+  assert.equal(kindFromTags("Both", { "piste:type": "downhill;nordic" }), "Nordic centre");
+  for (const n of ["Seefeld / Birkenlift & Geigenbühellift", "Sonnenberglift in Gries", "Serlesbahnen", "Wyciąg narciarski Przy Kolibie"]) assert.equal(kindFromTags(n, {}), "Downhill", n);
+  for (const n of ["Seefeld - Rosshütte", "Les Moussières", "Parsenn", "Clifton"]) assert.equal(kindFromTags(n, { sport: "skiing" }), null, n);
 });
