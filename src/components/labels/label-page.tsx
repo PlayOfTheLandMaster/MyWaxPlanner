@@ -2,12 +2,14 @@ import type React from "react";
 import Link from "next/link";
 import { TinBand } from "@/components/weather-fold";
 import { labelSnow, shownWebsite, type LabelView } from "@/lib/labels/view";
+import { showSkiCode } from "@/lib/skis/code";
 import { temp } from "@/lib/history/share";
 
 /** The card a ski label opens, for the sample and a real one alike: the shop, the waxes (`wax`), the conditions they were chosen for. */
 export function LabelPage({
   shop,
   logo,
+  ski = null,
   wax,
   day,
   venue,
@@ -19,6 +21,8 @@ export function LabelPage({
 }: {
   shop: { name: string; website: string | null };
   logo: React.ReactNode;
+  /** The pair waxed, by maker, model and Ski ID: never by its own name. */
+  ski?: LabelView["ski"];
   wax: React.ReactNode;
   /** Null while the day to ski is not chosen. */
   day: string | null;
@@ -46,6 +50,12 @@ export function LabelPage({
           )}
         </div>
       </header>
+      {ski && (
+        <section aria-label="Skis" className="border-t border-line pt-4">
+          {(ski.brand || ski.model) && <p className="font-display text-xl font-semibold break-words">{[ski.brand, ski.model].filter(Boolean).join(" ")}</p>}
+          <p>Ski ID {showSkiCode(ski.code)}</p>
+        </section>
+      )}
       <section aria-label="Wax" className="flex flex-col gap-3 border-t border-line pt-4">
         {wax}
       </section>

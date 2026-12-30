@@ -14,6 +14,8 @@ export type LabelView = {
   mine: boolean;
   wax_private: boolean;
   initials: string;
+  /** The pair waxed; null when no pair is named, or it was deleted. */
+  ski: { brand: string | null; model: string | null; code: string } | null;
   time_zone: string;
   waxed_at: string | null;
   /** The air temperature a shop waxed for, when it noted one: it knows no day or place. */

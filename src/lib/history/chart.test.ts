@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SHOP_HISTORY_SET, HISTORY_SET, historyRow, initialSort, type HistoryRow } from "./chart";
+import { sortRows } from "@/lib/chart/columns";
 
 const row: HistoryRow = {
   id: "s1",
@@ -77,11 +78,22 @@ test("a shop's chart has no Strava or Pace, even when an earlier choice saved th
   assert.ok(HISTORY_SET.first.includes("strava") && HISTORY_SET.first.includes("pace"));
 });
 
+test("a shop's Grip is the rating, NA where it waxed no grip, and a dash where nobody has rated it", () => {
+  const grip = (r: Partial<typeof row> & { grip_waxed?: boolean; grip_rating?: number | null }) => historyRow({ ...row, ...r }, "Shop").cells.grip;
+  assert.equal(grip({ grip_waxed: false, grip_rating: null })?.text, "NA");
+  assert.equal(grip({ grip_waxed: true, grip_rating: null }), null);
+  assert.equal(grip({ grip_waxed: true, grip_rating: 4 })?.text, "4/5");
+  // An account that is not a shop never says NA.
+  assert.equal(grip({ grip_rating: null }), null);
+  const rows = [{ grip_waxed: false, grip_rating: null }, { grip_waxed: true, grip_rating: 2 }, { grip_waxed: true, grip_rating: 5 }].map((r) => historyRow({ ...row, ...r }, "Shop"));
+  for (const dir of ["asc", "desc"] as const) assert.equal(sortRows(rows, "grip", dir).at(-1)?.cells.grip?.text, "NA");
+});
+
 test("a shop's numbers are cells, sorted as numbers, and never offered to anyone else", () => {
   const cell = (n: string | null) => historyRow({ ...row, customer_id: "C-1042", transaction_no: n }, "Shop").cells;
   assert.equal(cell("INV-9").customerId?.text, "C-1042");
   assert.equal(cell("0042").transaction?.text, "0042");
-  assert.ok(cell("INV-9").transaction!.sort < cell("INV-10").transaction!.sort);
+  assert.ok(cell("INV-9").transaction!.sort! < cell("INV-10").transaction!.sort!);
   assert.equal(cell(null).transaction, null);
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "customerId" || c.key === "transaction"));
 });

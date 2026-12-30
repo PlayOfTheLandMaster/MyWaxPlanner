@@ -2,6 +2,7 @@
 // Pure, so the columns, the layer order and the sorting can be tested; the
 // page reads the rows and SkiChart draws them.
 
+import { showSkiCode } from "./code";
 import { paceInput } from "@/lib/history/pace";
 import { columnSet, numCell as num, sortRows, textCell as text, type Cell, type ChartColumn, type ChartRow } from "@/lib/chart/columns";
 
@@ -10,6 +11,8 @@ export { sortRows, type Cell, type ChartColumn, type ChartRow };
 export const CHART_COLUMNS: ChartColumn[] = [
   { key: "skier", label: "Skier", first: true, kind: "text" },
   { key: "ski", label: "Ski", first: true, kind: "text" },
+  // The pair's own ID, never changed (the owner's request, 30 December 2026).
+  { key: "code", label: "Ski ID", first: true, kind: "text" },
   { key: "waxed", label: "Last waxed", first: true, kind: "date" },
   { key: "glide1", label: "Glide layer 1", first: true, kind: "text" },
   { key: "glide2", label: "Glide layer 2", first: true, kind: "text" },
@@ -62,7 +65,7 @@ export function layerColumns(layers: ChartLayer[], zone: "glide" | "grip", first
 
 
 export type ChartInput = {
-  ski: { id: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length?: number | null; skin?: boolean };
+  ski: { id: string; code?: string; name: string; technique: string; gripType: string | null; maker: string | null; grind: string | null; length?: number | null; skin?: boolean };
   skier: string;
   /** The last wax job on the pair (a later day on the same wax does not count), or null if never waxed. */
   job: {
@@ -91,6 +94,7 @@ export function chartRow({ ski, skier, job }: ChartInput): ChartRow {
     cells: {
       skier: text(skier),
       ski: text(ski.name),
+      code: text(ski.code && showSkiCode(ski.code)),
       // The text is filled in on the device (the reader's own date); the ISO sorts.
       waxed: job ? { text: job.waxedAt, sort: job.waxedAt } : null,
       glide1: text(glide[0]),

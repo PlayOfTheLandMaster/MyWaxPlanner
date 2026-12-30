@@ -9,6 +9,7 @@ import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, type TrackFeel } from "./vocab";
 import type { Sort } from "./filters";
 import type { SkierAnswer } from "@/lib/feedback/answers";
+import { NO_GRIP } from "@/lib/shop/grip";
 import { paceInput } from "./pace";
 import { readStravaLink } from "./strava";
 
@@ -90,6 +91,8 @@ export type HistoryRow = {
   /** A shop's own numbers: the customer's, and the wax job's. */
   customer_id?: string | null;
   transaction_no?: string | null;
+  /** A shop only: whether it waxed the grip zone. */
+  grip_waxed?: boolean;
   /** The skier's own answer from a feedback link (Part 3), when there is one. */
   answer?: SkierAnswer | null;
 };
@@ -125,7 +128,7 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       ski: textCell(r.ski_name),
       snow: temp(r.snow_temp_c ?? r.answer?.snow ?? null),
       glide: rating(r.glide_rating),
-      grip: rating(r.grip_rating),
+      grip: !r.grip_rating && r.grip_waxed === false ? { text: NO_GRIP, sort: null } : rating(r.grip_rating),
       // The link itself, checked again so the chart can only ever link to Strava; sorts linked days first.
       strava: stravaCell(r.strava_url),
       skier: textCell(r.skier_name ?? me),

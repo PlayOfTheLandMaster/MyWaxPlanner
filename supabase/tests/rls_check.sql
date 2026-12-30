@@ -232,6 +232,8 @@ select pg_temp.expect((select count(*) from public.wax_box_items where box_id = 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 
 select pg_temp.expect((select count(*) from public.skis) = 0, 'B cannot see A''s skis');
+select pg_temp.expect_error($$select 1 from public.ski_codes$$, 'nobody reads the list of Ski IDs');
+select pg_temp.expect_error($$select public.new_ski_code()$$, 'nobody can use up Ski IDs');
 select pg_temp.expect((select count(*) from public.wax_sessions) = 0, 'B cannot see A''s sessions');
 select pg_temp.expect((select count(*) from public.wax_session_layers) = 0, 'B cannot see A''s layers');
 select pg_temp.expect((select count(*) from public.conditions) = 0, 'B cannot see A''s conditions');
@@ -703,7 +705,9 @@ create function pg_temp.wax(n int) returns uuid language sql as $$ select ('0000
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select pg_temp.expect(public.my_plan() = '{"limited": false}'::jsonb, 'with the limits switched off nobody is limited');
-insert into public.skis (user_id, name, technique) select auth.uid(), 'Pair ' || n, 'skate' from generate_series(1, 3) n;
+insert into public.skis (user_id, name, technique, code) select auth.uid(), 'Pair ' || n, 'skate', '222222' from generate_series(1, 3) n;
+select pg_temp.expect((select count(distinct code) = 3 and bool_and(code ~ '^[2-9A-Z]{6}$' and code <> '222222') from public.skis), 'each pair gets its own Ski ID, whatever was sent');
+select pg_temp.expect_error($$update public.skis set code = '222222'$$, 'a Ski ID never changes');
 delete from public.skis;
 select pg_temp.expect_error($$select limits_from from public.plan_settings$$, 'nobody signed in can read the limits switch');
 select pg_temp.expect_error($$update public.plan_settings set limits_from = null$$, 'nobody signed in can switch the limits off');

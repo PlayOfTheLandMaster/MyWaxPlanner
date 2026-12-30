@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import type { SkiInput } from "@/lib/skis/input";
 import { loadSkierContext } from "@/lib/skiers/current";
+import { showSkiCode } from "@/lib/skis/code";
 import { SkiForm } from "../ski-form";
 import { deleteSki, updateSki } from "../actions";
 import { BrandLogo } from "@/components/brand-logo";
@@ -30,19 +31,24 @@ async function Edit({ params }: { params: PageProps<"/wax-box/skis/[id]">["param
   const { skiers, me } = await loadSkierContext();
   const { data, error } = await supabase
     .from("skis")
-    .select("name, skier_id, technique, category, brand, model, base_material, grind, flex, grip_zone_cm, length_cm, notes")
+    .select("code, name, skier_id, technique, category, brand, model, base_material, grind, flex, grip_zone_cm, length_cm, notes")
     .eq("id", id)
     .maybeSingle();
   // 22P02: not a uuid, which is just another way of not being found.
   if (error && error.code !== "22P02") throw new Error(`Could not read the skis: ${error.message}`);
   if (!data) notFound();
-  const ski = data as SkiInput;
+  const ski = data as SkiInput & { code: string };
 
   return (
     <>
       <div className="flex items-center gap-3">
         <BrandLogo brand={ski.brand ?? null} size="size-12" />
-        <h1 className="min-w-0 text-2xl font-bold">{ski.name}</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold">{ski.name}</h1>
+          <p>
+            Ski ID <strong>{showSkiCode(ski.code)}</strong>
+          </p>
+        </div>
       </div>
       <SkiForm save={updateSki.bind(null, id)} initial={ski} submitLabel="Save changes" skiers={skiers} me={me} />
       <details className="rounded-lg border border-line">

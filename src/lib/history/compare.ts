@@ -5,6 +5,7 @@ import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/cata
 import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { Session } from "./load";
+import { NO_GRIP, gripWaxed } from "@/lib/shop/grip";
 import { temp } from "./share";
 import { formatPace } from "./pace";
 import { readStravaLink } from "./strava";
@@ -79,7 +80,7 @@ function gripWaxes(s: Session): string | null {
 
 const rating = (n: number | null) => (n ? `${n}/5` : null);
 
-/** `customerIds`: a shop's number for each session's customer, in column order; only a shop has the row. */
+/** `customerIds`: a shop's number for each session's customer, in column order; only a shop has the row, and says NA for grip it did not wax. */
 export function compareSections(sessions: Session[], me = "Me", customerIds?: (string | null)[]): CompareSection[] {
   const cond = (s: Session) => s.actual ?? s.forecast;
   const forecastOnly = (s: Session) => !s.actual && Boolean(s.forecast);
@@ -94,7 +95,7 @@ export function compareSections(sessions: Session[], me = "Me", customerIds?: (s
         row("Glide", sessions.map((s) => rating(s.glide_rating))),
         ...(anyClassic
           ? [
-              row("Grip", sessions.map((s) => rating(s.grip_rating))),
+              row("Grip", sessions.map((s) => rating(s.grip_rating) ?? (customerIds && !gripWaxed(s.technique, s.layers) ? NO_GRIP : null))),
               row("Kick", sessions.map((s) => (s.kick_feel ? KICK_FEEL_LABELS[s.kick_feel] : null))),
             ]
           : []),

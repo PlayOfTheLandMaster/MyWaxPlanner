@@ -1508,6 +1508,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     **Every Customer ID box takes part of a name too** (the owner's request, same day;
     `components/shop/customer-box.tsx`, `lib/shop/find-customer.ts`): it lists customers with
     their IDs, and a tap picks one. A name typed there is never saved as an ID (`looksLikeId`).
+    **Grip has three answers there** (the owner's rule, 30 December 2026; `lib/shop/grip.ts`): the
+    customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its columns are saved
     under their own key, `wax.shopHistoryChart`.
@@ -1652,10 +1654,17 @@ same card as the sample.
   a CSV** (the owner's request, 29 December 2026): Excel drops a CSV's leading zeros
   (0042 opens as 42). `lib/xlsx/write.ts` writes it with no library: text cells stay
   text and days are real dates. History's download stays a CSV.
+- **Every pair has a Ski ID** (`skis.code`, `20261310000000`, `lib/skis/code.ts`, the owner's
+  request, 30 December 2026), in every account: six letters and digits made by a trigger, shown as
+  K7M-4QX, never changed or given out again (`ski_codes` keeps the used ones). It is **not in the QR
+  code**, which is full: the label's code leads to the wax job, and so to the pair, and
+  `label_view()` sends maker, model and Ski ID. Never send the pair's own name, which may hold a
+  customer's. A shop's Customer ID box takes a Ski ID too, looked for after a Customer ID and never
+  saved as one.
 - The QR code is always the live www address in production, whatever address the
   app is open at. On a preview it points at the preview.
 
-So a code is its own row (owned by the account, or by the organization
+So a sticker's code is its own row (owned by the account, or by the organization
 whose logo it carries), not a column on `skis`, and never the pair's id.
 Still to check: how the owner's iPad reaches the label printer (a
 wireless model, or the maker's own app taking a PDF), before choosing what

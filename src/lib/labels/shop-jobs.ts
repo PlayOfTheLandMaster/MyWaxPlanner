@@ -2,6 +2,7 @@
 // Pure, so it can be tested; the page and the download route fetch.
 
 import { dateAndTime, layerText, type ExportDetails } from "@/lib/history/csv";
+import { NO_GRIP, gripWaxed } from "@/lib/shop/grip";
 import { labelWaxes } from "./view";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { num, type LabelRating } from "./rating";
@@ -126,7 +127,7 @@ export function jobRows(jobs: ShopJob[], customerIds: Map<string, string>, timeZ
       layerText(j.layers, "grip"),
       j.waxed_by,
       j.glide_rating,
-      j.grip_rating,
+      j.grip_rating ?? (gripWaxed(j.technique, j.layers) ? null : NO_GRIP),
       j.notes,
       j.expected_temp_c === null ? null : Number(j.expected_temp_c),
       j.hot_box ? "Yes" : null,
