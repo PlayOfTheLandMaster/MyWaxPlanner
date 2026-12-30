@@ -197,7 +197,7 @@ Stripe reports (Payments, below).
   enough on its own: Next renders a layout and its page side by side, so the
   pages had already started loading the skier list and profile.
   `loadSkierContext` checks for a user too, before asking for either. Only
-  `/login` and `/auth/…` are open (`isPublicPath`); a new public page must be
+  the paths in `lib/auth/public-paths.ts` are open (`isPublicPath`); a new public page must be
   added there, or signed-out visitors are sent away from it.
 - **Admins are rows in `app_admins`**, which only the service role can change.
   What they can do is on Account → Admin (Product rules, below). Being an
@@ -1147,7 +1147,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   `lib/venues/chart.ts`, `venues-chart.tsx`): yours and shared in one chart,
   filtered on the page. Home sits second so Make home is in view on a phone.
   Hidden ones show only with Hidden ticked, where Show again is. Its Filter
-  has Country and Province or state (the owner's request, same day), read from
+  has Country and Region (the owner's request, same day; Region was Province or state), read from
   each venue's Area by `placeOf`; only places in the list are offered. **Country and Region are columns too** (30
   December 2026), read the same way, never stored: an Area abroad is always town, region, country (`detailOf`).
 - **Venues the admin adds are shared; everyone else's are their own.** A
@@ -1775,13 +1775,16 @@ on, so it is **switched off by default and made to come out cleanly**:
 - **Nominatim matches names, not what a place is.** "Rossland" never finds
   Black Jack Cross Country Ski Club, so the search also looks around the
   first resort or town found (`anchorOf`, a bounded viewbox, about 40 km)
-  for "ski", "nordic" and "cross country", keeping only places that are ski
+  for "ski", "nordic" and "cross country" in English, keeping only places that are ski
   places by kind. So **each country is asked in its own words**
   (`lib/venues/ski-words.ts`, the owner's idea, 30 December 2026), and `[landuse=winter_sports]` finds what the map
   marks as a ski area in any language, mostly downhill. Add a word only after trying it on the real map: many
   obvious ones find nothing. "Nordic" in a Nordic country is not skiing: Vestmarka was listed under a bible museum.
   Cross-country trails mapped only as lines, with no named centre (common in Japan and parts of the Alps), are
-  still not found. **The town searched for leads the ski areas**
+  still not found. **The same place under every town means the reach is too wide or the word too general** (the owner's
+  report, 30 December 2026: a skills park). `kindFromName` drops skills parks and Alpine "ski clubs", which are downhill;
+  `nameWithTown` gives a bare "Langlaufzentrum" its town; a building counts only when named a biathlon arena.
+  To try the search, call `searchPlaces` for several neighbouring towns, not one. **The town searched for leads the ski areas**
   (`markTown`, the owner's yes, 30 December 2026: Seefeld in Tirol was ninth). "Downhill" only where the map's tags or a
   lift in the name say so (`kindFromTags`); most ski areas say neither, so a line above the list explains, and none is
   guessed. A place 10 km or more from the town says how far (`away`), and comes after the town; in the Alps nothing past
