@@ -15,6 +15,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { shortDay } from "@/lib/shop/customers-chart";
 import { loadCustomers } from "@/lib/shop/customers";
 import { findCustomers, looksLikeId } from "@/lib/shop/find-customer";
+import { readSkiCode, showSkiCode } from "@/lib/skis/code";
 import { skisOf } from "@/lib/skis/owner";
 import { blankAt } from "./blank";
 import { SessionForm, type SessionInitial } from "../session-form";
@@ -73,6 +74,8 @@ export async function ShopWaxJob({
 
   let customer: Customer | null = null;
   let matches: Customer[] = [];
+  // The pair itself, when its Ski ID was typed: never kept as anybody's Customer ID.
+  let pair: { id: string; code: string } | null = null;
   if (UUID.test(picked)) {
     const { data, error } = await supabase
       .from("skier_organizations")
@@ -87,6 +90,23 @@ export async function ShopWaxJob({
     if ("error" in r) throw new Error(r.error);
     matches = r.found.map((f) => ({ skier_id: f.skier_id, customer_id: f.customer_id, skier: { name: f.name } }));
     if (matches.length === 1) customer = matches[0];
+    // A Customer ID comes first; then the same box takes a Ski ID.
+    const code = matches.length === 0 ? readSkiCode(typed) : null;
+    if (code) {
+      const { data: ski, error } = await supabase.from("skis").select("id, skier_id").eq("code", code).maybeSingle();
+      if (error) throw new Error(`Could not look for the Ski ID: ${error.message}`);
+      if (ski?.skier_id) {
+        const { data: owner, error: ownerError } = await supabase
+          .from("skier_organizations")
+          .select("skier_id, customer_id, skier:skiers (name)")
+          .eq("organization_id", shop.org.id)
+          .eq("skier_id", ski.skier_id)
+          .maybeSingle();
+        if (ownerError) throw new Error(`Could not read the customer: ${ownerError.message}`);
+        customer = owner as unknown as Customer | null;
+        if (customer) pair = { id: ski.id as string, code };
+      }
+    }
   }
 
   if (customer) {
@@ -104,12 +124,13 @@ export async function ShopWaxJob({
     const name = customer.skier?.name ?? "Customer";
     const skis = skisOf(options.skis, id);
     // Typed at the start, for a customer who had none: kept with this job.
-    const newId = !customer.customer_id && typed ? typed : null;
+    const newId = !customer.customer_id && typed && !pair ? typed : null;
     // The waxes copied are for one kind of ski, so only a pair of that kind is chosen for them.
     const fits = source ? skis.filter((k) => k.technique === source.initial.technique) : skis;
-    const only = fits.length === 1 ? fits[0] : null;
+    const asked = pair && skis.find((k) => k.id === pair.id);
+    const only = asked ? (fits.find((k) => k.id === asked.id) ?? null) : fits.length === 1 ? fits[0] : null;
     const initial: SessionInitial = source
-      ? { ...source.initial, ski_id: source.skier_id === id ? source.initial.ski_id : (only?.id ?? null) }
+      ? { ...source.initial, ski_id: source.skier_id === id && !asked ? source.initial.ski_id : (only?.id ?? null) }
       : {
           ...blankAt(null),
           occurred_at: new Date().toISOString(),
@@ -119,6 +140,7 @@ export async function ShopWaxJob({
     const note = [
       newId && "This Customer ID is saved with the wax job.",
       source && skis.length > 0 && fits.length === 0 && `These waxes were on ${kind} skis, and ${name} has none here yet. Add the pair below.`,
+      source && asked && !only && fits.length > 0 && `These waxes were on ${kind} skis, and ${showSkiCode(pair!.code)} is not a ${kind} pair. Pick the skis below.`,
     ]
       .filter(Boolean)
       .join(" ");
@@ -139,7 +161,7 @@ export async function ShopWaxJob({
           shop={{ transaction: tx, expected: source?.expected ?? null, hotBox: source?.hotBox ?? false, finished: false }}
           skiOwner={id}
           skiOwnerName={name}
-          draftName={`shop:${id}:${source?.id ?? tx}`}
+          draftName={`shop:${id}:${source?.id ?? tx}${pair ? `:${pair.code}` : ""}`}
         />
       </>
     );
@@ -210,7 +232,7 @@ export async function ShopWaxJob({
         <section aria-labelledby="new-h" className="flex flex-col gap-2">
           <h2 id="new-h">{named.length > 0 ? "Or a new customer" : "New customer"}</h2>
           <div className={card}>
-            {typed && named.length === 0 && <p role="status">No customer has the ID or name {typed} yet. Add them here.</p>}
+            {typed && named.length === 0 && <p role="status">No customer or skis have the ID or name {typed} yet. Add them here.</p>}
             <AddCustomerForm save={addCustomerAndWax.bind(null, shop.org.id, tx, source?.id ?? "")} customerId={newId} submitLabel="Add and continue" />
           </div>
         </section>

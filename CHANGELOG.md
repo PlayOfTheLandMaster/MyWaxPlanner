@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Every pair of skis has its own Ski ID**, such as K7M-4QX, in every account. It never changes
+  and is never used again. It is on the pair's page, in the Skis list and chart, and a shop can
+  type it to start a wax job on that pair. The page a ski label opens now names the maker, the
+  model and the Ski ID, for labels already printed too.
 - **Skate is now to the left of Classic** when adding skis, recording a wax job or planning one,
   and in History's filter.
 - **A shop's Customers tab comes right after Today**, on a phone, an iPad and a desktop. Other

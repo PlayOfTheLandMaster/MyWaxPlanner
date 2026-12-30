@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { deleteSki } from "./actions";
+import { showSkiCode } from "@/lib/skis/code";
 import { SetupNext } from "@/components/setup-next";
 import { createClient } from "@/lib/supabase/server";
 import { WaxBoxNav } from "@/components/wax-box-nav";
@@ -27,6 +28,7 @@ export const metadata: Metadata = { title: "Skis · My Wax Planner" };
 
 type Ski = {
   id: string;
+  code: string;
   skier_id: string | null;
   name: string;
   technique: Technique;
@@ -69,7 +71,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
     loadShop(),
     supabase
       .from("skis")
-      .select("id, skier_id, name, technique, category, brand, model, grind, length_cm")
+      .select("id, code, skier_id, name, technique, category, brand, model, grind, length_cm")
       .order("technique")
       .order("name"),
   ]);
@@ -158,6 +160,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
               supabase,
               shownSkis.map((k) => ({
                 id: k.id,
+                code: k.code,
                 skier_id: k.skier_id,
                 name: k.name,
                 technique: TECHNIQUE_LABELS[k.technique],
@@ -213,6 +216,7 @@ function SkiRows({ skis }: { skis: Ski[] }) {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            <p className="text-sm text-muted">Ski ID {showSkiCode(s.code)}</p>
             </span>
           </Link>
           <ConfirmDelete action={deleteSki.bind(null, s.id, "list")} label={s.name} />

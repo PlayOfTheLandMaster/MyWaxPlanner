@@ -62,7 +62,7 @@ export function CustomerIdBox({ customers }: { customers: ShopCustomer[] }) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
-        Customer ID or name
+        Customer ID, name or Ski ID
       </label>
       <input id={id} name="customer_id" value={typed} onChange={(e) => setTyped(e.target.value)} {...typing} className={textBox} />
       <Matches
@@ -81,7 +81,7 @@ export function CustomerIdBox({ customers }: { customers: ShopCustomer[] }) {
           </button>
         )}
       />
-      <span className="text-sm text-muted">Type or scan the ID, or type part of a name. Leave it empty to see everyone or add a new customer.</span>
+      <span className="text-sm text-muted">Type or scan the Customer ID or Ski ID, or type part of a name. Leave it empty to see everyone or add a new customer.</span>
     </div>
   );
 }

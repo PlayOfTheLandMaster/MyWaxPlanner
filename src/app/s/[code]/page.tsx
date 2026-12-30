@@ -55,6 +55,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
           <img src={logo} alt="" className="max-h-24 max-w-[min(100%,18rem)] rounded-lg border border-line bg-white object-contain p-2" />
         )
       }
+      ski={v.ski}
       wax={
         <>
           <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} />

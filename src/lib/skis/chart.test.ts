@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { CHART_COLUMNS, DEFAULT_ORDER, FIRST_COLUMNS, chartRow, layerColumns, moveColumn, readColumns, readOrder, sortRows } from "./chart";
 
 test("the first columns are the owner's list, in order", () => {
-  assert.deepEqual(FIRST_COLUMNS, ["skier", "ski", "waxed", "glide1", "glide2", "glide3", "grip1", "grip2", "grip3"]);
+  assert.deepEqual(FIRST_COLUMNS, ["skier", "ski", "code", "waxed", "glide1", "glide2", "glide3", "grip1", "grip2", "grip3"]);
   assert.equal(new Set(CHART_COLUMNS.map((c) => c.key)).size, CHART_COLUMNS.length, "keys are unique");
 });
 
@@ -62,7 +62,7 @@ test("a saved column order is made whole, Skier and Ski always first", () => {
 
 test("moving a column puts it at the place asked, never before Skier and Ski", () => {
   const moved = moveColumn(DEFAULT_ORDER, "snow", 2);
-  assert.deepEqual(moved.slice(0, 4), ["skier", "ski", "snow", "waxed"]);
+  assert.deepEqual(moved.slice(0, 4), ["skier", "ski", "snow", "code"]);
   assert.deepEqual(moveColumn(DEFAULT_ORDER, "snow", 0).slice(0, 3), ["skier", "ski", "snow"]);
   assert.equal(moveColumn(DEFAULT_ORDER, "waxed", 99).at(-1), "waxed");
   assert.deepEqual(moveColumn(DEFAULT_ORDER, "skier", 5), DEFAULT_ORDER);
