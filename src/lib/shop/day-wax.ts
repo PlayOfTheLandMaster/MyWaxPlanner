@@ -6,9 +6,16 @@ import { dayIn } from "@/lib/history/groups";
 import { ironForWax, methodForWax } from "@/lib/history/iron";
 import type { WaxOption } from "@/lib/history/load";
 import { ZONE_ROLES, type Zone } from "@/lib/history/vocab";
+import { SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
+import { temp } from "@/lib/history/share";
+import { readSnowCheck, type SnowCheck } from "@/lib/snow/check";
+import { readExpected } from "@/lib/shop/wax-job";
 
 export type DayWaxLayer = { zone: Zone; role: string; wax: string };
-export type DayWax = { set_at: string; cleared: boolean; layers: DayWaxLayer[] };
+export type DayWhen = "today" | "tomorrow";
+/** Where and when most customers will ski, the forecast's air then, and the snow as the shop left or corrected it. */
+export type DayPlace = { venue: string; when: DayWhen; air: number; snow: SnowCheck };
+export type DayWax = { set_at: string; cleared: boolean; layers: DayWaxLayer[]; /** Null when only the waxes were chosen. */ place: DayPlace | null };
 
 /** More than anyone puts on: the form's own limit is 30. */
 export const MAX_DAY_LAYERS = 8;
@@ -18,13 +25,37 @@ const isZone = (z: unknown): z is Zone => z === "glide" || z === "grip";
 /** What the organization's row holds, or null when there is none or it cannot be read. */
 export function readDayWax(raw: unknown): DayWax | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const { set_at, cleared, layers } = raw as Record<string, unknown>;
+  const { set_at, cleared, layers, place } = raw as Record<string, unknown>;
   if (typeof set_at !== "string" || Number.isNaN(Date.parse(set_at)) || !Array.isArray(layers)) return null;
   const read = layers.flatMap((l): DayWaxLayer[] => {
     const { zone, role, wax } = (l ?? {}) as Record<string, unknown>;
     return isZone(zone) && typeof wax === "string" && wax ? [{ zone, role: typeof role === "string" ? role : "", wax }] : [];
   });
-  return read.length > 0 ? { set_at, cleared: cleared === true, layers: read } : null;
+  return read.length > 0 ? { set_at, cleared: cleared === true, layers: read, place: readPlace(place) } : null;
+}
+
+function readPlace(raw: unknown): DayPlace | null {
+  const { venue, when, air, snow } = (raw ?? {}) as Record<string, unknown>;
+  const check = readSnowCheck(snow);
+  if (typeof venue !== "string" || typeof air !== "number" || !check) return null;
+  return { venue, when: when === "tomorrow" ? "tomorrow" : "today", air, snow: check };
+}
+
+/** "Canmore Nordic Centre today: −8 °C, new snow". */
+export function placeLine(p: DayPlace): string {
+  return `${p.venue} ${p.when}: ${temp(p.air)}, ${SNOW_TYPE_LABELS[p.snow.snow_type].split(",")[0].toLowerCase()}`;
+}
+
+/** The Expected temperature a wax job begins with: the forecast's air, when it is one the form takes. */
+export function expectedFrom(p: DayPlace | null): number | null {
+  const r = readExpected(p?.air);
+  return "value" in r ? r.value : null;
+}
+
+/** The hour skiing starts: 10:00, as for a plan made ahead, or now when today is already later than that. */
+export function skiStart(now: { date: string; time: string }, when: DayWhen): { date: string; time: string } {
+  if (when === "tomorrow") return { date: new Date(Date.parse(`${now.date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10), time: "10:00" };
+  return now.time < "10:00" ? { date: now.date, time: "10:00" } : now;
 }
 
 /** Whether it is in use: set today, by the shop's own clock, and not cleared since. */

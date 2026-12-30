@@ -8,6 +8,8 @@ import { loadFormOptions } from "@/lib/history/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { inUse, readDayWax, stillInBox } from "@/lib/shop/day-wax";
 import { customersHref, type Shop } from "@/lib/shop/load";
+import { forecastable, loadVenues } from "@/lib/venues/load";
+import { loadTodayVenue } from "@/lib/venues/today-load";
 import { DayWaxCard } from "./day-wax-card";
 
 /**
@@ -16,10 +18,13 @@ import { DayWaxCard } from "./day-wax-card";
  * where or when its customers will ski, and always picks its own waxes.
  */
 export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: SupabaseClient }) {
-  const [waxes, options, tz] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone()]);
+  const [waxes, options, tz, venues, spot] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone(), loadVenues(supabase), loadTodayVenue(supabase)]);
   const day = readDayWax(shop.org?.day_wax);
   const kept = stillInBox(day, options.waxes);
   const today = inUse(day, new Date(), tz);
+  // A location used or added today, then the last one, then home.
+  const places = venues.filter(forecastable).map((v) => ({ id: v.id, name: v.name }));
+  const start = [spot.id !== spot.home ? spot.id : null, day?.place?.snow.venue_id, spot.home].find((id) => places.some((p) => p.id === id)) ?? "";
   const todo = [
     !shop.org && { href: customersHref(shop), title: "Add your shop", detail: "Its name, and your website if you have one" },
     shop.org && !shop.logo && { href: `${customersHref(shop)}?edit=1`, title: "Add your logo", detail: "Shown here, and on your ski labels" },
@@ -46,7 +51,7 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
         </section>
       )}
       {shop.org && options.waxes.some((w) => w.group === "glide" || w.group === "grip") && (
-        <DayWaxCard waxes={options.waxes} layers={today ? kept : []} last={today ? [] : kept} missing={today && kept.length < (day?.layers.length ?? 0)} />
+        <DayWaxCard waxes={options.waxes} layers={today ? kept : []} last={today ? [] : kept} place={today ? (day?.place ?? null) : null} venues={places} start={start} missing={today && kept.length < (day?.layers.length ?? 0)} />
       )}
       {shop.org && (
         <Link href="/history/new?record=1" className={mainBtn}>

@@ -11,6 +11,9 @@ in the pull requests on GitHub.
   job started that day begins with it. Skate and skin skis get the glide only. Any layer can be changed for one
   customer, and the day's wax can be changed or cleared at any time; it stops by itself overnight, and **Use the
   last one again** brings it back.
+- **Set Today's Wax asks where and when most customers will ski.** It shows that place's forecast and the snow, which
+  can be corrected, and **Suggest** picks from the shop's wax box for them. The temperature then fills in Expected
+  temperature on each wax job. All of it can be skipped.
 - **An unfinished wax job is offered only when there is one.** Choosing a customer's skis and leaving counted as one.
 - **Swiss venue searches no longer repeat the same skills park.** The cross-country centre in Davos and the Biathlon
   Arena in Lenzerheide are found instead, and a place 10 km or more from the town says how far away it is.

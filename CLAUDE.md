@@ -1487,6 +1487,12 @@ pitch (`LabelsPitch`), which must promise only what is built.
   from it is marked `day` until anything on it is changed; grip ones hide on skate and on classic pairs that take
   no grip wax (`layersFor`), and an untouched one does not make a draft worth restoring. Shops only for now; clubs
   and teams are a later idea, and it is of no use to a person or a family.
+  **Choosing it brings back the location, forecast and snow, inside Set Today's Wax only** (the owner's yes, the same
+  day; `day-wax-place.tsx`, `place` in the same column): Today itself stays without them. The forecast is for 10:00,
+  or now if later (`skiStart`), and Today or Tomorrow is asked because a shop often waxes for the next day. Its air
+  fills in each job's Expected temperature, marked `prefilled` in a draft so it does not count as work begun. The
+  place never reaches the label's page: a shop does not know where one customer skis. Use the last one again takes
+  a fresh forecast.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences

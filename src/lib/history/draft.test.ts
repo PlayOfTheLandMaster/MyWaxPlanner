@@ -34,6 +34,9 @@ test("only a wax job somebody started is worth restoring", () => {
   assert.equal(worthRestoring(d({ layers: [{ user_product_id: "w1" }], tags: [] })), true);
   // Today's wax, filled in for a shop, is nobody's work until it is changed.
   assert.equal(worthRestoring(d({ layers: [{ user_product_id: "w1", day: true }], tags: [] })), false);
+  const cold = { ...d({ layers: [], tags: [] }, { expected_temp_c: "-8" }), prefilled: { expected_temp_c: "-8" } };
+  assert.equal(worthRestoring(cold), false);
+  assert.equal(worthRestoring({ ...cold, fields: { expected_temp_c: "-12" } }), true);
   assert.equal(worthRestoring(d({ layers: [], tags: ["Nylon brush"] })), true);
   assert.equal(worthRestoring(d({ layers: [], tags: [] }, { finish_notes: "two passes" })), true);
 });
