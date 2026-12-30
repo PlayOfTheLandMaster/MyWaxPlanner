@@ -29,13 +29,13 @@ export const NOON = "12:00";
 /** How a listed ski area reads in the Where box: "Canmore Nordic Centre, AB". */
 export const placeLabel = (a: SkiArea) => `${a.name}, ${a.province}`;
 
-/** The ski area a typed place means: picked from the list, or the only one it can be. Null keeps the words and looks up no weather. */
+/** The ski area a typed place means: picked from the list, the only one it can be, or one of several in the same town, whose weather is the same. */
 export function areaFor(place: string): SkiArea | null {
   const same = (s: string) => s.trim().toLowerCase() === place.trim().toLowerCase();
   const picked = SKI_AREAS_CANADA.find((a) => same(placeLabel(a)) || same(`${a.name}, ${CA[a.province]}`));
   if (picked) return picked;
   const found = findSkiAreas([place]);
-  return found.length === 1 ? found[0] : null;
+  return found.length > 0 && found.every((a) => a.town === found[0].town && a.province === found[0].province) ? found[0] : null;
 }
 
 export type RatingInput = { glide: number; grip: number | null; comment: string | null; skiedOn: string | null; place: string | null; air: number | null; snow: number | null };

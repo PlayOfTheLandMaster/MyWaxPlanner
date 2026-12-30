@@ -39,7 +39,7 @@ const chip = "min-h-11 flex-auto whitespace-nowrap rounded-lg border px-1 font-s
  * The first day on this wax, rated by whoever has the skis, with no account
  * (the owner's request). Folded behind one button, as most scans are to read
  * the wax. The temperature is what the shop's Insights needs and cannot know, so
- * a day and a listed place fill it in, and otherwise the skier may type it (the
+ * a day and a place fill it in, and otherwise the skier may type it (the
  * owner's request, 30 December 2026). Not a form action: React empties the boxes after one, and a refused
  * answer must keep what was typed.
  */
@@ -49,12 +49,13 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
   const [pending, start] = useTransition();
   // The phone's own day; "sv-SE" writes it as 2026-12-29.
   const today = () => new Date().toLocaleDateString("sv-SE");
-  const [pick, setPick] = useState<"today" | "yesterday" | "earlier" | null>(null);
+  const [pick, setPick] = useState<"today" | "yesterday" | "earlier">("today");
   const [day, setDay] = useState("");
   const [place, setPlace] = useState("");
   // The day and place last looked up, and what came back. Another answer still on its way is ignored.
   const [weather, setWeather] = useState<{ key: string; found: Found | null; busy: boolean } | null>(null);
   const asked = useRef("");
+  const pause = useRef<ReturnType<typeof setTimeout> | null>(null);
   const looking = useRef<Promise<Found | null>>(Promise.resolve(null));
   // Typed over what was found: the customer was there.
   const [own, setOwn] = useState(false);
@@ -66,7 +67,11 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
   if (!open) {
     return (
       <div className="flex flex-col gap-2">
-        <button type="button" onClick={() => setOpen(true)} className={mainBtn}>
+        <button type="button" onClick={() => {
+            // Most rate it the day they ski, so a place alone is enough to look up the temperature (the owner's point).
+            setDay(today());
+            setOpen(true);
+          }} className={mainBtn}>
           Rate your first day
         </button>
         <p className="text-center text-sm text-muted">Skied on this wax? Tell the shop how it went. No account needed.</p>
@@ -89,12 +94,11 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
     const found = await looking.current;
     if (asked.current === key) setWeather({ key, found, busy: false });
   };
-  const choose = (which: NonNullable<typeof pick>, value: string) => {
-    // A second tap takes it back: the question is optional.
-    const off = pick === which;
-    setPick(off ? null : which);
-    setDay(off ? "" : value);
-    lookUp(off ? "" : value, place);
+  const choose = (which: typeof pick, value: string) => {
+    if (which === pick) return;
+    setPick(which);
+    setDay(value);
+    lookUp(value, place);
   };
   const days = dayChoices(waxedDay, today());
   const chips = [
@@ -149,7 +153,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
       {asksGrip && <Rating name="grip" legend="How was the grip?" />}
       <p className="border-t border-line pt-4">The day&apos;s temperature helps the shop choose your wax next time.</p>
       <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="mb-2 font-semibold">When did you ski? (optional)</legend>
+        <legend className="mb-2 font-semibold">When did you ski?</legend>
         <div className="flex gap-1.5">
           {chips.map((c) => (
             <button
@@ -194,10 +198,15 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
           value={place}
           onChange={(e) => {
             setPlace(e.target.value);
-            // Picked from the list, which the keyboard may leave open; anything else waits until the box is left.
-            if (places.includes(e.target.value)) lookUp(day, e.target.value);
+            // Picked from the list: at once. Typed: after a pause, as the keyboard may stay open.
+            const typed = e.target.value;
+            if (pause.current) clearTimeout(pause.current);
+            pause.current = setTimeout(() => lookUp(day, typed), places.includes(typed) ? 0 : 1200);
           }}
-          onBlur={() => lookUp(day, place)}
+          onBlur={() => {
+            if (pause.current) clearTimeout(pause.current);
+            lookUp(day, place);
+          }}
           className={textBox}
         />
         <datalist id="places">
@@ -205,7 +214,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
             <option key={p} value={p} />
           ))}
         </datalist>
-        <p className="text-sm text-muted">Start typing and pick it if it is listed.</p>
+        <p className="text-sm text-muted">The ski area, or the nearest town. The temperature is filled in for you.</p>
       </div>
       {weather?.busy && !own ? (
         <p role="status" className="rounded-lg bg-tile p-3">
@@ -214,7 +223,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
       ) : found ? (
         <div className="flex items-center gap-3 rounded-lg bg-tile p-3">
           <p role="status" className="min-w-0 flex-1">
-            <strong className="font-display text-xl">{temp(found.air)}</strong> at noon at {found.at}
+            <strong className="font-display text-xl">{temp(found.air)}</strong> at noon {pick === "today" ? "today" : pick === "yesterday" ? "yesterday" : "that day"}, {found.at}
           </p>
           <input type="hidden" name="air" value={found.air} />
           <input type="hidden" name="snow" value={found.snow} />
@@ -230,7 +239,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay, places }: { code: strin
           {/* No inputMode: an iPhone's number keypads have no minus. */}
           <input id="air" type="number" step="any" name="air" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} className={textBox} />
           <p className="text-sm text-muted">
-            {weather && !own ? "We could not look this one up. " : ""}For example −7, with the minus when it is below zero.{!weather ? " A day and a listed place fill it in for you." : ""}
+            {weather && !own ? "We could not look this one up. " : ""}For example −7, with the minus when it is below zero.
           </p>
         </div>
       )}
