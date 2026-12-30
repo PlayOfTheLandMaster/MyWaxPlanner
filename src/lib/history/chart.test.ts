@@ -104,6 +104,17 @@ test("a shop's numbers are cells, sorted as numbers, and never offered to anyone
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "customerId" || c.key === "transaction"));
 });
 
+test("a shop's Venue says Waiting until the customer answers, then their place or a dash", () => {
+  const venue = (r: Partial<HistoryRow>) => historyRow({ ...row, event_name: null, venue_name: null, ...r } as HistoryRow, "Shop").cells.venue;
+  const answer = (place: string | null) => ({ glide: 4, grip: null, comment: null, place }) as HistoryRow["answer"];
+  assert.deepEqual(venue({ grip_waxed: false }), { text: "Waiting", sort: null });
+  assert.equal(venue({ grip_waxed: false, venue_name: "Canmore" })?.text, "Canmore");
+  assert.equal(venue({ grip_waxed: false, answer: answer("Lake Louise, AB") })?.text, "Lake Louise, AB");
+  assert.equal(venue({ grip_waxed: false, answer: answer(null) }), null);
+  // An account that is not a shop keeps its dash.
+  assert.equal(venue({}), null);
+});
+
 test("Rated is the customer's answer, not a rating the job already had", () => {
   const job = { id: "a", occurred_at: "2026-12-30T00:00:00Z", technique: "skate", mode: "recreational", glide_rating: 4, waxes: "" } as unknown as HistoryRow;
   assert.equal(historyRow(job, "Me").cells.rated?.text, "N");

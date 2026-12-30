@@ -1544,6 +1544,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
     their IDs, and a tap picks one. A name typed there is never saved as an ID (`looksLikeId`).
     **Grip has three answers there** (the owner's rule, 30 December 2026; `lib/shop/grip.ts`): the
     customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
+    **Venue says Waiting** until the customer rates it (`WAITING`, the owner's request, same day); a dash means rated, no place given.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). **Rated**, before Glide, is Y or N:
     whether the customer has answered, not whether the job holds a rating. Its columns are saved

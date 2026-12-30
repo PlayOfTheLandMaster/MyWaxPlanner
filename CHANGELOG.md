@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's History says Waiting under Venue** until the customer rates the wax job, in place of a dash: only they
+  know where they skied. A dash there now means they rated it and gave no place.
 - **The temperature under Today's wax can be refreshed.** The arrow beside it reads the forecast again, from now on, and
   the time shows when. New wax jobs start with the new figure; the waxes stay, and one the temperature is now outside
   the range of is named.

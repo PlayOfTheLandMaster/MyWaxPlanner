@@ -99,6 +99,8 @@ export type HistoryRow = {
   answer?: SkierAnswer | null;
 };
 
+/** A shop's Venue until the customer rates the job: only they know where they skied (the owner's request, 30 December 2026). */
+export const WAITING = "Waiting";
 const temp = (n: number | null) => numCell(n, n === null ? undefined : signed(n));
 /** A shop's number: text, sorted so that 9 comes before 10. */
 const idCell = (v: string | null | undefined): Cell => (v ? { text: v, sort: v.toLowerCase().replace(/\d+/g, (d) => d.padStart(15, "0")) } : null);
@@ -126,7 +128,7 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
     cells: {
       // The text is filled in on the device (the reader's own date); the ISO sorts.
       date: { text: r.occurred_at, sort: r.occurred_at },
-      venue: textCell(r.event_name ?? r.venue_name ?? r.answer?.place ?? null),
+      venue: textCell(r.event_name ?? r.venue_name ?? r.answer?.place ?? null) ?? (r.grip_waxed !== undefined && !r.answer ? { text: WAITING, sort: null } : null),
       ski: textCell(r.ski_name),
       snow: temp(r.snow_temp_c ?? r.answer?.snow ?? null),
       rated: textCell(r.answer ? "Y" : "N"),
