@@ -102,7 +102,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   return (
     <div className="flex flex-col gap-4">
       {shop?.org && <PastJobs orgId={shop.org.id} find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""} who={who} />}
-      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" />
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" photos={!shop} />
 
       {rows.length === 0 ? (
         n > 0 || f.period !== "all" ? (
@@ -121,7 +121,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       ) : (
         // Wider than the page's column, centred on the screen, as the Skis chart is: many columns need the room.
         <div className="relative left-1/2 w-[min(72rem,calc(100vw-2rem))] lg:w-[min(72rem,calc(100vw-16rem))] -translate-x-1/2">
-          <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} accountPref={await loadChartPref("wax.historyChart")} />
+          <HistoryChart rows={chartRows} initialSort={initialSort(f.sort)} accountPref={await loadChartPref("wax.historyChart")} forShop={shop !== null} />
         </div>
       )}
 

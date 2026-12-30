@@ -39,6 +39,7 @@ export async function HistoryFilters({
   now,
   path,
   keep = [],
+  photos = true,
 }: {
   f: Filters;
   /** The resolved skier: the address's, else the one picked on Today when the account waxes for others. */
@@ -47,6 +48,8 @@ export async function HistoryFilters({
   now: Date;
   path: "/history" | "/history/compare";
   keep?: [string, string][];
+  /** The row of people. A shop's History has none: it finds a customer by their ID (the owner's call). */
+  photos?: boolean;
 }) {
   const supabase = await createClient();
   const [skis, venues, brands, orgs, waxers] = await Promise.all([
@@ -121,7 +124,18 @@ export async function HistoryFilters({
           photos above the filter, Everyone first. With none picked in the
           address, the skier picked on Today (the owner's call). It only chooses what History
           shows; who is being waxed for is still picked on Today. */}
-      {who.skiers.length > 0 && (
+      {/* Without the row, a list opened for one person says so and has its way back to everyone. */}
+      {!photos && skier !== undefined && skier !== "all" && (
+        <p className="flex flex-wrap items-center gap-x-3 rounded-xl border border-line bg-surface px-4 text-sm">
+          <span className="py-2">
+            Only <strong>{skier === "me" ? who.me : (who.skiers.find((k) => k.id === skier)?.name ?? "one customer")}</strong>
+          </span>
+          <Link href={link({ skier: "all" })} className="inline-flex min-h-11 items-center text-link underline">
+            Show everyone
+          </Link>
+        </p>
+      )}
+      {photos && who.skiers.length > 0 && (
         <nav aria-label="Whose sessions" className="flex flex-wrap gap-2">
           {[
             { id: "all", name: "Everyone", photo: null as string | null },

@@ -1497,6 +1497,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   - **Find by number and the Excel download are on History for a shop** (the owner's
     call, same day), never on Customers: there the box read as the start of a new wax job.
     Other accounts keep them on the organization's page.
+    So a shop's History has **no row of customers' photos** (the owner's call, 30 December):
+    opened for one customer it says so, with Show everyone. Compare and Skis keep the row.
+    Its chart has no Strava or Pace column either (`SHOP_HISTORY_SET`, the owner's call).
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.
