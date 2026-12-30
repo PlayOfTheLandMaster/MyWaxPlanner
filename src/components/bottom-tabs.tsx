@@ -151,8 +151,15 @@ const forShop = (t: Tab, href: string): Tab => {
   return t.href === "/account" ? { ...t, match: (p) => t.match(p) && !p.startsWith("/account/skiers") } : t;
 };
 
+/** A shop's Customers comes right after Today (the owner, 30 December 2026); everyone else's order never changes. */
+const shopOrder = (tabs: Tab[], href: string) => {
+  const [today, ...rest] = tabs.map((t) => forShop(t, href));
+  return [today, ...rest.filter((t) => t.team), ...rest.filter((t) => !t.team)];
+};
+
 function TabBar({ pathname, team = true, customers }: { pathname: string | null; team?: boolean; customers?: string }) {
-  const tabs = (team ? TABS : TABS.filter((t) => !t.team)).map((t) => (customers ? forShop(t, customers) : t));
+  const shown = team ? TABS : TABS.filter((t) => !t.team);
+  const tabs = customers ? shopOrder(shown, customers) : shown;
   const typing = useSyncExternalStore(subscribeTyping, typingNow, () => false);
   return (
     <nav

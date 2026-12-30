@@ -1469,7 +1469,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
   screen a shop can reach does the same.
 - **Always expert, and Today is the shop, its logo and Record a wax job**: a shop
   does not know where or when its customers ski. No picker, weather, day or rating.
-- **Customers takes Team's place** and is the shop's own organization page, without
+- **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
   leaves out the person's name, body, home venue and Plans start as, and `saveSettings`
@@ -1534,6 +1534,12 @@ pitch (`LabelsPitch`), which must promise only what is built.
     service refuses the server, the visitor's phone asks it, as `DeviceForecast` does.
   - The weather stays beside the rating, never on the label's page: that shows what the wax
     was chosen for. Insights reads it there (`withCustomerDay`) for a job with none of its own.
+
+- **The live shop test account is the owner's demo shop: keep its data** (their word, 30
+  December 2026). Five made-up customers and 80 made-up wax jobs, transaction numbers TEST-001
+  to TEST-080, 30 October to 26 December 2026, each with a customer's rating and weather.
+  Mostly skate and glide only, as a shop waxes; three classic jobs have grip wax. Never clear them
+  as test data. They were written straight into the live database, so no file here makes them again.
 
 ## Ski stickers (an idea for later, not built)
 

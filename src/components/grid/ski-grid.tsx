@@ -343,8 +343,8 @@ function Lists({ skiers }: { skiers: GridSkier[] }) {
         ))}
       </datalist>
       <datalist id="skig-techniques">
-        <option value="Classic" />
         <option value="Skate" />
+        <option value="Classic" />
       </datalist>
       <datalist id="skig-grip">
         {CATEGORY_CHOICES.map((c) => (
@@ -500,7 +500,7 @@ function PhoneEntry({ organizationId, skiers, doneHref }: Props) {
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Classic or skate</legend>
           <div className="grid grid-cols-2 gap-2">
-            {["Classic", "Skate"].map((v) => (
+            {["Skate", "Classic"].map((v) => (
               <label
                 key={v}
                 className="flex min-h-11 items-center justify-center rounded-lg border border-line px-2 text-sm font-semibold has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent"

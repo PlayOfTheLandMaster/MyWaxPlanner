@@ -271,8 +271,8 @@ function Grid({ tripId, tripName, boxes, days, startDay, venues, venueId, skiers
           ))
         ) : (
           <>
-            <option value="classic">Classic (no pair)</option>
             <option value="skate">Skate (no pair)</option>
+            <option value="classic">Classic (no pair)</option>
           </>
         )}
       </select>
