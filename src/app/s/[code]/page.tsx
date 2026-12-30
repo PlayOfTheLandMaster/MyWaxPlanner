@@ -6,8 +6,6 @@ import { supabaseUrl } from "@/lib/supabase/env";
 import { logoUrl } from "@/lib/organizations/logo";
 import { LabelPage } from "@/components/labels/label-page";
 import { WaxLines } from "@/components/labels/wax-lines";
-import { placeLabel } from "@/lib/labels/rating";
-import { SKI_AREAS_CANADA } from "@/lib/venues/ski-areas-canada";
 import { RateFirstDay, Rated } from "./rate";
 import { dayInZone, isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
 
@@ -81,7 +79,7 @@ function rating(code: string, v: LabelView) {
   if (v.rating === "off") return null;
   if (v.rating === "done") return <Rated />;
   if (v.mine) return <p className="rounded-lg bg-tile p-3 text-sm">Your customer can rate their first day here, once. Signed in as the shop, you can&apos;t.</p>;
-  return <RateFirstDay code={code} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} places={SKI_AREAS_CANADA.map(placeLabel)} />;
+  return <RateFirstDay code={code} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} />;
 }
 
 function Gone() {

@@ -1063,7 +1063,7 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   Your Preferences stores null when the switch equals the default, so
   people who never chose follow the change.
 - **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
-  fold a month and pages; `useShowMore`, in `DataChart` and the wax sheet). Every row is still on the page, so
+  fold a month and pages; `useShowMore`, in `DataChart`, the wax sheet and Compare's picker, which draws a ticked session wherever it is). Every row is still on the page, so
   a sort covers them all. What must stay in reach goes above a table, not under it.
 - **The Columns fold is one component** (`components/column-picker.tsx`), shared by
   `DataChart` and Admin → Wax details, whose cells are edited in place and so draws
@@ -1525,8 +1525,10 @@ pitch (`LabelsPitch`), which must promise only what is built.
     whether the customer has answered, not whether the job holds a rating. Its columns are saved
     under their own key, `wax.shopHistoryChart`.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):
-    `from` rides through every step of choosing one, and only the skis, chosen when they have
-    one pair of that technique, and the Transaction number are not copied.
+    `from` rides through every step of choosing one, and only the skis and the Transaction number are not copied.
+  - **A customer waxed for before starts on "Choose the skis"** (the owner's request, 30 December), even with one
+    pair, and on Wax the same way again: they may have brought another. Only a Ski ID typed or scanned picks the
+    pair; a first job starts on their only one.
   - The shop's form is also its Edit. An older job with a day and a place keeps the full
     form, or its place and conditions would be lost. An edit carries ratings through hidden
     boxes, so step 3's answers survive one.
@@ -1549,7 +1551,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   - **The day starts on Today, so a place alone fetches the temperature** (the owner's point, same day: they
     rated Lake Louise with no day tapped, and nothing was looked up). The place is optional: one on our ski
     area list, or a town by name (`lib/venues/town.ts`, Open-Meteo's names, Canada's first). The page names the
-    place and day it found; one it cannot find is kept as words. The open page never uses the map
+    place and day it found; one it cannot find is kept as words.
+    A province typed by itself lists its places to tap (`placeChoices`), and is never a namesake town: "Yukon"
+    found Yukon, Oklahoma. The open page never uses the map
     search: it allows one request a second, and strangers would use it up. When the weather
     service refuses the server, the visitor's phone asks it, as `DeviceForecast` does.
   - The weather stays beside the rating, never on the label's page: that shows what the wax

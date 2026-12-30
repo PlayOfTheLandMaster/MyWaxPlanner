@@ -4,7 +4,7 @@
 import { temp } from "@/lib/history/share";
 import { readFeedback } from "@/lib/feedback/links";
 import { CA } from "@/lib/venues/place";
-import { findSkiAreas, type SkiArea } from "@/lib/venues/ski-areas";
+import { areasInProvince, findSkiAreas, isProvince, type SkiArea } from "@/lib/venues/ski-areas";
 import { SKI_AREAS_CANADA } from "@/lib/venues/ski-areas-canada";
 import { labelDay } from "./view";
 
@@ -34,8 +34,20 @@ export function areaFor(place: string): SkiArea | null {
   const same = (s: string) => s.trim().toLowerCase() === place.trim().toLowerCase();
   const picked = SKI_AREAS_CANADA.find((a) => same(placeLabel(a)) || same(`${a.name}, ${CA[a.province]}`));
   if (picked) return picked;
+  // "Quebec" is in one place's own name, but means the province.
+  if (isProvince(place)) return null;
   const found = findSkiAreas([place]);
   return found.length > 0 && found.every((a) => a.town === found[0].town && a.province === found[0].province) ? found[0] : null;
+}
+
+/**
+ * The listed places to offer under the Where box: those the words may mean, then every one in a province typed by
+ * itself (the owner typed Yukon and nothing came up). None once one is picked.
+ */
+export function placeChoices(text: string): string[] {
+  const t = text.trim();
+  if (t.length < 2 || SKI_AREAS_CANADA.some((a) => placeLabel(a) === t)) return [];
+  return [...new Set([...(t.length > 2 ? findSkiAreas([t]) : []), ...areasInProvince(t)].map(placeLabel))];
 }
 
 export type RatingInput = { glide: number; grip: number | null; comment: string | null; skiedOn: string | null; place: string | null; air: number | null; snow: number | null };

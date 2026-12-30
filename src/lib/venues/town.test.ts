@@ -12,3 +12,11 @@ test("the town typed is found, Canada's first and then the largest, and nothing 
   assert.equal(pickTown(placid, "Lake Placid, NY")?.name, "Lake Placid, New York, United States", "a lake is not a town");
   assert.equal(pickTown([hit("Backyard Hill", "Texas", "US", "United States")], "Backyard"), null);
 });
+
+test("a province, state or country by itself is never a namesake town somewhere else", () => {
+  assert.equal(pickTown([hit("Yukon", "Oklahoma", "US", "United States", 25_892)], "Yukon"), null);
+  assert.equal(pickTown([hit("Norway", "Maine", "US", "United States", 5000)], "norway"), null);
+  assert.equal(pickTown([hit("Yukon", "Oklahoma", "US", "United States", 25_892)], "Yukon, OK")?.name, "Yukon, Oklahoma, United States");
+  assert.equal(pickTown([hit("Québec", "Quebec", "CA", "Canada", 531_902)], "Quebec")?.name, "Québec, Quebec");
+  assert.equal(pickTown([hit("New York", "New York", "US", "United States", 8_000_000)], "New York")?.name, "New York, New York, United States");
+});

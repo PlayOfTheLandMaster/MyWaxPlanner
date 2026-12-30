@@ -5,8 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import { loadSession, type Session } from "@/lib/history/load";
 import { loadSkierContext } from "@/lib/skiers/current";
 import { MAX_COMPARE, compareSections, parseCompareIds } from "@/lib/history/compare";
-import { TECHNIQUE_LABELS } from "@/lib/skis/input";
-import { LocalTime } from "@/components/local-time";
 import { BackLink } from "@/components/nav-trail";
 import { CompareTable } from "@/components/history/compare-table";
 import { HistoryFilters } from "@/components/history/history-filters";
@@ -19,6 +17,8 @@ import { loadSay, loadShop } from "@/lib/shop/load";
 import { CustomerSearch } from "@/components/shop/customer-box";
 import { loadCustomers } from "@/lib/shop/customers";
 import { shopNumbers } from "@/lib/labels/shop-numbers";
+import { allRows } from "@/lib/supabase/all-rows";
+import { PickList, type PickRow } from "./pick-list";
 import { btn } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Compare · My Wax Planner" };
@@ -81,17 +81,6 @@ async function Compare({ searchParams }: { searchParams: PageProps<"/history/com
 }
 
 const PICKER_COLUMNS = "id, occurred_at, status, technique, venue_name, event_name, snow_temp_c, glide_rating, grip_rating";
-type PickRow = {
-  id: string;
-  occurred_at: string;
-  status: string;
-  technique: string;
-  venue_name: string | null;
-  event_name: string | null;
-  snow_temp_c: number | null;
-  glide_rating: number | null;
-  grip_rating: number | null;
-};
 
 /**
  * Tick two to four sessions, from the sessions History's filters leave: the
@@ -107,7 +96,9 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
   const skier = f.skier ?? (who.listKey);
   const shop = await loadShop();
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
-  const { data, error } = await historyQuery(supabase, PICKER_COLUMNS, f, skier, now, who.seasonStart, orgSkiers, waxedSessions).limit(300);
+  const { data, error } = await allRows((from, to) =>
+    historyQuery(supabase, PICKER_COLUMNS, f, skier, now, who.seasonStart, orgSkiers, waxedSessions).range(from, to),
+  );
   if (error) return <p role="alert" className="text-sm text-danger">Could not read your history: {error.message}</p>;
   const rows = (data ?? []) as unknown as PickRow[];
   const shown = new Set(rows.map((r) => r.id));
@@ -142,7 +133,7 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
             <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
           ))}
           <p className="text-sm text-muted">
-            Tick 2 to {MAX_COMPARE} sessions. {rows.length === 300 ? "The newest 300 that match are listed; filter to find older ones." : `${rows.length} ${rows.length === 1 ? "session matches" : "sessions match"}.`}
+            Tick 2 to {MAX_COMPARE} sessions. {rows.length} {rows.length === 1 ? "session matches" : "sessions match"}.
           </p>
           {hidden.length > 0 && (
             <>
@@ -160,36 +151,5 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
         </form>
       )}
     </div>
-  );
-}
-
-function PickList({ rows, chosen }: { rows: PickRow[]; chosen: string[] }) {
-  return (
-    <ul className="flex flex-col gap-2">
-      {rows.map((r) => (
-        <li key={r.id}>
-          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-line bg-surface p-3 active:bg-tile">
-            <input type="checkbox" name="ids" value={r.id} defaultChecked={chosen.includes(r.id)} className="mt-1 size-5 shrink-0" />
-            <span className="min-w-0">
-              <span className="block text-sm text-muted">
-                <LocalTime iso={r.occurred_at} format="date" />
-                {r.status === "planned" ? " · Planned" : ""}
-              </span>
-              <span className="block truncate font-medium">{r.event_name ?? r.venue_name ?? `${TECHNIQUE_LABELS[r.technique as "classic"]} session`}</span>
-              <span className="block text-sm text-muted">
-                {[
-                  TECHNIQUE_LABELS[r.technique as "classic"],
-                  r.snow_temp_c !== null ? `Snow ${String(r.snow_temp_c).replace("-", "−")} °C` : null,
-                  r.glide_rating ? `Glide ${r.glide_rating}` : null,
-                  r.grip_rating ? `Grip ${r.grip_rating}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
-            </span>
-          </label>
-        </li>
-      ))}
-    </ul>
   );
 }

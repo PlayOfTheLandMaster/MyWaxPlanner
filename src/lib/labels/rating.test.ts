@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areaFor, dayChoices, placeLabel, ratedLine, readRating } from "./rating";
+import { areaFor, placeChoices, dayChoices, placeLabel, ratedLine, readRating } from "./rating";
 import { SKI_AREAS_CANADA } from "@/lib/venues/ski-areas-canada";
 
 const form = (o: Record<string, string>) => {
@@ -57,4 +57,13 @@ test("no day is offered from before the waxing", () => {
   assert.deepEqual(dayChoices("2027-01-01", "2027-01-02"), { today: true, yesterday: "2027-01-01", earlier: false });
   assert.deepEqual(dayChoices("2026-12-30", "2027-01-01"), { today: true, yesterday: "2026-12-31", earlier: true });
   assert.deepEqual(dayChoices(null, "2027-01-02"), { today: true, yesterday: "2027-01-01", earlier: true });
+});
+
+test("a province typed by itself offers its places, and one picked offers nothing more", () => {
+  for (const typed of ["Yukon", "yuk", "YT"]) assert.ok(placeChoices(typed).includes("Whitehorse Nordic Centre, YT") && placeChoices(typed).every((p) => p.endsWith(", YT")), typed);
+  assert.ok(placeChoices("Québec").length > 30);
+  assert.equal(areaFor("Quebec"), null, "which one is theirs to say");
+  assert.ok(placeChoices("fern").includes("Elk Valley Nordic Centre (Fernie), BC"));
+  assert.deepEqual(placeChoices("Whitehorse Nordic Centre, YT"), []);
+  assert.deepEqual(placeChoices("Y"), []);
 });

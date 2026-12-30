@@ -7,10 +7,14 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Typing a province on the customer's rating page lists its ski places to tap.** "Yukon" brought up nothing,
+  and then took the temperature of Yukon, Oklahoma. A province, state or country is no longer taken for a town.
+- **A shop's next wax job for the same customer asks which skis.** They start on "Choose the skis", not on the
+  only pair or the pair waxed last, unless a Ski ID was typed or scanned.
 - **Long tables show 50 rows, then Show 50 more**, or Show all: History, Skis, Venues, All customers and the
-  admin's two. Sorting and filtering still cover every row. On History, Compare sessions and Insights moved
+  admin's two, and the list of sessions to tick on Compare sessions. Sorting and filtering still cover every row. On History, Compare sessions and Insights moved
   above the table.
-- **History lists every session that matches.** It stopped at the newest 300 without saying so.
+- **History and Compare sessions list every session that matches.** They stopped at the newest 300 without saying so.
 - **Moving a column in the Columns list always holds.** Dragging one too far and back could leave it moved in
   the list but not in the table, and nothing was saved. On every table with a Columns list. A column we add
   later also joins the list in its usual place, not at the foot.
