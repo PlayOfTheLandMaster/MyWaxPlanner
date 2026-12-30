@@ -7,6 +7,9 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A customer rating their first day only needs to say where.** The day starts on Today, so the temperature
+  is fetched as soon as they enter a place, and a town that isn't on our ski area list works too, in any
+  country. They can still change the day or the temperature.
 - **A shop is asked before an unfinished wax job comes back.** When a customer has one from earlier the
   same day, the app shows its skis and waxes and offers Carry on or Wax another pair. Another pair starts
   fresh and leaves the unfinished one safe.

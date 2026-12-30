@@ -26,7 +26,8 @@ test("the day is from the waxing to today", () => {
 test("every place offered is found again, and a vague one is not guessed at", () => {
   for (const a of SKI_AREAS_CANADA) assert.equal(areaFor(placeLabel(a))?.name, a.name);
   assert.equal(areaFor("Canmore Nordic Centre")?.town, "Canmore");
-  assert.equal(areaFor("Fernie"), null, "two places there");
+  assert.equal(areaFor("Fernie")?.town, "Fernie", "two places there, one weather");
+  assert.equal(areaFor("Nordic Centre"), null, "many towns");
   assert.equal(areaFor("my back yard"), null);
 });
 

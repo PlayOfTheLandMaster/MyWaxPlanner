@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { dayInZone, isLabelCode, type LabelView } from "@/lib/labels/view";
 import { NOON, areaFor, readRating } from "@/lib/labels/rating";
 import { ForecastError, fetchHours, forecastUrl, hoursOf, isOpenMeteo, summarise } from "@/lib/weather/forecast";
-import type { SkiArea } from "@/lib/venues/ski-areas";
+import { findSkiAreas } from "@/lib/venues/ski-areas";
+import { findTown, type Town } from "@/lib/venues/town";
 
 // Anyone holding the skis may send this, with no account. label_rate() checks
 // the code, the once and who is asking; this reads the form, and looks up the weather it shows.
@@ -22,8 +23,8 @@ export type DayWeather = { air: number; snow: number; at: string } | { ask: stri
 type Weather = { air: number; snow: number };
 
 /** That day's weather about noon, or null: a rating is worth keeping without it. */
-async function weatherAt(area: SkiArea, day: string, reply: string | null): Promise<Weather | null | { ask: string }> {
-  const venue = { id: "", name: area.name, latitude: area.latitude, longitude: area.longitude, elevation_m: null };
+async function weatherAt(area: Town, day: string, reply: string | null): Promise<Weather | null | { ask: string }> {
+  const venue = { id: "", name: area.name, latitude: area.latitude, longitude: area.longitude, elevation_m: area.elevation_m };
   const back = (Date.now() - Date.parse(`${day}T00:00:00Z`)) / 86_400_000 + 2;
   // As far back as the weather service keeps.
   if (back > 90) return null;
@@ -46,17 +47,22 @@ async function weatherAt(area: SkiArea, day: string, reply: string | null): Prom
 }
 
 /**
- * That day's noon temperature, shown while the customer fills in the page. Only for a label still open to
- * rating and a place on our list, so it is no weather service for strangers. Never an error: they can type it.
+ * That day's noon temperature, shown while the customer fills in the page: at a ski area on our list, else at
+ * the town they name. Only for a label still open to rating, so it is no weather service for strangers. Never
+ * an error: they can type it.
  */
 export async function lookUpDay(code: string, place: string, day: string, reply: string | null = null): Promise<DayWeather> {
   if (!isLabelCode(code) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return null;
   if (Date.parse(`${day}T00:00:00Z`) > Date.now() + 86_400_000) return null;
-  const area = areaFor(String(place).slice(0, 120));
-  if (!area) return null;
   const supabase = await createClient();
   const { data } = await supabase.rpc("label_view", { p_code: code });
   if ((data as LabelView | null)?.rating !== "open") return null;
+  const typed = String(place).trim().slice(0, 120);
+  const listed = areaFor(typed);
+  // Several listed places in different towns: which one is theirs to say.
+  if (!listed && findSkiAreas([typed]).length > 0) return null;
+  const area: Town | null = listed ? { name: listed.name, latitude: listed.latitude, longitude: listed.longitude, elevation_m: null } : await findTown(typed);
+  if (!area) return null;
   const w = await weatherAt(area, day, reply);
   return w && "air" in w ? { ...w, at: area.name } : w;
 }
