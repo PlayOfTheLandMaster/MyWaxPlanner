@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Long tables show 50 rows, then Show 50 more**, or Show all: History, Skis, Venues, All customers and the
+  admin's two. Sorting and filtering still cover every row. On History, Compare sessions and Insights moved
+  above the table.
+- **History lists every session that matches.** It stopped at the newest 300 without saying so.
 - **Moving a column in the Columns list always holds.** Dragging one too far and back could leave it moved in
   the list but not in the table, and nothing was saved. On every table with a Columns list. A column we add
   later also joins the list in its usual place, not at the foot.

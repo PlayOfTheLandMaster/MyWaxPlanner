@@ -2,8 +2,9 @@
 
 import { ALL_SNOW_LABEL, allSnow } from "@/lib/catalogue/all-snow";
 import type React from "react";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { ColumnPicker, chosenColumns, useColumns } from "@/components/column-picker";
+import { useShowMore } from "@/components/show-more";
 import type { ChartPref } from "@/lib/chart/prefs";
 import { ALWAYS, SHEET_COLUMNS, sheetOrder } from "@/lib/wax-box/sheet-columns";
 import { CATEGORY_GROUPS, CATEGORY_LABELS, FLUORO_LABELS, HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
@@ -43,8 +44,9 @@ export function WaxSheet({ rows, accountPref }: { rows: SheetRow[]; accountPref:
   const choice = useColumns(SHEET_COLUMNS, "wax.waxDetails", accountPref);
   const columns = chosenColumns(choice, ALWAYS);
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc"; place: Map<string, number> } | null>(null);
-  // Changes saved since the page opened, so a sort uses what the cells now say.
-  const edits = useRef(new Map<string, WaxDetails>());
+  // Changes saved since the page opened, so a sort uses what the cells now say, and so does a row drawn again
+  // after a sort or a filter put it out of sight.
+  const [edits, setEdits] = useState<ReadonlyMap<string, WaxDetails>>(new Map());
   const [group, setGroup] = useState("all");
   const [brand, setBrand] = useState("all");
   const [onlyMissing, setOnlyMissing] = useState(false);
@@ -61,10 +63,11 @@ export function WaxSheet({ rows, accountPref }: { rows: SheetRow[]; accountPref:
 
   // As the page sends them (by brand, then name) until a heading is tapped.
   const sorted = sort ? [...shown].sort((a, b) => (sort.place.get(a.id) ?? 0) - (sort.place.get(b.id) ?? 0)) : shown;
+  const { count, more } = useShowMore(sorted.length);
   const sortBy = (key: string, kind: string) => {
     const dir = sort?.key === key ? (sort.dir === "asc" ? "desc" : "asc") : kind === "number" ? "desc" : "asc";
     const ids = sheetOrder(
-      rows.map((x) => ({ ...x, ...edits.current.get(x.id) })),
+      rows.map((x) => ({ ...x, ...edits.get(x.id) })),
       key,
       dir,
     );
@@ -138,12 +141,13 @@ export function WaxSheet({ rows, accountPref }: { rows: SheetRow[]; accountPref:
                 </tr>
               </thead>
               <tbody>
-                {sorted.map((r) => (
-                  <Row key={r.id} row={r} columns={columns.map((c) => c.key)} onSaved={(d) => edits.current.set(r.id, d)} />
+                {sorted.slice(0, count).map((r) => (
+                  <Row key={r.id} row={{ ...r, ...edits.get(r.id) }} columns={columns.map((c) => c.key)} onSaved={(d) => setEdits((e) => new Map(e).set(r.id, d))} />
                 ))}
               </tbody>
             </table>
           </div>
+          <div className="mt-3">{more}</div>
         </div>
       )}
     </div>

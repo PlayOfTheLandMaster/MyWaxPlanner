@@ -1062,6 +1062,9 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   off** (the owner's word): change `FEEDBACK_LINK_DEFAULT`, nothing else.
   Your Preferences stores null when the switch equals the default, so
   people who never chose follow the change.
+- **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
+  fold a month and pages; `useShowMore`, in `DataChart` and the wax sheet). Every row is still on the page, so
+  a sort covers them all. What must stay in reach goes above a table, not under it.
 - **The Columns fold is one component** (`components/column-picker.tsx`), shared by
   `DataChart` and Admin → Wax details, whose cells are edited in place and so draws
   its own table (the owner's request, 29 December 2026). Its Wax column cannot be
