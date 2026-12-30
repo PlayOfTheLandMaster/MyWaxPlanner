@@ -1492,7 +1492,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
   or now if later (`skiStart`), and Today or Tomorrow is asked because a shop often waxes for the next day. Its air
   fills in each job's Expected temperature, marked `prefilled` in a draft so it does not count as work begun. The
   place never reaches the label's page: a shop does not know where one customer skis. Use the last one again takes
-  a fresh forecast.
+  a fresh forecast. The card never lists the last one's waxes while none is set: the owner read them as chosen.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences

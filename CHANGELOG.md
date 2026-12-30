@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Today's wax no longer lists the last one's waxes when none is set.** They looked as if they were already chosen.
+  **Use the last one again** is still there, and shows them once tapped.
 - **Label scanning, switched off until ticked.** Admin → Each account has a Label scanning tick. A shop with it can scan
   the label on skis that come back, into the Customer ID box, and the customer and the pair are filled in; the
   label's page has Wax these skis again, for a phone. Without it the box shows the option greyed. A label's link is
