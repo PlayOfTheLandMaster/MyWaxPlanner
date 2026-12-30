@@ -43,10 +43,8 @@ export function DayWaxCard({ waxes, layers, last, missing, place, venues, start 
               <p className="text-sm text-muted">Every wax job you start today begins with this{place ? ", and with that temperature" : ""}. You can still change it for one customer.</p>
             </>
           ) : last.length > 0 ? (
-            <>
-              <p className="text-sm">Not set for today. The last one was:</p>
-              <Waxes layers={last} waxes={waxes} />
-            </>
+            // Its waxes are not shown: they read as already chosen (the owner's report).
+            <p className="text-sm">Not set for today. Set it once, and every wax job you start today begins with it.</p>
           ) : (
             <p className="text-sm">Using the same wax all day? Set it once, and every wax job you start today begins with it.</p>
           )}
