@@ -63,9 +63,12 @@ export const CUSTOMER_SET = columnSet(CUSTOMER_COLUMNS, ["name"]);
 /** Numbers sort as numbers: 9 before 10, and 0042 beside 42. */
 const idCell = (v: string | null): Cell => (v ? { text: v, sort: v.toLowerCase().replace(/\d+/g, (d) => d.padStart(20, "0")) } : null);
 
+/** "Dec 12, 2026", on the shop's own day. */
+export const shortDay = (iso: string, timeZone: string) =>
+  new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone }).format(new Date(iso));
+
 export function customerRow(c: CustomerSummary, timeZone: string): ChartRow {
-  const day = (iso: string | null): Cell =>
-    iso ? { text: new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone }).format(new Date(iso)), sort: Date.parse(iso) } : null;
+  const day = (iso: string | null): Cell => (iso ? { text: shortDay(iso, timeZone), sort: Date.parse(iso) } : null);
   return {
     id: c.id,
     cells: {

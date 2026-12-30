@@ -450,7 +450,8 @@ function SessionFormInner({
           A <details>, not a conditional: folded, the fields stay in the form. */}
       <details className={section} aria-label="When and where" open={!recording || venue === "new" || undefined}>
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-          <span>{later ? "When you waxed" : "When and where"}</span>
+          {/* A shop read "When you waxed", under a customer's name, as their last wax job (the owner, 30 December 2026). */}
+          <span className={shop ? "shrink-0" : undefined}>{shop ? "Date of this wax job" : later ? "When you waxed" : "When and where"}</span>
           {/* The server's wording of a date can differ from the phone's; the phone's wins. */}
           <span suppressHydrationWarning className="min-w-0 truncate text-sm font-normal text-muted">
             · {whenText(when)}
@@ -462,7 +463,7 @@ function SessionFormInner({
             session that was already done stays done. */}
         {initial?.status && <input type="hidden" name="status" value={initial.status} />}
         <label className={label}>
-          {later ? "When you waxed" : "Date and time"}
+          {shop ? "Date and time it was waxed" : later ? "When you waxed" : "Date and time"}
           <input
             type="datetime-local"
             name="occurred_at"
