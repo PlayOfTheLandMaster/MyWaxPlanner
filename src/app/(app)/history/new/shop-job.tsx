@@ -11,6 +11,8 @@ import type { FormOptions } from "@/lib/history/load";
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { withCustomerId } from "@/lib/shop/customer-id";
 import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
+import { readerTimeZone } from "@/lib/reader-zone";
+import { shortDay } from "@/lib/shop/customers-chart";
 import { loadCustomers } from "@/lib/shop/customers";
 import { findCustomers, looksLikeId } from "@/lib/shop/find-customer";
 import { skisOf } from "@/lib/skis/owner";
@@ -89,6 +91,16 @@ export async function ShopWaxJob({
 
   if (customer) {
     const id = customer.skier_id;
+    const { data: before, error: beforeError } = await supabase
+      .from("wax_sessions")
+      .select("waxed_at")
+      .eq("skier_id", id)
+      .is("carried_from", null)
+      .not("waxed_at", "is", null)
+      .order("waxed_at", { ascending: false })
+      .limit(1);
+    if (beforeError) throw new Error(`Could not read their last wax job: ${beforeError.message}`);
+    const last = before[0]?.waxed_at as string | undefined;
     const name = customer.skier?.name ?? "Customer";
     const skis = skisOf(options.skis, id);
     // Typed at the start, for a customer who had none: kept with this job.
@@ -116,7 +128,7 @@ export async function ShopWaxJob({
           <BackLink fallback="/">✕ Cancel</BackLink>
           {title}
         </div>
-        <CustomerCard name={name} customerId={customer.customer_id ?? newId} change={start} note={note || null} />
+        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, await readerTimeZone())}` : "No finished wax jobs yet"} change={start} note={note || null} />
         <SessionForm
           options={{ ...options, skis }}
           save={saveShopJob.bind(null, null)}
@@ -209,12 +221,13 @@ export async function ShopWaxJob({
 }
 
 /** Whose job this is, at the head of the form. */
-export function CustomerCard({ name, customerId, change, note }: { name: string; customerId: string | null; change: string | null; note?: string | null }) {
+export function CustomerCard({ name, customerId, lastWaxed, change, note }: { name: string; customerId: string | null; /** Their last wax job, on a new one only. */ lastWaxed?: string; change: string | null; note?: string | null }) {
   return (
     <section aria-label="Customer" className={`${fold} flex items-center gap-3 px-4 py-3`}>
       <div className="min-w-0 flex-1">
         <p className="font-display text-xl font-semibold wrap-anywhere">{name}</p>
         <p className="text-sm wrap-anywhere text-muted">{customerId ? `Customer ID ${customerId}` : "No Customer ID"}</p>
+        {lastWaxed && <p className="text-sm text-muted">{lastWaxed}</p>}
         {note && <p className="text-sm text-muted">{note}</p>}
       </div>
       {change && (

@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **A shop's wax job says "Date of this wax job"**, where it said When you waxed, and the card
+  with the customer's name says when they were last waxed for.
 - **A shop's name is entered in one place**, Edit this shop. Account shows it, with Edit your
   shop beside it, and Your Preferences no longer asks a shop for a person's name, body, home
   venue or how plans start, none of which it uses.
