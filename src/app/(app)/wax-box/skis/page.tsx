@@ -181,7 +181,7 @@ async function SkiList({ searchParams }: { searchParams: PageProps<"/wax-box/ski
             <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">
               No skis for {o.name} yet.{" "}
               <Link href={`/wax-box/skis/new?skier=${o.id}`} className="text-link underline">
-                Add skis
+                {shop && o.id !== "me" ? `Add a pair of skis for ${o.name}` : "Add skis"}
               </Link>
             </p>
           )}

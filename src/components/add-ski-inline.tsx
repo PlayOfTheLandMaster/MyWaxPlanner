@@ -18,12 +18,15 @@ const choice =
  */
 export function AddSkiInline({
   owner,
+  forName,
   technique: preset,
   onAdded,
   onCancel,
 }: {
   /** Whose pair: a skier id, or null for the account holder. */
   owner: string | null;
+  /** Named in the heading, for a shop's customer. */
+  forName?: string;
   technique?: Technique | null;
   onAdded: (ski: NonNullable<AddedSki["ski"]>) => void;
   onCancel: () => void;
@@ -54,7 +57,7 @@ export function AddSkiInline({
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-accent bg-tile p-2">
-      <p className="text-sm font-medium">Add a pair of skis</p>
+      <p className="text-sm font-medium">{forName ? `Add a pair of skis for ${forName}` : "Add a pair of skis"}</p>
       <label className={label}>
         Maker
         <input value={brand} onChange={(e) => setBrand(e.target.value)} list="add-ski-brands" placeholder="e.g. Fischer" autoFocus className={small} />

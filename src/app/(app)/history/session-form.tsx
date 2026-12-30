@@ -551,13 +551,14 @@ function SessionFormInner({
         {/* A link under the list, not a choice in it: an Add… choice in a pull-down opened nothing on iPad. */}
         {!addingSki && (
           <button type="button" onClick={() => setAddingSki(true)} className="-mt-1 inline-flex min-h-11 items-center self-start text-sm text-link underline">
-            + Add a pair of skis to the list
+            {shop && skiOwnerName ? `+ Add a pair of skis for ${skiOwnerName}` : "+ Add a pair of skis to the list"}
           </button>
         )}
         {/* Adding a pair here keeps the wax job: leaving for the Wax box used to lose it. */}
         {addingSki && (
           <AddSkiInline
             owner={skiOwner}
+            forName={shop ? skiOwnerName : undefined}
             technique={technique || null}
             onAdded={(k) => {
               setAddedSkis((ks) => [...ks, { id: k.id, name: k.name, technique: k.technique, category: k.category as FormOptions["skis"][number]["category"], skier_id: k.skier_id }]);

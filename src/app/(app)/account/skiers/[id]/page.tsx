@@ -99,7 +99,7 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
           href={`/wax-box/skis/new?skier=${id}`}
           className="flex min-h-11 items-center justify-center rounded-lg border border-line px-4 font-semibold active:bg-tile"
         >
-          Add skis for {skier.name}
+          {shop ? "Add a pair of skis" : "Add skis"} for {skier.name}
         </Link>
         <Link href={`/history?skier=${id}&period=all`} className="self-start text-sm text-link underline">
           {skier.name}&apos;s waxing history
