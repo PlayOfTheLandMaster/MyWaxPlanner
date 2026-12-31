@@ -12,7 +12,7 @@ import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS } from "@/lib/history/
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { forecastFor } from "@/lib/weather/window";
-import { nearRange, similarValue, SIMILAR_OFF } from "@/lib/history/similar";
+import { nearRange, similarValue } from "@/lib/history/similar";
 import { loadOrganizations } from "@/lib/organizations/load";
 import { waxedByNames } from "@/lib/history/waxed-by";
 import { CarryTicks } from "./carry-ticks";
@@ -190,10 +190,6 @@ export async function HistoryFilters({
             button and bookmarks just work. */}
         {/* Keyed on the filters in use: Clear changes only the address, and the ticks would have stayed. */}
         <form key={toQuery({ ...f, skier: undefined })} method="get" action={path} className="flex flex-col gap-3 p-4 pt-0">
-          {/* First, so Enter in a box applies the filter and does not press Days similar to today. */}
-          <button type="submit" tabIndex={-1} aria-hidden className="sr-only">
-            Apply Filter
-          </button>
           {keep.map(([k, v], i) => (
             <input key={`${k}-${i}`} type="hidden" name={k} value={v} />
           ))}
@@ -322,10 +318,9 @@ function Choices({ name, legend, value, options }: { name: string; legend: strin
 
 /**
  * "Days similar to today", the first choice in the Filter fold: the home
- * venue's forecast for the next two hours sets the snow filters. One press
- * applies it and a second takes it off. It is a plain submit button whose value
- * says it all (parseFilters): it once filled in the boxes below and waited for
- * Apply Filter, out of sight at the foot of the fold, and that tap was missed.
+ * venue's forecast for the next two hours sets the snow filters. A tick box like
+ * the rest, so it waits for Apply Filter (the owner's choice, 31 December 2026,
+ * after a day of applying at once); its value says it all (parseFilters).
  * Nothing shows without a home venue or a forecast.
  */
 async function SimilarToday({ f, shop }: { f: Filters; shop: boolean }) {
@@ -335,37 +330,21 @@ async function SimilarToday({ f, shop }: { f: Filters; shop: boolean }) {
   if (!venue) return null;
   const w = (await forecastFor(venue, { hours: 2 })).window;
   if (!w) return null;
-  // On, and the range not changed by hand since. By the snow it was pressed for, as the forecast moves within the hour.
+  // On, and the range not changed by hand since. By the snow it was ticked for, as the forecast moves within the hour.
   const applied = f.near === undefined ? null : nearRange(f.near);
   const on = applied !== null && f.tmin === applied.tmin && f.tmax === applied.tmax;
   const snow = on && f.near !== undefined ? f.near : w.snow_temp_c;
   return (
-    <>
-      {on && <input type="hidden" name="near" value={f.near} />}
-      <button
-        type="submit"
-        name="similar"
-        // No shop's job knows its snow's humidity, so asking for it would find none.
-        value={on ? SIMILAR_OFF : similarValue(snow, shop ? undefined : w.snow_humidity_band)}
-        aria-pressed={on}
-        className={`flex min-h-11 items-start gap-3 rounded-lg border px-3 py-2 text-left active:bg-tile ${on ? "border-accent bg-tile" : "border-line bg-surface"}`}
-      >
-        {/* A tick box drawn, so on and off read at a glance. */}
-        <span
-          aria-hidden
-          className={`mt-0.5 flex size-5 flex-none items-center justify-center rounded border-2 text-xs font-bold ${on ? "border-accent bg-accent text-on-accent" : "border-muted"}`}
-        >
-          {on ? "✓" : ""}
+    <label className="flex min-h-11 items-start gap-3 rounded-lg border border-line px-3 py-2 has-checked:border-accent has-checked:bg-tile active:bg-tile">
+      {on && <input type="hidden" name="similar_was" value={f.near} />}
+      {/* No shop's job knows its snow's humidity, so asking for it would find none. */}
+      <input type="checkbox" name="similar" value={similarValue(snow, shop ? undefined : w.snow_humidity_band)} defaultChecked={on} className="mt-0.5 size-5 flex-none" />
+      <span className="flex flex-col">
+        <span className="font-semibold">Days similar to today</span>
+        <span className="text-sm text-muted">
+          {`Snow within 3 °C of today's ${deg(Math.round(snow * 10) / 10)} at ${venue.name}, all seasons, best glide first`}
         </span>
-        <span className="flex flex-col">
-          <span className="font-semibold">Days similar to today</span>
-          <span className="text-sm text-muted">
-            {on
-              ? "On. Tap to take it off."
-              : `One tap lists days with snow within 3 °C of today's ${deg(Math.round(snow * 10) / 10)} at ${venue.name}, all seasons, best glide first`}
-          </span>
-        </span>
-      </button>
-    </>
+      </span>
+    </label>
   );
 }

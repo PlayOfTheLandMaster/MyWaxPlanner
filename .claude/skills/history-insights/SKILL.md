@@ -58,11 +58,11 @@ description: "The History chart, its filters and column choices, long tables, th
   page grouping such jobs by location was built and withdrawn at the owner's
   word (#102, closed): "the feature is already there". Extend this filter
   rather than adding a second way to ask the same question.
-  **It is a submit button that applies at once** (`similar`, read by `parseFilters`; a second press
-  sends `off`). It filled in the boxes and waited for Apply Filter until 31 December 2026; the owner ticked
-  it, missed Apply at the foot of the fold, and read the unfiltered list as wrong. Apply Filter is in the
-  `stickyBar` for the same reason. A shop's range is filtered in the app (`byShown`), so the
-  database's log never shows it: a log without a range proves nothing for a shop.
+  **It is a tick box like the rest and waits for Apply Filter** (the owner's choice, 31 December 2026: applying
+  at once, for a day, closed the fold under them). It sends one value (`similar`) that `parseFilters` works out,
+  with `similar_was` while on, so an untick is seen; no script fills in the boxes. Apply Filter is in the
+  `stickyBar` because the owner missed it at the foot of the fold. A shop's range is filtered in the
+  app (`byShown`), so the database's log never shows it: a log without a range proves nothing for a shop.
 - **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
   fold a month and pages; `useShowMore`, in `DataChart`, the wax sheet and Compare's picker, which draws a ticked session wherever it is). Every row is still on the page, so
   a sort covers them all. What must stay in reach goes above a table, not under it.
