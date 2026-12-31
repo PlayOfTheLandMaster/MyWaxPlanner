@@ -1557,7 +1557,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
     **Venue says Waiting** until the customer rates it (`WAITING`, the owner's request, same day); a dash means rated, no place given.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
-    and leads with Customer, Customer ID and Transaction number (`shopNumbers`). **Rated**, before Glide, is Y or N:
+    and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its Filter fold is in the order the owner drew (31 December 2026): Rated
+    (`byRated`, filtered after the read), Waxed by, Technique, Kind, then Period above Venue, and no Organization. **Rated**, before Glide, is Y or N:
     whether the customer has answered, not whether the job holds a rating. Its columns are saved
     under their own key, `wax.shopHistoryChart`.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):

@@ -5,7 +5,7 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { activeCount, parseFilters, toQuery } from "@/lib/history/filters";
+import { activeCount, byRated, parseFilters, toQuery } from "@/lib/history/filters";
 import { allRows } from "@/lib/supabase/all-rows";
 import { historyQuery } from "@/lib/history/query";
 import { ExportLink } from "@/components/history/export-link";
@@ -90,7 +90,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     waxedSessions,
   ).range(from, to));
 
-  const [list, answers] = await Promise.all([query, loadAnswers(supabase)]);
+  const [list, answers] = await Promise.all([query, loadAnswers(supabase, f.rated.length > 0)]);
   if (list.error) {
     return (
       <p role="alert" className="text-sm text-danger">
@@ -98,7 +98,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       </p>
     );
   }
-  const rows = (list.data ?? []) as unknown as (HistoryRow & { skier_id: string | null })[];
+  const rows = byRated((list.data ?? []) as unknown as (HistoryRow & { skier_id: string | null })[], f.rated, answers);
   const n = activeCount(f);
   const numbers = shop?.org ? await shopNumbers(supabase, shop.org.id, rows) : null;
   const chartRows = rows.map((r) => historyRow({ ...r, ...numbers?.(r), answer: answers.get(r.id) ?? null }, who.me));
@@ -106,7 +106,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   return (
     <div className="flex flex-col gap-4">
       {shop?.org && <PastJobs orgId={shop.org.id} find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""} who={who} />}
-      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" photos={!shop} />
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" shop={shop !== null} />
 
       {/* Above the table: below it, they were under every row of a long history. */}
       <div className="flex flex-wrap gap-2">
