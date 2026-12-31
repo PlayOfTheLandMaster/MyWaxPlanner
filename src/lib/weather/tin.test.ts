@@ -30,6 +30,16 @@ test("one join between each pair of tins", () => {
   assert.equal(TIN_JOINS.length, TINS.length - 1);
 });
 
+test("a wax for most of the winter has no one tin", () => {
+  const at = (lo: number, hi: number) => tinForRange({ published_temp_min_c: lo, published_temp_max_c: hi, temp_min_c: null, temp_max_c: null });
+  for (const [lo, hi] of [[-22, 2], [-10, 10], [-30, 0], [-16, 0], [-8, 15]]) assert.equal(at(lo, hi), "all", `${lo} to ${hi}`);
+  // Wide, but all cold or all warm; or an ordinary range across zero.
+  assert.equal(at(-30, -10), "green");
+  assert.equal(at(-25, -5), "green");
+  assert.equal(at(0, 15), "red");
+  assert.equal(at(-4, 4), "yellow");
+});
+
 test("a wax's tin is its printed range's middle, else its snow range's", () => {
   const none = { published_temp_min_c: null, published_temp_max_c: null, temp_min_c: null, temp_max_c: null };
   assert.equal(tinForRange({ ...none, published_temp_min_c: -12, published_temp_max_c: -4 }), "blue");

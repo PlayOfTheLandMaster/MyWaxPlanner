@@ -35,6 +35,15 @@ export function tinFor(c: number): { tin: Tin; at: number } {
   return { tin: TINS[index], at: Math.round((index + within) * 20 * 10) / 10 };
 }
 
+/** A wax's colour: a tin's, or "all" for one made for most of the winter. */
+export type WaxTin = Tin | "all";
+
+/**
+ * Too wide for one colour (the owner's question, 31 December 2026): −22 to +2 °C has its middle in blue, which says
+ * nothing. 15 degrees or more, from −5 °C or colder to freezing or warmer; −30 to −10 °C is wide too, but only cold.
+ */
+const allRound = (lo: number, hi: number) => hi - lo >= 15 && lo <= -5 && hi >= 0;
+
 /**
  * The tin a wax's own range belongs to, by its middle: the colour drawn beside
  * a layer on the session page. The printed range first (most makers print the
@@ -45,13 +54,13 @@ export function tinForRange(r: {
   published_temp_max_c: number | null;
   temp_min_c: number | null;
   temp_max_c: number | null;
-}): Tin | null {
+}): WaxTin | null {
   const pair: [number | null, number | null][] = [
     [r.published_temp_min_c, r.published_temp_max_c],
     [r.temp_min_c, r.temp_max_c],
   ];
   for (const [lo, hi] of pair) {
-    if (lo !== null && hi !== null) return tinFor((lo + hi) / 2).tin;
+    if (lo !== null && hi !== null) return allRound(lo, hi) ? "all" : tinFor((lo + hi) / 2).tin;
   }
   return null;
 }

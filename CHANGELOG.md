@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Today's waxes stand out on a shop's Today.** Each is in a box of its own, edged in the colour of its temperature range. A wax made for
+  most of the winter, such as −22 to +2 °C, is white (near black in the light look), there and on the stripes and dots beside a wax elsewhere.
 - **A shop's Today's wax card says it in fewer words** while none is set: "Not set today. Set it once for all of today's wax jobs." Its button, Use the last one again, is now
   **Same wax as last time**, on a new wax job too. A shop that has never set one reads the same short words.
 - **Insights marks today's temperature.** Glide wax ratings and Grip wax ratings have a red line on every wax at the air temperature now at

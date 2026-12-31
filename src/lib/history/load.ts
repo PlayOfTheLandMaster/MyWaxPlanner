@@ -6,7 +6,7 @@ import { loadShop } from "@/lib/shop/load";
 import { fullName } from "@/lib/labels/shop-jobs";
 import { loadHiddenVenueIds } from "@/lib/venues/load";
 import { rangeBeside } from "@/lib/catalogue/labels";
-import { tinForRange, type Tin } from "@/lib/weather/tin";
+import { tinForRange, type WaxTin } from "@/lib/weather/tin";
 
 // The history's reads. All run as the signed-in user, so Row Level Security
 // limits them to that skier's own sessions, skis, venues and wax box.
@@ -25,7 +25,7 @@ export type WaxOption = {
   form: string | null;
   roto_wool: boolean;
   /** The wax-tin colour of its range, for the stripe beside a layer (tinForRange); null with no range. */
-  tin: Tin | null;
+  tin: WaxTin | null;
   /** "−2 to −8 °C", shown beside the name (the owner's request); null when none is printed. */
   range: string | null;
 };

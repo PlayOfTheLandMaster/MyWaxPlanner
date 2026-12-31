@@ -5,7 +5,7 @@ import { clearDayWax, refreshDayWax, repeatDayWax, setDayWax, suggestDayWax, typ
 import { btn, btnSecondary } from "@/components/ui";
 import { DeviceForecast } from "@/components/device-forecast";
 import { LocalTime } from "@/components/local-time";
-import { TIN_BG } from "@/components/weather-fold";
+import { TIN_EDGE } from "@/components/weather-fold";
 import type { WaxOption } from "@/lib/history/load";
 import type { Zone } from "@/lib/history/vocab";
 import { dayLine, type DayPlace, type DayWaxLayer } from "@/lib/shop/day-wax";
@@ -141,19 +141,17 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
   );
 }
 
+/** A box for each wax, edged in the colour of its temperature range (the owner's choice of three drawings, 31 December 2026: they were lost in the card). */
 function Waxes({ layers, waxes }: { layers: DayWaxLayer[]; waxes: WaxOption[] }) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid grid-cols-2 gap-2">
       {layers.map((l, i) => {
         const wax = waxes.find((w) => w.id === l.wax);
         return (
-          <li key={i} className="flex items-center gap-3">
-            <span aria-hidden className={`w-2.5 shrink-0 self-stretch rounded-full ${wax?.tin ? TIN_BG[wax.tin] : "bg-line"}`} />
-            <span className="w-12 shrink-0 text-sm text-muted">{l.zone === "glide" ? "Glide" : "Grip"}</span>
-            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              <span className="font-semibold wrap-anywhere">{wax?.label}</span>
-              {wax?.range && <span className="text-sm">{wax.range}</span>}
-            </span>
+          <li key={i} className={`flex min-w-0 flex-col rounded-xl border-2 bg-tile/50 px-3 py-2 ${wax?.tin ? TIN_EDGE[wax.tin] : "border-line"}`}>
+            <span className="text-sm text-muted">{l.zone === "glide" ? "Glide" : "Grip"}</span>
+            <span className="font-semibold wrap-anywhere sm:text-lg">{wax?.label}</span>
+            {wax?.range && <span className="text-sm">{wax.range}</span>}
           </li>
         );
       })}

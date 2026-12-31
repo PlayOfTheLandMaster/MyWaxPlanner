@@ -24,7 +24,7 @@ fewer boxes, done on Today, Sessions, History, Wax box and Learn):
   temperatures and wax types only, never decoration. The band's bounds are a
   spread across makers, not one maker's; the suggestions never read it.
   **Its order is the owner's: green, blue, violet, yellow, red**, coldest to
-  warmest (`TINS`; yellow 0 to +3 °C, red +3 and warmer). It shipped with red
+  warmest (a wax for most of the winter, 15 degrees or more from −5 °C or colder to 0 °C or warmer, is `all`: white, near black in the light look, on every stripe and edge) (`TINS`; yellow 0 to +3 °C, red +3 and warmer). It shipped with red
   before yellow and the owner corrected it on 7 December. The how-to guide
   names the order, in the app and the shareable copy; change all three
   together.
