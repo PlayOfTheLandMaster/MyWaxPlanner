@@ -997,6 +997,49 @@ update public.ski_labels set initials = 'B.C.';
 select pg_temp.expect((select initials from public.ski_labels) = 'B.C.', 'unticked, a label already made can still be changed');
 delete from public.ski_labels;
 
+-- One label for a pair (20261314000000): it shows the latest waxing, and who waxed, shortened.
+reset role;
+insert into public.skis (id, user_id, name, technique) values
+  ('00000000-0000-0000-00ff-0000000000e1', '00000000-0000-0000-0000-00000000000a', 'Label pair A', 'skate'),
+  ('00000000-0000-0000-00ff-0000000000e2', '00000000-0000-0000-0000-00000000000b', 'Label pair B', 'skate');
+insert into public.skiers (id, user_id, name) values ('00000000-0000-0000-00ff-0000000000d9', '00000000-0000-0000-0000-00000000000a', 'New owner A');
+insert into public.wax_sessions (id, user_id, ski_id, occurred_at, technique, mode, waxed_at, status, waxed_by, awaiting_ski) values
+  ('00000000-0000-0000-00ff-0000000000b5', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-00ff-0000000000e1', now() - interval '9 days', 'skate', 'recreational', now() - interval '9 days', 'completed', 'Fred Van Smith', true);
+insert into public.wax_session_layers (user_id, session_id, zone, position, layer_role, custom_product)
+  values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-00ff-0000000000b5', 'glide', 1, 'temperature', 'First wax');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+insert into public.ski_labels (ski_id, organization_id, initials) values ('00000000-0000-0000-00ff-0000000000e1', '00000000-0000-0000-00ff-0000000000a1', 'A.P.');
+select set_config('my.pair', (select code from public.ski_labels where ski_id is not null), true);
+select pg_temp.expect_error($$insert into public.ski_labels (ski_id, organization_id, initials)
+  values ('00000000-0000-0000-00ff-0000000000e1', '00000000-0000-0000-00ff-0000000000a1', 'A.P.')$$, 'a pair has one label');
+select pg_temp.expect_error($$insert into public.ski_labels (ski_id, organization_id, initials)
+  values ('00000000-0000-0000-00ff-0000000000e2', '00000000-0000-0000-00ff-0000000000a1', 'A.P.')$$, 'A cannot label B''s skis');
+select pg_temp.expect_error($$insert into public.ski_labels (organization_id, initials) values ('00000000-0000-0000-00ff-0000000000a1', 'A.P.')$$, 'a label is for something');
+select pg_temp.expect_error($$update public.ski_labels set ski_id = '00000000-0000-0000-00ff-0000000000e2'$$, 'a label stays on its pair');
+select pg_temp.expect_error($$select public.label_session(null, '00000000-0000-0000-00ff-0000000000e1', '00000000-0000-0000-0000-00000000000a')$$, 'nobody asks for a pair''s wax job by its id');
+reset role;
+select set_config('request.jwt.claims', '{}', true), set_config('request.jwt.claim.sub', '', true);
+select set_config('role', 'anon', true);
+select pg_temp.expect(public.label_view(current_setting('my.pair')) #>> '{layers,0,wax}' = 'First wax'
+  and public.label_view(current_setting('my.pair')) ->> 'waxed_by' = 'Fred S.'
+  and public.label_view(current_setting('my.pair'))::text not like '%Van%'
+  and public.label_view(current_setting('my.pair')) ->> 'job' is null, 'a pair''s label shows its wax job and the tech''s short name, never the id');
+select pg_temp.expect(public.label_rate(current_setting('my.pair'), 5::smallint, null, null, null, null, null, null) = 'saved', 'and can be rated');
+reset role;
+-- Waxed again: a job saved for later and a later day change nothing, the new waxing does.
+insert into public.wax_sessions (id, user_id, ski_id, occurred_at, technique, mode, waxed_at, status, awaiting_ski) values
+  ('00000000-0000-0000-00ff-0000000000b6', '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-00ff-0000000000e1', now(), 'skate', 'recreational', null, 'planned', true);
+select pg_temp.expect(public.label_view(current_setting('my.pair')) ->> 'rating' = 'done', 'a wax job not finished is not shown');
+update public.wax_sessions set waxed_at = now(), status = 'completed' where id = '00000000-0000-0000-00ff-0000000000b6';
+select pg_temp.expect(public.label_view(current_setting('my.pair')) ->> 'rating' = 'open'
+  and public.label_view(current_setting('my.pair')) -> 'layers' = '[]'::jsonb
+  and public.label_view(current_setting('my.pair')) ->> 'waxed_by' is null, 'waxed again, the same label shows the new wax job and may be rated');
+select pg_temp.expect(public.label_rate(current_setting('my.pair'), 2::smallint, null, null, null, null, null, null) = 'saved', 'the new waxing is rated');
+select pg_temp.expect((select glide from public.label_ratings where session_id = '00000000-0000-0000-00ff-0000000000b5') = 5
+  and (select glide from public.label_ratings where session_id = '00000000-0000-0000-00ff-0000000000b6') = 2, 'each waxing keeps its own rating');
+update public.skis set skier_id = '00000000-0000-0000-00ff-0000000000d9' where id = '00000000-0000-0000-00ff-0000000000e1';
+select pg_temp.expect(public.label_view(current_setting('my.pair')) is null, 'a pair that changes hands keeps no label');
+
 -- The shop's own numbers (step 3): the account's alone, never on the public page.
 reset role;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');

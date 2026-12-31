@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { originFrom } from "@/lib/feedback/links";
 import { labelFilename, labelUrl, readInitials } from "@/lib/labels/view";
 import { deleteLabel, saveLabel } from "@/app/(app)/session/label-actions";
+import { findLabel } from "@/lib/labels/find";
 import { mayUseLabels } from "@/lib/labels/allowed";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { btnSecondaryLink } from "@/components/ui";
@@ -12,17 +13,18 @@ import { LabelForm } from "./label-form";
 import { LabelPrint } from "./label-print";
 
 /**
- * A wax job's ski label: the page its QR code opens, made here (step 1; the
- * page can print it). For an admin and any account ticked for labels on
+ * The ski label of a wax job's pair, printed once: a scan shows the pair's latest
+ * wax job (an older label shows only the job it was made for). For an admin and any account ticked for labels on
  * Admin → Each account, which the database holds to; unticked, a label already
  * made keeps its card.
  */
-export async function LabelCard({ supabase, sessionId, userId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string }) {
-  const [labels, allowed] = await Promise.all([
-    supabase.from("ski_labels").select("code, organization_id, initials, wax_private").eq("session_id", sessionId).maybeSingle(),
+export async function LabelCard({ supabase, sessionId, userId, skierId, skierName, printed = false }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string; /** Just saved, and the pair had its label already. */ printed?: boolean }) {
+  const [found, allowed] = await Promise.all([
+    findLabel(supabase, sessionId),
     mayUseLabels(supabase, userId),
   ]);
-  if (!labels.data && !allowed) return null;
+  const { label, skiId } = found;
+  if (!label && !allowed) return null;
   const [orgs, memberships] = await Promise.all([
     supabase.from("organizations").select("id, name, kind, website, archived_at").order("name"),
     skierId ? supabase.from("skier_organizations").select("organization_id").eq("skier_id", skierId) : null,
@@ -34,7 +36,7 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
   );
   const card = "flex flex-col gap-3 rounded-xl border border-line bg-surface p-4";
   // A side part of the page: say what could not be loaded rather than take the page down.
-  if (labels.error || orgs.error || memberships?.error) {
+  if (found.failed || orgs.error || memberships?.error) {
     return (
       <section className={card}>
         {head}
@@ -42,7 +44,6 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
       </section>
     );
   }
-  const label = labels.data;
   // An archived shop is offered only where a label already names it.
   const shops = (orgs.data ?? []).filter((o) => !o.archived_at || o.id === label?.organization_id);
   if (shops.length === 0) {
@@ -64,7 +65,7 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
       <details className="rounded-xl border border-line bg-surface">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold">Make a ski label</summary>
         <div className="flex flex-col gap-3 px-4 pb-4">
-          <p className="text-sm text-muted">A QR code for these skis. Anyone who scans it sees your shop, the waxes and the conditions they were waxed for.</p>
+          <p className="text-sm text-muted">{skiId ? "One label for these skis, printed once. Anyone who scans it sees your shop and their latest wax job." : "A QR code for this wax job. Anyone who scans it sees your shop, the waxes and the conditions they were waxed for."}</p>
           <LabelForm
             save={saveLabel.bind(null, sessionId, null)}
             shops={shops.map((o) => ({ id: o.id, name: o.name }))}
@@ -100,7 +101,10 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
           .
         </p>
       )}
-      <LabelPrint url={`/session/${sessionId}/label`} filename={labelFilename(label.initials, null)} />
+      {label.ski_id && (
+        <p className="text-sm">{found.newer ? "These skis have been waxed again since: a scan shows the latest wax job, not this one." : "Print it once and leave it on the skis: a scan always shows their latest wax job."}</p>
+      )}
+      <LabelPrint again={printed} url={`/session/${sessionId}/label`} filename={labelFilename(label.initials, null)} />
       <Link href={`/s/${label.code}`} prefetch={false} className={btnSecondaryLink}>
         See the page it opens
       </Link>
@@ -113,7 +117,7 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
             initial={label}
             submitLabel="Save"
           />
-          <p className="text-sm text-muted">The QR code stays the same, so a printed label keeps working.</p>
+          <p className="text-sm text-muted">The QR code stays the same, so a printed label keeps working.{label.ski_id ? " Private hides the waxes of every wax job on these skis." : ""}</p>
           <div className="flex items-center justify-between gap-3 border-t border-line pt-2">
             <p className="text-sm text-muted">Deleted, a scan says the label is not in use.</p>
             <ConfirmDelete action={deleteLabel.bind(null, label.code)} label="this label" />

@@ -5,17 +5,17 @@ import type { Membership } from "@/lib/organizations/load";
 import { contains, containing, inRange, waxedOn, wideRange, type ShopJob } from "./shop-jobs";
 
 const COLUMNS =
-  "id, occurred_at, waxed_at, awaiting_ski, technique, skier_id, transaction_no, waxed_by, glide_rating, grip_rating, notes, expected_temp_c, hot_box, venue_label, ski:skis (name), venue:venues (name), rating:label_ratings (glide, grip, comment, skied_on, place, air_temp_c, snow_temp_c, created_at), skier:skiers (name, first_name, last_name), layers:wax_session_layers (zone, position, layer_role, custom_product, product:products (name, brand:brands (name)))";
+  "id, occurred_at, waxed_at, awaiting_ski, technique, skier_id, ski_id, transaction_no, waxed_by, glide_rating, grip_rating, notes, expected_temp_c, hot_box, venue_label, ski:skis (name), venue:venues (name), rating:label_ratings (glide, grip, comment, skied_on, place, air_temp_c, snow_temp_c, created_at), skier:skiers (name, first_name, last_name), layers:wax_session_layers (zone, position, layer_role, custom_product, product:products (name, brand:brands (name)))";
 
 /** Its skiers' wax jobs, and any other whose label carries its name. A later day on the same wax is not a wax job. */
 async function belongs(supabase: SupabaseClient, organizationId: string, members: Membership[]) {
-  const labels = await allRows<{ session_id: string }>((a, b) =>
-    supabase.from("ski_labels").select("session_id").eq("organization_id", organizationId).order("session_id").range(a, b),
+  const labels = await allRows<{ session_id: string | null; ski_id: string | null }>((a, b) =>
+    supabase.from("ski_labels").select("session_id, ski_id").eq("organization_id", organizationId).order("code").range(a, b),
   );
   if (labels.error) throw new Error(`Could not read the labels: ${labels.error.message}`);
-  const labelled = new Set(labels.data!.map((l) => l.session_id));
+  const labelled = new Set(labels.data!.flatMap((l) => l.session_id ?? l.ski_id ?? []));
   const skiers = new Set(members.map((m) => m.skier_id));
-  return (j: ShopJob) => labelled.has(j.id) || (j.skier_id !== null && skiers.has(j.skier_id));
+  return (j: ShopJob) => labelled.has(j.id) || (j.ski_id !== null && labelled.has(j.ski_id)) || (j.skier_id !== null && skiers.has(j.skier_id));
 }
 
 /** Every wax job waxed from one day to another, both included, rated or not. */

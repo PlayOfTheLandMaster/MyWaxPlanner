@@ -37,6 +37,7 @@ async function Edit({ params }: { params: PageProps<"/wax-box/skis/[id]">["param
   // 22P02: not a uuid, which is just another way of not being found.
   if (error && error.code !== "22P02") throw new Error(`Could not read the skis: ${error.message}`);
   if (!data) notFound();
+  const label = await supabase.from("ski_labels").select("code").eq("ski_id", id).maybeSingle();
   const ski = data as SkiInput & { code: string };
 
   return (
@@ -60,6 +61,7 @@ async function Edit({ params }: { params: PageProps<"/wax-box/skis/[id]">["param
           <p className="text-sm text-muted">
             Waxing sessions on these skis stay in your history; they just won&apos;t name a pair.
           </p>
+          {label.data && <p className="text-sm font-semibold">The label on these skis stops working: a scan says it is not in use.</p>}
           <SubmitButton pendingLabel="Deleting…" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
             Yes, delete them
           </SubmitButton>

@@ -1,6 +1,6 @@
 // A ski label as it is printed: 54 × 25.4 mm (the owner's weatherproof poly
 // labels, 1 × 2⅛ in), black only, as a label printer prints nothing else. The
-// layout is the owner's sample: the shop, the initials, the day it was waxed and
+// layout is the owner's sample: the shop, the initials, the Ski ID and
 // MyWaxPlanner.com on the left, the QR code on the right.
 
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
@@ -16,8 +16,8 @@ const BLACK = rgb(0, 0, 0);
 export type PrintedLabel = {
   shop: string;
   initials: string;
-  /** "29 Dec 2026", already in the shop's own zone. */
-  waxed: string | null;
+  /** "Ski ID K7M-4QX". On a label made for one wax job, the day it was waxed: a pair's own is printed once, so a day would soon be wrong. */
+  under: string | null;
   url: string;
   /** Grey, on white, as a PNG; null for a shop with no logo. */
   logo: Uint8Array | null;
@@ -94,7 +94,7 @@ async function draw(doc: PDFDocument, page: PDFPage, font: PDFFont, l: PrintedLa
   }
 
   write(printable(l.initials, has), 17, mm(PAD), mm(PAD) + 19.5);
-  if (l.waxed) write(printable(l.waxed, has), 8.5, mm(PAD), mm(PAD) + 9.5);
+  if (l.under) write(printable(l.under, has), 8.5, mm(PAD), mm(PAD) + 9.5);
   write("MyWaxPlanner.com", 7.5, mm(PAD), mm(PAD) + 0.5);
 
   // One shape for the whole code: separate squares show hairlines between them when a printer rounds.

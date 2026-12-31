@@ -17,7 +17,7 @@ export function SampleWax() {
   return (
     <>
       <div aria-live="polite" className="flex flex-col gap-3">
-        <WaxLines waxes={labelWaxes(hidden ? null : LAYERS, "A.S.")} waxedOn="29 December 2026" />
+        <WaxLines waxes={labelWaxes(hidden ? null : LAYERS, "A.S.")} waxedOn="29 December 2026" waxedBy="Sam T." />
       </div>
       <button type="button" onClick={() => setHidden(!hidden)} className={btnSecondary}>
         {hidden ? "Show the waxes again" : "See it with the wax kept private"}

@@ -12,12 +12,16 @@ export type LabelLayer = { zone: "glide" | "grip"; position: number; layer_role:
 export type LabelView = {
   /** Asked by the account that made it, signed in. */
   mine: boolean;
+  /** The wax job shown, for its own account only. */
+  job: string | null;
   wax_private: boolean;
   initials: string;
   /** The pair waxed; null when no pair is named, or it was deleted. */
   ski: { brand: string | null; model: string | null; code: string } | null;
   time_zone: string;
   waxed_at: string | null;
+  /** A shop's tech, as "Fred S."; null when none was picked. */
+  waxed_by: string | null;
   /** The air temperature a shop waxed for, when it noted one: it knows no day or place. */
   expected_temp_c: number | null;
   /** Stored warm after waxing, at least 24 hours. */

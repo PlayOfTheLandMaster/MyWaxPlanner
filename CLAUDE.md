@@ -1518,6 +1518,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
   leaves out the person's name, body, home venue and Plans start as, and `saveSettings`
   leaves alone any field the form did not send.
+- **The two spreadsheet links are a box of their own at the foot of Customers**, clear of the list, and a shop's rows there
+  are an eighth shorter (the owner's note, 31 December 2026). A club's page is unchanged.
+- **Set up your shop asks for a home location** until there is one: it is how a shop abroad gets its own list of places.
 - **Customers lists only who is new or was waxed for in the last 24 hours** (the owner's
   request, 30 December; `splitRecent`), above a folded `DataChart` of everyone, All customers. It held only
   the older ones for a day and was hidden with none, which the owner took for missing.
@@ -1653,8 +1656,14 @@ The QR code holds a **short link** (the owner's yes, 29 December 2026) to a page
 with the shop's name, logo and web address, the day's conditions and the waxes
 applied, for anyone who scans it, and never the skier. All of it as text in the
 code would print too fine for a 25 mm label. This widens "only the shop's name
-and logo", above, for these labels alone. A dated label is one for each wax
-job, printed again at the next waxing, not one for each pair.
+and logo", above, for these labels alone. **One label for each pair of skis, printed once** (the owner's idea and yes, 31 December 2026;
+`20261314000000`; it was one for each wax job). `ski_labels` holds a `ski_id` or a `session_id`, never
+both: a pair's shows its latest finished waxing (`label_session()`), and those printed before, for one wax job, keep
+showing that job. Finish makes the pair's label the first time; after that there is nothing to print (`?saved=labelled`). It
+prints the Ski ID where the date was, as a day would soon be wrong. A pair that changes hands loses its label, by
+trigger. Private is for the pair. Once waxed again, the wax job before can no longer be rated, and a rating page left
+open is refused (`waxed_at` sent with the form). Read a job's label through `findLabel` (`lib/labels/find.ts`).
+**The page names the tech as "Fred S."** (the owner's request, same day), cut short in `label_view()`, for shops only.
 A made-up sample is at `/s/sample` (public, reads nothing; its first home, a
 private Claude page, showed nothing on the owner's phone). At 54 × 25.4 mm its
 link reads back even at a label printer's 203 dpi. Real pages are `/s/<code>`,
@@ -1669,7 +1678,7 @@ another place on another day. So the page reads the wax job's own saved
 conditions (its venue, its day and that forecast), names both beside them, and
 never looks the weather up again at a scan. A wax job for a day not chosen yet
 (`awaiting_ski`) has none, and the page says so.
-The date printed on the label is the day it was waxed (the owner's answer, same
+The date printed on an older label, for one wax job, is the day it was waxed (the owner's answer, same
 day); the page shows both days.
 **Room for the shop's own Customer ID and Transaction number** (the owner's idea,
 same day; built, step 3 below): seen only by
@@ -1689,7 +1698,7 @@ A shop can mark the wax **private** (the owner's rule, same day): a casual scan
 then reads "Wax: Private", with the conditions and the shop still shown, and the
 shop, signed in, sees the waxes. The page must never be sent them: private is
 decided on the server, not hidden on the screen. Taken as one choice for the
-whole wax job, changeable after printing, since the page is read at each scan.
+whole wax job (the pair, since 31 December), changeable after printing, since the page is read at each scan.
 Every layer is listed, as the link's size does not depend on them, the finishing
 glide first. Most shops apply no grip wax (the owner's word), so Grip shows only
 when there is one, never as missing. If waxes are ever printed on the label

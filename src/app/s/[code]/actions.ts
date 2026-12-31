@@ -75,6 +75,8 @@ export async function rateFirstDay(code: string, form: FormData): Promise<RateSt
   if (viewError) return { error: "Could not send it. Check the connection and try again." };
   const v = view as LabelView | null;
   if (!v) return { closed: "missing" };
+  // Left open while the skis went back to the shop: this answer is about the wax before.
+  if ((v.waxed_at ?? "") !== String(form.get("waxed_at") ?? "")) return { error: "These skis have been waxed again since you opened this page. Scan the label again to rate the new wax." };
   if (v.rating === "done") return { closed: "done" };
 
   // The phone's own day, never more than a day from the server's.

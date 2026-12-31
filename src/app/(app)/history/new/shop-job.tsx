@@ -93,9 +93,11 @@ export async function ShopWaxJob({
   } else if (scanned) {
     if (shop.scan) {
       // Its own labels only, by the ordinary rules.
-      const { data: made, error } = await supabase.from("ski_labels").select("job:wax_sessions (skier_id, ski:skis (id, code))").eq("code", scanned).eq("organization_id", shop.org.id).maybeSingle();
+      const { data: made, error } = await supabase.from("ski_labels").select("pair:skis (id, code, skier_id), job:wax_sessions (skier_id, ski:skis (id, code))").eq("code", scanned).eq("organization_id", shop.org.id).maybeSingle();
       if (error) throw new Error(`Could not look for the label: ${error.message}`);
-      const job = made?.job as unknown as { skier_id: string | null; ski: { id: string; code: string } | null } | null;
+      // The pair's own label, or an older one made for one wax job.
+      const own = made?.pair as unknown as { id: string; code: string; skier_id: string | null } | null;
+      const job = own ? { skier_id: own.skier_id, ski: own } : (made?.job as unknown as { skier_id: string | null; ski: { id: string; code: string } | null } | null);
       if (job?.skier_id) {
         const { data: owner, error: ownerError } = await supabase
           .from("skier_organizations")

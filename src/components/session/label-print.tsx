@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { btn } from "@/components/ui";
+import { btn, btnSecondary } from "@/components/ui";
 
 /**
  * Prints the label. On a phone or iPad the PDF goes to the share sheet, where
@@ -9,7 +9,7 @@ import { btn } from "@/components/ui";
  * be left from; a PDF opened in the installed app would have no way back. On a
  * computer it opens in a new tab, to print from there.
  */
-export function LabelPrint({ url, filename }: { url: string; filename: string }) {
+export function LabelPrint({ url, filename, again = false }: { url: string; filename: string; /** The skis carry one already, so printing is not the next step. */ again?: boolean }) {
   const [busy, setBusy] = useState<"label" | "letter" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,8 +40,8 @@ export function LabelPrint({ url, filename }: { url: string; filename: string })
 
   return (
     <div className="flex flex-col gap-1">
-      <button type="button" onClick={() => print("label")} disabled={busy !== null} className={btn}>
-        {busy === "label" ? "Making the label…" : "Print label"}
+      <button type="button" onClick={() => print("label")} disabled={busy !== null} className={again ? btnSecondary : btn}>
+        {busy === "label" ? "Making the label…" : again ? "Print it again" : "Print label"}
       </button>
       <p className="text-sm text-muted">For a label printer: 54 × 25 mm (1 × 2⅛ in).</p>
       <button

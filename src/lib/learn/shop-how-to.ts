@@ -41,8 +41,8 @@ const SHOP_GUIDE: ShopSection[] = [
     title: "Print the label",
     labels: true,
     steps: [
-      "After Finish, tap **Print label** and stick it on the skis.",
-      "Anyone who scans it sees your shop, the waxes and the conditions they were chosen for. They see the customer's initials, never the name or your numbers.",
+      "The first time you wax a pair, tap **Print label** after Finish and stick it on the skis. Once is enough: a scan always shows their latest wax job.",
+      "Anyone who scans it sees your shop, the waxes, the conditions they were chosen for and who waxed. They see the customer's initials, never the name or your numbers.",
       "Keeping the waxes to yourself? Open the wax job, tap **Change this label** and make them private.",
     ],
   },

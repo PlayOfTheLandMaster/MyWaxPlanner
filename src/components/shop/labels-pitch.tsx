@@ -8,7 +8,7 @@ export function LabelsPitch() {
         Put your shop on every ski you wax
       </h2>
       <p>
-        Ski labels print from the wax job, with your logo, the customer&apos;s initials and a QR code. A scan shows what you put on,
+        Ski labels print from the wax job, with your logo, the customer&apos;s initials and a QR code. One label stays on each pair. A scan shows what you put on last,
         with a link to your website.
       </p>
       <Link href="/s/sample" target="_blank" prefetch={false} className="inline-flex min-h-11 items-center self-start font-semibold text-link underline">

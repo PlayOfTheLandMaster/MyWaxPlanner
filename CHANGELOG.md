@@ -7,6 +7,11 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **One label for each pair of skis, printed once.** A scan shows the pair's latest wax job, and each wax job is still rated once.
+  The label prints the Ski ID in place of the date. Labels printed before today keep showing their own wax job.
+- **A scanned label says who waxed**, as first name and last initial.
+- **Customers:** the two spreadsheet links are in their own box at the foot, and the rows are shorter.
+- **A shop with no home location is asked for one on Today**, so Today's wax lists the places near it, in any country.
 - **A shop has its own How to use page** (Learn, and Account): its day from Today's wax to the Excel download, in six short
   parts. The skiers' guide is unchanged.
 - **Today's wax is harder to clear by accident, and a wax job says when it is not set.** Clear asks first (Clear it, Keep it). A

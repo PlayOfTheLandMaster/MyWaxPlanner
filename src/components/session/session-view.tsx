@@ -40,6 +40,7 @@ import { comparePlan, type LayerComparison } from "@/lib/history/plan-compare";
 import { AwaitingCard } from "./awaiting-card";
 import { FeedbackCard } from "./feedback-card";
 import { LabelCard } from "./label-card";
+import { findLabel } from "@/lib/labels/find";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { temp } from "@/lib/history/share";
 import { loadShop } from "@/lib/shop/load";
@@ -160,7 +161,7 @@ export async function SessionView({
   );
 
   const skierName = shownIn(who, s.skier_id, s.skier?.name);
-  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={skierName ?? who.me} />;
+  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={skierName ?? who.me} printed={saved === "labelled"} />;
   // A shop's own wax job says its numbers in the header: they are changed on Edit and on the customer's page, so it has no card for them.
   const shopsOwn = shop?.org && s.awaiting_ski ? shop.org.id : null;
   const place = shopsOwn && s.skier_id ? await supabase.from("skier_organizations").select("customer_id").eq("organization_id", shopsOwn).eq("skier_id", s.skier_id).maybeSingle() : null;
@@ -202,6 +203,8 @@ export async function SessionView({
         <p role="status" className="rounded-lg border border-accent bg-tile p-3 text-sm">
           {saved === "shop"
             ? `Wax job saved.${shop?.labels ? " Print the label and you're done." : " You're done."}`
+            : saved === "labelled"
+            ? "Wax job saved. These skis have their label already, so you're done."
             : saved === "plan"
             ? "Plan saved. Wax with the steps below; after skiing, rate it here."
             : saved === "rated"
@@ -341,7 +344,7 @@ export async function SessionView({
       )}
       {/* Below Wax the same way again: the owner's order, 30 December 2026. */}
       {shop && stage === "done" && (
-        <Link href="/history/new?record=1" className={saved === "shop" && !shop.labels ? mainBtn : `${btnSecondaryLink} w-full`}>
+        <Link href="/history/new?record=1" className={saved === "labelled" || (saved === "shop" && !shop.labels) ? mainBtn : `${btnSecondaryLink} w-full`}>
           Record the next wax job
         </Link>
       )}
@@ -643,16 +646,18 @@ export async function SessionView({
  * deleted by the database with it. A failed read warns too: better one line too many than a dead label.
  */
 async function AlsoLost({ supabase, sessionId }: { supabase: Awaited<ReturnType<typeof createClient>>; sessionId: string }) {
-  const [label, rating] = await Promise.all([
-    supabase.from("ski_labels").select("code").eq("session_id", sessionId).maybeSingle(),
+  const [{ label, newer, failed }, rating] = await Promise.all([
+    findLabel(supabase, sessionId),
     supabase.from("label_ratings").select("session_id").eq("session_id", sessionId).maybeSingle(),
   ]);
-  const hasLabel = Boolean(label.data || label.error);
+  const hasLabel = failed || Boolean(label && !label.ski_id);
+  const showing = Boolean(label?.ski_id) && !newer;
   const hasRating = Boolean(rating.data || rating.error);
-  if (!hasLabel && !hasRating) return null;
+  if (!hasLabel && !showing && !hasRating) return null;
   return (
     <ul className="flex list-disc flex-col gap-1 pl-5 text-sm font-semibold">
       {hasLabel && <li>The label printed for it stops working: a scan says it is not in use.</li>}
+      {showing && <li>The label on the skis then shows the wax job before this one. With none, it says it is not in use until they are waxed again.</li>}
       {hasRating && <li>The customer&apos;s rating goes too, and they can&apos;t give it again.</li>}
     </ul>
   );

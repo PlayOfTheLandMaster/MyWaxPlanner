@@ -47,6 +47,8 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
   const todo = [
     !shop.org && { href: customersHref(shop), title: "Add your shop", detail: "Its name, and your website if you have one" },
     shop.org && !shop.logo && { href: `${customersHref(shop)}?edit=1`, title: "Add your logo", detail: "Shown here, and on your ski labels" },
+    // Set Today's Wax lists the places near home, and a shop abroad was never told (the owner's question, 31 December 2026).
+    shop.org && !spot.home && { href: "/venues", title: "Choose your home location", detail: "So Today's wax lists places near you" },
     // A failed count reads as nothing to do, rather than asking for waxes already added.
     waxes.count === 0 && { href: "/wax-box/add", title: "Add the waxes you use", detail: "They are then one tap away on every wax job" },
   ].filter((t) => t !== false && t !== null);
