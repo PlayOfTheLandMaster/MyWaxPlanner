@@ -8,7 +8,7 @@ in the pull requests on GitHub.
 ## 31 December 2026
 
 - **A shop's Today's wax card says it in fewer words** while none is set: "Not set today. Set it once for all of today's wax jobs." Its button, Use the last one again, is now
-  **Same wax as last time**, on a new wax job too.
+  **Same wax as last time**, on a new wax job too. A shop that has never set one reads the same short words.
 - **Insights marks today's temperature.** Glide wax ratings and Grip wax ratings have a red line on every wax at the air temperature now at
   Today's location, so the waxes that did well at that temperature can be read straight down.
 - **History has a Glide waxes and a Grip waxes column.** Waxes used held both, and nothing said which was which. Grip waxes is a dash on

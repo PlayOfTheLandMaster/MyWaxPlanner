@@ -96,7 +96,7 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
             // Its waxes are not shown: they read as already chosen (the owner's report).
             <p className="text-sm">Not set today. Set it once for all of today&apos;s wax jobs.</p>
           ) : (
-            <p className="text-sm">Using the same wax all day? Set it once, and every wax job you start today begins with it.</p>
+            <p className="text-sm">Using the same wax all day? Set it once for all of today&apos;s wax jobs.</p>
           )}
           {missing && <p className="text-sm">A wax you set is no longer in your wax box, so it is left out.</p>}
           {set && clearing ? (
