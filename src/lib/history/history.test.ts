@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localToIso, readSession, statusFor } from "./input";
-import { activeCount, byRated, parseFilters, periodRange, seasonLabel, seasonOf, seasonRange, seasonStart, toQuery } from "./filters";
+import { activeCount, byRated, byShown, parseFilters, periodRange, placesShown, seasonLabel, seasonOf, seasonRange, seasonStart, toQuery } from "./filters";
 import { DEBRIS, KICK_FEELS, METHODS, SKIES, TRACKS } from "./vocab";
 
 const form = (fields: Record<string, string>) => {
@@ -204,4 +204,22 @@ test("Rated keeps the jobs the customer answered, or the ones they did not", () 
   assert.deepEqual(f.rated, ["Y"]);
   assert.equal(activeCount(f), 1);
   assert.equal(toQuery(f), "?rated=Y");
+});
+
+test("a shop's Venue and Snow temperature filter on what its chart shows", () => {
+  const rows = [
+    { id: "said", venue_name: null, snow_temp_c: null },
+    { id: "own", venue_name: "Canmore Nordic Centre", snow_temp_c: -3 },
+    { id: "waiting", venue_name: null, snow_temp_c: null },
+  ];
+  const answers = new Map([["said", { place: "canmore nordic centre", snow: -7 }]]);
+  const ids = (q: Record<string, string | string[]>) => byShown(rows, parseFilters(q), answers).map((r) => r.id);
+  assert.deepEqual(ids({}), ["said", "own", "waiting"]);
+  assert.deepEqual(ids({ place: "Canmore Nordic Centre" }), ["said", "own"]);
+  assert.deepEqual(ids({ place: "Sovereign Lake" }), []);
+  assert.deepEqual(ids({ tmin: "-10", tmax: "-5" }), ["said"]);
+  assert.deepEqual(ids({ tmin: "-5" }), ["own"]);
+  assert.deepEqual(ids({ place: "Canmore Nordic Centre", tmax: "-5" }), ["said"]);
+  assert.deepEqual(placesShown(["Fernie", null, " Canmore ", "canmore", ""]), ["Canmore", "Fernie"]);
+  assert.equal(toQuery(parseFilters({ place: "Fernie" })), "?place=Fernie");
 });

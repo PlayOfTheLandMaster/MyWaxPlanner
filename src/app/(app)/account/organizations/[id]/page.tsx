@@ -309,7 +309,8 @@ async function Organization({
         {everyone.length > 0 && <AllCustomers all={everyone} timeZone={tz} accountPref={await loadChartPref("wax.customersChart")} />}
         <div className="flex flex-wrap gap-2">
           <Link
-            href={`/history?org=${id}&period=all`}
+            // A shop's History has no Organization filter: it has only itself.
+            href={isShop ? "/history?period=all" : `/history?org=${id}&period=all`}
             className={btnSecondaryLink}
           >
             Waxing history

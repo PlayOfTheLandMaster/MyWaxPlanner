@@ -450,6 +450,13 @@ function SessionFormInner({
       // The browser's own check is off: Classic/Skate are visually hidden
       // radios, so on iPad a missing technique blocked Save with no message.
       noValidate
+      // Enter presses a form's first button, here Save for later, and a scanner types
+      // Enter after every number: a shop's job is saved by a tap and nothing else.
+      onKeyDown={(e) => {
+        if (!shop || e.key !== "Enter" || e.nativeEvent.isComposing || !(e.target instanceof HTMLInputElement)) return;
+        e.preventDefault();
+        e.target.blur();
+      }}
       // Submitted by hand so a refused save keeps what was typed.
       onSubmit={(e) => {
         e.preventDefault();
