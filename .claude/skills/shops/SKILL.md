@@ -51,8 +51,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
   and with none `air` and `snow` are null and the card says so. It was once dropped in silence.
   **The arrow beside the temperature reads the forecast again, from now on** (the owner's idea, same day;
   `refreshDayWax`): waxes, jobs already started and snow corrected by hand (`corrected`) stay. With no answer nothing
-  changes. A wax the air has left behind is named on the card (`outOfRange`, the planner's own `temperatureBasis`),
-  never changed. The forecast behind it is kept 15 minutes (`fetchHours`; an hour for one this
+  changes. No line says a wax no longer suits the air: there was one for each wax, and the owner had it removed
+  (31 December 2026), as each box shows its range. The forecast behind it is kept 15 minutes (`fetchHours`; an hour for one this
   device fetched), so a second tap may show the same figure.
 - **The tech is picked on Today, beside the shop's name** (the owner's idea and choices, 31 December 2026; `lib/shop/tech.ts`,
   `TechPicker`): a cookie, not a column, so two benches each have their own, and it ends with the shop's day. `saveShopJob`

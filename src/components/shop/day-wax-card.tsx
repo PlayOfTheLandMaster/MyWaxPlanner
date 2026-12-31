@@ -20,7 +20,7 @@ const ZONES: { zone: Zone; name: string }[] = [
  * Today's wax, on a shop's Today (the owner's request, 30 December 2026): set
  * once, and every wax job started today begins with it.
  */
-export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venues, near, start }: { /** A line for each wax the temperature is outside the range of. */ unsuited: string[]; /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The ids near the shop's home; null with no home. */ near: string[] | null; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
+export function DayWaxCard({ waxes, layers, last, missing, place, venues, near, start }: { /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The ids near the shop's home; null with no home. */ near: string[] | null; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
   const [editing, setEditing] = useState(false);
   // Clear asks first: beside Change, one stray tap left the day's wax jobs empty (the owner's, 30 December 2026).
   const [clearing, setClearing] = useState(false);
@@ -85,11 +85,6 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
                   </button>
                 </div>
               )}
-              {unsuited.map((line) => (
-                <p key={line} className="text-sm">
-                  {line} Tap Change to choose another.
-                </p>
-              ))}
               <p className="text-sm text-muted">Today&apos;s starting waxes{place && place.air !== null ? " and temperature" : ""}. Adjust for any customer.</p>
             </>
           ) : last.length > 0 ? (
