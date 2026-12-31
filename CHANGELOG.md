@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **NA under a shop's Grip rating is for skate skis only.** Classic skis show the customer's rating, or a dash, even with no grip wax on.
 - **A shop's History no longer has a Later day column.** It counts days skied on the same wax, which a shop never records.
 - **Setting or changing Today's wax, for a shop, no longer has Record a wax job under it,** and Save goes back to the top of Today.
 - **Record a wax job no longer says Expert mode · Change in Account.** The switch is on Today.

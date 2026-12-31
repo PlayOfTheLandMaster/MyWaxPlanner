@@ -74,11 +74,12 @@ test("a row a wax job, oldest first, rated or not", () => {
   assert.deepEqual(rows[1].slice(0, 8), [{ day: "2026-12-29" }, "0042", "T-9", "Anna Smith", "Fischer skate", "Blue", { day: "2027-01-02" }, "Canmore"]);
 });
 
-test("the Grip rating says NA where the shop waxed no grip, and is empty where nobody has rated it", () => {
+test("the Grip rating says NA on skate skis only, and is empty on classic where nobody has rated it", () => {
   const at = JOB_HEADERS.indexOf("Grip rating");
   const grip = (j: Partial<ShopJob>) => jobRows([job(j)], new Map(), "UTC", "Me")[0][at];
   const layers = [layer(1, "temperature", "Blue"), layer(1, "kick", "Violet", "grip")];
-  assert.equal(grip({ technique: "classic", layers: [layers[0]] }), "NA");
+  assert.equal(grip({ technique: "skate", layers: [layers[0]] }), "NA");
+  assert.equal(grip({ technique: "classic", layers: [layers[0]] }), null);
   assert.equal(grip({ technique: "classic", layers }), null);
   assert.equal(grip({ technique: "classic", layers, grip_rating: 3 }), 3);
 });
