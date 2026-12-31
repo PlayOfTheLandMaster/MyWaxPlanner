@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **When did you ski? on a scanned label answers a tap.** Today was chosen already, so tapping it did nothing. The date now shows, a tap
+  moves on to Where?, and skis waxed today show the day in words, with no button.
 - **One label for each pair of skis, printed once.** A scan shows the pair's latest wax job, and each wax job is still rated once.
   The label prints the Ski ID in place of the date. Labels printed before today keep showing their own wax job.
 - **A scanned label says who waxed**, as first name and last initial.

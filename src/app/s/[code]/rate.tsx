@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Rating } from "@/components/feedback/rating";
 import { btnSecondary, mainBtn, textBox } from "@/components/ui";
 import { dayChoices, placeChoices } from "@/lib/labels/rating";
+import { labelDay } from "@/lib/labels/view";
 import { temp } from "@/lib/history/share";
 import { lookUpDay, rateFirstDay, type RateState } from "./actions";
 
@@ -56,6 +57,7 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
   const [weather, setWeather] = useState<{ key: string; found: Found | null; busy: boolean } | null>(null);
   const asked = useRef("");
   const pause = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const where = useRef<HTMLInputElement>(null);
   const looking = useRef<Promise<Found | null>>(Promise.resolve(null));
   // Typed over what was found: the customer was there.
   const [own, setOwn] = useState(false);
@@ -95,6 +97,8 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
     if (asked.current === key) setWeather({ key, found, busy: false });
   };
   const choose = (which: typeof pick, value: string) => {
+    // Today is chosen from the start, so a tap on it changed nothing and looked broken: a tap goes on to the next question.
+    if (which !== "earlier" && !place.trim()) where.current?.focus();
     if (which === pick) return;
     setPick(which);
     setDay(value);
@@ -156,19 +160,28 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
       <p className="border-t border-line pt-4">The day&apos;s temperature helps the shop choose your wax next time.</p>
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-2 font-semibold">When did you ski?</legend>
-        <div className="flex gap-1.5">
-          {chips.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              aria-pressed={pick === c.key}
-              onClick={() => choose(c.key, c.value)}
-              className={`${chip} ${pick === c.key ? "border-accent bg-accent text-on-accent" : "border-line bg-surface"}`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
+        {/* Waxed today, only today is possible: words, not a button with nothing to choose. */}
+        {chips.length > 1 && (
+          <div className="flex gap-1.5">
+            {chips.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                aria-pressed={pick === c.key}
+                onClick={() => choose(c.key, c.value)}
+                className={`${chip} ${pick === c.key ? "border-accent bg-accent text-on-accent" : "border-line bg-surface"}`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {pick !== "earlier" && day && (
+          <p role="status">
+            {chips.length > 1 ? "" : "Today, "}
+            {labelDay(`${day}T12:00:00Z`, "UTC")}
+          </p>
+        )}
         {pick === "earlier" ? (
           <input
             type="date"
@@ -192,6 +205,7 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
           Where? (optional)
         </label>
         <input
+          ref={where}
           id="place"
           name="place"
           maxLength={120}
