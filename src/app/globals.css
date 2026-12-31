@@ -248,7 +248,8 @@ textarea {
 /* A pull-down that must be chosen before the form can be saved (Choose the skis).
    Thicker as well as orange, for anyone who cannot tell the colour; the second
    pixel is a shadow, so the box does not change size when it is answered. */
-select.min-h-11[data-todo] {
+select.min-h-11[data-todo],
+div[data-todo] {
   border-color: var(--todo);
   box-shadow: inset 0 0 0 1px var(--todo);
 }

@@ -9,7 +9,7 @@ import { tinForRange, type Tin } from "@/lib/weather/tin";
 // The history's reads. All run as the signed-in user, so Row Level Security
 // limits them to that skier's own sessions, skis, venues and wax box.
 
-export type SkiOption = { id: string; name: string; technique: Technique; category: SkiCategory | null; skier_id: string | null };
+export type SkiOption = { id: string; name: string; technique: Technique; category: SkiCategory | null; skier_id: string | null; /** Its Ski ID; missing on a pair added a moment ago. */ code?: string | null };
 /** `hidden`: a shared venue this account hid; still listed on a session that already names it. */
 export type VenueOption = { id: string; name: string; hidden?: boolean };
 export type WaxOption = {
@@ -32,7 +32,7 @@ export type FormOptions = { skis: SkiOption[]; venues: VenueOption[]; waxes: Wax
 
 export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOptions> {
   const [skis, venues, box, hidden, ownIron] = await Promise.all([
-    supabase.from("skis").select("id, name, technique, category, skier_id, skier:skiers (name)").order("name"),
+    supabase.from("skis").select("id, name, technique, category, skier_id, code, skier:skiers (name)").order("name"),
     supabase.from("venues").select("id, name").order("name"),
     supabase
       .from("user_products")
@@ -82,7 +82,7 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
   // A pair that belongs to one of the account's skiers is labelled with their name.
   const skiOptions = (skis.data ?? []).map((k) => {
     const owner = (k.skier as unknown as { name: string } | null)?.name;
-    return { id: k.id, technique: k.technique, category: k.category, skier_id: (k.skier_id as string | null) ?? null, name: owner ? `${owner}: ${k.name}` : k.name } as SkiOption;
+    return { id: k.id, technique: k.technique, category: k.category, code: k.code, skier_id: (k.skier_id as string | null) ?? null, name: owner ? `${owner}: ${k.name}` : k.name } as SkiOption;
   });
   return { skis: skiOptions, venues: ((venues.data ?? []) as VenueOption[]).map((v) => ({ ...v, hidden: hidden.has(v.id) })), waxes };
 }

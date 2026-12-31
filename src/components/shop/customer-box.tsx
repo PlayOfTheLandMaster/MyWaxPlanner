@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { fold, panel } from "@/components/fold";
 import { rowClass } from "@/components/row";
 import { SubmitButton } from "@/components/submit-button";
@@ -19,18 +19,18 @@ function Who({ c }: { c: ShopCustomer }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col text-left">
       <span className="font-semibold wrap-anywhere">{c.name}</span>
-      <span className="text-sm font-normal wrap-anywhere text-muted">{idLine(c)}</span>
+      <span className="text-sm font-normal wrap-anywhere text-muted">{c.last ? `${c.customer_id ?? "No Customer ID"} · ${c.last}` : idLine(c)}</span>
     </span>
   );
 }
 
 /** The customers what is typed could mean, under the box. Empty is said only where nothing else will say it. */
-function Matches({ customers, typed, row, sayNone = false }: { customers: ShopCustomer[]; typed: string; row: (c: ShopCustomer) => ReactNode; sayNone?: boolean }) {
+function Matches({ customers, typed, row, sayNone = false, foot }: { customers: ShopCustomer[]; typed: string; row: (c: ShopCustomer) => ReactNode; sayNone?: boolean; /** One more row, under the customers. */ foot?: ReactNode }) {
   if (!typed.trim()) return null;
   const found = findCustomers(customers, typed);
   return (
     <div className="flex flex-col gap-1">
-      {found.length > 0 && <ul className={panel}>{found.slice(0, SHOWN).map((c) => <li key={c.id}>{row(c)}</li>)}</ul>}
+      {found.length > 0 && <ul className={panel}>{found.slice(0, SHOWN).map((c) => <li key={c.id}>{row(c)}</li>)}{foot && <li>{foot}</li>}</ul>}
       <p role="status" className="text-sm text-muted">
         {found.length > SHOWN ? `The first ${SHOWN} of ${found.length}. Type more to find fewer.` : found.length === 0 && sayNone ? "No customer has that name or ID." : ""}
       </p>
@@ -40,48 +40,48 @@ function Matches({ customers, typed, row, sayNone = false }: { customers: ShopCu
 
 /**
  * The Customer ID box at the start of a wax job (the owner's request, 30
- * December 2026): part of a name lists the customers, and a tap picks one and
- * their ID. The ID typed or scanned whole works as it always did.
+ * December 2026): part of a name lists the customers, and a tap goes straight to
+ * their wax job (31 December: it had stopped for Continue). The ID typed or scanned whole works as it always did.
  */
 export function CustomerIdBox({ customers, scan }: { customers: ShopCustomer[]; /** Ticked Label scanning. */ scan: boolean }) {
   const [typed, setTyped] = useState("");
-  const [picked, setPicked] = useState<ShopCustomer | null>(null);
+  const [going, setGoing] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const box = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const id = useId();
-  if (picked) {
-    return (
-      <div className="flex flex-col gap-1 text-sm font-medium">
-        Customer
-        <div className={`${fold} flex items-center gap-3 px-4 py-2 text-base`}>
-          <input type="hidden" name="customer" value={picked.id} />
-          <Who c={picked} />
-          <button type="button" onClick={() => setPicked(null)} className="inline-flex min-h-11 shrink-0 items-center px-2 text-link underline active:opacity-70">
-            Change
-          </button>
-        </div>
-      </div>
-    );
-  }
+  // The form's other fields go along; what is typed does not: it is part of a name, never this customer's ID.
+  const open = (change: Record<string, string>) => {
+    const q = new URLSearchParams();
+    const form = box.current?.form;
+    if (form) for (const [k, v] of new FormData(form)) if (k !== "customer_id" && typeof v === "string" && v.trim()) q.set(k, v.trim());
+    for (const [k, v] of Object.entries(change)) q.set(k, v);
+    setGoing(change.customer ?? "");
+    start(() => router.push(`/history/new?${q}`));
+  };
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
         Customer ID, name or Ski ID
       </label>
-      <input id={id} name="customer_id" value={typed} onChange={(e) => setTyped(e.target.value)} {...typing} maxLength={LINK_MAX} className={textBox} />
+      <input ref={box} id={id} name="customer_id" value={typed} onChange={(e) => setTyped(e.target.value)} {...typing} maxLength={LINK_MAX} className={textBox} />
       <Matches
         customers={customers}
         typed={typed}
         row={(c) => (
-          <button
-            type="button"
-            onClick={() => {
-              setPicked(c);
-              setTyped("");
-            }}
-            className={`${rowClass} w-full`}
-          >
+          // Not a submit button: Enter would press the first name in the list.
+          <button type="button" disabled={pending} onClick={() => open({ customer: c.id })} className={`${rowClass} w-full`}>
             <Who c={c} />
+            <span aria-hidden className={pending && going === c.id ? "text-sm text-muted" : "text-xl text-muted"}>
+              {pending && going === c.id ? "Opening…" : "›"}
+            </span>
           </button>
         )}
+        foot={
+          <button type="button" disabled={pending} onClick={() => open({ customer_id: "" })} className={`${rowClass} w-full text-link underline`}>
+            + Add a new customer
+          </button>
+        }
       />
       <span className="text-sm text-muted">Type or scan the Customer ID or Ski ID, or type part of a name. Leave it empty to see everyone or add a new customer.</span>
       {/* Kept quiet, and greyed until an admin ticks it (the owner's request): nothing to tap either way, as a scanner types into the box. */}
