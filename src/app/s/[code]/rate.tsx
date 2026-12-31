@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Rating } from "@/components/feedback/rating";
 import { btnSecondary, mainBtn, textBox } from "@/components/ui";
 import { dayChoices, placeChoices } from "@/lib/labels/rating";
@@ -43,15 +43,24 @@ const chip = "min-h-11 flex-auto whitespace-nowrap rounded-lg border px-1 font-s
  * a day and a place fill it in, and otherwise the skier may type it (the
  * owner's request, 30 December 2026). Not a form action: React empties the boxes after one, and a refused
  * answer must keep what was typed.
+ * `preview`: the shop looking at its own label sees the same questions, already
+ * open, and can send nothing (the owner's request, 31 December 2026).
  */
-export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: string; /** Which waxing this page showed: a pair's label moves on to the next. */ waxedAt: string | null; asksGrip: boolean; waxedDay: string | null }) {
-  const [open, setOpen] = useState(false);
+export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay, preview = false }: { code: string; /** Which waxing this page showed: a pair's label moves on to the next. */ waxedAt: string | null; asksGrip: boolean; waxedDay: string | null; preview?: boolean }) {
+  const [tapped, setOpen] = useState(false);
+  // A preview opens by itself, but only in the browser: the server's day is not the reader's.
+  const inBrowser = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const open = tapped || (preview && inBrowser);
   const [state, setState] = useState<RateState>({});
   const [pending, start] = useTransition();
   // The phone's own day; "sv-SE" writes it as 2026-12-29.
   const today = () => new Date().toLocaleDateString("sv-SE");
   const [pick, setPick] = useState<"today" | "yesterday" | "earlier">("today");
-  const [day, setDay] = useState("");
+  const [picked, setDay] = useState("");
   const [place, setPlace] = useState("");
   // The day and place last looked up, and what came back. Another answer still on its way is ignored.
   const [weather, setWeather] = useState<{ key: string; found: Found | null; busy: boolean } | null>(null);
@@ -69,11 +78,7 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
   if (!open) {
     return (
       <div className="flex flex-col gap-2">
-        <button type="button" onClick={() => {
-            // Most rate it the day they ski, so a place alone is enough to look up the temperature (the owner's point).
-            setDay(today());
-            setOpen(true);
-          }} className={mainBtn}>
+        <button type="button" onClick={() => setOpen(true)} className={mainBtn}>
           Rate your first day
         </button>
         <p className="text-center text-sm text-muted">Skied on this wax? Tell the shop how it went. No account needed. No signal on the trail? Scan again at home.</p>
@@ -104,6 +109,8 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
     setDay(value);
     lookUp(value, place);
   };
+  // Most rate it the day they ski, so a place alone is enough to look up the temperature (the owner's point).
+  const day = picked || (pick === "today" ? today() : "");
   const days = dayChoices(waxedDay, today());
   const chips = [
     { key: "today" as const, label: "Today", value: today() },
@@ -114,6 +121,7 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
   const found = own ? null : (weather?.found ?? null);
 
   const send = (el: HTMLFormElement) => {
+    if (preview) return;
     // A number box the browser cannot read arrives empty: say so rather than drop it.
     if ((el.elements.namedItem("air") as HTMLInputElement | null)?.validity.badInput) {
       setState({ error: "That temperature could not be read. Use a number in °C, such as −7, or leave it empty." });
@@ -284,9 +292,10 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending} className={mainBtn}>
+      <button type="submit" disabled={pending || preview} className={mainBtn}>
         {pending ? "Sending…" : "Send my rating"}
       </button>
+      {preview && <p className="text-center text-sm">Switched off in this preview. Only your customer can send a rating.</p>}
     </form>
   );
 }

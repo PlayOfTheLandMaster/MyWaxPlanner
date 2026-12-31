@@ -1600,6 +1600,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     reading, and a new label for the same job does not open it again. `label_rate()` is the
     only way in; it refuses the shop itself and any account not ticked Shop. The advisor
     flags it as callable by anyone: intended.
+  - **The shop, signed in, sees the same questions with Send switched off** (`preview`, the owner's request, 31 December 2026), on a
+    rated wax too, or its Preview the rating screen button would open none.
   - The page says only that a wax was rated, never what was said. The answer is also the
     job's own rating, so History and the spreadsheet have it, **in place of any older one**
     (`20261309000000`: "Customer's rating is the important one"); `keepCustomerRating` holds it
