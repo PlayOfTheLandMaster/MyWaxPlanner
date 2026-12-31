@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { byZone } from "./waxes-by-zone";
 import assert from "node:assert/strict";
 import { SHOP_HISTORY_SET, HISTORY_SET, historyRow, initialSort, type HistoryRow } from "./chart";
 import { sortRows } from "@/lib/chart/columns";
@@ -19,7 +20,6 @@ const row: HistoryRow = {
   air_temp_c: 2,
   snow_type: null,
   snow_humidity_band: null,
-  waxes: "",
   carry_day: 2,
 };
 
@@ -34,7 +34,7 @@ test("cells read as the app writes them, and an empty one is a dash", () => {
   assert.equal(c.air?.text, "+2");
   assert.equal(c.glide?.text, "4/5");
   assert.equal(c.grip, null);
-  assert.equal(c.waxes, null);
+  assert.equal(c.glideWax, null);
   assert.equal(c.day?.text, "Day 2");
 });
 
@@ -73,7 +73,7 @@ test("the Strava column holds the day's link, and only a Strava one", () => {
 test("a shop's chart has no Strava or Pace, even when an earlier choice saved them", () => {
   assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "rated", "glide", "grip"]);
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "rated"), "a shop's only");
-  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "day", "waxes"]), ["date", "waxes"]);
+  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "day", "kick", "waxes"]), ["date", "glideWax", "gripWax"]);
   // A choice saved before Rated existed gets it before Glide, not at the foot of the list.
   const before = SHOP_HISTORY_SET.defaultOrder.filter((k) => k !== "rated");
   assert.deepEqual(SHOP_HISTORY_SET.readOrder(before), SHOP_HISTORY_SET.defaultOrder);
@@ -116,7 +116,24 @@ test("a shop's Venue says Waiting until the customer answers, then their place o
 });
 
 test("Rated is the customer's answer, not a rating the job already had", () => {
-  const job = { id: "a", occurred_at: "2026-12-30T00:00:00Z", technique: "skate", mode: "recreational", glide_rating: 4, waxes: "" } as unknown as HistoryRow;
+  const job = { id: "a", occurred_at: "2026-12-30T00:00:00Z", technique: "skate", mode: "recreational", glide_rating: 4 } as unknown as HistoryRow;
   assert.equal(historyRow(job, "Me").cells.rated?.text, "N");
   assert.equal(historyRow({ ...job, answer: { glide: 4, grip: null, comment: null } as HistoryRow["answer"] }, "Me").cells.rated?.text, "Y");
+});
+
+test("glide and grip waxes have a column each: a dash on classic with no grip wax, NA on skate", () => {
+  const layer = (zone: "glide" | "grip", position: number, name: string) => ({ session_id: "a", zone, position, custom_product: null, product: { name, brand: { name: "Swix" } } });
+  const waxes = byZone([layer("grip", 1, "V40"), layer("glide", 2, "PS8"), layer("glide", 1, "PS6"), { ...layer("glide", 3, ""), product: null, custom_product: " Home mix " }]).get("a");
+  const cells = (r: Partial<HistoryRow>) => historyRow({ ...row, ...r }, "Finn P.").cells;
+  const c = cells({ technique: "classic", waxes });
+  assert.equal(c.glideWax?.text, "Swix PS6 · Swix PS8 · Home mix");
+  assert.equal(c.gripWax?.text, "Swix V40");
+  assert.equal(cells({ technique: "classic", waxes: { glide: "Swix PS8", grip: "" } }).gripWax, null);
+  assert.deepEqual(cells({ technique: "skate" }).gripWax, { text: "NA", sort: null });
+});
+
+test("a choice saved with Waxes used shows both, in its place", () => {
+  assert.deepEqual(HISTORY_SET.readColumns(["date", "waxes", "glide"]), ["date", "glide", "glideWax", "gripWax"]);
+  assert.deepEqual(HISTORY_SET.readOrder(["date", "waxes", "venue"]).filter((k) => ["date", "venue", "glideWax", "gripWax"].includes(k)), ["date", "glideWax", "gripWax", "venue"]);
+  assert.ok(!SHOP_HISTORY_SET.columns.some((c) => c.key === "kick"));
 });

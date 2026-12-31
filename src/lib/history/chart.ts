@@ -9,7 +9,8 @@ import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { GLIDE_TRACK_LABELS, GRIP_TRACK_LABELS, KICK_FEEL_LABELS, MODE_LABELS, type TrackFeel } from "./vocab";
 import type { Sort } from "./filters";
 import type { SkierAnswer } from "@/lib/feedback/answers";
-import { NO_GRIP } from "@/lib/shop/grip";
+import { NO_GRIP, takesGrip } from "@/lib/shop/grip";
+import type { ZoneWaxes } from "./waxes-by-zone";
 import { paceInput } from "./pace";
 import { readStravaLink } from "./strava";
 
@@ -30,7 +31,8 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "air", label: "Air °C", first: false, kind: "number" },
   { key: "snowType", label: "Snow type", first: false, kind: "text" },
   { key: "humidity", label: "Snow humidity", first: false, kind: "text" },
-  { key: "waxes", label: "Waxes used", first: false, kind: "text" },
+  { key: "glideWax", label: "Glide waxes", first: false, kind: "text" },
+  { key: "gripWax", label: "Grip waxes", first: false, kind: "text" },
   { key: "kick", label: "Kick", first: false, kind: "text" },
   { key: "lasted", label: "Lasted", first: false, kind: "number" },
   { key: "glideTrack", label: "Glide in or out of track", first: false, kind: "text" },
@@ -41,13 +43,16 @@ export const HISTORY_COLUMNS: ChartColumn[] = [
   { key: "skierComment", label: "Skier's comment", first: false, kind: "text" },
 ];
 
+/** One column, Waxes used, held both until 31 December 2026. */
+const SPLIT = { waxes: ["glideWax", "gripWax"] };
+
 /** Date stays on the left, where it sticks while the rest scrolls. */
-export const HISTORY_SET = columnSet(HISTORY_COLUMNS, ["date"]);
+export const HISTORY_SET = columnSet(HISTORY_COLUMNS, ["date"], SPLIT);
 
 /**
  * A shop's: whose skis, with the shop's own two numbers, right after the date (the owner's request,
  * 30 December 2026), and no Strava or Pace, shown or under Columns, as it never fills them in.
- * Nor the customer's own glide and grip: a shop rates nothing, so Glide and Grip are already theirs. Its
+ * Nor Kick, which the customer's rating page never asks. Nor the customer's own glide and grip: a shop rates nothing, so Glide and Grip are already theirs. Its
  * choice of columns is saved apart from a skier's ("wax.shopHistoryChart"): one saved before the
  * numbers existed would have hidden them.
  */
@@ -60,8 +65,9 @@ const SHOP_LEADS: ChartColumn[] = [
 const RATED: ChartColumn = { key: "rated", label: "Rated", first: true, kind: "text" };
 const [DATE, ...REST] = HISTORY_COLUMNS;
 export const SHOP_HISTORY_SET = columnSet(
-  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip", "day"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
+  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip", "day", "kick"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
   ["date"],
+  SPLIT,
 );
 
 export type HistoryRow = {
@@ -83,7 +89,8 @@ export type HistoryRow = {
   air_temp_c: number | null;
   snow_type: keyof typeof SNOW_TYPE_LABELS | null;
   snow_humidity_band: keyof typeof HUMIDITY_LABELS | null;
-  waxes: string;
+  /** What went on, by zone (loadZoneWaxes); missing when nothing did. */
+  waxes?: ZoneWaxes;
   /** A later day on an earlier wax job, not re-waxed. */
   carry_day: number | null;
   /** The session's Strava activity, when one is linked. */
@@ -144,7 +151,9 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
       air: temp(r.air_temp_c ?? r.answer?.air ?? null),
       snowType: textCell(r.snow_type ? SNOW_TYPE_LABELS[r.snow_type] : null),
       humidity: textCell(r.snow_humidity_band ? HUMIDITY_LABELS[r.snow_humidity_band] : null),
-      waxes: textCell(r.waxes || null),
+      glideWax: textCell(r.waxes?.glide || null),
+      // The Grip column's rule (lib/shop/grip.ts), for everyone: skate skis have no grip zone.
+      gripWax: textCell(r.waxes?.grip || null) ?? (takesGrip(r.technique) ? null : { text: NO_GRIP, sort: null }),
       kick: textCell(r.kick_feel ? KICK_FEEL_LABELS[r.kick_feel] : null),
       lasted: rating(r.durability_rating ?? null),
       // Shown as min/km, sorted on seconds: lowest is fastest.

@@ -37,8 +37,12 @@ export type ColumnSet = {
   moveColumn(order: string[], key: string, to: number): string[];
 };
 
-/** The rules for one chart's columns: what a device may have saved, and how a column moves. */
-export function columnSet(columns: ChartColumn[], fixed: string[]): ColumnSet {
+/**
+ * The rules for one chart's columns: what a device may have saved, and how a column moves.
+ * `split` names a column that has since become others, so a choice saved with it keeps them in its place.
+ */
+export function columnSet(columns: ChartColumn[], fixed: string[], split: Record<string, string[]> = {}): ColumnSet {
+  const now = (saved: unknown[]) => saved.flatMap((k) => (typeof k === "string" && Object.hasOwn(split, k) ? split[k] : [k]));
   const keys = columns.map((c) => c.key);
   const first = columns.filter((c) => c.first).map((c) => c.key);
   const movable = keys.filter((k) => !fixed.includes(k));
@@ -50,7 +54,7 @@ export function columnSet(columns: ChartColumn[], fixed: string[]): ColumnSet {
     /** The columns saved on a device, kept only if they still exist; else the first set. */
     readColumns(saved) {
       if (!Array.isArray(saved)) return first;
-      const kept = saved.filter((k): k is string => typeof k === "string" && keys.includes(k));
+      const kept = now(saved).filter((k): k is string => typeof k === "string" && keys.includes(k));
       return kept.length > 0 ? keys.filter((k) => kept.includes(k)) : first;
     },
     /**
@@ -59,7 +63,7 @@ export function columnSet(columns: ChartColumn[], fixed: string[]): ColumnSet {
      * added since right after the one it usually follows.
      */
     readOrder(saved) {
-      const kept = Array.isArray(saved) ? saved.filter((k): k is string => typeof k === "string" && movable.includes(k)) : [];
+      const kept = Array.isArray(saved) ? now(saved).filter((k): k is string => typeof k === "string" && movable.includes(k)) : [];
       const unique = [...new Set(kept)];
       const order = [...fixed, ...unique];
       keys.forEach((k, i) => {

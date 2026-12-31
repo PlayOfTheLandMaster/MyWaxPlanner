@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **History has a Glide waxes and a Grip waxes column.** Waxes used held both, and nothing said which was which. Grip waxes is a dash on
+  classic skis with none, and NA on skate skis. A shop's chart no longer offers Kick, as its customers are never asked.
 - **Apply Filter stays in sight.** On History and Compare the button was at the foot of a long list of choices and was missed. Days
   similar to today waits for it, like every other tick. Its range shows under Filtered by and no longer in the
   From and to boxes, where it stayed after an untick. It keeps to exactly 3 °C either side; it was rounded outward by up to a degree.
