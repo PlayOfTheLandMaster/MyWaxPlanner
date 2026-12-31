@@ -15,7 +15,7 @@ const SHOP_GUIDE: ShopSection[] = [
     id: "day",
     title: "Start the day",
     steps: [
-      "On the Today page, tap **Choose tech** and pick who is waxing. Their name goes on each wax job finished on this device today.",
+      "On the Today page, tap **Choose tech** and pick who is waxing. A wax job can't start without one, and their name goes on it.",
       "Using the same wax all day? Tap **Set Today's Wax**. Choose where most people will ski and the waxes. Every new wax job then starts with them.",
       "Forecast changed? Tap the arrow beside the temperature to read it again.",
     ],

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { BackLink } from "@/components/nav-trail";
 import { CustomerIdBox } from "@/components/shop/customer-box";
 import { CustomerPick } from "@/components/shop/customer-pick";
+import { TechFirst } from "@/components/shop/tech-first";
 import { btn, btnLink, textBox } from "@/components/ui";
 import { fold } from "@/components/fold";
 import { AddCustomerForm } from "@/app/(app)/account/organizations/customer-forms";
@@ -66,6 +67,20 @@ export async function ShopWaxJob({
             Add your shop
           </Link>
         </section>
+      </>
+    );
+  }
+  // Asked before the customer, and on every way in: a label scanned, a new customer, the same way again.
+  const { staff, tech, failed } = await loadTech(supabase, shop.org.id);
+  if (failed) throw new Error("Could not read who is waxing.");
+  if (!tech) {
+    return (
+      <>
+        <div>
+          <BackLink fallback="/" />
+          {title}
+        </div>
+        <TechFirst staff={staff} staffHref={`${customersHref(shop)}#staff`} />
       </>
     );
   }
@@ -163,7 +178,6 @@ export async function ShopWaxJob({
           occurred_at: new Date().toISOString(),
           ...(only && { ski_id: only.id, technique: only.technique }),
         };
-    const { tech } = await loadTech(supabase, shop.org.id);
     const kind = source?.initial.technique === "classic" ? "classic" : "skate";
     const tz = await readerTimeZone();
     const day = readDayWax(shop.org.day_wax);
@@ -185,7 +199,7 @@ export async function ShopWaxJob({
           <BackLink fallback="/">✕ Cancel</BackLink>
           {title}
         </div>
-        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, tz)}` : "No finished wax jobs yet"} change={start} tech={tech?.name} note={note || null} />
+        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, tz)}` : "No finished wax jobs yet"} change={start} tech={tech.name} note={note || null} />
         <SessionForm
           options={{ ...options, skis }}
           save={saveShopJob.bind(null, null)}

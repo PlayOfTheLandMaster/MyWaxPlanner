@@ -11,6 +11,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { loadShop } from "@/lib/shop/load";
 import { idTaken } from "@/lib/shop/customer-id";
 import { numberInUse } from "@/lib/shop/transaction-no";
+import { staffRows } from "@/lib/shop/tech";
 import { loadTech } from "@/lib/shop/tech-load";
 import { readExpected, suggestionFor, type LayerSuggestion } from "@/lib/shop/wax-job";
 import { buildRecommendation, loadSkis } from "@/lib/recommend/load";
@@ -60,7 +61,9 @@ export async function saveShopJob(id: string | null, _prev: SessionFormState, fo
     if (!before?.waxed_at) {
       const crew = await loadTech(supabase, shop.org.id);
       if (crew.failed) return { error: "Could not read who is waxing. Try again." };
-      waxedBy = { waxed_by: crew.tech?.name ?? null };
+      // Asked before the form opens, so only one left open past the day, or cleared on Today since, gets here.
+      if (!crew.tech) return crew.staff.length > 0 ? { error: "Who is waxing? Pick a name and this wax job is finished.", staff: staffRows(crew.staff) } : { error: "Add who waxes to your staff list, under Customers, then finish this wax job." };
+      waxedBy = { waxed_by: crew.tech.name };
     }
   }
 

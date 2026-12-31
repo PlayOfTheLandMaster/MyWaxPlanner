@@ -13,7 +13,7 @@ import { customersHref, type Shop } from "@/lib/shop/load";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { loadTech } from "@/lib/shop/tech-load";
-import { STAFF_ROLE_LABELS, type StaffRole } from "@/lib/organizations/vocab";
+import { staffRows } from "@/lib/shop/tech";
 import { DayWaxCard } from "./day-wax-card";
 import { TechPicker } from "./tech-picker";
 
@@ -63,7 +63,7 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
     <>
       {/* A list that could not be read is left out, rather than shown as no staff. */}
       {crew && !crew.failed ? (
-        <TechPicker tech={crew.tech} staff={crew.staff.map((s) => ({ id: s.id, name: s.name, detail: STAFF_ROLE_LABELS[s.role as StaffRole] ?? "Other" }))} staffHref={`${customersHref(shop)}#staff`}>
+        <TechPicker tech={crew.tech} staff={staffRows(crew.staff)} staffHref={`${customersHref(shop)}#staff`}>
           {name}
         </TechPicker>
       ) : (

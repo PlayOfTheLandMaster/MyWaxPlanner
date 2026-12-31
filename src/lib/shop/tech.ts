@@ -3,7 +3,14 @@
 // It lasts for the shop's own day, as Today's wax does: yesterday's tech must not
 // be put on today's jobs. Pure, so the rules can be tested.
 
+import { STAFF_ROLE_LABELS, type StaffRole } from "@/lib/organizations/vocab";
+
 export type Tech = { id: string; name: string };
+export type StaffRow = Tech & { role: string };
+
+/** Each with their role, as the lists to pick from show them. */
+export const staffRows = (staff: StaffRow[]) => staff.map((s) => ({ id: s.id, name: s.name, detail: STAFF_ROLE_LABELS[s.role as StaffRole] ?? "Other" }));
+
 export const TECH_COOKIE = "shopTech";
 
 /** What the cookie holds: the day it was picked, the shop and the person. */
