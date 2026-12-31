@@ -12,7 +12,7 @@ import { SimilarOption } from "@/app/(app)/history/similar-option";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { forecastFor } from "@/lib/weather/window";
-import { similarQuery } from "@/lib/history/similar";
+import { nearRange, similarQuery } from "@/lib/history/similar";
 import { loadOrganizations } from "@/lib/organizations/load";
 import { waxedByNames } from "@/lib/history/waxed-by";
 import { CarryTicks } from "./carry-ticks";
@@ -329,12 +329,14 @@ async function SimilarToday({ f, shop }: { f: Filters; shop: boolean }) {
   const fields = Object.fromEntries(new URLSearchParams(similarQuery(w)));
   // No shop's job knows its snow's humidity, so asking for it would find none.
   if (shop) delete fields.snowhum;
-  // Already applied (the page opened with these values): shown ticked.
-  const now = f as unknown as Record<string, unknown>;
-  const initiallyOn = Object.entries(fields).every(([k, v]) => String(now[k] ?? "") === v);
+  // Already applied, and the range not changed by hand since: shown ticked. By the snow it was
+  // ticked for, not today's: the forecast moves a tenth or two within the hour.
+  const applied = f.near === undefined ? null : nearRange(f.near);
+  const initiallyOn = applied !== null && f.tmin === applied.tmin && f.tmax === applied.tmax;
   return (
     <SimilarOption
       fields={fields}
+      near={initiallyOn && f.near !== undefined ? f.near : Math.round(w.snow_temp_c * 10) / 10}
       initiallyOn={initiallyOn}
       detail={`Snow within 3 °C of today's ${deg(Math.round(w.snow_temp_c * 10) / 10)} at ${venue.name}, all seasons, best glide first`}
     />

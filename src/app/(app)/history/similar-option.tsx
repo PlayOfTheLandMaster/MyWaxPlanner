@@ -14,8 +14,10 @@ type Was = { el: HTMLInputElement; value: string; checked: boolean };
  * without applying; a second tap puts back what was there before. Either way
  * Apply Filter is what changes the list. The fold is tick boxes: a ticked
  * group (Snow humidity) gets only today's value ticked, a box its value.
+ * The temperature is also sent on its own (`near`), so the range holds even
+ * when the two boxes come empty (parseFilters).
  */
-export function SimilarOption({ fields, detail, initiallyOn }: { fields: Record<string, string>; detail: string; initiallyOn: boolean }) {
+export function SimilarOption({ fields, near, detail, initiallyOn }: { fields: Record<string, string>; /** The snow temperature the days must be near. */ near: number; detail: string; initiallyOn: boolean }) {
   const [on, setOn] = useState(initiallyOn);
   const [touched, setTouched] = useState(false);
   const before = useRef<Was[] | null>(null);
@@ -70,6 +72,7 @@ export function SimilarOption({ fields, detail, initiallyOn }: { fields: Record<
 
   return (
     <div className="flex flex-col gap-1">
+      {on && <input type="hidden" name="near" value={near} />}
       <button
         type="button"
         aria-pressed={on}

@@ -5,6 +5,7 @@
 
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES } from "@/lib/skis/input";
+import { nearRange } from "./similar";
 import { KICK_FEELS, MODES } from "./vocab";
 
 export const SORTS = ["date", "glide", "grip", "snow_temp"] as const;
@@ -41,6 +42,11 @@ export type Filters = {
   kick: string[];
   tmin?: number;
   tmax?: number;
+  /**
+   * Days similar to today, ticked: the snow it was ticked for. It gives the range when
+   * the two boxes come empty: on the owner's iPad they did, and every day was listed.
+   */
+  near?: number;
   q?: string;
   sort: Sort;
 };
@@ -100,6 +106,8 @@ export function seasonLabel(season: string, startMonth = DEFAULT_SEASON_START): 
 export function parseFilters(params: Params): Filters {
   const p = (k: string) => first(params[k]);
   const period = p("period");
+  const near = numberIn(p("near"), -40, 0);
+  const range = near === undefined ? null : nearRange(near);
   return {
     period: period === "30d" || period === "all" || (period && seasonRange(period)) ? period : "season",
     technique: all(params.technique, (x) => TECHNIQUES.includes(x as never)),
@@ -119,8 +127,9 @@ export function parseFilters(params: Params): Filters {
     glide: all(params.glide, (x) => /^[1-5]$/.test(x)).map(Number),
     grip: all(params.grip, (x) => /^[1-5]$/.test(x)).map(Number),
     kick: all(params.kick, (x) => KICK_FEELS.includes(x as never)),
-    tmin: numberIn(p("tmin"), -40, 0),
-    tmax: numberIn(p("tmax"), -40, 0),
+    tmin: numberIn(p("tmin"), -40, 0) ?? range?.tmin,
+    tmax: numberIn(p("tmax"), -40, 0) ?? range?.tmax,
+    near,
     q: p("q")?.slice(0, 80),
     sort: (pick(SORTS, p("sort")) as Sort | undefined) ?? "date",
   };
@@ -195,7 +204,7 @@ export function periodRange(
 /** How many filters are set, not counting the period, the sort, or whose sessions (picked in the photos above Filter). */
 export function activeCount(f: Filters): number {
   return Object.entries(f).filter(
-    ([k, v]) => k !== "period" && k !== "sort" && k !== "skier" && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
+    ([k, v]) => k !== "period" && k !== "sort" && k !== "skier" && k !== "near" && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
   ).length;
 }
 

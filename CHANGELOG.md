@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Days similar to today keeps to its 3 °C.** On an iPad the range could be lost, and every day was listed. It is also exact now: it
+  was rounded outward by up to a degree.
 - **NA under a shop's Grip rating is for skate skis only.** Classic skis show the customer's rating, or a dash, even with no grip wax on.
 - **A shop's History no longer has a Later day column.** It counts days skied on the same wax, which a shop never records.
 - **Setting or changing Today's wax, for a shop, no longer has Record a wax job under it,** and Save goes back to the top of Today.
