@@ -13,9 +13,9 @@ was done, so the next one can repeat it.
 
 ## The rules that do not change
 
-- **The maker's own print is the only source** (CLAUDE.md, "Adding to the
+- **The maker's own print is the only source** (the `wax-box` skill, "Adding to the
   shared catalogue"): its site, its catalogue PDF, or a photo of its label.
-  A shop's page may fill a gap only where CLAUDE.md says so (skiwax.ca, ranges
+  A shop's page may fill a gap only where that skill says so (skiwax.ca, ranges
   and snow types only, never over a maker's figure). A chatbot's answer is a
   to-do list, never a source. Never fill a figure from memory.
 - **Fill gaps; never overwrite quietly.** Every update is guarded so it only
@@ -125,7 +125,7 @@ Dominator read without trouble in 2026.
 
 ## Step 3: turn words into values
 
-The snow type rule in CLAUDE.md ("Snow types are the eight…") is the base.
+The snow type rule in the `wax-box` skill ("Snow types are the eight…") is the base.
 The December 2026 pass added these readings; keep them unless the owner
 changes one:
 

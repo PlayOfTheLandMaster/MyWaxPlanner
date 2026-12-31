@@ -1,4 +1,4 @@
-// A ski label's page (Ski stickers, CLAUDE.md): what the QR code on a shop's
+// A ski label's page (the ski-labels skill): what the QR code on a shop's
 // label opens. Pure, so the made-up sample and a real page draw the same thing
 // and the rules are testable. label_view() decides what is sent; this only words it.
 
