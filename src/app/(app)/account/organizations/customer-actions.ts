@@ -7,6 +7,8 @@ import { idTaken } from "@/lib/shop/customer-id";
 import { createClient } from "@/lib/supabase/server";
 import { readNumber } from "@/lib/labels/shop-jobs";
 import { nameKey, uniqueName } from "@/lib/skiers/rows";
+import { looksLikeEmail } from "@/lib/organizations/vocab";
+import { safeBack } from "@/lib/nav/trail";
 
 export type CustomerFormState = { error?: string; done?: string };
 
@@ -42,7 +44,7 @@ async function createCustomer(supabase: SupabaseClient, userId: string, shopId: 
     return { error: `Could not add: ${joined.error.message}` };
   }
   revalidatePath("/", "layout");
-  return { id: made.data.id as string, name };
+  return { id: made.data.id as string, name: `${first} ${last}` };
 }
 
 export async function addCustomer(shopId: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
@@ -57,6 +59,38 @@ export async function addCustomerAndWax(shopId: string, transaction: string, fro
   const r = await createCustomer(supabase, userId, shopId, form);
   if ("error" in r) return { error: r.error };
   redirect(`/history/new?${new URLSearchParams({ record: "1", customer: r.id, tx: transaction, ...(from && { from }) })}`);
+}
+
+/** The whole of a customer's page in one save. Only what it asks is written: a birth year or a feedback answer kept from before stays. */
+export async function updateCustomer(shopId: string, skierId: string, _prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
+  const { supabase } = await signedIn();
+  const first = typed(form, "first_name", 40);
+  const last = typed(form, "last_name", 60);
+  if (!first) return { error: "Add their first name." };
+  if (!/\p{L}/u.test(last)) return { error: "Add their last name. An initial will do." };
+  const email = String(form.get("contact_email") ?? "").trim();
+  if (email && (email.length > 254 || !looksLikeEmail(email))) return { error: "That email address does not look right." };
+  const phone = String(form.get("contact_phone") ?? "").trim();
+  if (phone.length > 40) return { error: "Keep the phone number under 40 characters." };
+  const id = readNumber(form.get("customer_id"), "Customer ID");
+  if ("error" in id) return { error: id.error };
+  const taken = id.value ? await idTaken(supabase, shopId, id.value, skierId) : null;
+  if (taken) return { error: taken };
+  const { data: all, error } = await supabase.from("skiers").select("id, name, first_name, last_name");
+  const was = all?.find((k) => k.id === skierId);
+  if (error || !was) return { error: "Could not read this customer. Reload the page and try again." };
+  // Its short name changes only with the name itself, and never to one another customer has.
+  const same = was.first_name === first && was.last_name === last;
+  const name = same ? (was.name as string) : uniqueName(first, last, new Set(all.filter((k) => k.id !== skierId).map((k) => nameKey(k.name as string))));
+  const notes = String(form.get("notes") ?? "").trim().slice(0, 500) || null;
+  // An update RLS refuses is no error, so a row must come back.
+  const saved = await supabase.from("skiers").update({ name, first_name: first, last_name: last, notes, contact_email: email || null, contact_phone: phone || null }).eq("id", skierId).select("id");
+  if (saved.error || !saved.data?.length) return { error: "Could not save. Reload the page and try again." };
+  const place = await supabase.from("skier_organizations").update({ customer_id: id.value }).eq("organization_id", shopId).eq("skier_id", skierId).select("skier_id");
+  if (place.error || !place.data?.length) return { error: "The name and contact are saved, but not the Customer ID. Try again." };
+  revalidatePath("/", "layout");
+  // Back to the page the customer was opened from, else Customers.
+  redirect(safeBack(form.get("back"), `/account/organizations/${shopId}`));
 }
 
 /** Changes a customer's ID; empty clears it. */

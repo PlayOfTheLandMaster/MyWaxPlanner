@@ -18,10 +18,12 @@ import { loadMemberships, loadOrganizations } from "@/lib/organizations/load";
 import { loadWaxesFor } from "@/lib/profile/waxes-for-load";
 import { showsTeam } from "@/lib/profile/waxes-for";
 import { describeMembership, groupLabels } from "@/lib/organizations/vocab";
-import { CustomerIdForm } from "../../organizations/customer-forms";
-import { saveCustomerId } from "../../organizations/customer-actions";
+import { CustomerForm } from "../../organizations/customer-forms";
+import { updateCustomer } from "../../organizations/customer-actions";
 import { MemberFields } from "../../organizations/member-fields";
 import { joinOrganization, removeMember, updateMember } from "../../organizations/actions";
+import { fullName } from "@/lib/labels/shop-jobs";
+import { splitName } from "@/lib/profile/name";
 import { btn, pageMain, textBox } from "@/components/ui";
 import { customersHref, loadShop } from "@/lib/shop/load";
 
@@ -59,27 +61,35 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
     : null;
   const photo = skier.photo_path ? ((await skierPhotoUrls(supabase, [skier.photo_path])).get(skier.photo_path) ?? null) : null;
 
+  // A shop's customer: only what a shop keeps, in one form with one Save, by whole name.
+  const customer = shop?.org && member ? { shopId: shop.org.id, customer_id: member.customer_id } : null;
+  const name = shop ? fullName(skier, skier.name) : skier.name;
+  const parts = splitName(skier.name);
+
   return (
     <>
       <div>
-        <h1 className="text-2xl font-bold">{skier.name}</h1>
-        {describeBody(skier) && <p className="text-muted">{describeBody(skier)}</p>}
+        <h1 className="text-2xl font-bold">{name}</h1>
+        {!shop && describeBody(skier) && <p className="text-muted">{describeBody(skier)}</p>}
       </div>
-      {/* A shop's older customers are opened from the chart, so their number is changed here too. */}
-      {shop?.org && member && (
-        <section className="rounded-xl border border-line bg-surface p-4" aria-label="Customer ID">
-          <CustomerIdForm save={saveCustomerId.bind(null, shop.org.id, id)} value={member.customer_id} />
+      {customer && (
+        <section className="rounded-xl border border-line bg-surface p-4" aria-label="Details">
+          <CustomerForm
+            save={updateCustomer.bind(null, customer.shopId, id)}
+            backTo={`/account/organizations/${customer.shopId}`}
+            initial={{ ...skier, first_name: skier.first_name || parts.first_name, last_name: skier.last_name || parts.last_initial, customer_id: customer.customer_id }}
+          />
         </section>
       )}
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4" aria-labelledby="skier-photo">
         <h2 id="skier-photo" className="font-semibold">
           Photo
         </h2>
-        <SkierPhoto who={id} userId={user.id} name={skier.name} url={photo} />
+        <SkierPhoto who={id} userId={user.id} name={name} url={photo} />
       </section>
-      <section className="rounded-xl border border-line bg-surface p-4">
+      {!customer && <section className="rounded-xl border border-line bg-surface p-4">
         <SkierForm save={updateSkier.bind(null, id)} initial={{ ...skier, consentDate }} submitLabel="Save" years={birthYears()} backTo={shop ? customersHref(shop) : "/account"} />
-      </section>
+      </section>}
       <section className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
         <h2 className="font-semibold">Skis</h2>
         {(skis.data ?? []).length === 0 ? (
@@ -99,16 +109,16 @@ async function Skier({ params }: { params: PageProps<"/account/skiers/[id]">["pa
           href={`/wax-box/skis/new?skier=${id}`}
           className="flex min-h-11 items-center justify-center rounded-lg border border-line px-4 font-semibold active:bg-tile"
         >
-          {shop ? "Add a pair of skis" : "Add skis"} for {skier.name}
+          {shop ? "Add a pair of skis" : "Add skis"} for {name}
         </Link>
         <Link href={`/history?skier=${id}&period=all`} className="self-start text-sm text-link underline">
-          {skier.name}&apos;s waxing history
+          {name}&apos;s {shop ? "wax jobs" : "waxing history"}
         </Link>
       </section>
       {/* Left out for a shop, whose customers are all its own, and for "My own skis" (the welcome screen), unless organizations were made before. */}
       {!shop && (showsTeam(waxesFor) || orgs.length > 0) && <Organizations skierId={id} name={skier.name} orgs={orgs} memberships={memberships} />}
       <details className="rounded-lg border border-line">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove {skier.name}</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Remove {name}</summary>
         <form action={deleteSkier.bind(null, id)} className="flex flex-col gap-2 p-3 pt-0">
           <p className="text-sm text-muted">{shop ? "Their skis and wax jobs are kept, with no customer named." : "Their skis and waxing history are kept, listed as yours."}</p>
           <SubmitButton pendingLabel="Removing…" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">

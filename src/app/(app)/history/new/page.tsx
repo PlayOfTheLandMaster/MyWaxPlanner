@@ -10,7 +10,7 @@ import { saveSession } from "../actions";
 import { ShopWaxJob } from "./shop-job";
 import { RecordForm } from "../record-form";
 import { SkierBanner } from "@/components/skier-banner";
-import { loadSkierContext } from "@/lib/skiers/current";
+import { loadSkierContext, shownIn } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
 import { formOwner, skisOf } from "@/lib/skis/owner";
 import { forecastable, loadVenues, type VenueRow } from "@/lib/venues/load";
@@ -124,7 +124,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         options={allOptions}
         source={
           source && initial
-            ? { id: source.id, skier_id: source.skier_id, name: source.skier?.name ?? null, expected: source.expected_temp_c, hotBox: source.hot_box, initial }
+            ? { id: source.id, skier_id: source.skier_id, name: shownIn(who, source.skier_id, source.skier?.name), expected: source.expected_temp_c, hotBox: source.hot_box, initial }
             : null
         }
       />

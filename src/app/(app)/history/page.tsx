@@ -1,7 +1,7 @@
 import { BackLink } from "@/components/nav-trail";
 import { EmptyState } from "@/components/empty-state";
 import { Suspense } from "react";
-import { loadSkierContext } from "@/lib/skiers/current";
+import { loadSkierContext, shownIn } from "@/lib/skiers/current";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -103,7 +103,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const rows = shop ? byShown(rated, f, answers) : rated;
   const n = activeCount(f);
   const numbers = shop?.org ? await shopNumbers(supabase, shop.org.id, rows) : null;
-  const chartRows = rows.map((r) => historyRow({ ...r, ...numbers?.(r), answer: answers.get(r.id) ?? null }, who.me));
+  const chartRows = rows.map((r) => historyRow({ ...r, skier_name: shownIn(who, r.skier_id, r.skier_name), ...numbers?.(r), answer: answers.get(r.id) ?? null }, who.me));
 
   return (
     <div className="flex flex-col gap-4">

@@ -72,7 +72,7 @@ export const inRange = (j: ShopJob, from: string, to: string, timeZone: string) 
 };
 
 /** The whole name where the shop has it, else the one shown in the app. */
-export function fullName(skier: ShopJob["skier"], me: string): string {
+export function fullName(skier: { name: string; first_name?: string | null; last_name?: string | null } | null, me: string): string {
   if (!skier) return me;
   return [skier.first_name, skier.last_name].map((n) => n?.trim()).filter(Boolean).length === 2 ? `${skier.first_name!.trim()} ${skier.last_name!.trim()}` : skier.name;
 }

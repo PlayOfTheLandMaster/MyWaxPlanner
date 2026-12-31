@@ -7,6 +7,9 @@ import { signedPhotoUrls } from "@/lib/storage/sign";
 export type Skier = {
   id: string;
   name: string;
+  /** Kept beside the shown name; a shop's own screens show these whole. */
+  first_name?: string | null;
+  last_name?: string | null;
   notes: string | null;
   /** <user_id>/<skier id>/<file> in the private skier-photos bucket, or null. */
   photo_path?: string | null;
@@ -17,7 +20,7 @@ export type Skier = {
 export const ME = "Me";
 
 export async function loadSkiers(supabase: SupabaseClient): Promise<Skier[]> {
-  const { data, error } = await supabase.from("skiers").select("id, name, notes, photo_path, birth_year, birth_month, weight_kg").order("name");
+  const { data, error } = await supabase.from("skiers").select("id, name, first_name, last_name, notes, photo_path, birth_year, birth_month, weight_kg").order("name");
   if (error) throw new Error(`Could not read your skiers: ${error.message}`);
   return (data ?? []) as Skier[];
 }

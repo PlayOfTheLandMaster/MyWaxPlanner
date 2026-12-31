@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { loadSession, type Session } from "@/lib/history/load";
-import { loadSkierContext } from "@/lib/skiers/current";
+import { loadSkierContext, shownIn } from "@/lib/skiers/current";
 import { MAX_COMPARE, compareSections, parseCompareIds } from "@/lib/history/compare";
 import { BackLink } from "@/components/nav-trail";
 import { CompareTable } from "@/components/history/compare-table";
@@ -50,7 +50,7 @@ async function Compare({ searchParams }: { searchParams: PageProps<"/history/com
   if (ids.length < 2 || p.pick === "1") return <Picker chosen={ids} f={f} who={who} />;
 
   const loaded = await Promise.all(ids.map((id) => loadSession(supabase, id)));
-  const sessions = loaded.filter((s): s is Session => s !== null);
+  const sessions = loaded.filter((s): s is Session => s !== null).map((s) => (s.skier ? { ...s, skier: { ...s.skier, name: shownIn(who, s.skier_id, s.skier.name)! } } : s));
   if (sessions.length < 2) return <Picker chosen={sessions.map((s) => s.id)} f={f} who={who} note="Some of those sessions are no longer in your history." />;
 
   // Dates are drawn by LocalTime in the reader's zone, so the table carries the raw moment.

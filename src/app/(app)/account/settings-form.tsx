@@ -182,7 +182,7 @@ export function SettingsForm({
           {(
             [
               ["hide_discontinued", settings.hideDiscontinued, "Hide discontinued waxes", "Waxes you marked Discontinued are not suggested."],
-              ["fluoro_free_only", settings.fluoroFreeOnly, "Fluoro-free only", "No fluoro wax is suggested, in any plan, as in a race plan."],
+              ["fluoro_free_only", settings.fluoroFreeOnly, "Fluoro-free only", shop ? "No fluoro wax is suggested." : "No fluoro wax is suggested, in any plan, as in a race plan."],
               [
                 "other_brands",
                 settings.otherBrands,
@@ -190,7 +190,10 @@ export function SettingsForm({
                 "Off, waxes to buy come only from brands already in your wax box.",
               ],
             ] as const
-          ).map(([name, on, title, note]) => (
+          )
+            // Waxes to buy are only in plans, which a shop never makes. Its save leaves the setting alone.
+            .filter(([name]) => !(shop && name === "other_brands"))
+            .map(([name, on, title, note]) => (
             <Switch key={name} name={name} on={on} title={title} note={note} />
           ))}
         </div>

@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **A shop no longer sees what it cannot use** (items 10 to 14 of the second workflow review). Tools, My wax boxes and Suggest
+  waxes from brands I don't own are gone for a shop, as are Kick and the two humidities in History's filter. A customer's page
+  asks only for name, Customer ID, email, phone and notes, with one Save. A finished wax job says its numbers at the top and has
+  no Share a summary. Customers have their whole name on the shop's own screens; labels keep to initials.
 - **A shop's wax job takes fewer taps** (items 5 to 8 of the second workflow review). Tapping a customer's name goes straight to
   their wax job. Up to four pairs of skis are buttons, and the pair says Skate or Classic. The waxes come right after the skis,
   with Today's wax already on them; the date, race or recreational, expected temperature and Glide Finish are folded under

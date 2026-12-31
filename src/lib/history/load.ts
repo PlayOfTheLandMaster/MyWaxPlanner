@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SkiCategory, Technique } from "@/lib/skis/input";
 import type { PlannedLayer } from "./plan-compare";
+import { loadShop } from "@/lib/shop/load";
+import { fullName } from "@/lib/labels/shop-jobs";
 import { loadHiddenVenueIds } from "@/lib/venues/load";
 import { rangeBeside } from "@/lib/catalogue/labels";
 import { tinForRange, type Tin } from "@/lib/weather/tin";
@@ -31,8 +33,9 @@ export type WaxOption = {
 export type FormOptions = { skis: SkiOption[]; venues: VenueOption[]; waxes: WaxOption[] };
 
 export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOptions> {
-  const [skis, venues, box, hidden, ownIron] = await Promise.all([
-    supabase.from("skis").select("id, name, technique, category, skier_id, code, skier:skiers (name)").order("name"),
+  const [shop, skis, venues, box, hidden, ownIron] = await Promise.all([
+    loadShop(),
+    supabase.from("skis").select("id, name, technique, category, skier_id, code, skier:skiers (name, first_name, last_name)").order("name"),
     supabase.from("venues").select("id, name").order("name"),
     supabase
       .from("user_products")
@@ -81,7 +84,9 @@ export async function loadFormOptions(supabase: SupabaseClient): Promise<FormOpt
 
   // A pair that belongs to one of the account's skiers is labelled with their name.
   const skiOptions = (skis.data ?? []).map((k) => {
-    const owner = (k.skier as unknown as { name: string } | null)?.name;
+    // As every screen names them: a shop's customer by whole name, since the form takes the owner off by that name.
+    const by = k.skier as unknown as Parameters<typeof fullName>[0];
+    const owner = by && (shop ? fullName(by, by.name) : by.name);
     return { id: k.id, technique: k.technique, category: k.category, code: k.code, skier_id: (k.skier_id as string | null) ?? null, name: owner ? `${owner}: ${k.name}` : k.name } as SkiOption;
   });
   return { skis: skiOptions, venues: ((venues.data ?? []) as VenueOption[]).map((v) => ({ ...v, hidden: hidden.has(v.id) })), waxes };

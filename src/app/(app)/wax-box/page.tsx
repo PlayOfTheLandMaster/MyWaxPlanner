@@ -16,6 +16,7 @@ import { BoxFold } from "./box-fold";
 import { FluoroBadge } from "@/components/fluoro-badge";
 import { ShopRow } from "./shop-row";
 import { NamedBoxes } from "./named-boxes";
+import { loadShop } from "@/lib/shop/load";
 import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { createWaxBox, deleteWaxBox, quickAddWax, renameWaxBox } from "./actions";
 import { btnSecondaryLink, pageMain } from "@/components/ui";
@@ -60,7 +61,9 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   const added = new Set(Array.isArray(raw) ? raw : raw ? [raw] : []);
   const q = first(params.q).trim().slice(0, 100);
   const supabase = await createClient();
-  const [allRows, boxes] = await Promise.all([loadBox(supabase), loadWaxBoxes(supabase)]);
+  const shop = await loadShop();
+  // Named boxes only choose what a plan suggests from, so a shop has none. Any made before are kept, out of sight.
+  const [allRows, boxes] = await Promise.all([loadBox(supabase), shop ? [] : loadWaxBoxes(supabase)]);
   // The named box that is open: the list shows its waxes, and quick add puts a wax in it.
   const openBox = boxes.find((b) => b.id === first(params.box)) ?? null;
   const openIds = openBox ? new Set(openBox.items) : null;
@@ -173,8 +176,8 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
   // The shopping list (review item 22) replaced the Running low card: the last
   // fold, below the groups, folded like them (the owner's calls). It had its own
   // screen for a day; the owner asked for it here instead.
-  const shop = shoppingList(allRows);
-  const toBuy = shop.empty.length + shop.low.length;
+  const list = shoppingList(allRows);
+  const toBuy = list.empty.length + list.low.length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -211,7 +214,7 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
         );
       })}
 
-      <section>
+      {!shop && <section>
         <BoxFold
           forceOpen={false}
           heading={
@@ -228,7 +231,7 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
             remove={Object.fromEntries(boxes.map((b) => [b.id, deleteWaxBox.bind(null, b.id)]))}
           />
         </BoxFold>
-      </section>
+      </section>}
 
       <section>
         <BoxFold
@@ -251,8 +254,8 @@ async function Box({ searchParams }: { searchParams: PageProps<"/wax-box">["sear
               </p>
               {(
                 [
-                  ["Empty", shop.empty],
-                  ["Low", shop.low],
+                  ["Empty", list.empty],
+                  ["Low", list.low],
                 ] as const
               ).map(([label, part]) =>
                 part.length === 0 ? null : (

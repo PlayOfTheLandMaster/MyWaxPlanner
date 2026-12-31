@@ -1,5 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadShop } from "./load";
+import { fullName } from "@/lib/labels/shop-jobs";
 
 export type CustomerMatch = { skier_id: string; customer_id: string | null; name: string };
 
@@ -7,16 +9,18 @@ export type CustomerMatch = { skier_id: string; customer_id: string | null; name
 export async function withCustomerId(supabase: SupabaseClient, shopId: string, value: string): Promise<{ found: CustomerMatch[] } | { error: string }> {
   const { data, error } = await supabase
     .from("skier_organizations")
-    .select("skier_id, customer_id, skier:skiers (name)")
+    .select("skier_id, customer_id, skier:skiers (name, first_name, last_name)")
     .eq("organization_id", shopId)
     // The wildcards are plain characters here.
     .ilike("customer_id", value.replace(/[\\%_]/g, "\\$&"));
   if (error) return { error: `Could not check the Customer ID: ${error.message}` };
+  const shop = await loadShop();
+  type Named = Parameters<typeof fullName>[0];
   return {
     found: (data ?? []).map((r) => ({
       skier_id: r.skier_id as string,
       customer_id: r.customer_id as string | null,
-      name: (r.skier as unknown as { name: string } | null)?.name ?? "another customer",
+      name: shop ? fullName(r.skier as unknown as Named, "another customer") : ((r.skier as unknown as Named)?.name ?? "another customer"),
     })),
   };
 }

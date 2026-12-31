@@ -72,7 +72,7 @@ export async function ShopJobs({
         {found?.jobs.map((j) => (
           <Link key={j.id} href={`/session/${j.id}`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
             <span className="font-semibold">
-              {[j.skier?.name ?? me, j.ski?.name].filter(Boolean).join(" · ")}
+              {[(j.skier_id && names.get(j.skier_id)) || (j.skier?.name ?? me), j.ski?.name].filter(Boolean).join(" · ")}
             </span>
             <span className="text-sm text-muted">
               {[j.waxed_at || j.glide_rating || j.grip_rating ? `Waxed ${labelDay(waxedOn(j), timeZone, false)}` : "Not waxed yet", finishingGlide(j.layers)].filter(Boolean).join(" · ")}

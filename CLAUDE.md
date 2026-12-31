@@ -1531,6 +1531,12 @@ pitch (`LabelsPitch`), which must promise only what is built.
   (`standsAlone`): it holds the name. **A real shop's logo is never committed**, not as a
   sample or a fixture; the shop uploads its own.
 - Lists start on Everyone (`listKey`): nobody is picked on Today.
+- **A shop is not shown what it cannot use** (31 December 2026): no Tools, named wax boxes, brands to buy, Kick or humidity
+  filters, Share a summary, or birth year, weight and feedback consent on a customer. Each is hidden, never deleted, and a save
+  leaves alone what its form did not ask (`updateCustomer`, `saveSettings`).
+- **A customer has their whole name on the shop's own screens** (`shownIn`, `fullName`), as two may both be "Anna B.". The
+  names come from `loadSkierContext`; a new read of `skiers (name)` must go through one of the two. Labels, their page and
+  anything public keep to initials.
 - **Step 2, the shop's wax job, is built** (`20261307000000`, `history/new/shop-job.tsx`,
   `history/shop-actions.ts`, `lib/shop/wax-job.ts`): Customer ID and Transaction number
   first (exact match, whatever its capitals), or a name, or a new customer; then their
