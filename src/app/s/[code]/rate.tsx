@@ -76,7 +76,7 @@ export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: stri
           }} className={mainBtn}>
           Rate your first day
         </button>
-        <p className="text-center text-sm text-muted">Skied on this wax? Tell the shop how it went. No account needed.</p>
+        <p className="text-center text-sm text-muted">Skied on this wax? Tell the shop how it went. No account needed. No signal on the trail? Scan again at home.</p>
       </div>
     );
   }
