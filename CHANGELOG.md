@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Back from the rating preview no longer goes round in a circle.** The wax job's back link went to the preview again; it now goes to
+  where the wax job was opened from, such as Today or History.
 - **Ski label:** the shop sees the QR code on the page it opens and the customer's rating questions, with sending switched off (its button now says Preview the rating screen), and Change this label no longer offers another shop.
 - **A scanned label tells the customer they can rate later:** "No signal on the trail? Scan again at home." The shop's how-to page says so too.
 - **When did you ski? on a scanned label answers a tap.** Today was chosen already, so tapping it did nothing. The date now shows, a tap
