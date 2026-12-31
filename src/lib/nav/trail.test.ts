@@ -100,3 +100,16 @@ test("the organizations list never goes back to an organization, which may just 
   assert.equal(previous(t, "/account/organizations"), "/team");
   assert.equal(backLabel("/team"), "Team");
 });
+
+test("back from the rating preview, then back again, leaves the wax job for where it was opened from", () => {
+  const id = "00000000-0000-0000-0000-000000000001";
+  // The wax job has two addresses, and the preview's own link uses /session.
+  for (const from of ["/", "/history?technique=skate"]) {
+    for (const job of [`/history/${id}?saved=labelled`, `/session/${id}`]) {
+      const t = walk(from, job, "/s/abcdefghijk", `/session/${id}`);
+      assert.equal(previous(t, `/session/${id}`), from);
+    }
+  }
+  // A label opened by scanning: no wax job before it.
+  assert.equal(previous(walk("/", "/s/abcdefghijk", `/session/${id}`), `/session/${id}`), "/");
+});

@@ -26,10 +26,16 @@ const isSessionPage = (path: string) => /^\/(session|history)\/[0-9a-f-]{36}$/i.
 /** Plan step 2: a recommendation, used up once "Use this plan" saves it as a session. */
 const isPlanStep = (path: string) => /^\/plan\/[^/]+$/.test(path);
 
+/** What makes two addresses one page: a session has two, /history/<id> and /session/<id>. */
+const pageOf = (url: string) => {
+  const path = pathOf(url);
+  return isSessionPage(path) ? path.replace(/^\/history\//, "/session/") : path;
+};
+
 /** The trail after arriving at url. */
 export function record(trail: readonly string[], url: string): string[] {
-  const path = pathOf(url);
-  const at = trail.findIndex((u) => pathOf(u) === path);
+  const page = pageOf(url);
+  const at = trail.findIndex((u) => pageOf(u) === page);
   const next = at >= 0 ? [...trail.slice(0, at), url] : [...trail, url];
   return next.slice(-MAX);
 }
@@ -37,15 +43,18 @@ export function record(trail: readonly string[], url: string): string[] {
 /** Where "back" from the current page goes, or null when the trail does not say. */
 export function previous(trail: readonly string[], current: string): string | null {
   const path = pathOf(current);
-  const at = trail.findIndex((u) => pathOf(u) === path);
+  const page = pageOf(current);
+  const at = trail.findIndex((u) => pageOf(u) === page);
   for (let i = (at >= 0 ? at : trail.length) - 1; i >= 0; i--) {
     const u = trail[i];
     // From a session, skip the plan step it was saved from: going back there
     // would offer to save the same plan again. The Session tab is the way back.
     if (isSessionPage(path) && isPlanStep(pathOf(u))) continue;
+    // A label's page (the rating preview) is opened from its wax job, so the wax job never goes back to it.
+    if (isSessionPage(path) && pathOf(u).startsWith("/s/")) continue;
     // The list is above its organizations, and one just deleted is no page to go back to.
     if (path === "/account/organizations" && pathOf(u).startsWith("/account/organizations/")) continue;
-    if (pathOf(u) !== path && !isFormPage(u)) return u;
+    if (pageOf(u) !== page && !isFormPage(u)) return u;
   }
   return null;
 }
