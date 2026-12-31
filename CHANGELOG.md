@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Today's wax is harder to clear by accident, and a wax job says when it is not set.** Clear asks first (Clear it, Keep it). A
+  shop's new wax job with no Today's wax says so above the empty layer, with Use the last one again, which fills it in there.
 - **A shop no longer sees what it cannot use** (items 10 to 14 of the second workflow review). Tools, My wax boxes and Suggest
   waxes from brands I don't own are gone for a shop, as are Kick and the two humidities in History's filter. A customer's page
   asks only for name, Customer ID, email, phone and notes, with one Save. A finished wax job says its numbers at the top and has

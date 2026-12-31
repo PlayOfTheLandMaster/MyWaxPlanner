@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { WaxOption } from "@/lib/history/load";
-import { dayLayers, dayLine, expectedFrom, inUse, layersFor, prefilled, placeLine, readDayWax, skiStart, stillInBox } from "./day-wax";
+import { dayLayers, dayLine, expectedFrom, inUse, jobStart, layersFor, prefilled, placeLine, readDayWax, skiStart, stillInBox } from "./day-wax";
 
 const wax = (id: string, group: string, layer_roles: string[], more: Partial<WaxOption> = {}): WaxOption => ({ id, label: id, group, layer_roles, iron_temp_c: null, category: "", form: null, roto_wool: false, tin: null, range: null, ...more });
 const BOX = [
@@ -43,6 +43,16 @@ test("a wax job begins with how each wax goes on", () => {
   const [a, b] = prefilled(dayLayers(["blue", "liquid"], [], BOX), BOX);
   assert.deepEqual([a.method, a.iron_temp_c, a.day], ["iron", "140", true]);
   assert.deepEqual([b.method, b.iron_temp_c], ["liquid", ""]);
+});
+
+test("a wax job starts with the waxes and the temperature they were chosen for", () => {
+  const place = { venue: "Canmore Nordic Centre", venue_id: "v", when: "today" as const, air: -6, snow: { day: "2026-12-30", venue_id: "v", snow_temp_c: -7, snow_humidity_band: "dry" as const, snow_type: "fine_grained" as const, track: null, measured: false, checked_at: "2026-12-30T15:00:00Z" }, read_at: null, corrected: false };
+  const day = { ...set("2026-12-30T15:00:00Z"), place };
+  const s = jobStart(day, BOX);
+  assert.deepEqual([s.layers.length, s.expected, s.expectedFor?.startsWith("Canmore Nordic Centre today")], [1, -6, true]);
+  // No forecast, or none of its waxes left: no temperature either.
+  assert.deepEqual(jobStart({ ...day, place: { ...place, air: null, snow: null } }, BOX), { layers: s.layers, expected: null });
+  assert.deepEqual(jobStart(day, []), { layers: [], expected: null });
 });
 
 test("grip wax only on skis that take it", () => {

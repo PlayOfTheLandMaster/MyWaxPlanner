@@ -8,7 +8,7 @@ import { headlines } from "@/lib/recommend/headline";
 import { buildRecommendation, draftConditions } from "@/lib/recommend/load";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { loadShop } from "@/lib/shop/load";
-import { dayLayers, inUse, MAX_DAY_LAYERS, readDayWax, skiStart, stillInBox, type DayPlace, type DayWax, type DayWhen } from "@/lib/shop/day-wax";
+import { dayLayers, inUse, jobStart, MAX_DAY_LAYERS, readDayWax, skiStart, stillInBox, type DayPlace, type DayWax, type DayWhen, type JobStart } from "@/lib/shop/day-wax";
 import { suggestionFor, type LayerSuggestion } from "@/lib/shop/wax-job";
 import { readSnowForm } from "@/lib/snow/check";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +18,7 @@ import type { ForecastWindow } from "@/lib/weather/forecast";
 import { forecastFor } from "@/lib/weather/window";
 
 /** `snow`: the refusal is about the snow questions, so they are opened. */
-export type DayWaxState = { error?: string; snow?: boolean; /** The weather service refused the server: this device asks instead (DeviceForecast). */ deviceUrl?: string };
+export type DayWaxState = { error?: string; snow?: boolean; /** The weather service refused the server: this device asks instead (DeviceForecast). */ deviceUrl?: string; /** From Use the last one again: what a wax job already open begins with. */ start?: JobStart };
 export type DayForecast = { window: ForecastWindow; error?: undefined; deviceUrl?: undefined } | { window?: undefined; error: string; deviceUrl?: string };
 
 const NOT_SAVED = "Today's wax was not saved. Check the connection and try again.";
@@ -119,12 +119,16 @@ export async function clearDayWax(): Promise<DayWaxState> {
 
 /** The last waxes and location again, with today's forecast: yesterday's temperature would be wrong on today's labels. */
 export async function repeatDayWax(): Promise<DayWaxState> {
-  return write(async (now, waxes) => {
+  let start: JobStart | undefined;
+  const r = await write(async (now, waxes) => {
     const layers = stillInBox(now, waxes);
     if (!now || layers.length === 0) return { error: "Those waxes are no longer in your wax box." };
     const place = now.place && placeAt(now.place, (await dayForecast(now.place.venue_id, now.place.when)).window);
-    return { set_at: new Date().toISOString(), cleared: false, layers, place };
+    const day: DayWax = { set_at: new Date().toISOString(), cleared: false, layers, place };
+    start = jobStart(day, waxes);
+    return day;
   });
+  return r.error ? r : { start };
 }
 
 /**

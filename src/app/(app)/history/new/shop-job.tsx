@@ -8,7 +8,7 @@ import { fold } from "@/components/fold";
 import { AddCustomerForm } from "@/app/(app)/account/organizations/customer-forms";
 import { addCustomerAndWax } from "@/app/(app)/account/organizations/customer-actions";
 import type { FormOptions } from "@/lib/history/load";
-import { expectedFrom, inUse, placeLine, prefilled, readDayWax, stillInBox } from "@/lib/shop/day-wax";
+import { inUse, jobStart, readDayWax, stillInBox } from "@/lib/shop/day-wax";
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { loadTech } from "@/lib/shop/tech-load";
 import { withCustomerId } from "@/lib/shop/customer-id";
@@ -166,8 +166,10 @@ export async function ShopWaxJob({
     const tz = await readerTimeZone();
     const day = readDayWax(shop.org.day_wax);
     // Wax the same way again keeps the waxes of the job it came from.
-    const dayWax = !source && inUse(day, new Date(), tz) ? prefilled(stillInBox(day, options.waxes), options.waxes) : undefined;
-    const place = dayWax?.length ? (day?.place ?? null) : null;
+    const used = inUse(day, new Date(), tz);
+    const begin = !source && day && used ? jobStart(day, options.waxes) : null;
+    // Not set, or cleared: the form says so, and can bring the last one back (the owner cleared it by accident and took the form for broken).
+    const lastDayWax = !source && !used && stillInBox(day, options.waxes).length > 0;
     const note = [
       newId && "This Customer ID is saved with the wax job.",
       source && skis.length > 0 && fits.length === 0 && `These waxes were on ${kind} skis, and ${name} has none here yet. Add the pair below.`,
@@ -189,7 +191,7 @@ export async function ShopWaxJob({
           submitLabel="Finish"
           cancelHref={source ? `/session/${source.id}` : "/"}
           hidden={{ record: "1", later: "1", ...(newId && { new_customer_id: newId }) }}
-          shop={{ transaction: tx, expected: source?.expected ?? expectedFrom(place), expectedFor: place && expectedFrom(place) !== null ? placeLine(place) : undefined, hotBox: source?.hotBox ?? false, finished: false, dayWax }}
+          shop={{ transaction: tx, expected: source?.expected ?? begin?.expected ?? null, expectedFor: begin?.expectedFor, hotBox: source?.hotBox ?? false, finished: false, dayWax: begin?.layers, lastDayWax }}
           skiOwner={id}
           skiOwnerName={name}
           draftName={`shop:${id}:${source?.id ?? tx}${pair ? `:${pair.code}` : ""}`}
