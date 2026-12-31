@@ -43,6 +43,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
   border; Show all locations brings in the rest, grouped, and with no home everything shows.
   **While choosing, Today shows nothing under the card** (the owner's request, 31 December 2026): Record a wax job there
   looked like the next step. Save or Cancel closes it and goes to the top of Today.
+  **Each wax is a box edged in the colour of its temperature range** (the owner's choice, 31 December 2026, over a lighter
+  panel, larger names, and the colour in the wax's name): plain rows were lost in the card. Two violet waxes can so have a blue
+  edge; the owner knows. A range too wide for one colour is white, and one not known a faint grey (`TIN_EDGE`, `tinForRange`).
   Its heading names the place once set, not bold (the owner's layout), so the line under it does not (`dayLine`).
   A place chosen is always saved: saved before its forecast came to the screen, the save reads the forecast itself,
   and with none `air` and `snow` are null and the card says so. It was once dropped in silence.

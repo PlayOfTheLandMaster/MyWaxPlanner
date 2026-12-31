@@ -1,18 +1,29 @@
 import type { ForecastWindow } from "@/lib/weather/forecast";
 import { SKY_ICONS, SKY_LABELS } from "@/lib/history/vocab";
-import { TINS, TIN_JOINS, tinFor, type Tin } from "@/lib/weather/tin";
+import { TINS, TIN_JOINS, tinFor, type WaxTin } from "@/lib/weather/tin";
 import { ForecastCard } from "@/components/forecast-card";
 import { fold, foldHead } from "@/components/fold";
 
 const signed = (n: number) => `${n > 0 ? "+" : ""}${n}`.replace("-", "−");
 
 // Written out in full: Tailwind only builds a class it finds as written.
-export const TIN_BG: Record<Tin, string> = {
+/** A wax's colour; "all" is white, or near black in the light look, where white would not show. */
+export const TIN_BG: Record<WaxTin, string> = {
+  all: "bg-ink",
   green: "bg-tin-green",
   blue: "bg-tin-blue",
   violet: "bg-tin-violet",
   red: "bg-tin-red",
   yellow: "bg-tin-yellow",
+};
+/** The same as an edge. Whole class names, as Tailwind reads the source. */
+export const TIN_EDGE: Record<WaxTin, string> = {
+  all: "border-ink",
+  green: "border-tin-green",
+  blue: "border-tin-blue",
+  violet: "border-tin-violet",
+  red: "border-tin-red",
+  yellow: "border-tin-yellow",
 };
 
 /**
