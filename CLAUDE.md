@@ -101,7 +101,8 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   installed app has no browser back button.
 - **Mobile patterns:** no pop-ups. Optional parts fold in place
   (`<details>`), and a choice that needs confirming swaps in place
-  (`ConfirmDelete`). The main action of a long form sits in the `stickyBar`.
+  (`ConfirmDelete`). The main action of a long form sits in the `stickyBar`,
+  a filter's Apply too: at the foot of History's fold it was missed.
   There is no pull-to-refresh: the installed app has none on iOS, and
   `UpdateBar` covers a new version.
 - **Touch:** every tap target is at least 44 px (`min-h-11`), and every
@@ -410,10 +411,6 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   wax; the iPad shows the full keyboard for the same setting, which is why it
   went unseen. Keep the keypad only for boxes that are never negative
   (weights, lengths, iron temperatures).
-- **Do not rely on a number box that a script filled in.** History's Days similar to
-  today put its range in two boxes, and on the owner's iPad (30 December 2026) the form was
-  sent without them; why is not known, as Chromium sends them. Send the value in a
-  hidden field as well (`near`, `similar-option.tsx`).
 - `min-height` beats `height`, so `min-h-11` (44 px) on a select overruled the
   40 px pin and every pull-down stood 4 px taller than the text box beside it.
   The select rule in `globals.css` sets both. Measure a size in a browser

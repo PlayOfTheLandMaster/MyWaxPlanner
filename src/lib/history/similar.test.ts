@@ -1,32 +1,29 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { similarQuery } from "./similar";
+import { nearRange, similarValue } from "./similar";
 import { activeCount, parseFilters, toQuery } from "./filters";
 
-test("3 °C either side of today's snow, never above 0 °C, best glide first", () => {
-  const q = new URLSearchParams(similarQuery({ snow_temp_c: -1.5, snow_humidity_band: "mid" }));
-  assert.equal(q.get("tmin"), "-4.5");
-  assert.equal(q.get("tmax"), "0");
-  assert.equal(q.get("snowhum"), "mid");
-  assert.equal(q.get("sort"), "glide");
-  assert.equal(q.get("period"), "all");
+test("exactly 3 °C either side, never above 0 °C or below −40", () => {
+  assert.deepEqual(nearRange(-5.6), { tmin: -8.6, tmax: -2.6 });
+  assert.deepEqual(nearRange(-1.5), { tmin: -4.5, tmax: 0 });
+  assert.equal(nearRange(-39).tmin, -40);
 });
 
-test("very cold snow stops at −40 °C", () => {
-  assert.equal(new URLSearchParams(similarQuery({ snow_temp_c: -39, snow_humidity_band: "dry" })).get("tmin"), "-40");
+test("one press sets the whole filter, whatever the form's own boxes sent with it", () => {
+  const f = parseFilters({ period: "season", tmin: "", tmax: "", sort: "date", technique: "skate", similar: similarValue(-5.6, "mid") });
+  assert.deepEqual([f.tmin, f.tmax, f.period, f.sort, f.snowhum, f.near], [-8.6, -2.6, "all", "glide", ["mid"], -5.6]);
+  assert.deepEqual(f.technique, ["skate"], "the other choices stay");
+  // Old numbers in the boxes do not win.
+  assert.equal(parseFilters({ tmin: "-20", tmax: "-15", similar: "-5.6" }).tmin, -8.6);
+  // A shop's says nothing of humidity.
+  const shop = parseFilters({ similar: similarValue(-5.6) });
+  assert.deepEqual(shop.snowhum, []);
+  assert.equal(activeCount(shop), 2, "both ends, and not the mark as well");
+  assert.match(toQuery(shop), /near=-5\.6/);
 });
 
-test("exactly 3 °C either side, not rounded outward", () => {
-  const q = new URLSearchParams(similarQuery({ snow_temp_c: -5.6, snow_humidity_band: "mid" }));
-  assert.deepEqual([q.get("tmin"), q.get("tmax")], ["-8.6", "-2.6"]);
-});
-
-test("the tick alone gives the range when the two boxes come empty, as on the owner's iPad", () => {
-  const f = parseFilters({ period: "all", sort: "glide", near: "-5.6", tmin: "", tmax: "" });
-  assert.deepEqual([f.tmin, f.tmax], [-8.6, -2.6]);
-  assert.equal(activeCount(f), 2, "both ends, and not the tick as well");
-  assert.match(toQuery(f), /near=-5\.6/);
-  // A box filled in by hand wins.
-  assert.equal(parseFilters({ near: "-5.6", tmin: "-12" }).tmin, -12);
-  assert.equal(parseFilters({ tmin: "" }).tmin, undefined);
+test("a second press takes it off, and nonsense is no filter", () => {
+  const f = parseFilters({ near: "-5.6", tmin: "-8.6", tmax: "-2.6", snowhum: "mid", period: "all", sort: "glide", technique: "skate", similar: "off" });
+  assert.equal(toQuery(f), "?technique=skate");
+  for (const similar of ["", "abc", "5", "-90"]) assert.equal(toQuery(parseFilters({ similar })), "");
 });

@@ -5,7 +5,7 @@
 
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES } from "@/lib/skis/input";
-import { nearRange } from "./similar";
+import { readSimilar, SIMILAR_OFF } from "./similar";
 import { KICK_FEELS, MODES } from "./vocab";
 
 export const SORTS = ["date", "glide", "grip", "snow_temp"] as const;
@@ -42,10 +42,7 @@ export type Filters = {
   kick: string[];
   tmin?: number;
   tmax?: number;
-  /**
-   * Days similar to today, ticked: the snow it was ticked for. It gives the range when
-   * the two boxes come empty: on the owner's iPad they did, and every day was listed.
-   */
+  /** Days similar to today, on: the snow it was pressed for. The range itself is tmin and tmax. */
   near?: number;
   q?: string;
   sort: Sort;
@@ -103,11 +100,22 @@ export function seasonLabel(season: string, startMonth = DEFAULT_SEASON_START): 
   return startMonth === 1 ? season.slice(0, 4) : season.replace("-", "–");
 }
 
+/**
+ * The filters in the address. Days similar to today is a button of the form: what it sends
+ * (`similar`) wins over the boxes sent with it, so nothing in the browser has to fill them in.
+ */
 export function parseFilters(params: Params): Filters {
+  const f = readFields(params);
+  const similar = readSimilar(first(params.similar));
+  if (similar) return { ...f, ...similar };
+  if (first(params.similar) === SIMILAR_OFF) return { ...f, near: undefined, tmin: undefined, tmax: undefined, snowhum: [], period: "season", sort: "date" };
+  return f;
+}
+
+function readFields(params: Params): Filters {
   const p = (k: string) => first(params[k]);
   const period = p("period");
   const near = numberIn(p("near"), -40, 0);
-  const range = near === undefined ? null : nearRange(near);
   return {
     period: period === "30d" || period === "all" || (period && seasonRange(period)) ? period : "season",
     technique: all(params.technique, (x) => TECHNIQUES.includes(x as never)),
@@ -127,8 +135,8 @@ export function parseFilters(params: Params): Filters {
     glide: all(params.glide, (x) => /^[1-5]$/.test(x)).map(Number),
     grip: all(params.grip, (x) => /^[1-5]$/.test(x)).map(Number),
     kick: all(params.kick, (x) => KICK_FEELS.includes(x as never)),
-    tmin: numberIn(p("tmin"), -40, 0) ?? range?.tmin,
-    tmax: numberIn(p("tmax"), -40, 0) ?? range?.tmax,
+    tmin: numberIn(p("tmin"), -40, 0),
+    tmax: numberIn(p("tmax"), -40, 0),
     near,
     q: p("q")?.slice(0, 80),
     sort: (pick(SORTS, p("sort")) as Sort | undefined) ?? "date",
