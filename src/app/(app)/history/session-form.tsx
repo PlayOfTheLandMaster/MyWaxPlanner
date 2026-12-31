@@ -41,6 +41,7 @@ import {
 import { btnSecondary, stickyBar } from "@/components/ui";
 import { suggestForLayer } from "./shop-actions";
 import { UseAnyway } from "@/components/shop/use-anyway";
+import { TechRows } from "@/components/shop/tech-ask";
 import type { LayerSuggestion } from "@/lib/shop/wax-job";
 import { layersFor } from "@/lib/shop/day-wax";
 import { repeatDayWax, type DayWaxState } from "../day-wax-actions";
@@ -1071,6 +1072,11 @@ function SessionFormInner({
           <p role="alert" className="text-sm text-danger">
             {state.error}
           </p>
+          {state.staff && (
+            <div className={panel}>
+              <TechRows tech={null} staff={state.staff} onPicked={() => formRef.current?.requestSubmit()} />
+            </div>
+          )}
           {state.sameNumber && (
             <UseAnyway
               pending={pending}

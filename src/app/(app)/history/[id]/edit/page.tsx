@@ -11,7 +11,8 @@ import { saveSession } from "../../actions";
 import { saveShopJob } from "../../shop-actions";
 import { CustomerCard } from "../../new/shop-job";
 import { loadTech } from "@/lib/shop/tech-load";
-import { loadShop } from "@/lib/shop/load";
+import { customersHref, loadShop } from "@/lib/shop/load";
+import { TechFirst } from "@/components/shop/tech-first";
 import { pageMain } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Edit session · My Wax Planner" };
@@ -68,17 +69,30 @@ async function Edit({
   // A shop's wax job, finished or saved for later, has the shop's own form. An older one with a day and a place keeps the full form.
   if (shop?.org && session.awaiting_ski) {
     const finished = session.waxed_at !== null;
-    const by = finished ? session.waxed_by : (await loadTech(supabase, shop.org.id)).tech?.name;
+    const crew = finished ? null : await loadTech(supabase, shop.org.id);
+    if (crew?.failed) throw new Error("Could not read who is waxing.");
+    const by = crew ? crew.tech?.name : session.waxed_by;
     const { data: place, error } = owner
       ? await supabase.from("skier_organizations").select("customer_id").eq("organization_id", shop.org.id).eq("skier_id", owner).maybeSingle()
       : { data: null, error: null };
     if (error) throw new Error(`Could not read the customer: ${error.message}`);
+    const head = (
+      <div>
+        <BackLink fallback={finished ? `/session/${id}` : "/plan"} />
+        <h1 className="text-2xl font-bold">{finished ? "Edit this wax job" : "Finish this wax job"}</h1>
+      </div>
+    );
+    if (crew && !crew.tech) {
+      return (
+        <>
+          {head}
+          <TechFirst staff={crew.staff} staffHref={`${customersHref(shop)}#staff`} />
+        </>
+      );
+    }
     return (
       <>
-        <div>
-          <BackLink fallback={finished ? `/session/${id}` : "/plan"} />
-          <h1 className="text-2xl font-bold">{finished ? "Edit this wax job" : "Finish this wax job"}</h1>
-        </div>
+        {head}
         <CustomerCard name={ownerName} customerId={(place?.customer_id as string | null) ?? null} change={null} tech={by ?? undefined} />
         <SessionForm
           options={options}

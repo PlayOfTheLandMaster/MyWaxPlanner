@@ -3,9 +3,7 @@ import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
-import { readTech, TECH_COOKIE, type Tech } from "./tech";
-
-export type StaffRow = Tech & { role: string };
+import { readTech, TECH_COOKIE, type StaffRow } from "./tech";
 
 /** The shop's staff, and who is picked on this device today. `failed`: the list could not be read, which is not the same as no staff. */
 export async function loadTech(supabase: SupabaseClient, org: string): Promise<{ staff: StaffRow[]; tech: StaffRow | null; failed: boolean }> {

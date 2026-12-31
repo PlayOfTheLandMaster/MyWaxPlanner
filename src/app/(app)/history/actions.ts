@@ -27,7 +27,7 @@ import { readStravaLink } from "@/lib/history/strava";
 import { PACE_UNITS, readHours, readKm, readPace, type PaceUnit } from "@/lib/history/pace";
 import { PARTS, PAST_DAYS, dayNumberOn, localToIso, readPart, readPastDay } from "@/lib/history/past-day";
 
-export type SessionFormState = { error?: string; /** A shop's: this Transaction number is another customer's too, so Use it anyway is offered; `later` keeps which button was pressed. */ sameNumber?: string; later?: boolean };
+export type SessionFormState = { error?: string; /** A shop's: this Transaction number is another customer's too, so Use it anyway is offered; `later` keeps which button was pressed. */ sameNumber?: string; later?: boolean; /** A shop's: nobody is picked as the tech, so the staff are offered. */ staff?: { id: string; name: string; detail: string }[] };
 
 async function signedIn() {
   const supabase = await createClient();
