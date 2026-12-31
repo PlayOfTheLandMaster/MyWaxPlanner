@@ -5,7 +5,7 @@
 
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES } from "@/lib/skis/input";
-import { readSimilar, SIMILAR_OFF } from "./similar";
+import { nearRange, readSimilar } from "./similar";
 import { KICK_FEELS, MODES } from "./vocab";
 
 export const SORTS = ["date", "glide", "grip", "snow_temp"] as const;
@@ -42,7 +42,7 @@ export type Filters = {
   kick: string[];
   tmin?: number;
   tmax?: number;
-  /** Days similar to today, on: the snow it was pressed for. The range itself is tmin and tmax. */
+  /** Days similar to today, on: the snow it was ticked for. The range itself is tmin and tmax. */
   near?: number;
   q?: string;
   sort: Sort;
@@ -101,14 +101,29 @@ export function seasonLabel(season: string, startMonth = DEFAULT_SEASON_START): 
 }
 
 /**
- * The filters in the address. Days similar to today is a button of the form: what it sends
- * (`similar`) wins over the boxes sent with it, so nothing in the browser has to fill them in.
+ * The filters in the address. Days similar to today is a tick box that sends one value
+ * (`similar`), worked out here, so no script has to fill in the boxes below it. While it is on
+ * the form also sends what it was on for (`similar_was`): that is how an untick is told from
+ * never ticked, and a change made by hand since from the tick's own settings.
  */
 export function parseFilters(params: Params): Filters {
   const f = readFields(params);
   const similar = readSimilar(first(params.similar));
-  if (similar) return { ...f, ...similar };
-  if (first(params.similar) === SIMILAR_OFF) return { ...f, near: undefined, tmin: undefined, tmax: undefined, snowhum: [], period: "season", sort: "date" };
+  const was = numberIn(first(params.similar_was), -40, 0);
+  if (was !== undefined) {
+    if (similar) return { ...f, near: was };
+    const range = nearRange(was);
+    const own = f.tmin === range.tmin && f.tmax === range.tmax;
+    return {
+      ...f,
+      near: undefined,
+      ...(own && { tmin: undefined, tmax: undefined, snowhum: f.snowhum.length === 1 ? [] : f.snowhum }),
+      period: f.period === "all" ? "season" : f.period,
+      sort: f.sort === "glide" ? "date" : f.sort,
+    };
+  }
+  // A period picked in the same go stays; This season is only what the form opens with.
+  if (similar) return { ...f, ...similar, period: f.period === "season" ? "all" : f.period };
   return f;
 }
 

@@ -11,17 +11,14 @@ export function nearRange(snow: number): { tmin: number; tmax: number } {
   return { tmin: Math.max(-40, tenth(snow - 3)), tmax: Math.min(0, tenth(snow + 3)) };
 }
 
-/** What pressing Days similar to today sends: the snow it is for, and its humidity where the account's jobs know it. */
+/** What the tick sends: the snow it is for, and its humidity where the account's jobs know it. */
 export function similarValue(snow: number, humidity?: string): string {
   return humidity ? `${tenth(snow)},${humidity}` : String(tenth(snow));
 }
 
-/** Sent by a second press: back to no such filter. */
-export const SIMILAR_OFF = "off";
-
 export type Similar = { near: number; snowhum: string[]; tmin: number; tmax: number; period: "all"; sort: "glide" };
 
-/** The filters a press stands for, whatever else the form sent with it; null when it is not one. */
+/** The filters the tick stands for; null when it is not one. */
 export function readSimilar(raw: string | undefined): Similar | null {
   const [t, humidity] = (raw ?? "").split(",");
   const near = t.trim() === "" ? NaN : Number(t);
