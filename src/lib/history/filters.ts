@@ -102,29 +102,35 @@ export function seasonLabel(season: string, startMonth = DEFAULT_SEASON_START): 
 
 /**
  * The filters in the address. Days similar to today is a tick box that sends one value
- * (`similar`), worked out here, so no script has to fill in the boxes below it. While it is on
- * the form also sends what it was on for (`similar_was`): that is how an untick is told from
- * never ticked, and a change made by hand since from the tick's own settings.
+ * (`similar`), worked out here. While it is on, the form's own range boxes are empty (fieldsShown),
+ * so unticking it leaves nothing behind, and it also sends that it was on (`similar_was`):
+ * that is how an untick is told from never ticked, and a range typed since wins.
  */
 export function parseFilters(params: Params): Filters {
   const f = readFields(params);
   const similar = readSimilar(first(params.similar));
   const was = numberIn(first(params.similar_was), -40, 0);
-  if (was !== undefined) {
-    if (similar) return { ...f, near: was };
-    const range = nearRange(was);
-    const own = f.tmin === range.tmin && f.tmax === range.tmax;
-    return {
-      ...f,
-      near: undefined,
-      ...(own && { tmin: undefined, tmax: undefined, snowhum: f.snowhum.length === 1 ? [] : f.snowhum }),
-      period: f.period === "all" ? "season" : f.period,
-      sort: f.sort === "glide" ? "date" : f.sort,
-    };
+  if (was !== undefined && similar) {
+    const snowhum = f.snowhum.length ? f.snowhum : similar.snowhum;
+    if (f.tmin !== undefined || f.tmax !== undefined) return { ...f, near: undefined, snowhum };
+    return { ...f, near: was, ...nearRange(was), snowhum };
   }
+  if (was !== undefined) return { ...f, near: undefined, period: f.period === "all" ? "season" : f.period, sort: f.sort === "glide" ? "date" : f.sort };
   // A period picked in the same go stays; This season is only what the form opens with.
   if (similar) return { ...f, ...similar, period: f.period === "season" ? "all" : f.period };
   return f;
+}
+
+/** Whether Days similar to today is on, its range not changed since. */
+export function similarOn(f: Filters): boolean {
+  if (f.near === undefined) return false;
+  const range = nearRange(f.near);
+  return f.tmin === range.tmin && f.tmax === range.tmax;
+}
+
+/** What the form's own snow boxes and humidity ticks hold: nothing that came from Days similar to today. */
+export function fieldsShown(f: Filters): Pick<Filters, "tmin" | "tmax" | "snowhum"> {
+  return similarOn(f) ? { tmin: undefined, tmax: undefined, snowhum: f.snowhum.length === 1 ? [] : f.snowhum } : f;
 }
 
 function readFields(params: Params): Filters {

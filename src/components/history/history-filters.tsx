@@ -7,12 +7,12 @@ import type { SkierContext } from "@/lib/skiers/current";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES, TECHNIQUE_LABELS } from "@/lib/skis/input";
-import { activeCount, placesShown, recentSeasons, seasonLabel, toQuery, type Filters } from "@/lib/history/filters";
+import { activeCount, fieldsShown, placesShown, recentSeasons, seasonLabel, similarOn, toQuery, type Filters } from "@/lib/history/filters";
 import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS } from "@/lib/history/vocab";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
 import { forecastFor } from "@/lib/weather/window";
-import { nearRange, similarValue } from "@/lib/history/similar";
+import { similarValue } from "@/lib/history/similar";
 import { loadOrganizations } from "@/lib/organizations/load";
 import { waxedByNames } from "@/lib/history/waxed-by";
 import { CarryTicks } from "./carry-ticks";
@@ -71,6 +71,7 @@ export async function HistoryFilters({
   // The places a shop's chart shows, and any ticked in an old address.
   const places = shop ? placesShown([...(brands.data ?? []).map((b) => b.venue_name as string | null), ...[...(answers?.values() ?? [])].map((a) => a.place), ...f.place]) : [];
   const n = activeCount(f);
+  const shown = fieldsShown(f);
   const extra = keep.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
   /** This page with the filters changed, its own fields kept. */
   const link = (change: Partial<Filters>) => {
@@ -94,7 +95,7 @@ export async function HistoryFilters({
       f.mode.length > 0 && { field: "Kind", label: either(f.mode, (m) => MODE_LABELS[m as "race"]) },
       (f.tmin !== undefined || f.tmax !== undefined) && {
         field: "Snow temperature",
-        label: `${f.tmax !== undefined ? deg(f.tmax) : "…"} to ${f.tmin !== undefined ? deg(f.tmin) : "…"}`,
+        label: `${similarOn(f) ? "Similar to today: " : ""}${f.tmax !== undefined ? deg(f.tmax) : "…"} to ${f.tmin !== undefined ? deg(f.tmin) : "…"}`,
       },
       f.snow.length > 0 && { field: "Snow type", label: either(f.snow, (t) => SNOW_TYPE_LABELS[t as "wet"]) },
       f.snowhum.length > 0 && { field: "Snow humidity", label: either(f.snowhum, (h) => HUMIDITY_LABELS[h as "dry"]) },
@@ -195,10 +196,14 @@ export async function HistoryFilters({
           ))}
           {path === "/history/compare" && <CarryTicks />}
           {f.sort !== "date" && <input type="hidden" name="sort" value={f.sort} />}
-          {/* Its own boundary: it waits on the forecast, the rest of the fold does not. */}
-          <Suspense fallback={null}>
-            <SimilarToday f={f} shop={shop} />
-          </Suspense>
+          {/* On, it needs no forecast: it keeps the snow it was ticked for. Off, it has its own boundary, as it waits on one. */}
+          {f.near !== undefined && similarOn(f) ? (
+            <SimilarTick value={similarValue(f.near, f.snowhum.length === 1 ? f.snowhum[0] : undefined)} was={f.near} detail={`Snow within 3 °C of ${deg(f.near)}, best glide first`} />
+          ) : (
+            <Suspense fallback={null}>
+              <SimilarToday shop={shop} />
+            </Suspense>
+          )}
           {/* A shop's fold is in the order the owner drew (31 December 2026): Rated first, Period beside the pull-downs, no Organization. */}
           {shop ? <Ticks name="rated" legend="Rated" values={f.rated} options={[["Y", "Y"], ["N", "N"]]} /> : period}
           {/* The person picked in the photos above rides along. */}
@@ -231,18 +236,18 @@ export async function HistoryFilters({
             <div className="grid grid-cols-2 gap-3">
               <label className={label}>
                 From, °C
-                <input name="tmin" type="number" step="any" defaultValue={f.tmin ?? ""} className={field} />
+                <input name="tmin" type="number" step="any" defaultValue={shown.tmin ?? ""} className={field} />
               </label>
               <label className={label}>
                 to, °C
-                <input name="tmax" type="number" step="any" defaultValue={f.tmax ?? ""} className={field} />
+                <input name="tmax" type="number" step="any" defaultValue={shown.tmax ?? ""} className={field} />
               </label>
             </div>
             <p className="text-sm text-muted">For example −10 to −5.</p>
           </fieldset>
           <TickPulldown name="snow" legend="Snow type" values={f.snow} options={SNOW_TYPES.map((t) => [t, SNOW_TYPE_LABELS[t]])} />
           {/* Humidity and Kick are left out for a shop: no wax job of its own holds them. */}
-          {!shop && <Ticks name="snowhum" legend="Snow humidity" values={f.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />}
+          {!shop && <Ticks name="snowhum" legend="Snow humidity" values={shown.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />}
           {!shop && <Ticks name="airhum" legend="Air humidity" values={f.airhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />}
           <Ticks name="glide" legend="Glide rating" values={f.glide.map(String)} options={["5", "4", "3", "2", "1"].map((r) => [r, r])} />
           <Ticks name="grip" legend="Grip rating" values={f.grip.map(String)} options={["5", "4", "3", "2", "1"].map((r) => [r, r])} />
@@ -323,27 +328,31 @@ function Choices({ name, legend, value, options }: { name: string; legend: strin
  * after a day of applying at once); its value says it all (parseFilters).
  * Nothing shows without a home venue or a forecast.
  */
-async function SimilarToday({ f, shop }: { f: Filters; shop: boolean }) {
+async function SimilarToday({ shop }: { shop: boolean }) {
   const supabase = await createClient();
   const [venues, today] = await Promise.all([loadVenues(supabase), loadTodayVenue(supabase)]);
   const venue = venues.filter(forecastable).find((v) => v.id === today.id);
   if (!venue) return null;
   const w = (await forecastFor(venue, { hours: 2 })).window;
   if (!w) return null;
-  // On, and the range not changed by hand since. By the snow it was ticked for, as the forecast moves within the hour.
-  const applied = f.near === undefined ? null : nearRange(f.near);
-  const on = applied !== null && f.tmin === applied.tmin && f.tmax === applied.tmax;
-  const snow = on && f.near !== undefined ? f.near : w.snow_temp_c;
+  return (
+    <SimilarTick
+      // No shop's job knows its snow's humidity, so asking for it would find none.
+      value={similarValue(w.snow_temp_c, shop ? undefined : w.snow_humidity_band)}
+      detail={`Snow within 3 °C of today's ${deg(Math.round(w.snow_temp_c * 10) / 10)} at ${venue.name}, all seasons, best glide first`}
+    />
+  );
+}
+
+/** The tick itself; `was` while it is on. */
+function SimilarTick({ value, was, detail }: { value: string; was?: number; detail: string }) {
   return (
     <label className="flex min-h-11 items-start gap-3 rounded-lg border border-line px-3 py-2 has-checked:border-accent has-checked:bg-tile active:bg-tile">
-      {on && <input type="hidden" name="similar_was" value={f.near} />}
-      {/* No shop's job knows its snow's humidity, so asking for it would find none. */}
-      <input type="checkbox" name="similar" value={similarValue(snow, shop ? undefined : w.snow_humidity_band)} defaultChecked={on} className="mt-0.5 size-5 flex-none" />
+      {was !== undefined && <input type="hidden" name="similar_was" value={was} />}
+      <input type="checkbox" name="similar" value={value} defaultChecked={was !== undefined} className="mt-0.5 size-5 flex-none" />
       <span className="flex flex-col">
         <span className="font-semibold">Days similar to today</span>
-        <span className="text-sm text-muted">
-          {`Snow within 3 °C of today's ${deg(Math.round(snow * 10) / 10)} at ${venue.name}, all seasons, best glide first`}
-        </span>
+        <span className="text-sm text-muted">{detail}</span>
       </span>
     </label>
   );

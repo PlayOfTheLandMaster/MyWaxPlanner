@@ -60,7 +60,9 @@ description: "The History chart, its filters and column choices, long tables, th
   rather than adding a second way to ask the same question.
   **It is a tick box like the rest and waits for Apply Filter** (the owner's choice, 31 December 2026: applying
   at once, for a day, closed the fold under them). It sends one value (`similar`) that `parseFilters` works out,
-  with `similar_was` while on, so an untick is seen; no script fills in the boxes. Apply Filter is in the
+  with `similar_was` while on, so an untick is seen; no script fills in the boxes.
+  Its range never shows in the From and to boxes (`fieldsShown`): shown there, it read as a default, and stayed when the
+  tick came off. Filtered by names it. Apply Filter is in the
   `stickyBar` because the owner missed it at the foot of the fold. A shop's range is filtered in the
   app (`byShown`), so the database's log never shows it: a log without a range proves nothing for a shop.
 - **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
