@@ -109,6 +109,10 @@ description: "The History chart, its filters and column choices, long tables, th
   Reading a degree swaps the average for "3.7 at −9°" ("~3.7" on a dash) and
   keeps the wax's total days in place (the owner's call). It once counted the
   days at that degree; that was nearly always 1, and the owner had it removed.
+- **A red line on each wax's chart is the air now at Today's location** (the owner's request, 31 December 2026; `WaxLinesNow`,
+  `--now`), on Glide and Grip alike, from the same two hours Today and Days similar to today read (`loadForecastNow`). A
+  shop's location is where Today's wax was chosen for that day, else its home. The key above the charts names the place and
+  the figure. The scale never stretches to it: outside the days skied there is no line and the key says so.
 - **The forecast's air is read by id, not embedded**: a session has two
   conditions rows on composite keys, and PostgREST cannot pick one by the
   column name (it said "Could not find a relationship").

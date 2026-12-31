@@ -42,6 +42,8 @@
   --series-1: #257de0;
   --series-2: #e0651f;
   --series-3: #00987a;
+  /* Today's air on Insights' wax lines (the owner's red). Not --danger: nothing is wrong. */
+  --now: #d02a20;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -70,6 +72,7 @@
     --series-1: #4a9af0;
     --series-2: #f0884a;
     --series-3: #2ec4a0;
+    --now: #ff6259;
   }
 }
 
@@ -99,6 +102,7 @@
     --series-1: #257de0;
     --series-2: #e0651f;
     --series-3: #00987a;
+    --now: #d02a20;
   }
 }
 

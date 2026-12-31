@@ -21,7 +21,7 @@ const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 // degree: it was nearly always 1. "~" is a degree not rated; a longer word wrapped the heading on a phone.
 const reading = (p: LinePoint) => `${p.days ? "" : "~"}${p.y.toFixed(1)} at ${deg(p.t)}`;
 
-export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
+export function WaxLines({ waxes, now = null }: { waxes: WaxRange[]; /** The air at Today's location, drawn as a red line on every chart. */ now?: { air: number; label: string } | null }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(326);
   const [at, setAt] = useState<{ wax: string; t: number } | null>(null);
@@ -42,6 +42,8 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
   const temps = lines.flatMap((w) => w.line.points.map((p) => p.t));
   const lo = Math.min(...temps) - 2;
   const hi = Math.max(...temps) + 2;
+  // The scale never stretches to today's air: a warm spell would squeeze every line. The key says so instead.
+  const beyond = !now ? null : now.air < lo ? "colder" : now.air > hi ? "warmer" : null;
   const x0 = LEFT + PAD;
   const x1 = width - 16;
   const x = (t: number) => x0 + ((t - lo) / (hi - lo)) * (x1 - x0);
@@ -62,6 +64,19 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
 
   return (
     <>
+      {now && (
+        <p className="flex items-start gap-2 text-sm">
+          {!beyond && (
+            <svg aria-hidden width="4" height="16" className="mt-0.5 flex-none">
+              <line x1={2} x2={2} y1={0} y2={16} strokeWidth={2} style={{ stroke: "var(--now)" }} />
+            </svg>
+          )}
+          <span>
+            {now.label}
+            {beyond && `, ${beyond} than these charts go`}
+          </span>
+        </p>
+      )}
       <figure>
         <div ref={box} className="flex flex-col divide-y divide-line border-y border-line">
           {lines.map((w) => {
@@ -116,6 +131,7 @@ export function WaxLines({ waxes }: { waxes: WaxRange[] }) {
                       {deg(t)}
                     </text>
                   ))}
+                  {now && !beyond && <line x1={x(now.air)} x2={x(now.air)} y1={TOP} y2={BOTTOM} strokeWidth={2} style={{ stroke: "var(--now)" }} />}
                   {read && <line x1={x(read.t)} x2={x(read.t)} y1={TOP} y2={BOTTOM} style={{ stroke: "var(--muted)" }} />}
                   <path d={path(true)(w)} fill="none" strokeWidth={2.5} strokeDasharray="5 4" style={{ stroke: "var(--series-1)" }} />
                   <path d={path(false)(w)} fill="none" strokeWidth={2.5} strokeLinecap="round" style={{ stroke: "var(--series-1)" }} />
