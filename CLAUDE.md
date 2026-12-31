@@ -1725,6 +1725,8 @@ same card as the sample.
   shrinks. The app cannot choose it, and it never changes.
 - **Signed in as its maker, the page starts with ← Back to the wax job** and opens in the
   same window: the installed app has no back button, and the owner was stuck there.
+- **A label's shop is chosen when it is made and never changed** (the owner's rule, 31 December 2026; `saveLabel` ignores one
+  sent with a change). Its page shows the QR code to its maker only: anyone else has just scanned it.
 - **`label_view()` is the page's only door**, and the advisor flags it as callable
   by anyone: intended. It leaves the waxes out of a private label unless its own
   account asks, so the page asks with the visitor's session.

@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
+import QRCode from "qrcode";
+import { originFrom } from "@/lib/feedback/links";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseUrl } from "@/lib/supabase/env";
 import { logoUrl } from "@/lib/organizations/logo";
@@ -9,7 +12,7 @@ import { WaxLines } from "@/components/labels/wax-lines";
 import { btnLink } from "@/components/ui";
 import { loadShop } from "@/lib/shop/load";
 import { RateFirstDay, Rated } from "./rate";
-import { dayInZone, isLabelCode, labelDay, labelWaxes, type LabelView } from "@/lib/labels/view";
+import { dayInZone, isLabelCode, labelDay, labelUrl, labelWaxes, type LabelView } from "@/lib/labels/view";
 
 // What the QR code on a shop's ski label opens, for anyone holding the ski:
 // outside the (app) group and in isPublicPath. It reads no table, only
@@ -63,6 +66,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
         )
       }
       ski={v.ski}
+      qr={v.mine && <OwnCode code={code} />}
       wax={
         <>
           <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} waxedBy={v.waxed_by} />
@@ -80,6 +84,19 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       rate={rating(code, v)}
     />
     </>
+  );
+}
+
+/** The same code as on the label, for the shop looking at its own page (the owner missed it here). */
+async function OwnCode({ code }: { code: string }) {
+  const url = labelUrl(originFrom(await headers()), code, process.env.VERCEL_ENV === "production");
+  const svg = await QRCode.toString(url, { type: "svg", margin: 2, errorCorrectionLevel: "M" });
+  return (
+    <div className="flex items-center gap-4">
+      {/* eslint-disable-next-line @next/next/no-img-element -- an SVG made on the server from the link; white behind it so it scans in dark mode */}
+      <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt="The label's QR code" className="size-36 shrink-0 rounded-lg bg-white" />
+      <p className="min-w-0 text-sm">The QR code on the label. Only you see it here: your customer has just scanned it.</p>
+    </div>
   );
 }
 
