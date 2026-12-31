@@ -9,12 +9,13 @@ import { displayName } from "@/lib/profile/name";
 import { readStyle, type WaxingStyle } from "@/lib/profile/style";
 import { seasonStart } from "@/lib/history/filters";
 import { loadShop } from "@/lib/shop/load";
+import { fullName } from "@/lib/labels/shop-jobs";
 
 // The skier being waxed for, picked on Today. Other screens start with that
 // skier chosen; each can still look at someone else for the moment.
 
 export type SkierContext = {
-  /** The account's skiers, A–Z. Empty means the account only waxes its own skis. */
+  /** The account's skiers, A–Z; a shop's by whole name (two customers may both be "Anna B."). Empty means the account only waxes its own skis. */
   skiers: Skier[];
   /** The picked skier, or null for the account holder ("Me"). */
   current: Skier | null;
@@ -49,7 +50,8 @@ export const loadSkierContext = cache(async (): Promise<SkierContext> => {
   const mePath = (profile.data?.photo_path as string | null) ?? null;
   // Small copies: these pictures are at most 70 px across (SkierAvatar), twice that for sharp screens.
   const urls = await skierPhotoUrls(supabase, [mePath, ...loaded.map((k) => k.photo_path)], 160);
-  const skiers = loaded.map((k) => ({ ...k, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));
+  const skiers = loaded.map((k) => ({ ...k, name: shop ? fullName(k, k.name) : k.name, photo_url: k.photo_path ? (urls.get(k.photo_path) ?? null) : null }));
+  if (shop) skiers.sort((a, b) => a.name.localeCompare(b.name));
   const mePhoto = shop ? shop.icon : mePath ? (urls.get(mePath) ?? null) : null;
   const id = (profile.data?.current_skier_id as string | null) ?? null;
   const current = skiers.find((k) => k.id === id) ?? null;
@@ -67,6 +69,9 @@ export const loadSkierContext = cache(async (): Promise<SkierContext> => {
     seasonStart: seasonStart(profile.data?.season_start_month),
   };
 });
+
+/** A skier's name as this account's screens show it: the context's, else the one read with the row. */
+export const shownIn = (who: SkierContext, id: string | null | undefined, name: string | null | undefined) => who.skiers.find((k) => k.id === id)?.name ?? name ?? null;
 
 /**
  * A new session with no skis chosen has no pair to say whose it is; it is

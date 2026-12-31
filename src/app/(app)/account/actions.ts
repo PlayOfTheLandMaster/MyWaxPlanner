@@ -1,5 +1,6 @@
 "use server";
 
+import { loadShop } from "@/lib/shop/load";
 import { readWaxesFor } from "@/lib/profile/waxes-for";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -21,6 +22,7 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
   if (!data.user) redirect("/login");
   const home = String(form.get("home_venue_id") ?? "");
   const mode = form.get("default_mode") === "race" ? "race" : "recreational";
+  const shop = await loadShop();
   const season_start_month = seasonStart(form.get("season_start_month"));
   // A shop's form asks none of these (settings-form.tsx): what it does not ask is left as it was.
   const name = form.has("first_name") ? readName(form) : null;
@@ -36,7 +38,7 @@ export async function saveSettings(_prev: SettingsState, form: FormData): Promis
       // A tick box sends "on" when ticked and nothing at all when not.
       hide_discontinued: form.get("hide_discontinued") === "on",
       fluoro_free_only: form.get("fluoro_free_only") === "on",
-      other_brands: form.get("other_brands") === "on",
+      ...(shop ? {} : { other_brands: form.get("other_brands") === "on" }),
       feedback_link: storedFeedbackLink(form.get("feedback_link") === "on"),
       // Only when one was picked: an older account that never answered stays unanswered.
       ...(readWaxesFor(form.get("waxes_for")) ? { waxes_for: readWaxesFor(form.get("waxes_for")) } : {}),

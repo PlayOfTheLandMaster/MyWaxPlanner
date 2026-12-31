@@ -1,7 +1,7 @@
 import type React from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { loadSkierContext } from "@/lib/skiers/current";
+import { loadSkierContext, shownIn } from "@/lib/skiers/current";
 import { loadShop } from "@/lib/shop/load";
 import { LocalTime } from "@/components/local-time";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
@@ -27,7 +27,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
   const [who, shop] = await Promise.all([loadSkierContext(), loadShop()]);
   const q = supabase
     .from("wax_sessions")
-    .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, transaction_no, ski:skis (name), venue:venues (name), skier:skiers (name)")
+    .select("id, occurred_at, technique, event_name, waxed_at, done_at, awaiting_ski, ski_id, skier_id, transaction_no, ski:skis (name), venue:venues (name), skier:skiers (name)")
     .eq("status", "planned");
   const { data, error } = await q.order("occurred_at", { ascending: false }).limit(60);
   // A failed read must not fall through to "No sessions under way": that reads
@@ -41,7 +41,7 @@ export async function ContinueList({ empty = null }: { empty?: React.ReactNode }
     waxed_at: r.waxed_at as string | null,
     done_at: r.done_at as string | null,
     // Only worth saying when the account waxes for more than one person.
-    skier_name: who.skiers.length > 0 ? ((r.skier as unknown as { name: string } | null)?.name ?? who.me) : null,
+    skier_name: who.skiers.length > 0 ? (shownIn(who, r.skier_id, (r.skier as unknown as { name: string } | null)?.name) ?? who.me) : null,
     venue_name: (r.venue as unknown as { name: string } | null)?.name ?? null,
     awaiting_ski: r.awaiting_ski === true,
     ski_id: r.ski_id as string | null,

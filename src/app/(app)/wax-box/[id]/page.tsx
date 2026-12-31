@@ -23,6 +23,7 @@ import { WaxPhoto } from "./wax-photo";
 import { CataloguePhoto } from "./catalogue-photo";
 import { rangeText } from "@/lib/wax-box/describe";
 import { clearSnowRange, removeFromBox, saveIronTemp, saveNotes, saveSnowRange, setAmount, setDiscontinued, toggleWaxBox } from "../actions";
+import { loadShop } from "@/lib/shop/load";
 import { loadWaxBoxes } from "@/lib/wax-box/boxes";
 import { panel } from "@/components/fold";
 import { NotesForm } from "./notes-form";
@@ -55,7 +56,7 @@ async function Wax({ params }: { params: PageProps<"/wax-box/[id]">["params"] })
     waxPhotoUrls(supabase, [row.photo_path]),
     cataloguePhotoUrls(supabase, [row.product.photo_path]),
     isAdmin(supabase),
-    loadWaxBoxes(supabase),
+    loadShop().then((shop) => (shop ? [] : loadWaxBoxes(supabase))),
   ]);
   const photoUrl = row.photo_path ? (photoUrls.get(row.photo_path) ?? null) : null;
   const sharedUrl = row.product.photo_path ? (sharedUrls.get(row.product.photo_path) ?? null) : null;

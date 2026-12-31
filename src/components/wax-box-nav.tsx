@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useIsShop } from "@/components/shop/say";
 
 // Waxes, tools and skis: the three halves of the Wax box tab (the spec's
 // "Inventory" and "Tools and skis" screens).
@@ -10,9 +13,11 @@ const SECTIONS = [
 ] as const;
 
 export function WaxBoxNav({ current }: { current: (typeof SECTIONS)[number]["key"] }) {
+  // Tools only feed plans, and a shop never plans.
+  const sections = useIsShop() ? SECTIONS.filter((s) => s.key !== "tools") : SECTIONS;
   return (
-    <nav aria-label="Wax box" className="grid grid-cols-3 gap-1 rounded-xl bg-tile p-1">
-      {SECTIONS.map((s) => (
+    <nav aria-label="Wax box" className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-tile p-1">
+      {sections.map((s) => (
         <Link
           key={s.key}
           href={s.href}

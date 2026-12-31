@@ -12,7 +12,7 @@ import { expectedFrom, inUse, placeLine, prefilled, readDayWax, stillInBox } fro
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { loadTech } from "@/lib/shop/tech-load";
 import { withCustomerId } from "@/lib/shop/customer-id";
-import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
+import { NUMBER_MAX, fullName } from "@/lib/labels/shop-jobs";
 import { readLabelLink } from "@/lib/labels/view";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { shortDay } from "@/lib/shop/customers-chart";
@@ -25,7 +25,7 @@ import { SessionForm, type SessionInitial } from "../session-form";
 import { saveShopJob } from "../shop-actions";
 
 type Params = Record<string, string | string[] | undefined>;
-type Customer = { skier_id: string; customer_id: string | null; skier: { name: string } | null };
+type Customer = { skier_id: string; customer_id: string | null; skier: { name: string; first_name: string | null; last_name: string | null } | null };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : (v ?? "")).trim().slice(0, NUMBER_MAX);
@@ -84,7 +84,7 @@ export async function ShopWaxJob({
   if (UUID.test(picked)) {
     const { data, error } = await supabase
       .from("skier_organizations")
-      .select("skier_id, customer_id, skier:skiers (name)")
+      .select("skier_id, customer_id, skier:skiers (name, first_name, last_name)")
       .eq("organization_id", shop.org.id)
       .eq("skier_id", picked)
       .maybeSingle();
@@ -99,7 +99,7 @@ export async function ShopWaxJob({
       if (job?.skier_id) {
         const { data: owner, error: ownerError } = await supabase
           .from("skier_organizations")
-          .select("skier_id, customer_id, skier:skiers (name)")
+          .select("skier_id, customer_id, skier:skiers (name, first_name, last_name)")
           .eq("organization_id", shop.org.id)
           .eq("skier_id", job.skier_id)
           .maybeSingle();
@@ -111,7 +111,7 @@ export async function ShopWaxJob({
   } else if (typed) {
     const r = await withCustomerId(supabase, shop.org.id, typed);
     if ("error" in r) throw new Error(r.error);
-    matches = r.found.map((f) => ({ skier_id: f.skier_id, customer_id: f.customer_id, skier: { name: f.name } }));
+    matches = r.found.map((f) => ({ skier_id: f.skier_id, customer_id: f.customer_id, skier: { name: f.name, first_name: null, last_name: null } }));
     if (matches.length === 1) customer = matches[0];
     // A Customer ID comes first; then the same box takes a Ski ID.
     const code = matches.length === 0 ? readSkiCode(typed) : null;
@@ -121,7 +121,7 @@ export async function ShopWaxJob({
       if (ski?.skier_id) {
         const { data: owner, error: ownerError } = await supabase
           .from("skier_organizations")
-          .select("skier_id, customer_id, skier:skiers (name)")
+          .select("skier_id, customer_id, skier:skiers (name, first_name, last_name)")
           .eq("organization_id", shop.org.id)
           .eq("skier_id", ski.skier_id)
           .maybeSingle();
@@ -144,7 +144,7 @@ export async function ShopWaxJob({
       .limit(1);
     if (beforeError) throw new Error(`Could not read their last wax job: ${beforeError.message}`);
     const last = before[0]?.waxed_at as string | undefined;
-    const name = customer.skier?.name ?? "Customer";
+    const name = fullName(customer.skier, "Customer");
     const skis = skisOf(options.skis, id);
     // Typed at the start, for a customer who had none: kept with this job.
     const newId = !customer.customer_id && typed && !pair && !scanned ? typed : null;

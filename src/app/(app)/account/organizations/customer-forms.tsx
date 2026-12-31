@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useRef, type FormEvent } from "react";
 import type { CustomerFormState } from "./customer-actions";
 import { btn, textBox } from "@/components/ui";
+import { BackField } from "@/components/nav-trail";
 
 type Save = (prev: CustomerFormState, form: FormData) => Promise<CustomerFormState>;
 
@@ -63,6 +64,54 @@ export function AddCustomerForm({ save, customerId, submitLabel = "Add customer"
       </label>
       <button type="submit" disabled={pending} className={btn}>
         {pending ? "Adding…" : submitLabel}
+      </button>
+      <Said state={state} pending={pending} />
+    </form>
+  );
+}
+
+/** A customer's page: everything a shop keeps about them, with one Save. */
+export function CustomerForm({
+  save,
+  backTo,
+  initial,
+}: {
+  save: Save;
+  backTo: string;
+  initial: { first_name: string; last_name: string; customer_id: string | null; contact_email: string | null; contact_phone: string | null; notes: string | null };
+}) {
+  const [state, action, pending] = useActionState<CustomerFormState, FormData>(save, {});
+  return (
+    <form onSubmit={submitTo(action)} noValidate className="flex flex-col gap-3">
+      <BackField fallback={backTo} />
+      <div className="grid grid-cols-2 gap-2">
+        <label className={label}>
+          First name
+          <input name="first_name" maxLength={40} defaultValue={initial.first_name} autoComplete="off" autoCapitalize="words" className={textBox} />
+        </label>
+        <label className={label}>
+          Last name
+          <input name="last_name" maxLength={60} defaultValue={initial.last_name} autoComplete="off" autoCapitalize="words" className={textBox} />
+        </label>
+      </div>
+      <label className={label}>
+        Customer ID
+        <input {...id} defaultValue={initial.customer_id ?? ""} />
+      </label>
+      <label className={label}>
+        Email
+        <input name="contact_email" type="email" autoComplete="off" autoCapitalize="none" maxLength={254} defaultValue={initial.contact_email ?? ""} className={textBox} />
+      </label>
+      <label className={label}>
+        Phone
+        <input name="contact_phone" type="tel" autoComplete="off" maxLength={40} defaultValue={initial.contact_phone ?? ""} className={textBox} />
+      </label>
+      <label className={label}>
+        Notes
+        <input name="notes" autoComplete="off" maxLength={500} defaultValue={initial.notes ?? ""} className={textBox} />
+      </label>
+      <button type="submit" disabled={pending} className={btn}>
+        {pending ? "Saving…" : "Save"}
       </button>
       <Said state={state} pending={pending} />
     </form>

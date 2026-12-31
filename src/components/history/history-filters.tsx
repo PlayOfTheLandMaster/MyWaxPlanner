@@ -241,11 +241,12 @@ export async function HistoryFilters({
             <p className="text-sm text-muted">For example −10 to −5.</p>
           </fieldset>
           <TickPulldown name="snow" legend="Snow type" values={f.snow} options={SNOW_TYPES.map((t) => [t, SNOW_TYPE_LABELS[t]])} />
-          <Ticks name="snowhum" legend="Snow humidity" values={f.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
-          <Ticks name="airhum" legend="Air humidity" values={f.airhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />
+          {/* Humidity and Kick are left out for a shop: no wax job of its own holds them. */}
+          {!shop && <Ticks name="snowhum" legend="Snow humidity" values={f.snowhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />}
+          {!shop && <Ticks name="airhum" legend="Air humidity" values={f.airhum} options={HUMIDITY_BANDS.map((b) => [b, HUMIDITY_LABELS[b]])} />}
           <Ticks name="glide" legend="Glide rating" values={f.glide.map(String)} options={["5", "4", "3", "2", "1"].map((r) => [r, r])} />
           <Ticks name="grip" legend="Grip rating" values={f.grip.map(String)} options={["5", "4", "3", "2", "1"].map((r) => [r, r])} />
-          <Ticks name="kick" legend="Kick" values={f.kick} options={KICK_FEELS.map((k) => [k, KICK_FEEL_LABELS[k]])} />
+          {!shop && <Ticks name="kick" legend="Kick" values={f.kick} options={KICK_FEELS.map((k) => [k, KICK_FEEL_LABELS[k]])} />}
           {f.product && <input type="hidden" name="product" value={f.product} />}
           <label className={label}>
             Search notes, events and waxes

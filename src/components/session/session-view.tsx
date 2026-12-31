@@ -4,7 +4,7 @@ import { RATING_COLUMNS, ratedLine, type LabelRating } from "@/lib/labels/rating
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { loadSkierContext } from "@/lib/skiers/current";
+import { loadSkierContext, shownIn } from "@/lib/skiers/current";
 import { isExpert } from "@/lib/profile/style";
 import { currentUser } from "@/lib/auth/current-user";
 import { readerTimeZone } from "@/lib/reader-zone";
@@ -105,7 +105,7 @@ export async function SessionView({
   // A shop's wax job is finished once waxed (the owner's rule): the skiing and the rating are the customer's.
   const stage = shop && s.waxed_at ? "done" : stageOf(s, new Date());
   // Taken in, not waxed yet: Save for later. Its form is the only thing to do with it.
-  if (shop && s.awaiting_ski && !s.waxed_at) return <UnfinishedJob id={s.id} title={[s.skier?.name, s.ski?.name].filter(Boolean).join(" · ")} />;
+  if (shop && s.awaiting_ski && !s.waxed_at) return <UnfinishedJob id={s.id} title={[shownIn(who, s.skier_id, s.skier?.name), s.ski?.name].filter(Boolean).join(" · ")} />;
   // A session from the reader's today has no later day to carry on to yet.
   const tz = await readerTimeZone();
   const todayDay = dayIn(new Date(), tz);
@@ -159,7 +159,13 @@ export async function SessionView({
     />
   );
 
-  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />;
+  const skierName = shownIn(who, s.skier_id, s.skier?.name);
+  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={skierName ?? who.me} />;
+  // A shop's own wax job says its numbers in the header: they are changed on Edit and on the customer's page, so it has no card for them.
+  const shopsOwn = shop?.org && s.awaiting_ski ? shop.org.id : null;
+  const place = shopsOwn && s.skier_id ? await supabase.from("skier_organizations").select("customer_id").eq("organization_id", shopsOwn).eq("skier_id", s.skier_id).maybeSingle() : null;
+  const customerId = place?.data?.customer_id as string | null | undefined;
+  const numbers = shopsOwn ? [customerId && `Customer ID ${customerId}`, s.transaction_no && `Transaction ${s.transaction_no}`].filter(Boolean).join(" · ") : "";
 
   const doneLine = s.done_at ? (
     <form action={unmarkDone.bind(null, s.id)} className="flex items-center justify-between gap-3 text-sm">
@@ -230,8 +236,9 @@ export async function SessionView({
           </p>
           <h1 className="text-2xl font-bold">
             {/* Not skied yet: no venue, so the pair names it. */}
-            {(shop && s.skier?.name) || (s.event_name ?? s.venue?.name ?? (s.awaiting_ski ? s.ski?.name : null) ?? `${TECHNIQUE_LABELS[s.technique]} session`)}
+            {(shop && skierName) || (s.event_name ?? s.venue?.name ?? (s.awaiting_ski ? s.ski?.name : null) ?? `${TECHNIQUE_LABELS[s.technique]} session`)}
           </h1>
+          {numbers && <p className="text-sm wrap-anywhere text-muted">{numbers}</p>}
           {s.carry_day && (
             // A later day on an earlier wax job, not re-waxed (the owner's idea).
             <p className="text-sm">
@@ -361,7 +368,8 @@ export async function SessionView({
         </form>
       )}
 
-      {stage === "done" && (
+      {/* Not for a shop: the summary names no customer, and the label's page is what it hands over. */}
+      {stage === "done" && !shop && (
         <div className="flex flex-wrap gap-2">
           <Link
             href={`/session/${s.id}/share`}
@@ -369,7 +377,7 @@ export async function SessionView({
           >
             <span aria-hidden>↗</span> Share a summary
           </Link>
-          {s.layers.length > 0 && !shop && (
+          {s.layers.length > 0 && (
             <Link
               href={`/session/${s.id}/copy`}
               className={btnSecondaryLink}
@@ -390,7 +398,7 @@ export async function SessionView({
           label is the waxing's. The card draws nothing for an account not allowed labels. */}
       {!shop && s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && labelCard}
       {/* From the start, as the paperwork comes in with the skis. */}
-      {!s.carry_day && <ShopNumbers supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={s.skier?.name ?? who.me} />}
+      {!shopsOwn && !s.carry_day && <ShopNumbers supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={skierName ?? who.me} />}
 
       {/* While skiing and rating, the waxes, Glide Finish and forecast folds are
           not shown (the owner's call): they only took room, and History has them
@@ -607,9 +615,9 @@ export async function SessionView({
         <div className="grid gap-2">
           <Link
             href={`/history/${id}/edit`}
-            className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"
+            className={shop ? `${btnSecondaryLink} w-full` : "flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center font-semibold text-on-accent active:opacity-70"}
           >
-            Edit this record
+            {shop ? "Edit this wax job" : "Edit this record"}
           </Link>
         </div>
       )}
