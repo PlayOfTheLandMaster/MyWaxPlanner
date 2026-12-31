@@ -119,6 +119,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     their IDs, and a tap picks one. A name typed there is never saved as an ID (`looksLikeId`).
     **Grip has three answers there** (the owner's rule, 31 December 2026; `lib/shop/grip.ts`): the
     customer's rating; a dash on classic skis with none, grip wax or not; NA on skate skis only. The same in Compare and the Excel file.
+    A customer is asked about grip only when the shop put grip wax on (the owner's answer, same day), so a
+    glide-only classic job keeps its dash: do not offer to ask everyone.
     **Venue says Waiting** until the customer rates it (`WAITING`, the owner's request, same day); a dash means rated, no place given.
     Its chart has no Later day (a shop never records a day 2), Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its Filter fold is in the order the owner drew (31 December 2026): Rated
