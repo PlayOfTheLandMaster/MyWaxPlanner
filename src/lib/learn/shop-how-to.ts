@@ -50,7 +50,7 @@ const SHOP_GUIDE: ShopSection[] = [
     id: "rating",
     title: "The customer's rating",
     labels: true,
-    steps: ["After their first day, the customer scans the label and rates the wax. They don't need an account, and can do it once.", "The answer shows on the wax job, in History and in Insights. The Rated column says who has answered."],
+    steps: ["After their first day, the customer scans the label and rates the wax. They don't need an account, and can do it once.", "No signal on the trail? They can scan again at home, any time before the skis are next waxed.", "The answer shows on the wax job, in History and in Insights. The Rated column says who has answered."],
   },
   {
     id: "past",
