@@ -10,8 +10,9 @@ import { WeatherFold } from "@/components/weather-fold";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { temp } from "@/lib/history/share";
 import type { DayPlace, DayWhen } from "@/lib/shop/day-wax";
+import { groupByPlace } from "@/lib/venues/place";
 
-export type PlaceOption = { id: string; name: string };
+export type PlaceOption = { id: string; name: string; region: string | null };
 
 const WHEN: { value: DayWhen; name: string }[] = [
   { value: "today", name: "Today" },
@@ -24,10 +25,14 @@ const WHEN: { value: DayWhen; name: string }[] = [
  * as other accounts have on Today. All optional; the fields join the form
  * around them only once a forecast has come.
  */
-export function DayWaxPlace({ venues, start, saved, onReady }: { venues: PlaceOption[]; /** The venue it opens on. */ start: string; /** What the wax now set was chosen for. */ saved: DayPlace | null; /** Whether there is a forecast to suggest from. */ onReady: (ready: boolean) => void }) {
+export function DayWaxPlace({ venues, near, start, saved, onReady }: { venues: PlaceOption[]; /** The ids near the shop's home, nearest first; null with no home to measure from. */ near: string[] | null; /** The venue it opens on. */ start: string; /** What the wax now set was chosen for. */ saved: DayPlace | null; /** Whether there is a forecast to suggest from. */ onReady: (ready: boolean) => void }) {
   const [venue, setVenue] = useState(start);
   const [when, setWhen] = useState<DayWhen>(saved?.when ?? "today");
   const [tries, setTries] = useState(0);
+  const [asked, setAll] = useState(false);
+  const all = asked || !near;
+  // The one picked stays in the short list, however far away it is.
+  const short = [...(near ?? []), ...(venue && !near?.includes(venue) ? [venue] : [])].flatMap((id) => venues.find((v) => v.id === id) ?? []);
   const key = `${venue}:${when}:${tries}`;
   // Kept with what was asked, so an answer for the place before is never shown.
   const [got, setGot] = useState<{ key: string; answer: DayForecast } | null>(null);
@@ -66,16 +71,44 @@ export function DayWaxPlace({ venues, start, saved, onReady }: { venues: PlaceOp
           className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base"
         >
           <option value="">No location, just choose the wax</option>
-          {venues.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.name}
-            </option>
-          ))}
+          {all
+            ? groupByPlace(venues).flatMap(({ country, provinces }) =>
+                provinces.map(({ province, venues: list }) => (
+                  <optgroup key={`${country}:${province}`} label={province ? `${country}, ${province}` : country}>
+                    {list.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )),
+              )
+            : short.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
         </select>
       </label>
-      <Link href="/venues/new?back=today" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
-        + Add a location
-      </Link>
+      <div className="-mt-2 flex flex-wrap gap-x-5">
+        {near && near.length < venues.length && (
+          <button type="button" onClick={() => setAll(!all)} className="min-h-11 text-sm text-link underline active:opacity-70">
+            {all ? "Show nearby locations only" : "Show all locations"}
+          </button>
+        )}
+        <Link href="/venues/new?back=today" className="inline-flex min-h-11 items-center text-sm text-link underline">
+          + Add a location
+        </Link>
+      </div>
+      {!near && venues.length > 0 && (
+        <p className="-mt-2 text-sm text-muted">
+          To list only the ones near you, tap Make home beside your nearest on{" "}
+          <Link href="/venues" className="text-link underline">
+            Venues
+          </Link>
+          .
+        </p>
+      )}
       {venue && (
         <>
           <fieldset>

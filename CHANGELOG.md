@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 30 December 2026
 
+- **Set Today's Wax lists the locations near the shop first**: those within 150 km of its home, nearest first, with the
+  last one used. **Show all locations** brings in the rest, by country and region. A shop in Alberta was offered Swiss ones.
 - **A Transaction number already on another customer's wax job is asked about.** The app says whose and which day, and the
   shop changes it or taps **Use it anyway**, for a family on one receipt. The same customer again is let through.
 - **A shop's History says Waiting under Venue** until the customer rates the wax job, in place of a dash: only they
