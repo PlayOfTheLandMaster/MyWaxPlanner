@@ -1975,6 +1975,8 @@ on, so it is **switched off by default and made to come out cleanly**:
   owner's eight (22 December 2026). The check still allows `grip_klister` and
   `race_prep`, no longer offered and used by no video; a test checks that
   every topic offered is one it allows.
+- **A shop has its own how-to guide**, `src/lib/learn/shop-how-to.ts` (31 December 2026), on the same page: at most 400 words, the
+  label parts only with Ski labels on. Change it when a shop's screen changes. It has no shared copy.
 - **The how-to guide is `src/lib/learn/how-to.ts`**, and the shareable Claude
   Docs copy (artifact L54pdhQXd8XPcuqfVHq2Kh) is edited by hand to match.
   Update both when a screen changes. **It is short on purpose** (the owner's

@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **A shop has its own How to use page** (Learn, and Account): its day from Today's wax to the Excel download, in six short
+  parts. The skiers' guide is unchanged.
 - **Today's wax is harder to clear by accident, and a wax job says when it is not set.** Clear asks first (Clear it, Keep it). A
   shop's new wax job with no Today's wax says so above the empty layer, with Use the last one again, which fills it in there.
 - **A shop no longer sees what it cannot use** (items 10 to 14 of the second workflow review). Tools, My wax boxes and Suggest
