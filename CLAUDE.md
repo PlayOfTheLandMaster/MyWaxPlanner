@@ -85,7 +85,8 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   (7.6:1 on white, for glare); a field's outline is `--field-line`, set for
   every field in `globals.css`; lines between rows are `line`. A pull-down that must
   be answered before Save takes `data-todo`, an orange edge (`--todo`). The tin colours
-  are for temperatures and wax types only. Red words or edges mean something is
+  are for temperatures and wax types only. A wax's is always `tinForRange`,
+  drawn with `TIN_BG` or `TIN_EDGE`, so a wax is one colour on every screen. Red words or edges mean something is
   wrong (`--danger`); the one other red is `--now`, today's temperature on a chart.
 - **Type:** Barlow (`font-display`) for headings and numbers meant to stand
   out; the system font for the rest. Sizes are Tailwind's (`text-sm` to
