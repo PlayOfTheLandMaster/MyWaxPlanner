@@ -41,6 +41,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
   **Its list is the places within 150 km of the shop's home**, nearest first, with the last one used (`nearbyIds`, the
   owner's yes, same day: a shop in Alberta was offered Swiss ones). By distance, not province, for a shop near a
   border; Show all locations brings in the rest, grouped, and with no home everything shows.
+  **While choosing, Today shows nothing under the card** (the owner's request, 31 December 2026): Record a wax job there
+  looked like the next step. Save or Cancel closes it and goes to the top of Today.
   Its heading names the place once set, not bold (the owner's layout), so the line under it does not (`dayLine`).
   A place chosen is always saved: saved before its forecast came to the screen, the save reads the forecast itself,
   and with none `air` and `snow` are null and the card says so. It was once dropped in silence.

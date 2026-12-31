@@ -32,6 +32,12 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
     }
     return r;
   }, {});
+  // Choosing is far taller than the card: closing it left the screen at the foot of Today (the owner's, 31 December 2026).
+  const chose = useRef(false);
+  useEffect(() => {
+    if (chose.current && !editing) window.scrollTo(0, 0);
+    chose.current = editing;
+  }, [editing]);
   const [doing, setDoing] = useState<(() => Promise<DayWaxState>) | null>(null);
   const go = (act: () => Promise<DayWaxState>) => {
     setDoing(() => act);
@@ -40,7 +46,8 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
   const refreshing = pending && doing === refreshDayWax;
   const set = layers.length > 0;
   return (
-    <section aria-labelledby="day-wax-h" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+    // While choosing, ShopToday hides what follows (peer-data-choosing): Record a wax job there read as the way to finish.
+    <section aria-labelledby="day-wax-h" data-choosing={editing || undefined} className="peer flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
       <h2 id="day-wax-h" className="text-xl font-semibold">
         Today&apos;s wax
         {/* The place it was chosen for (the owner's layout). Not while choosing, when it may be changing. */}
