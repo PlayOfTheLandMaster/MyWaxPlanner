@@ -103,6 +103,9 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   (`<details>`), and a choice that needs confirming swaps in place
   (`ConfirmDelete`). The main action of a long form sits in the `stickyBar`,
   a filter's Apply too: at the foot of History's fold it was missed.
+  A tick box waits for that button like every other tick beside it, and never
+  writes into another field: Days similar to today did each in turn (31
+  December 2026), and read first as applied by itself, then as a default.
   There is no pull-to-refresh: the installed app has none on iOS, and
   `UpdateBar` covers a new version.
 - **Touch:** every tap target is at least 44 px (`min-h-11`), and every
