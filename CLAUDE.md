@@ -1618,6 +1618,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
     found Yukon, Oklahoma. The open page never uses the map
     search: it allows one request a second, and strangers would use it up. When the weather
     service refuses the server, the visitor's phone asks it, as `DeviceForecast` does.
+  - **Rating needs a signal, and the page says to scan again at home** (the owner's question and yes, 31 December 2026). The
+    QR code is only a link, and a phone that never opened the page has nothing saved from us, so it cannot open offline. Keeping
+    an unsent rating on the phone was offered and left out: it helps only somebody who opened the page with a signal.
   - The weather stays beside the rating, never on the label's page: that shows what the wax
     was chosen for. Insights reads it there (`withCustomerDay`) for a job with none of its own.
 
