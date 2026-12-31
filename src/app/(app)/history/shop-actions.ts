@@ -112,11 +112,16 @@ export async function saveShopJob(id: string | null, _prev: SessionFormState, fo
   revalidatePath("/history");
   if (later) redirect("/plan?saved=unfinished");
 
-  // The label is made with it, so the next page only prints. Refused or already there, that page says so itself.
+  // The pair's label is made at its first waxing, so the next page only prints; from then on there is nothing to print.
+  // Refused, that page says so itself.
   if (shop.labels) {
     const k = ski!.skier as unknown as { name: string; first_name: string | null; last_name: string | null } | null;
     const initials = readInitials(k?.first_name && k.last_name ? `${k.first_name} ${k.last_name}` : (k?.name ?? ""));
-    if (initials) await supabase.from("ski_labels").insert({ session_id: jobId, organization_id: shop.org.id, initials, time_zone: await readerTimeZone() });
+    const own = await supabase.from("ski_labels").select("code").eq("session_id", jobId).maybeSingle();
+    if (initials && !own.data) {
+      const { error: labelError } = await supabase.from("ski_labels").insert({ ski_id: skiId, organization_id: shop.org.id, initials, time_zone: await readerTimeZone() });
+      if (labelError?.code === "23505") redirect(`/session/${jobId}?saved=labelled`);
+    }
   }
   redirect(`/session/${jobId}?saved=shop`);
 }

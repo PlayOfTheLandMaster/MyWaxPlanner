@@ -43,7 +43,7 @@ const chip = "min-h-11 flex-auto whitespace-nowrap rounded-lg border px-1 font-s
  * owner's request, 30 December 2026). Not a form action: React empties the boxes after one, and a refused
  * answer must keep what was typed.
  */
-export function RateFirstDay({ code, asksGrip, waxedDay }: { code: string; asksGrip: boolean; waxedDay: string | null }) {
+export function RateFirstDay({ code, waxedAt, asksGrip, waxedDay }: { code: string; /** Which waxing this page showed: a pair's label moves on to the next. */ waxedAt: string | null; asksGrip: boolean; waxedDay: string | null }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<RateState>({});
   const [pending, start] = useTransition();
@@ -127,6 +127,7 @@ export function RateFirstDay({ code, asksGrip, waxedDay }: { code: string; asksG
             form.set("snow", String(late.snow));
           }
         }
+        form.set("waxed_at", waxedAt ?? "");
         setState(await rateFirstDay(code, form));
       } catch {
         setState({ error: "Could not send it. Check the connection and try again." });

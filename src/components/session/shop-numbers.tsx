@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { findLabel } from "@/lib/labels/find";
 import { mayUseNumbers } from "@/lib/labels/allowed";
 import { saveNumbers } from "@/app/(app)/session/label-actions";
 import { ShopNumbersForm } from "./shop-numbers-form";
@@ -16,7 +17,7 @@ export async function ShopNumbers({ supabase, sessionId, userId, skierId, skierN
   const [allowed, job, label, places] = await Promise.all([
     mayUseNumbers(supabase, userId),
     supabase.from("wax_sessions").select("transaction_no").eq("id", sessionId).maybeSingle(),
-    supabase.from("ski_labels").select("organization_id").eq("session_id", sessionId).maybeSingle(),
+    findLabel(supabase, sessionId),
     skierId
       ? supabase.from("skier_organizations").select("organization_id, customer_id, organization:organizations (name, kind, archived_at)").eq("skier_id", skierId).returns<Place[]>()
       : null,
@@ -24,12 +25,12 @@ export async function ShopNumbers({ supabase, sessionId, userId, skierId, skierN
   const transaction = (job.data?.transaction_no as string | null | undefined) ?? null;
   const all = places?.data ?? [];
   if (!allowed && !transaction && !all.some((p) => p.customer_id)) return null;
-  if (job.error || label.error || places?.error) {
+  if (job.error || label.failed || places?.error) {
     return <p className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">Could not load the shop&apos;s numbers.</p>;
   }
   // The shop on the label, else a shop the skier is in, else any organization of theirs in use.
   const open = all.filter((p) => !p.organization?.archived_at);
-  const place = all.find((p) => p.organization_id === label.data?.organization_id) ?? open.find((p) => p.organization?.kind === "shop") ?? open[0] ?? null;
+  const place = all.find((p) => p.organization_id === label.label?.organization_id) ?? open.find((p) => p.organization?.kind === "shop") ?? open[0] ?? null;
   const shown = [place?.customer_id && `Customer ${place.customer_id}`, transaction && `Transaction ${transaction}`].filter(Boolean).join(" · ");
   return (
     <details className="rounded-xl border border-line bg-surface">

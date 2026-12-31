@@ -36,8 +36,8 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
   const v = data as LabelView | null;
   if (!v) return <Gone />;
   // The shop's own way back: the installed app has no back button (the owner was
-  // stuck here). Its own row, by the ordinary rules; nobody else is sent the job's id.
-  const job = v.mine ? ((await supabase.from("ski_labels").select("session_id").eq("code", code).maybeSingle()).data?.session_id as string | undefined) : undefined;
+  // stuck here). Nobody else is sent the job's id.
+  const job = v.job;
   // Only for the shop, and only when it is ticked for scanning: a phone's camera does what a scanner would.
   const again = v.mine && (await loadShop())?.scan === true;
   const logo = logoUrl(supabaseUrl(), v.shop.logo_path);
@@ -65,7 +65,7 @@ async function Label({ params }: { params: PageProps<"/s/[code]">["params"] }) {
       ski={v.ski}
       wax={
         <>
-          <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} />
+          <WaxLines waxes={labelWaxes(v.layers, v.initials)} waxedOn={waxedOn} waxedBy={v.waxed_by} />
           {v.hot_box && <p>Hot Box: stored warm for at least 24 hours after waxing, to ensure maximum wax penetration and longevity.</p>}
           {v.mine && v.wax_private && (
             <p className="rounded-lg bg-tile p-3 text-sm">You see the waxes because this is your label. Anyone else sees “Wax: Private”.</p>
@@ -88,7 +88,7 @@ function rating(code: string, v: LabelView) {
   if (v.rating === "off") return null;
   if (v.rating === "done") return <Rated />;
   if (v.mine) return <p className="rounded-lg bg-tile p-3 text-sm">Your customer can rate their first day here, once. Signed in as the shop, you can&apos;t.</p>;
-  return <RateFirstDay code={code} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} />;
+  return <RateFirstDay code={code} waxedAt={v.waxed_at} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} />;
 }
 
 function Gone() {

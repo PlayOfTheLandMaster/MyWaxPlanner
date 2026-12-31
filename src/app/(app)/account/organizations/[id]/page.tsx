@@ -89,6 +89,26 @@ async function Organization({
   const notIn = who.skiers.filter((k) => !members.some((m) => m.skier_id === k.id));
   const added = Number(q.added);
 
+  // A shop's are a box of their own at the foot of Customers, clear of the list (the owner's note, 31 December 2026).
+  const spreadsheets = (
+    <>
+      <li>
+        <Link href={`${here}/add`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+          <span className="font-semibold text-link">{say("+ Add new skiers as a spreadsheet")}</span>
+          <span className="text-sm text-muted">Type them in, or paste rows from Excel, Numbers or Google Sheets</span>
+        </Link>
+      </li>
+      {members.length > 0 && (
+        <li>
+          <Link href={`${here}/skis`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
+            <span className="font-semibold text-link">+ Add skis as a spreadsheet</span>
+            <span className="text-sm text-muted">{isShop ? "A row per pair, for any of your customers" : "A row per pair, for the skiers above"}</span>
+          </Link>
+        </li>
+      )}
+    </>
+  );
+
   return (
     <>
       {/* A shop's logo is its banner: wide ones are common, and unreadable in a small square. */}
@@ -207,7 +227,8 @@ async function Organization({
           {listed.map((m) => (
             <li key={m.skier_id}>
               <details className="group">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 before:hidden active:bg-tile">
+                {/* A shop's rows are an eighth shorter: the owner's note, 31 December 2026. */}
+                <summary className={`flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 before:hidden active:bg-tile ${isShop ? "py-1" : "py-2"}`}>
                   <SkierAvatar name="" photo={m.skier!.photo_url ?? null} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{m.skier!.name}</span>
@@ -248,20 +269,7 @@ async function Organization({
           {listed.length === 0 && (
             <li className="px-4 py-3 text-sm text-muted">{group ? `Nobody in ${group}.` : isShop && members.length > 0 ? "Nobody yet. All customers are below." : say("No skiers yet.")}</li>
           )}
-          <li>
-            <Link href={`${here}/add`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
-              <span className="font-semibold text-link">{say("+ Add new skiers as a spreadsheet")}</span>
-              <span className="text-sm text-muted">Type them in, or paste rows from Excel, Numbers or Google Sheets</span>
-            </Link>
-          </li>
-          {members.length > 0 && (
-            <li>
-              <Link href={`${here}/skis`} className="flex min-h-14 flex-col justify-center px-4 py-2 active:bg-tile">
-                <span className="font-semibold text-link">+ Add skis as a spreadsheet</span>
-                <span className="text-sm text-muted">{isShop ? "A row per pair, for any of your customers" : "A row per pair, for the skiers above"}</span>
-              </Link>
-            </li>
-          )}
+          {!isShop && spreadsheets}
           {/* A shop's customers are all in it, unless some were added before it was a shop. */}
           {(!isShop || notIn.length > 0) && (
           <li>
@@ -321,6 +329,7 @@ async function Organization({
             </Link>
           )}
         </div>
+        {isShop && <ul className={panel}>{spreadsheets}</ul>}
       </section>
 
       {shop && !shop.labels && <LabelsPitch />}

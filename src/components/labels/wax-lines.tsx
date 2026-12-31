@@ -1,13 +1,13 @@
 import type { LabelWaxes } from "@/lib/labels/view";
 
 /** The waxes on a ski label's page, or that they are private. Drawn on the server for a real label and in the browser for the sample. */
-export function WaxLines({ waxes, waxedOn }: { waxes: LabelWaxes; waxedOn: string | null }) {
+export function WaxLines({ waxes, waxedOn, waxedBy }: { waxes: LabelWaxes; waxedOn: string | null; waxedBy: string | null }) {
   return (
     <>
       <div>
         <p className="text-muted">{waxes.heading}</p>
         <h1 className="text-3xl font-bold break-words">{waxes.name}</h1>
-        {waxedOn && <p>Waxed {waxedOn}</p>}
+        {(waxedOn || waxedBy) && <p>{["Waxed", waxedOn, waxedBy && `by ${waxedBy}`].filter(Boolean).join(" ")}</p>}
       </div>
       {waxes.under.length > 0 && (
         <dl>

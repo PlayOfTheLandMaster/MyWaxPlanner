@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
 import { fitLines, labelPdf, printable, standsAlone, type PrintedLabel } from "./print";
 
-const label: PrintedLabel = { shop: "Vernon Ski Shop", initials: "A.S.", waxed: "29 Dec 2026", url: "https://www.mywaxplanner.com/s/abcDEF123-_", logo: null };
+const label: PrintedLabel = { shop: "Vernon Ski Shop", initials: "A.S.", under: "Ski ID K7M-4QX", url: "https://www.mywaxplanner.com/s/abcDEF123-_", logo: null };
 // Every letter as wide as it is tall, so widths are easy to count.
 const square = (t: string, size: number) => [...t].length * size;
 
@@ -15,7 +15,7 @@ test("the label's page is exactly the label, and the test sheet is Letter", asyn
 });
 
 test("a name the font cannot write still prints", async () => {
-  await labelPdf({ ...label, shop: "Łódź 東京 Ski", initials: "Ł.Å.", waxed: null }, "label");
+  await labelPdf({ ...label, shop: "Łódź 東京 Ski", initials: "Ł.Å.", under: null }, "label");
   assert.equal(printable("Łódź 東京 Åre", (c) => c < "\u0100"), "Lódz Åre");
 });
 

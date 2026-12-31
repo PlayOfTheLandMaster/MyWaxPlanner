@@ -47,6 +47,7 @@ export type ShopJob = {
   awaiting_ski: boolean | null;
   technique: "classic" | "skate";
   skier_id: string | null;
+  ski_id: string | null;
   transaction_no: string | null;
   waxed_by: string | null;
   glide_rating: number | null;
