@@ -9,9 +9,7 @@ import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES, TECHNIQUE_LABELS } from "@/lib/skis/input";
 import { activeCount, fieldsShown, placesShown, recentSeasons, seasonLabel, similarOn, toQuery, type Filters } from "@/lib/history/filters";
 import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS } from "@/lib/history/vocab";
-import { forecastable, loadVenues } from "@/lib/venues/load";
-import { loadTodayVenue } from "@/lib/venues/today-load";
-import { forecastFor } from "@/lib/weather/window";
+import { loadForecastNow } from "@/lib/weather/now";
 import { similarValue } from "@/lib/history/similar";
 import { loadOrganizations } from "@/lib/organizations/load";
 import { waxedByNames } from "@/lib/history/waxed-by";
@@ -329,12 +327,9 @@ function Choices({ name, legend, value, options }: { name: string; legend: strin
  * Nothing shows without a home venue or a forecast.
  */
 async function SimilarToday({ shop }: { shop: boolean }) {
-  const supabase = await createClient();
-  const [venues, today] = await Promise.all([loadVenues(supabase), loadTodayVenue(supabase)]);
-  const venue = venues.filter(forecastable).find((v) => v.id === today.id);
-  if (!venue) return null;
-  const w = (await forecastFor(venue, { hours: 2 })).window;
-  if (!w) return null;
+  const now = await loadForecastNow();
+  if (!now?.window) return null;
+  const { venue, window: w } = now;
   return (
     <SimilarTick
       // No shop's job knows its snow's humidity, so asking for it would find none.

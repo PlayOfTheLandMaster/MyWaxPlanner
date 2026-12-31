@@ -17,7 +17,7 @@ description: "How to run the app here signed in, the demo season, the test accou
   If a new rule in `globals.css` does not show, the local build kept an old stylesheet (31 December 2026): delete
   `.next/cache/turbopack` and build again. The live site was not affected.
   To see a screen with no forecast, delete `.next/cache/fetch-cache` and start the app with `NODE_USE_ENV_PROXY=1` and
-  `HTTPS_PROXY=http://127.0.0.1:9` (and `NO_PROXY=127.0.0.1,localhost`, for the database): otherwise it reads the stored forecast, or reaches the service directly.
+  `HTTPS_PROXY` and `https_proxy` both `http://127.0.0.1:9` (the lower-case one wins; and `NO_PROXY=127.0.0.1,localhost`, for the database): otherwise it reads the stored forecast, or reaches the service directly.
   To see one with a forecast you choose, insert a made-up reply in the local `device_forecasts` for the test user
   (`isOpenMeteo` is its shape, `placeKey` its place, 14 `past_days`): it is read before the service is asked. Never go
   round this environment's proxy to get past a refusal.

@@ -8,6 +8,7 @@ import { ENOUGH, bestByBand, holdUp, kickFelt, lasted, paceOnWax, rated, usage, 
 import { FilteredBest, FilteredLasted, FilteredPace } from "@/components/history/rating-filter";
 import { ForecastByPlace } from "@/components/history/forecast-places";
 import { WaxLines } from "@/components/history/wax-lines";
+import { WaxLinesNow } from "@/components/history/wax-lines-now";
 import {
   ENOUGH_POINTS,
   forecastCheck,
@@ -112,7 +113,10 @@ async function Insights({ searchParams }: { searchParams: PageProps<"/history/in
             One line per {word} wax: its average {word} rating, 1 to 5, at each air temperature on freshly waxed days. The pale band is the air range
             printed on the wax. Tap or slide along a line to read it.
           </Intro>
-          <WaxLines waxes={ranges} />
+          {/* Never waits for the forecast: the lines are there without it. */}
+          <Suspense fallback={<WaxLines waxes={ranges} />}>
+            <WaxLinesNow waxes={ranges} />
+          </Suspense>
           <Finding>{rangeFinding(ranges, word)}</Finding>
         </InsightFold>
       )}
