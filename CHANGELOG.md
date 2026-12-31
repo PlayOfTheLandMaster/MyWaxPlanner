@@ -5,6 +5,11 @@ The README says what the app does and how to set it up; CLAUDE.md says why
 the code is the way it is. Started on 12 December 2026: earlier changes are
 in the pull requests on GitHub.
 
+## 31 December 2026
+
+- **The skis box on a wax job has an orange edge until a pair is chosen.** It looked like every other box, and Save then
+  refused for want of it.
+
 ## 30 December 2026
 
 - **Set Today's Wax lists the locations near the shop first**: those within 150 km of its home, nearest first, with the

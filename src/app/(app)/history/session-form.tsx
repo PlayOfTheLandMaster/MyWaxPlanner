@@ -605,6 +605,8 @@ function SessionFormInner({
           <select
             name="ski_id"
             value={skiId}
+            // Orange until chosen, when Save would refuse without it: always for a shop, else with a pair to pick.
+            data-todo={!skiId && (shop || skisForTechnique.length > 0) ? "" : undefined}
             onChange={(e) => {
               setSkiId(e.target.value);
               const ski = allOptions.skis.find((k) => k.id === e.target.value);

@@ -551,7 +551,8 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   wax job and Edit this record once saved with the Skis pull-down left on
   "Not set", so Anna's 4 December skate job (and the later days, which copy
   the pair) sat on no pair and was missing from the chart. "Not set" stays
-  only for a skier with no pair of that kind. The form sends whose skis it
+  only for a skier with no pair of that kind. **The pull-down has an orange edge until a pair is chosen** (`data-todo`,
+  `--todo`, the owner's request, 31 December 2026): orange, as red reads as a mistake. The form sends whose skis it
   lists (`ski_owner`); the planner has the same rule (RECOMMEND waits).
 - **Wax box → Skis has a List | Chart switch** (the owner's request; List
   the default). "Last waxed" in the chart is the last root wax job with
