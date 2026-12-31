@@ -8,7 +8,8 @@ import { MAX_COMPARE, compareSections, parseCompareIds } from "@/lib/history/com
 import { BackLink } from "@/components/nav-trail";
 import { CompareTable } from "@/components/history/compare-table";
 import { HistoryFilters } from "@/components/history/history-filters";
-import { parseFilters, toQuery, type Filters } from "@/lib/history/filters";
+import { byRated, parseFilters, toQuery, type Filters } from "@/lib/history/filters";
+import { loadAnswers } from "@/lib/feedback/load-answers";
 import { historyQuery } from "@/lib/history/query";
 import { skiersInOrganizations } from "@/lib/organizations/load";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
@@ -100,7 +101,8 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
     historyQuery(supabase, PICKER_COLUMNS, f, skier, now, who.seasonStart, orgSkiers, waxedSessions).range(from, to),
   );
   if (error) return <p role="alert" className="text-sm text-danger">Could not read your history: {error.message}</p>;
-  const rows = (data ?? []) as unknown as PickRow[];
+  const matching = (data ?? []) as unknown as PickRow[];
+  const rows = f.rated.length ? byRated(matching, f.rated, await loadAnswers(supabase, true)) : matching;
   const shown = new Set(rows.map((r) => r.id));
   const hiddenIds = chosen.filter((id) => !shown.has(id));
   const { data: hiddenData } = hiddenIds.length
@@ -119,7 +121,7 @@ async function Picker({ chosen, f, who, note }: { chosen: string[]; f: Filters; 
           to={`/history/compare${toQuery(f, { skier: "CUSTOMER" })}&${new URLSearchParams(keep)}`}
         />
       )}
-      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history/compare" keep={keep} photos={!shop} />
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history/compare" keep={keep} shop={shop !== null} />
       {note && <p className="text-sm text-muted">{note}</p>}
       {rows.length + hidden.length < 2 ? (
         <p className="rounded-xl border border-line bg-surface p-4 text-muted">

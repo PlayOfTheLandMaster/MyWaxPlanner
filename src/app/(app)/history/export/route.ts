@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkierContext } from "@/lib/skiers/current";
-import { parseFilters } from "@/lib/history/filters";
+import { byRated, parseFilters } from "@/lib/history/filters";
 import { historyQuery } from "@/lib/history/query";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
 import { loadAnswers } from "@/lib/feedback/load-answers";
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   const now = new Date();
   const [orgSkiers, waxedSessions] = await Promise.all([skiersInOrganizations(supabase, f.org), sessionsWaxedBy(supabase, f.waxer)]);
 
-  const sessions: ExportSession[] = [];
+  let sessions: ExportSession[] = [];
   for (let from = 0; from < MAX_ROWS; from += PAGE) {
     const { data, error } = await historyQuery(
       supabase,
@@ -49,7 +49,8 @@ export async function GET(request: NextRequest) {
     if (page.length < PAGE) break;
   }
 
-  const answers = await loadAnswers(supabase);
+  const answers = await loadAnswers(supabase, f.rated.length > 0);
+  sessions = byRated(sessions, f.rated, answers);
   const details = new Map<string, ExportDetails>();
   for (let i = 0; i < sessions.length; i += ID_CHUNK) {
     const ids = sessions.slice(i, i + ID_CHUNK).map((s) => s.id);

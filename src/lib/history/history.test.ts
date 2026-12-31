@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localToIso, readSession, statusFor } from "./input";
-import { activeCount, parseFilters, periodRange, seasonLabel, seasonOf, seasonRange, seasonStart, toQuery } from "./filters";
+import { activeCount, byRated, parseFilters, periodRange, seasonLabel, seasonOf, seasonRange, seasonStart, toQuery } from "./filters";
 import { DEBRIS, KICK_FEELS, METHODS, SKIES, TRACKS } from "./vocab";
 
 const form = (fields: Record<string, string>) => {
@@ -190,4 +190,18 @@ test("Waxed by is a tick list of names, counted as one filter", () => {
   assert.deepEqual(f.waxer, ["Kari", "Ola"]);
   assert.equal(activeCount(f), 1);
   assert.equal(toQuery(f), "?waxer=Kari&waxer=Ola");
+});
+
+test("Rated keeps the jobs the customer answered, or the ones they did not", () => {
+  const rows = [{ id: "a" }, { id: "b" }];
+  const answered = new Set(["a"]);
+  const ids = (rated: string[]) => byRated(rows, rated, answered).map((r) => r.id);
+  assert.deepEqual(ids(["Y"]), ["a"]);
+  assert.deepEqual(ids(["N"]), ["b"]);
+  assert.deepEqual(ids([]), ["a", "b"]);
+  assert.deepEqual(ids(["Y", "N"]), ["a", "b"]);
+  const f = parseFilters({ rated: ["Y", "maybe"] });
+  assert.deepEqual(f.rated, ["Y"]);
+  assert.equal(activeCount(f), 1);
+  assert.equal(toQuery(f), "?rated=Y");
 });

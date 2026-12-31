@@ -10,6 +10,7 @@ import { addCustomerAndWax } from "@/app/(app)/account/organizations/customer-ac
 import type { FormOptions } from "@/lib/history/load";
 import { expectedFrom, inUse, placeLine, prefilled, readDayWax, stillInBox } from "@/lib/shop/day-wax";
 import { customersHref, type Shop } from "@/lib/shop/load";
+import { loadTech } from "@/lib/shop/tech-load";
 import { withCustomerId } from "@/lib/shop/customer-id";
 import { NUMBER_MAX } from "@/lib/labels/shop-jobs";
 import { readLabelLink } from "@/lib/labels/view";
@@ -160,6 +161,7 @@ export async function ShopWaxJob({
           occurred_at: new Date().toISOString(),
           ...(only && { ski_id: only.id, technique: only.technique }),
         };
+    const { tech } = await loadTech(supabase, shop.org.id);
     const kind = source?.initial.technique === "classic" ? "classic" : "skate";
     const tz = await readerTimeZone();
     const day = readDayWax(shop.org.day_wax);
@@ -179,7 +181,7 @@ export async function ShopWaxJob({
           <BackLink fallback="/">✕ Cancel</BackLink>
           {title}
         </div>
-        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, tz)}` : "No finished wax jobs yet"} change={start} note={note || null} />
+        <CustomerCard name={name} customerId={customer.customer_id ?? newId} lastWaxed={last ? `Last waxed ${shortDay(last, tz)}` : "No finished wax jobs yet"} change={start} tech={tech?.name} note={note || null} />
         <SessionForm
           options={{ ...options, skis }}
           save={saveShopJob.bind(null, null)}
@@ -277,13 +279,14 @@ export async function ShopWaxJob({
 }
 
 /** Whose job this is, at the head of the form. */
-export function CustomerCard({ name, customerId, lastWaxed, change, note }: { name: string; customerId: string | null; /** Their last wax job, on a new one only. */ lastWaxed?: string; change: string | null; note?: string | null }) {
+export function CustomerCard({ name, customerId, lastWaxed, change, tech, note }: { name: string; customerId: string | null; /** Their last wax job, on a new one only. */ lastWaxed?: string; change: string | null; /** Who is waxing, picked on Today. */ tech?: string; note?: string | null }) {
   return (
     <section aria-label="Customer" className={`${fold} flex items-center gap-3 px-4 py-3`}>
       <div className="min-w-0 flex-1">
         <p className="font-display text-xl font-semibold wrap-anywhere">{name}</p>
         <p className="text-sm wrap-anywhere text-muted">{customerId ? `Customer ID ${customerId}` : "No Customer ID"}</p>
         {lastWaxed && <p className="text-sm text-muted">{lastWaxed}</p>}
+        {tech && <p className="text-sm wrap-anywhere text-muted">Tech: {tech}</p>}
         {note && <p className="text-sm text-muted">{note}</p>}
       </div>
       {change && (

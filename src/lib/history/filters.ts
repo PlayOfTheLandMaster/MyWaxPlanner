@@ -24,6 +24,8 @@ export type Filters = {
   org: string[];
   /** Waxed by, as typed on the wax jobs (Quick entry's grid): any of the names ticked. */
   waxer: string[];
+  /** A shop's: whether the customer has rated the wax job, "Y" or "N" as its Rated column says. */
+  rated: string[];
   venue: string[];
   mode: string[];
   snow: string[];
@@ -42,7 +44,7 @@ export type Filters = {
 };
 
 /** The groups that are tick lists; each holds any number of values. */
-export const LIST_FILTERS = ["technique", "ski", "org", "waxer", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
+export const LIST_FILTERS = ["technique", "ski", "org", "waxer", "rated", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -103,6 +105,7 @@ export function parseFilters(params: Params): Filters {
     ski: all(params.ski, (x) => UUID.test(x)),
     org: all(params.org, (x) => UUID.test(x)),
     waxer: all(params.waxer, (x) => x.length <= 80),
+    rated: all(params.rated, (x) => x === "Y" || x === "N"),
     venue: all(params.venue, (x) => UUID.test(x)),
     mode: all(params.mode, (x) => MODES.includes(x as never)),
     snow: all(params.snow, (x) => SNOW_TYPES.includes(x as never)),
@@ -118,6 +121,15 @@ export function parseFilters(params: Params): Filters {
     q: p("q")?.slice(0, 80),
     sort: (pick(SORTS, p("sort")) as Sort | undefined) ?? "date",
   };
+}
+
+/**
+ * The rows the Rated ticks leave; both, or neither, is all of them. Worked out here
+ * and not in the query: the answers are other tables', and a list of their ids
+ * would outgrow the address.
+ */
+export function byRated<T extends { id: string }>(rows: T[], rated: string[], answered: { has(id: string): boolean }): T[] {
+  return rated.length === 1 ? rows.filter((r) => answered.has(r.id) === (rated[0] === "Y")) : rows;
 }
 
 /** The filters as a query string, leaving out defaults. */

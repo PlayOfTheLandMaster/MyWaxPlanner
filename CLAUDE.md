@@ -1481,7 +1481,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **A customer is a `skiers` row**; only the word differs. Write a sentence once,
   with "skier" in it, through `loadSay()` (server) or `useSay()` (client). A new
   screen a shop can reach does the same.
-- **Always expert, and Today is the shop, its logo, Today's wax and Record a wax job**: a shop
+- **Always expert, and Today is the shop, its logo, its tech, Today's wax and Record a wax job**: a shop
   does not know where or when its customers ski. No picker, weather, day or rating.
 - **Today's wax** (the owner's idea and choices, 30 December 2026; `organizations.day_wax`,
   `20261312000000`, `lib/shop/day-wax.ts`): set on Today, it fills in each new wax job until the shop's own day
@@ -1507,6 +1507,10 @@ pitch (`LabelsPitch`), which must promise only what is built.
   changes. A wax the air has left behind is named on the card (`outOfRange`, the planner's own `temperatureBasis`),
   never changed. The forecast behind it is kept 15 minutes (`fetchHours`; an hour for one this
   device fetched), so a second tap may show the same figure.
+- **The tech is picked on Today, beside the shop's name** (the owner's idea and choices, 31 December 2026; `lib/shop/tech.ts`,
+  `TechPicker`): a cookie, not a column, so two benches each have their own, and it ends with the shop's day. `saveShopJob`
+  writes the name to `waxed_by` (plain text, as everywhere) when a job is finished: a job saved for later has none, and an
+  edit never changes it. Optional, set in this one place, and never on the label or its page.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
@@ -1553,7 +1557,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
     **Venue says Waiting** until the customer rates it (`WAITING`, the owner's request, same day); a dash means rated, no place given.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
-    and leads with Customer, Customer ID and Transaction number (`shopNumbers`). **Rated**, before Glide, is Y or N:
+    and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its Filter fold is in the order the owner drew (31 December 2026): Rated
+    (`byRated`, filtered after the read), Waxed by, Technique, Kind, then Period above Venue, and no Organization. **Rated**, before Glide, is Y or N:
     whether the customer has answered, not whether the job holds a rating. Its columns are saved
     under their own key, `wax.shopHistoryChart`.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):

@@ -10,6 +10,7 @@ import { SessionForm, type SessionInitial } from "../../session-form";
 import { saveSession } from "../../actions";
 import { saveShopJob } from "../../shop-actions";
 import { CustomerCard } from "../../new/shop-job";
+import { loadTech } from "@/lib/shop/tech-load";
 import { loadShop } from "@/lib/shop/load";
 import { pageMain } from "@/components/ui";
 
@@ -67,6 +68,7 @@ async function Edit({
   // A shop's wax job, finished or saved for later, has the shop's own form. An older one with a day and a place keeps the full form.
   if (shop?.org && session.awaiting_ski) {
     const finished = session.waxed_at !== null;
+    const by = finished ? session.waxed_by : (await loadTech(supabase, shop.org.id)).tech?.name;
     const { data: place, error } = owner
       ? await supabase.from("skier_organizations").select("customer_id").eq("organization_id", shop.org.id).eq("skier_id", owner).maybeSingle()
       : { data: null, error: null };
@@ -77,7 +79,7 @@ async function Edit({
           <BackLink fallback={finished ? `/session/${id}` : "/plan"} />
           <h1 className="text-2xl font-bold">{finished ? "Edit this wax job" : "Finish this wax job"}</h1>
         </div>
-        <CustomerCard name={ownerName} customerId={(place?.customer_id as string | null) ?? null} change={null} />
+        <CustomerCard name={ownerName} customerId={(place?.customer_id as string | null) ?? null} change={null} tech={by ?? undefined} />
         <SessionForm
           options={options}
           save={saveShopJob.bind(null, id)}

@@ -39,7 +39,7 @@ export async function HistoryFilters({
   now,
   path,
   keep = [],
-  photos = true,
+  shop = false,
 }: {
   f: Filters;
   /** The resolved skier: the address's, else the one picked on Today when the account waxes for others. */
@@ -48,8 +48,8 @@ export async function HistoryFilters({
   now: Date;
   path: "/history" | "/history/compare";
   keep?: [string, string][];
-  /** The row of people. A shop's History has none: it finds a customer by their ID (the owner's call). */
-  photos?: boolean;
+  /** A shop's: no row of people (it finds a customer by their ID, the owner's call), and its own order of filters. */
+  shop?: boolean;
 }) {
   const supabase = await createClient();
   const [skis, venues, brands, orgs, waxers] = await Promise.all([
@@ -83,6 +83,7 @@ export async function HistoryFilters({
       f.ski.length > 0 && { field: "Skis", label: either(f.ski, (id) => skiName.get(id) ?? "Skis") },
       f.org.length > 0 && { field: "Organization", label: either(f.org, (id) => orgName.get(id) ?? "Organization") },
       f.waxer.length > 0 && { field: "Waxed by", label: f.waxer.join(" or ") },
+      f.rated.length > 0 && { field: "Rated", label: either(f.rated, (r) => r) },
       f.venue.length > 0 && { field: "Venue", label: either(f.venue, (id) => venueName.get(id) ?? "Venue") },
       f.mode.length > 0 && { field: "Kind", label: either(f.mode, (m) => MODE_LABELS[m as "race"]) },
       (f.tmin !== undefined || f.tmax !== undefined) && {
@@ -110,6 +111,15 @@ export async function HistoryFilters({
   ];
 
 
+  const period = (
+    <Choices name="period" legend="Period" value={f.period} options={[
+        ["season", "This season"],
+        ["30d", "Last 30 days"],
+        ...recentSeasons(now, 5, who.seasonStart).slice(1).map((p): [string, string] => [p, periodLabel(p)]),
+        ["all", "All time"],
+      ]} />
+  );
+
   // A failed read of a filter's choices would show empty tick lists, so it is said instead.
   const filtersFailed = [skis, venues, brands].some((r) => r.error);
 
@@ -125,7 +135,7 @@ export async function HistoryFilters({
           address, the skier picked on Today (the owner's call). It only chooses what History
           shows; who is being waxed for is still picked on Today. */}
       {/* Without the row, a list opened for one person says so and has its way back to everyone. */}
-      {!photos && skier !== undefined && skier !== "all" && (
+      {shop && skier !== undefined && skier !== "all" && (
         <p className="flex flex-wrap items-center gap-x-3 rounded-xl border border-line bg-surface px-4 text-sm">
           <span className="py-2">
             Only <strong>{skier === "me" ? who.me : (who.skiers.find((k) => k.id === skier)?.name ?? "one customer")}</strong>
@@ -135,7 +145,7 @@ export async function HistoryFilters({
           </Link>
         </p>
       )}
-      {photos && who.skiers.length > 0 && (
+      {!shop && who.skiers.length > 0 && (
         <nav aria-label="Whose sessions" className="flex flex-wrap gap-2">
           {[
             { id: "all", name: "Everyone", photo: null as string | null },
@@ -183,26 +193,25 @@ export async function HistoryFilters({
           <Suspense fallback={null}>
             <SimilarToday f={f} />
           </Suspense>
-          <Choices name="period" legend="Period" value={f.period} options={[
-            ["season", "This season"],
-            ["30d", "Last 30 days"],
-            ...recentSeasons(now, 5, who.seasonStart).slice(1).map((p): [string, string] => [p, periodLabel(p)]),
-            ["all", "All time"],
-          ]} />
+          {/* A shop's fold is in the order the owner drew (31 December 2026): Rated first, Period beside the pull-downs, no Organization. */}
+          {shop ? <Ticks name="rated" legend="Rated" values={f.rated} options={[["Y", "Y"], ["N", "N"]]} /> : period}
           {/* The person picked in the photos above rides along. */}
           {f.skier && <input type="hidden" name="skier" value={f.skier} />}
           {/* Archived ones only while ticked, so an old link still shows what it filters by. */}
-          <Ticks
-            name="org"
-            legend="Organization"
-            values={f.org}
-            options={orgs.filter((o) => !o.archived_at || f.org.includes(o.id)).map((o) => [o.id, o.name])}
-          />
+          {!shop && (
+            <Ticks
+              name="org"
+              legend="Organization"
+              values={f.org}
+              options={orgs.filter((o) => !o.archived_at || f.org.includes(o.id)).map((o) => [o.id, o.name])}
+            />
+          )}
           {(waxers.length > 0 || f.waxer.length > 0) && (
             <Ticks name="waxer" legend="Waxed by" values={f.waxer} options={[...new Set([...waxers, ...f.waxer])].map((w) => [w, w])} />
           )}
           <Ticks name="technique" legend="Technique" values={f.technique} options={TECHNIQUES.map((t) => [t, TECHNIQUE_LABELS[t]])} />
           <Ticks name="mode" legend="Race or recreational" values={f.mode} options={MODES.map((m) => [m, MODE_LABELS[m]])} />
+          {shop && period}
           <TickPulldown name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
           <TickPulldown name="ski" legend="Skis" values={f.ski} options={(skis.data ?? []).map((k) => [k.id, k.name])} />
           {/* Beside Venue and Skis, the other long pull-downs: at the foot of the fold, below the humidity groups, it was missed. */}
