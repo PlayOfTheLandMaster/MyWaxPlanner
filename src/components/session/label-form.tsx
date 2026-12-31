@@ -5,7 +5,7 @@ import { startTransition, useActionState } from "react";
 import type { LabelFormState } from "@/app/(app)/session/label-actions";
 import { btn, textBox } from "@/components/ui";
 
-/** The shop, the initials and whether the wax is private: for a new label and for changing one. */
+/** The initials and whether the wax is private, for a new label and for changing one. The shop is asked only for a new one. */
 export function LabelForm({
   save,
   shops,
@@ -13,7 +13,8 @@ export function LabelForm({
   submitLabel,
 }: {
   save: (prev: LabelFormState, form: FormData) => Promise<LabelFormState>;
-  shops: { id: string; name: string }[];
+  /** Only when making a label: its shop never changes (the owner's rule, 31 December 2026). */
+  shops?: { id: string; name: string }[];
   initial: { organization_id: string; initials: string; wax_private: boolean };
   submitLabel: string;
 }) {
@@ -29,16 +30,18 @@ export function LabelForm({
       }}
       className="flex flex-col gap-3"
     >
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Shop
-        <select name="organization_id" defaultValue={initial.organization_id} className={textBox}>
-          {shops.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {shops && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Shop
+          <select name="organization_id" defaultValue={initial.organization_id} className={textBox}>
+            {shops.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="flex flex-col gap-1 text-sm font-medium">
         {say("Skier's initials")}
         <input name="initials" maxLength={12} defaultValue={initial.initials} autoComplete="off" autoCapitalize="characters" className={textBox} />

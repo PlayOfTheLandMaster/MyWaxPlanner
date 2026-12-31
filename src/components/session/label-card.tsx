@@ -113,7 +113,6 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
         <div className="flex flex-col gap-3 pt-1">
           <LabelForm
             save={saveLabel.bind(null, sessionId, label.code)}
-            shops={shops.map((o) => ({ id: o.id, name: o.name }))}
             initial={label}
             submitLabel="Save"
           />

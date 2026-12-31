@@ -10,6 +10,7 @@ export function LabelPage({
   shop,
   logo,
   ski = null,
+  qr,
   wax,
   day,
   venue,
@@ -23,6 +24,8 @@ export function LabelPage({
   logo: React.ReactNode;
   /** The pair waxed, by maker, model and Ski ID: never by its own name. */
   ski?: LabelView["ski"];
+  /** The label's own QR code, for the shop alone: anyone else has just scanned it. */
+  qr?: React.ReactNode;
   wax: React.ReactNode;
   /** Null while the day to ski is not chosen. */
   day: string | null;
@@ -56,6 +59,7 @@ export function LabelPage({
           <p>Ski ID {showSkiCode(ski.code)}</p>
         </section>
       )}
+      {qr && <div className="border-t border-line pt-4">{qr}</div>}
       <section aria-label="Wax" className="flex flex-col gap-3 border-t border-line pt-4">
         {wax}
       </section>
