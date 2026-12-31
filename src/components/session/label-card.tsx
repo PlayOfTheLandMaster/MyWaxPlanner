@@ -7,6 +7,7 @@ import { labelFilename, labelUrl, readInitials } from "@/lib/labels/view";
 import { deleteLabel, saveLabel } from "@/app/(app)/session/label-actions";
 import { findLabel } from "@/lib/labels/find";
 import { mayUseLabels } from "@/lib/labels/allowed";
+import { loadShop } from "@/lib/shop/load";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { btnSecondaryLink } from "@/components/ui";
 import { LabelForm } from "./label-form";
@@ -19,9 +20,10 @@ import { LabelPrint } from "./label-print";
  * made keeps its card.
  */
 export async function LabelCard({ supabase, sessionId, userId, skierId, skierName, printed = false }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string; /** Just saved, and the pair had its label already. */ printed?: boolean }) {
-  const [found, allowed] = await Promise.all([
+  const [found, allowed, asShop] = await Promise.all([
     findLabel(supabase, sessionId),
     mayUseLabels(supabase, userId),
+    loadShop(),
   ]);
   const { label, skiId } = found;
   if (!label && !allowed) return null;
@@ -106,7 +108,8 @@ export async function LabelCard({ supabase, sessionId, userId, skierId, skierNam
       )}
       <LabelPrint again={printed} url={`/session/${sessionId}/label`} filename={labelFilename(label.initials, null)} />
       <Link href={`/s/${label.code}`} prefetch={false} className={btnSecondaryLink}>
-        See the page it opens
+        {/* The owner's words for a shop; no one else's label takes a rating. */}
+        {asShop ? "Preview the rating screen" : "See the page it opens"}
       </Link>
       <details>
         <summary className="flex min-h-11 cursor-pointer items-center text-link">Change this label</summary>
