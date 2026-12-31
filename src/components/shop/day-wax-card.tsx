@@ -22,9 +22,14 @@ const ZONES: { zone: Zone; name: string }[] = [
  */
 export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venues, near, start }: { /** A line for each wax the temperature is outside the range of. */ unsuited: string[]; /** What today's wax was chosen for; null when only the waxes were. */ place: DayPlace | null; venues: PlaceOption[]; /** The ids near the shop's home; null with no home. */ near: string[] | null; /** The location the choosing opens on. */ start: string; waxes: WaxOption[]; /** In use today; empty when none is set. */ layers: DayWaxLayer[]; /** The one before, to use again. */ last: DayWaxLayer[]; /** A wax set today has since left the box. */ missing: boolean }) {
   const [editing, setEditing] = useState(false);
+  // Clear asks first: beside Change, one stray tap left the day's wax jobs empty (the owner's, 30 December 2026).
+  const [clearing, setClearing] = useState(false);
   const [state, run, pending] = useActionState<DayWaxState, () => Promise<DayWaxState>>(async (_, act) => {
     const r = await act();
-    if (!r.error) setEditing(false);
+    if (!r.error) {
+      setEditing(false);
+      setClearing(false);
+    }
     return r;
   }, {});
   const [doing, setDoing] = useState<(() => Promise<DayWaxState>) | null>(null);
@@ -87,6 +92,20 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
             <p className="text-sm">Using the same wax all day? Set it once, and every wax job you start today begins with it.</p>
           )}
           {missing && <p className="text-sm">A wax you set is no longer in your wax box, so it is left out.</p>}
+          {set && clearing ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm">Clear today&apos;s wax? Wax jobs you start after this begin empty.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={pending} onClick={() => go(clearDayWax)} className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70 disabled:opacity-60">
+                  {pending && !refreshing ? "Clearing…" : "Clear it"}
+                </button>
+                {/* Where Clear was, so a double tap keeps it. */}
+                <button type="button" disabled={pending} onClick={() => setClearing(false)} className={btnSecondary}>
+                  Keep it
+                </button>
+              </div>
+            </div>
+          ) : (
           <div className="flex flex-wrap gap-2">
             {!set && last.length > 0 && (
               <button type="button" disabled={pending} onClick={() => go(repeatDayWax)} className={btnSecondary}>
@@ -97,11 +116,12 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
               {set ? "Change" : "Set Today's Wax"}
             </button>
             {set && (
-              <button type="button" disabled={pending} onClick={() => go(clearDayWax)} className={btnSecondary}>
-                {pending && !refreshing ? "Clearing…" : "Clear"}
+              <button type="button" disabled={pending} onClick={() => setClearing(true)} className={btnSecondary}>
+                Clear
               </button>
             )}
           </div>
+          )}
         </>
       )}
       {state.error && !pending && state.deviceUrl && <DeviceForecast url={state.deviceUrl} message={state.error} onReady={() => go(refreshDayWax)} className="" />}

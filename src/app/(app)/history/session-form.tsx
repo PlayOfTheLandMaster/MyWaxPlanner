@@ -38,11 +38,12 @@ import {
   ZONE_ROLES,
   type Zone,
 } from "@/lib/history/vocab";
-import { stickyBar } from "@/components/ui";
+import { btnSecondary, stickyBar } from "@/components/ui";
 import { suggestForLayer } from "./shop-actions";
 import { UseAnyway } from "@/components/shop/use-anyway";
 import type { LayerSuggestion } from "@/lib/shop/wax-job";
 import { layersFor } from "@/lib/shop/day-wax";
+import { repeatDayWax, type DayWaxState } from "../day-wax-actions";
 
 /** As many pairs as fit as buttons, for a shop's customer. */
 const SKI_BUTTONS = 4;
@@ -139,6 +140,9 @@ const blankLayer = (zone: Zone, role = ""): LayerDraft => ({
   passes: "",
   scrape_brush_steps: "",
 });
+
+/** A new job's layers from Today's wax; with none, one glide layer to fill in. */
+const dayStart = (day: Omit<LayerDraft, "key">[]): LayerDraft[] => [...(day.some((l) => l.zone === "glide") ? [] : [blankLayer("glide", "temperature")]), ...day.map((l) => ({ ...l, key: nextKey++ }))];
 
 /** What the draft keeps of the form's own state (the rest are plain named fields). */
 type DraftState = {
@@ -271,7 +275,7 @@ function SessionFormInner({
   /** Pairs with an unfinished job of their own today (ShopForm). */
   busySkis?: string[];
   /** A shop's wax job (step 2 of shop accounts): its number, the temperature it is for, the Hot Box, and Suggest on each layer. */
-  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean; /** Today's wax, for a new job to begin with (lib/shop/day-wax.ts). */ dayWax?: Omit<LayerDraft, "key">[]; /** Where the expected temperature came from, when Today's wax filled it in. */ expectedFor?: string };
+  shop?: { transaction: string; expected: number | null; hotBox: boolean; /** Saved as finished before: no Save for later. */ finished: boolean; /** Today's wax, for a new job to begin with (lib/shop/day-wax.ts). */ dayWax?: Omit<LayerDraft, "key">[]; /** Today's wax is not set, and there is a last one to use again. */ lastDayWax?: boolean; /** Where the expected temperature came from, when Today's wax filled it in. */ expectedFor?: string };
 }) {
   const [state, action, pending] = useActionState<SessionFormState, FormData>(save, {});
   // Use it anyway, for the next submit only: the number it was tapped for, and which button had been pressed.
@@ -300,7 +304,7 @@ function SessionFormInner({
       : initial?.layers.length
         ? initial.layers.map((l) => ({ ...l, key: nextKey++ }))
         : // A day with only grip wax set still asks for the glide.
-          [...(shop?.dayWax?.some((l) => l.zone === "glide") ? [] : [blankLayer("glide", "temperature")]), ...(shop?.dayWax ?? []).map((l) => ({ ...l, key: nextKey++ }))],
+          dayStart(shop?.dayWax ?? []),
   );
   // The time and zone are set in the browser, after the first render, so the
   // page drawn on the server (which has no idea where you are) matches.
@@ -358,7 +362,7 @@ function SessionFormInner({
   });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // What the job began with, not what Today's wax says when an unfinished one is opened again.
-  const [prefilled] = useState(() => (draft ? draft.prefilled : shop?.expectedFor ? { expected_temp_c: s(shop.expected) } : undefined));
+  const [prefilled, setPrefilled] = useState(() => (draft ? draft.prefilled : shop?.expectedFor ? { expected_temp_c: s(shop.expected) } : undefined));
   const saveDraftSoon = useCallback(() => {
     if (!draftName || !draftReady || off.current) return;
     if (timer.current) clearTimeout(timer.current);
@@ -459,6 +463,26 @@ function SessionFormInner({
       }
     : undefined;
 
+  // Today's wax was not set: the last one, for this job and the rest of the day.
+  const [repeating, setRepeating] = useState(false);
+  const [repeatError, setRepeatError] = useState<string | null>(null);
+  const fillLastDayWax = async () => {
+    setRepeating(true);
+    setRepeatError(null);
+    const r: DayWaxState = await repeatDayWax().catch(() => ({ error: "Today's wax was not set. Check the connection and try again." }));
+    setRepeating(false);
+    if (!r.start) return setRepeatError(r.error ?? "Today's wax was not set. Try again.");
+    const { layers: day, expected } = r.start;
+    // A wax picked while it was being fetched stays.
+    setLayers((ls) => (ls.some(hasWax) ? ls : dayStart(day)));
+    const box = formRef.current?.elements.namedItem("expected_temp_c") as HTMLInputElement | null;
+    if (expected !== null && box && !box.value && !box.validity.badInput) {
+      box.value = s(expected);
+      setAir(s(expected));
+      setPrefilled({ expected_temp_c: s(expected) });
+    }
+  };
+
   const dateBox = (
         <label className={label}>
           {shop ? "Date of this wax job" : later ? "When you waxed" : "Date and time"}
@@ -490,7 +514,7 @@ function SessionFormInner({
           <label className={label}>
             Expected temperature, °C
             <input name="expected_temp_c" type="number" step="any" defaultValue={s(shop.expected)} onChange={(e) => setAir(e.target.value)} autoComplete="off" className={field} />
-            {shop.expectedFor && !draft && <span className="font-normal">Filled in from today&apos;s wax, for {shop.expectedFor}. Change it if this customer skis somewhere else.</span>}
+            {shop.expectedFor && !draft && air === s(shop.expected) && <span className="font-normal">Filled in from today&apos;s wax, for {shop.expectedFor}. Change it if this customer skis somewhere else.</span>}
             <span className="font-normal text-muted">The air on the day they ski, if they know it. For example −8. Suggest uses it, and it shows when the label is scanned.</span>
           </label>
   );
@@ -819,6 +843,19 @@ function SessionFormInner({
             </span>
           )}
         </div>
+        {shop?.lastDayWax && !layers.some(hasWax) && (
+          <div className="flex flex-col items-start gap-2 rounded-lg border border-line bg-surface px-4 py-3">
+            <p className="text-sm">Today&apos;s wax is not set. Use the last one for this wax job, and every one you start today.</p>
+            <button type="button" disabled={repeating} onClick={() => void fillLastDayWax()} className={btnSecondary}>
+              {repeating ? "Filling in…" : "Use the last one again"}
+            </button>
+            {repeatError && (
+              <p role="alert" className="text-sm text-danger">
+                {repeatError}
+              </p>
+            )}
+          </div>
+        )}
         <div className={panel}>
         {shownLayers.length === 0 && <p className="px-4 py-3 text-sm text-muted">No layers yet.</p>}
         {shownLayers.length > 0 && (

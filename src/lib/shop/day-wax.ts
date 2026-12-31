@@ -120,6 +120,15 @@ export function prefilled(layers: DayWaxLayer[], waxes: WaxOption[]) {
   return out;
 }
 
+export type JobStart = { layers: ReturnType<typeof prefilled>; expected: number | null; /** What the temperature is for, in words; missing with no temperature. */ expectedFor?: string };
+
+/** What a wax job begins with: the day's waxes still in the box, and the forecast's air with them. */
+export function jobStart(day: DayWax, waxes: WaxOption[]): JobStart {
+  const layers = prefilled(stillInBox(day, waxes), waxes);
+  const expected = layers.length > 0 ? expectedFrom(day.place) : null;
+  return { layers, expected, ...(expected !== null && day.place && { expectedFor: placeLine(day.place) }) };
+}
+
 /**
  * The layers a pair of skis takes. Skate skis have no grip zone. A classic pair
  * that grips without wax (skin, zero, hairies) does not get the day's grip wax,
