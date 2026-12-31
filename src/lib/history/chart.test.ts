@@ -73,7 +73,7 @@ test("the Strava column holds the day's link, and only a Strava one", () => {
 test("a shop's chart has no Strava or Pace, even when an earlier choice saved them", () => {
   assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "rated", "glide", "grip"]);
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "rated"), "a shop's only");
-  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
+  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "day", "waxes"]), ["date", "waxes"]);
   // A choice saved before Rated existed gets it before Glide, not at the foot of the list.
   const before = SHOP_HISTORY_SET.defaultOrder.filter((k) => k !== "rated");
   assert.deepEqual(SHOP_HISTORY_SET.readOrder(before), SHOP_HISTORY_SET.defaultOrder);

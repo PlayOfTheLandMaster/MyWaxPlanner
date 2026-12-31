@@ -7,6 +7,7 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **A shop's History no longer has a Later day column.** It counts days skied on the same wax, which a shop never records.
 - **Setting or changing Today's wax, for a shop, no longer has Record a wax job under it,** and Save goes back to the top of Today.
 - **Record a wax job no longer says Expert mode · Change in Account.** The switch is on Today.
 - **Back from the rating preview no longer goes round in a circle.** The wax job's back link went to the preview again; it now goes to

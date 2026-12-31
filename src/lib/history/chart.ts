@@ -60,7 +60,7 @@ const SHOP_LEADS: ChartColumn[] = [
 const RATED: ChartColumn = { key: "rated", label: "Rated", first: true, kind: "text" };
 const [DATE, ...REST] = HISTORY_COLUMNS;
 export const SHOP_HISTORY_SET = columnSet(
-  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
+  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip", "day"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
   ["date"],
 );
 
