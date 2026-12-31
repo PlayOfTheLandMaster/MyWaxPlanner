@@ -2264,6 +2264,9 @@ each time, so a change to it takes effect once merged.
 
 ## The workflow review
 
+**The newest is `WORKFLOW_REVIEW_2.md`** (31 December 2026, shops first): a numbered list, nothing built until the owner
+picks. Mark an item done there when it ships. What follows is about the first one.
+
 `WORKFLOW_REVIEW.md` (7 December 2026) maps the main journeys and ends with a
 prioritised list. Its quick wins are done (1 to 7 in #200, 8 to 10 in
 #202); the owner picks what comes next from the rest (the medium changes,
