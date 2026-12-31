@@ -1512,7 +1512,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **The tech is picked on Today, beside the shop's name** (the owner's idea and choices, 31 December 2026; `lib/shop/tech.ts`,
   `TechPicker`): a cookie, not a column, so two benches each have their own, and it ends with the shop's day. `saveShopJob`
   writes the name to `waxed_by` (plain text, as everywhere) when a job is finished: a job saved for later has none, and an
-  edit never changes it. Plain text with an arrow, no box: the owner found one too strong on the photo. Optional, set in this one place, and never on the label or its page.
+  edit never changes it. Plain text with an arrow, no box: the owner found one too strong on the photo. Optional, set in this one place, and never printed on the
+  label; its page says "Fred S." (Ski stickers, below).
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
@@ -1524,6 +1525,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **Customers lists only who is new or was waxed for in the last 24 hours** (the owner's
   request, 30 December; `splitRecent`), above a folded `DataChart` of everyone, All customers. It held only
   the older ones for a day and was hidden with none, which the owner took for missing.
+  Its heading, "New, or waxed for in the last 24 hours", stays: "New customers created…" was tried on 31 December 2026 and
+  put back, as the list holds regulars just waxed for too.
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
   screens, the wax job and the Shop numbers card check it (`idTaken`); the database does not.
 - **A Transaction number may repeat, but another customer's is asked about** (the owner's yes, 30 December 2026;
@@ -1544,7 +1547,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **Step 2, the shop's wax job, is built** (`20261307000000`, `history/new/shop-job.tsx`,
   `history/shop-actions.ts`, `lib/shop/wax-job.ts`): Customer ID and Transaction number
   first (exact match, whatever its capitals), or a name, or a new customer; then their
-  skis, the waxes and Finish, which makes the label and opens the page that prints it.
+  skis, the waxes and Finish, which makes the pair's label the first time and opens the page that prints it.
   - **Finished means finished** (the owner's rule, same day): a shop's job is done once
     waxed. It is saved `completed` with no rating, so it is in History and never on
     Sessions, and **no shop screen asks for a rating**, Strava, a feedback link or a day
@@ -1624,11 +1627,12 @@ pitch (`LabelsPitch`), which must promise only what is built.
   list, and every job with a name has one of theirs (31 December 2026). Never clear them
   as test data. They were written straight into the live database, so no file here makes them again.
 
-## Ski stickers (an idea for later, not built)
+## Ski stickers and labels (labels are built; a sticker nobody waxes for is not)
 
 The owner's idea (10 December 2026): a shop, club or individual sticks a
 QR code on a pair of skis to identify it, with the club's or shop's logo
-and the MyWaxPlanner.com address on the sticker. Nothing is built. The
+and the MyWaxPlanner.com address on the sticker. The labels for shops, further
+down, came from it; a sticker for its own sake is not built. The
 owner's answers:
 
 - **No skier's name**, ever: not on the sticker, and not on what a
@@ -1648,15 +1652,16 @@ owner's answers:
 - **A sold or deleted pair's sticker is switched off**, never handed on.
 
 **Ski labels for shops, as a paid extra** (the owner's idea, 29 December 2026;
-steps 1 and 2 of 3 built, below): set-up for printing labels with the shop's
+all three steps built, below): set-up for printing labels with the shop's
 logo, the skier's **initials** (the owner's answer, never the name), a QR code
-and the date, at $299 once plus $39.89 **a year** for maintenance, on top of the
+and the Ski ID (the date, until 31 December), at $299 once plus $39.89 **a year** for maintenance, on top of the
 yearly plan.
 The QR code holds a **short link** (the owner's yes, 29 December 2026) to a page
 with the shop's name, logo and web address, the day's conditions and the waxes
 applied, for anyone who scans it, and never the skier. All of it as text in the
 code would print too fine for a 25 mm label. This widens "only the shop's name
-and logo", above, for these labels alone. **One label for each pair of skis, printed once** (the owner's idea and yes, 31 December 2026;
+and logo", above, for these labels alone.
+**One label for each pair of skis, printed once** (the owner's idea and yes, 31 December 2026;
 `20261314000000`; it was one for each wax job). `ski_labels` holds a `ski_id` or a `session_id`, never
 both: a pair's shows its latest finished waxing (`label_session()`), and those printed before, for one wax job, keep
 showing that job. Finish makes the pair's label the first time; after that there is nothing to print (`?saved=labelled`). It
@@ -1670,7 +1675,7 @@ link reads back even at a label printer's 203 dpi. Real pages are `/s/<code>`,
 and end with a link to www.mywaxplanner.com (the owner's request). Its heading is
 "Finishing glide for A.S.": the initials printed on the label (the owner's words,
 29 December 2026), and nothing else about the skier.
-The label itself prints MyWaxPlanner.com under the date, 7.5 pt (the owner's
+The label itself prints MyWaxPlanner.com under the Ski ID, 7.5 pt (the owner's
 request, same day).
 **The conditions are the ones the wax was chosen for, never where or when the shop
 waxed** (the owner's rule, 29 December 2026): a skier may have skis waxed today for
@@ -1744,23 +1749,22 @@ same card as the sample.
 - **Label scanning** (the owner's idea and choice, 30 December 2026; `account_plans.scan`, `20261313000000`): a tick of
   its own on Admin → Each account, off by default, quiet and greyed where a shop would use it, until a real scanner
   has been tried. A scanner types the QR code's link and Enter into the Customer ID box (`readLabelLink`); the label
-  leads to its wax job, so to the customer and the pair, read from the shop's own rows. The tick only shows it; no
+  leads to its pair (an older one, to its wax job and so the pair) and the customer, read from the shop's own rows. The tick only shows it; no
   policy depends on it. `readNumber` refuses a label's link as anyone's number, ticked or not.
 - **Every pair has a Ski ID** (`skis.code`, `20261310000000`, `lib/skis/code.ts`, the owner's
   request, 30 December 2026), in every account: six letters and digits made by a trigger, shown as
   K7M-4QX, never changed or given out again (`ski_codes` keeps the used ones). It is **not in the QR
-  code**, which is full: the label's code leads to the wax job, and so to the pair, and
+  code**, which is full: the label's code leads to the pair, and
   `label_view()` sends maker, model and Ski ID. Never send the pair's own name, which may hold a
   customer's. A shop's Customer ID box takes a Ski ID too, looked for after a Customer ID and never
   saved as one.
 - The QR code is always the live www address in production, whatever address the
   app is open at. On a preview it points at the preview.
 
-So a sticker's code is its own row (owned by the account, or by the organization
-whose logo it carries), not a column on `skis`, and never the pair's id.
+So a label's code is its own row, not a column on `skis`, and never the pair's id.
 Still to check: how the owner's iPad reaches the label printer (a
-wireless model, or the maker's own app taking a PDF), before choosing what
-file the app makes.
+wireless model, or the maker's own app taking a PDF; the app makes a PDF), and whether a
+label lasts a season of skiing, scraping and hot wax, now that it stays on the ski.
 
 ## Scan a group of waxes (on trial)
 
