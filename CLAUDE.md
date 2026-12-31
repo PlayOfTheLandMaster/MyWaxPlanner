@@ -1525,6 +1525,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **Customers lists only who is new or was waxed for in the last 24 hours** (the owner's
   request, 30 December; `splitRecent`), above a folded `DataChart` of everyone, All customers. It held only
   the older ones for a day and was hidden with none, which the owner took for missing.
+  Its heading, **New customers created in the last 24 hours**, is the owner's wording (31 December 2026).
 - **A Customer ID belongs to one customer**, whatever its capitals. The Customers
   screens, the wax job and the Shop numbers card check it (`idTaken`); the database does not.
 - **A Transaction number may repeat, but another customer's is asked about** (the owner's yes, 30 December 2026;
