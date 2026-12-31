@@ -1511,7 +1511,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **The tech is picked on Today, beside the shop's name** (the owner's idea and choices, 31 December 2026; `lib/shop/tech.ts`,
   `TechPicker`): a cookie, not a column, so two benches each have their own, and it ends with the shop's day. `saveShopJob`
   writes the name to `waxed_by` (plain text, as everywhere) when a job is finished: a job saved for later has none, and an
-  edit never changes it. Optional, set in this one place, and never on the label or its page.
+  edit never changes it. Plain text with an arrow, no box: the owner found one too strong on the photo. Optional, set in this one place, and never on the label or its page.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
