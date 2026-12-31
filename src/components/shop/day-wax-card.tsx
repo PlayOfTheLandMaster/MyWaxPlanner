@@ -116,7 +116,7 @@ export function DayWaxCard({ waxes, layers, last, missing, unsuited, place, venu
           <div className="flex flex-wrap gap-2">
             {!set && last.length > 0 && (
               <button type="button" disabled={pending} onClick={() => go(repeatDayWax)} className={btnSecondary}>
-                {pending ? "Saving…" : "Use the last one again"}
+                {pending ? "Saving…" : "Same wax as last time"}
               </button>
             )}
             <button type="button" disabled={pending} onClick={() => setEditing(true)} className={btnSecondary}>

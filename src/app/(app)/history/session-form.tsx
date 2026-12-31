@@ -847,7 +847,7 @@ function SessionFormInner({
           <div className="flex flex-col items-start gap-2 rounded-lg border border-line bg-surface px-4 py-3">
             <p className="text-sm">Today&apos;s wax is not set. Use the last one for this wax job, and every one you start today.</p>
             <button type="button" disabled={repeating} onClick={() => void fillLastDayWax()} className={btnSecondary}>
-              {repeating ? "Filling in…" : "Use the last one again"}
+              {repeating ? "Filling in…" : "Same wax as last time"}
             </button>
             {repeatError && (
               <p role="alert" className="text-sm text-danger">
