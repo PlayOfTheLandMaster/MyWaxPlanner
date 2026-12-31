@@ -5,7 +5,7 @@ theirs. Walked in a browser against the local copy, as a made-up shop (phone and
 iPad size) and as the demo season's skier; the club screens were only read in the code. The first
 review is `WORKFLOW_REVIEW.md`; everything in it is done except its item 20, which is parked.
 
-Items 1 to 8 and 10 to 14 are done (31 December 2026). Mark an item done when it ships.
+Items 1 to 14 are done (31 December 2026). Mark an item done when it ships.
 
 ## A. Faults, all four fixed (each reproduced in the browser, except 4)
 

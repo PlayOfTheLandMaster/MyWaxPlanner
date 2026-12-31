@@ -129,7 +129,7 @@ The full product spec is in [docs/xc-wax-app-spec.md](docs/xc-wax-app-spec.md). 
 
 **About this app** (the foot of Account): a **Tech stack** PDF and a **Security summary** PDF from the December 2026 security review (`public/docs/`, sources in `docs-src/`). Like every page, they need a sign-in.
 
-**How to use** (`/learn/how-to`): a brief guide in the app, reached from the top of Learn and from Account, one fold per part, about 1,000 words in all (a test, `how-to.test.ts`, keeps it short). Its text is in `src/lib/learn/how-to.ts`, also the source of the shareable copy, so update it with the screens.
+**How to use** (`/learn/how-to`): a brief guide in the app (a shop sees its own, `shop-how-to.ts`), reached from the top of Learn and from Account, one fold per part, about 1,000 words in all (a test, `how-to.test.ts`, keeps it short). Its text is in `src/lib/learn/how-to.ts`, also the source of the shareable copy, so update it with the screens.
 
 ## Set up
 
