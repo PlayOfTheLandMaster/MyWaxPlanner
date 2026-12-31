@@ -21,6 +21,8 @@
   --on-accent: #ffffff;
   --link: #1d4f91;
   --danger: #b42318;
+  /* The edge of a box still to be filled in: orange, as red would read as a mistake. */
+  --todo: #b45309;
   /* Today's session cards: blue while a session is under way, green once
      it is skied and waiting only for its rating. A tint and an edge each. */
   --active: #eef4fd;
@@ -55,6 +57,7 @@
     --on-accent: #0d131b;
     --link: #9cc2f5;
     --danger: #f97066;
+    --todo: #f5a14b;
     --active: #16263a;
     --active-edge: #6da7ec;
     --done: #152b1e;
@@ -240,6 +243,14 @@ select.min-h-11,
 input.min-h-11:not([type="checkbox"]):not([type="radio"]),
 textarea {
   border-color: var(--field-line);
+}
+
+/* A pull-down that must be chosen before the form can be saved (Choose the skis).
+   Thicker as well as orange, for anyone who cannot tell the colour; the second
+   pixel is a shadow, so the box does not change size when it is answered. */
+select.min-h-11[data-todo] {
+  border-color: var(--todo);
+  box-shadow: inset 0 0 0 1px var(--todo);
 }
 
 /* Text boxes match the pull-downs: 40 px, the owner's choice for form fields.
