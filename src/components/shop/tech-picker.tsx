@@ -35,14 +35,15 @@ export function TechPicker({ tech, staff, staffHref, children }: { tech: Tech | 
           aria-expanded={open}
           aria-controls="tech-list"
           onClick={() => setOpen(!open)}
-          className="ml-auto inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-accent bg-surface px-3 text-base active:bg-tile"
+          // Plain, like the shop's name beside it: a white box with an outline stood out too much (the owner, 31 December 2026).
+          className="ml-auto inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg px-2 text-base active:bg-tile"
         >
           {tech ? (
             <span className="min-w-0 truncate">
               Tech: <span className="font-semibold">{tech.name}</span>
             </span>
           ) : (
-            <span className="font-semibold">Choose tech</span>
+            <span className="font-semibold text-link">Choose tech</span>
           )}
           <span aria-hidden className="text-muted">
             {open ? "▴" : "▾"}

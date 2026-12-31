@@ -106,7 +106,8 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   (the app follows the device's setting). A hardcoded colour is a bug, except
   white behind a maker's or a club's logo and a QR code. Grey text is `muted`
   (7.6:1 on white, for glare); a field's outline is `--field-line`, set for
-  every field in `globals.css`; lines between rows are `line`. The tin colours
+  every field in `globals.css`; lines between rows are `line`. A pull-down that must
+  be answered before Save takes `data-todo`, an orange edge (`--todo`). The tin colours
   are for temperatures and wax types only.
 - **Type:** Barlow (`font-display`) for headings and numbers meant to stand
   out; the system font for the rest. Sizes are Tailwind's (`text-sm` to
@@ -1510,7 +1511,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **The tech is picked on Today, beside the shop's name** (the owner's idea and choices, 31 December 2026; `lib/shop/tech.ts`,
   `TechPicker`): a cookie, not a column, so two benches each have their own, and it ends with the shop's day. `saveShopJob`
   writes the name to `waxed_by` (plain text, as everywhere) when a job is finished: a job saved for later has none, and an
-  edit never changes it. Optional, set in this one place, and never on the label or its page.
+  edit never changes it. Plain text with an arrow, no box: the owner found one too strong on the photo. Optional, set in this one place, and never on the label or its page.
 - **Customers takes Team's place, right after Today** (other accounts' tabs keep their order), and is the shop's own organization page, without
   roles, groups or trips. `/team` and `/trips` say so (`NotForShops`), not a redirect.
 - **A shop's name is its organization's, set under Edit this shop only.** Your Preferences
@@ -1599,7 +1600,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
 - **The live shop test account is the owner's demo shop: keep its data** (their word, 30
   December 2026). Five made-up customers and 80 made-up wax jobs, transaction numbers TEST-001
   to TEST-080, 30 October to 26 December 2026, each with a customer's rating and weather.
-  Mostly skate and glide only, as a shop waxes; eight classic jobs have grip wax. Never clear them
+  Mostly skate and glide only, as a shop waxes; eight classic jobs have grip wax. Its techs are the two on its staff
+  list, and every job with a name has one of theirs (31 December 2026). Never clear them
   as test data. They were written straight into the live database, so no file here makes them again.
 
 ## Ski stickers (an idea for later, not built)
@@ -2016,6 +2018,8 @@ on, so it is **switched off by default and made to come out cleanly**:
   as the demo season below. Open-Meteo is often busy (429) from here, so open the
   skis screen with a made-up draft (`encodeDraft`) and Record a wax job with
   a past `day`. Remove what a test added, and stop the containers after.
+  If a new rule in `globals.css` does not show, the local build kept an old stylesheet (31 December 2026): delete
+  `.next/cache/turbopack` and build again. The live site was not affected.
   To see a screen with no forecast, delete `.next/cache/fetch-cache` and start the app with `NODE_USE_ENV_PROXY=1` and
   `HTTPS_PROXY=http://127.0.0.1:9` (and `NO_PROXY=127.0.0.1,localhost`, for the database): otherwise it reads the stored forecast, or reaches the service directly.
   To see one with a forecast you choose, insert a made-up reply in the local `device_forecasts` for the test user
