@@ -223,7 +223,7 @@ async function Organization({
               </details>
             </li>
           )}
-          {isShop && members.length > 0 && <li className="px-4 py-2 text-sm text-muted">New customers created in the last 24 hours</li>}
+          {isShop && members.length > 0 && <li className="px-4 py-2 text-sm text-muted">New, or waxed for in the last 24 hours</li>}
           {listed.map((m) => (
             <li key={m.skier_id}>
               <details className="group">
