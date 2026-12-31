@@ -18,7 +18,7 @@ import type { ForecastWindow } from "@/lib/weather/forecast";
 import { forecastFor } from "@/lib/weather/window";
 
 /** `snow`: the refusal is about the snow questions, so they are opened. */
-export type DayWaxState = { error?: string; snow?: boolean; /** The weather service refused the server: this device asks instead (DeviceForecast). */ deviceUrl?: string; /** From Use the last one again: what a wax job already open begins with. */ start?: JobStart };
+export type DayWaxState = { error?: string; snow?: boolean; /** The weather service refused the server: this device asks instead (DeviceForecast). */ deviceUrl?: string; /** From Same wax as last time: what a wax job already open begins with. */ start?: JobStart };
 export type DayForecast = { window: ForecastWindow; error?: undefined; deviceUrl?: undefined } | { window?: undefined; error: string; deviceUrl?: string };
 
 const NOT_SAVED = "Today's wax was not saved. Check the connection and try again.";
@@ -112,7 +112,7 @@ export async function setDayWax(form: FormData): Promise<DayWaxState> {
   });
 }
 
-/** Clear keeps the waxes, so Use the last one again can bring them back. */
+/** Clear keeps the waxes, so Same wax as last time can bring them back. */
 export async function clearDayWax(): Promise<DayWaxState> {
   return write(async (now) => (now ? { ...now, cleared: true } : { error: "There is no wax to clear." }));
 }

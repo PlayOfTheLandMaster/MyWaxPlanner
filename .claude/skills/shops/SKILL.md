@@ -35,7 +35,7 @@ pitch (`LabelsPitch`), which must promise only what is built.
   day; `day-wax-place.tsx`, `place` in the same column): Today itself stays without them. The forecast is for 10:00,
   or now if later (`skiStart`), and Today or Tomorrow is asked because a shop often waxes for the next day. Its air
   fills in each job's Expected temperature, marked `prefilled` in a draft so it does not count as work begun. The
-  place never reaches the label's page: a shop does not know where one customer skis. Use the last one again takes
+  place never reaches the label's page: a shop does not know where one customer skis. Same wax as last time takes
   a fresh forecast; it is on an empty new wax job too, under "Today's wax is not set", and Clear asks first (both 30 December 2026:
   the owner cleared it with a stray tap and took the empty form for a fault). The card never lists the last one's waxes while none is set: the owner read them as chosen.
   **Its list is the places within 150 km of the shop's home**, nearest first, with the last one used (`nearbyIds`, the
