@@ -410,6 +410,10 @@ Run the security advisor (`get_advisors`) after any change to the schema.
   wax; the iPad shows the full keyboard for the same setting, which is why it
   went unseen. Keep the keypad only for boxes that are never negative
   (weights, lengths, iron temperatures).
+- **Do not rely on a number box that a script filled in.** History's Days similar to
+  today put its range in two boxes, and on the owner's iPad (30 December 2026) the form was
+  sent without them; why is not known, as Chromium sends them. Send the value in a
+  hidden field as well (`near`, `similar-option.tsx`).
 - `min-height` beats `height`, so `min-h-11` (44 px) on a select overruled the
   40 px pin and every pull-down stood 4 px taller than the text box beside it.
   The select rule in `globals.css` sets both. Measure a size in a browser
