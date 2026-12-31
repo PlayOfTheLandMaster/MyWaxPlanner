@@ -24,6 +24,8 @@ export function historyQuery(
   orgSkiers: string[] = [],
   /** With Waxed by ticked: the sessions waxed by those names (sessionsWaxedBy), read first by the caller. */
   waxedSessions: string[] = [],
+  /** A shop's: Snow temperature is left out here, as the caller filters it on what the chart shows (byShown). */
+  shop = false,
 ) {
   // Only rated sessions (the owner's call): one under way, or skied and not
   // rated yet, is on the Sessions tab until its rating lands it here.
@@ -50,8 +52,8 @@ export function historyQuery(
   if (f.glide.length) query = query.in("glide_rating", f.glide);
   if (f.grip.length) query = query.in("grip_rating", f.grip);
   if (f.kick.length) query = query.in("kick_feel", f.kick);
-  if (f.tmin !== undefined) query = query.gte("snow_temp_c", f.tmin);
-  if (f.tmax !== undefined) query = query.lte("snow_temp_c", f.tmax);
+  if (!shop && f.tmin !== undefined) query = query.gte("snow_temp_c", f.tmin);
+  if (!shop && f.tmax !== undefined) query = query.lte("snow_temp_c", f.tmax);
   if (f.q) query = query.ilike("search_text", `%${f.q.toLowerCase().replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
   if (f.sort === "glide") query = query.order("glide_rating", { ascending: false, nullsFirst: false });
   if (f.sort === "grip") query = query.order("grip_rating", { ascending: false, nullsFirst: false });

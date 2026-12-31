@@ -27,6 +27,8 @@ export type Filters = {
   /** A shop's: whether the customer has rated the wax job, "Y" or "N" as its Rated column says. */
   rated: string[];
   venue: string[];
+  /** A shop's Venue: the places its chart names, in words. Its customers' are typed, not in Venues. */
+  place: string[];
   mode: string[];
   snow: string[];
   snowhum: string[];
@@ -44,7 +46,7 @@ export type Filters = {
 };
 
 /** The groups that are tick lists; each holds any number of values. */
-export const LIST_FILTERS = ["technique", "ski", "org", "waxer", "rated", "venue", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
+export const LIST_FILTERS = ["technique", "ski", "org", "waxer", "rated", "venue", "place", "mode", "snow", "snowhum", "airhum", "brand", "glide", "grip", "kick"] as const;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -107,6 +109,7 @@ export function parseFilters(params: Params): Filters {
     waxer: all(params.waxer, (x) => x.length <= 80),
     rated: all(params.rated, (x) => x === "Y" || x === "N"),
     venue: all(params.venue, (x) => UUID.test(x)),
+    place: all(params.place, (x) => x.length <= 120),
     mode: all(params.mode, (x) => MODES.includes(x as never)),
     snow: all(params.snow, (x) => SNOW_TYPES.includes(x as never)),
     snowhum: all(params.snowhum, (x) => HUMIDITY_BANDS.includes(x as never)),
@@ -130,6 +133,34 @@ export function parseFilters(params: Params): Filters {
  */
 export function byRated<T extends { id: string }>(rows: T[], rated: string[], answered: { has(id: string): boolean }): T[] {
   return rated.length === 1 ? rows.filter((r) => answered.has(r.id) === (rated[0] === "Y")) : rows;
+}
+
+/** Where a wax job was skied and its snow, as History's chart shows them: the job's own, else what the customer said. */
+type Shown = { id: string; venue_name: string | null; snow_temp_c: number | null };
+type Said = { get(id: string): { place?: string | null; snow?: number | null } | undefined };
+const samePlace = (s: string) => s.trim().toLowerCase();
+
+/**
+ * A shop's Venue and Snow temperature, filtered on what its chart shows. A shop's job
+ * has neither of its own, so asked of the database (historyQuery) they matched nothing.
+ */
+export function byShown<T extends Shown>(rows: T[], f: Pick<Filters, "place" | "tmin" | "tmax">, answers: Said): T[] {
+  const wanted = new Set(f.place.map(samePlace));
+  return rows.filter((r) => {
+    const said = answers.get(r.id);
+    const place = r.venue_name ?? said?.place;
+    if (wanted.size && !(place && wanted.has(samePlace(place)))) return false;
+    if (f.tmin === undefined && f.tmax === undefined) return true;
+    const snow = r.snow_temp_c ?? said?.snow ?? null;
+    return snow !== null && snow >= (f.tmin ?? -Infinity) && snow <= (f.tmax ?? Infinity);
+  });
+}
+
+/** The places to offer a shop, one of each whatever its capitals, A to Z. */
+export function placesShown(names: (string | null | undefined)[]): string[] {
+  const one = new Map<string, string>();
+  for (const n of names) if (n?.trim() && !one.has(samePlace(n))) one.set(samePlace(n), n.trim());
+  return [...one.values()].sort((a, b) => a.localeCompare(b));
 }
 
 /** The filters as a query string, leaving out defaults. */

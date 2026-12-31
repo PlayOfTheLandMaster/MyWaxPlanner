@@ -5,7 +5,7 @@ import { loadSkierContext } from "@/lib/skiers/current";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { activeCount, byRated, parseFilters, toQuery } from "@/lib/history/filters";
+import { activeCount, byRated, byShown, parseFilters, toQuery } from "@/lib/history/filters";
 import { allRows } from "@/lib/supabase/all-rows";
 import { historyQuery } from "@/lib/history/query";
 import { ExportLink } from "@/components/history/export-link";
@@ -88,9 +88,10 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     who.seasonStart,
     orgSkiers,
     waxedSessions,
+    shop !== null,
   ).range(from, to));
 
-  const [list, answers] = await Promise.all([query, loadAnswers(supabase, f.rated.length > 0)]);
+  const [list, answers] = await Promise.all([query, loadAnswers(supabase, f.rated.length > 0 || (shop !== null && (f.place.length > 0 || f.tmin !== undefined || f.tmax !== undefined)))]);
   if (list.error) {
     return (
       <p role="alert" className="text-sm text-danger">
@@ -98,7 +99,8 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
       </p>
     );
   }
-  const rows = byRated((list.data ?? []) as unknown as (HistoryRow & { skier_id: string | null })[], f.rated, answers);
+  const rated = byRated((list.data ?? []) as unknown as (HistoryRow & { skier_id: string | null })[], f.rated, answers);
+  const rows = shop ? byShown(rated, f, answers) : rated;
   const n = activeCount(f);
   const numbers = shop?.org ? await shopNumbers(supabase, shop.org.id, rows) : null;
   const chartRows = rows.map((r) => historyRow({ ...r, ...numbers?.(r), answer: answers.get(r.id) ?? null }, who.me));
@@ -106,7 +108,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   return (
     <div className="flex flex-col gap-4">
       {shop?.org && <PastJobs orgId={shop.org.id} find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""} who={who} />}
-      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" shop={shop !== null} />
+      <HistoryFilters f={f} skier={skier} who={who} now={now} path="/history" shop={shop !== null} answers={answers} />
 
       {/* Above the table: below it, they were under every row of a long history. */}
       <div className="flex flex-wrap gap-2">

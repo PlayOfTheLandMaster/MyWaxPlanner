@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Four faults fixed, from the second workflow review.** A barcode scanner in a shop's Transaction number no longer files the
+  job as Save for later. A shop's History filters Venue and Snow temperature now look at what the chart shows, the customer's
+  own place and snow, so they find those jobs. Waxing history on Customers opens with no hidden filter. Deleting a wax job
+  warns when its printed label stops working and the customer's rating goes with it.
 - **A shop's History filter has Rated, Y or N**, in Period's old place; Period now sits just above Venue, and Organization is
   gone, as a shop has only itself. Compare sessions has the same.
 - **A shop picks its tech on Today.** Beside the shop's name, in plain text with no box around it, a tap lists the staff. The one picked is saved as Waxed by on

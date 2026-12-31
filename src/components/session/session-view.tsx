@@ -614,18 +614,39 @@ export async function SessionView({
         </div>
       )}
 
-      <details className="rounded-lg border border-line">
+      <details className="rounded-lg border border-line bg-surface">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-danger">Delete this session</summary>
         {/* A session not rated yet was never in History: deleting it goes back to
             Today, where every session starts (the owner's call); a rated one to History. */}
         <form action={deleteSession.bind(null, id, planned ? "/" : "/history")} className="flex flex-col gap-2 p-3 pt-0">
           <p className="text-sm text-muted">Its layers, conditions and photos are deleted too. This can&apos;t be undone.</p>
+          <AlsoLost supabase={supabase} sessionId={id} />
           <button type="submit" className="min-h-11 rounded-lg bg-danger px-4 font-semibold text-on-accent active:opacity-70">
             Yes, delete it
           </button>
         </form>
       </details>
     </>
+  );
+}
+
+/**
+ * What else goes with a wax job: its printed label and the customer's rating, both
+ * deleted by the database with it. A failed read warns too: better one line too many than a dead label.
+ */
+async function AlsoLost({ supabase, sessionId }: { supabase: Awaited<ReturnType<typeof createClient>>; sessionId: string }) {
+  const [label, rating] = await Promise.all([
+    supabase.from("ski_labels").select("code").eq("session_id", sessionId).maybeSingle(),
+    supabase.from("label_ratings").select("session_id").eq("session_id", sessionId).maybeSingle(),
+  ]);
+  const hasLabel = Boolean(label.data || label.error);
+  const hasRating = Boolean(rating.data || rating.error);
+  if (!hasLabel && !hasRating) return null;
+  return (
+    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm font-semibold">
+      {hasLabel && <li>The label printed for it stops working: a scan says it is not in use.</li>}
+      {hasRating && <li>The customer&apos;s rating goes too, and they can&apos;t give it again.</li>}
+    </ul>
   );
 }
 

@@ -1540,6 +1540,8 @@ pitch (`LabelsPitch`), which must promise only what is built.
     Sessions, and **no shop screen asks for a rating**, Strava, a feedback link or a day
     skied. `awaiting_ski` stays true, as no day is known. Sessions lists only jobs
     **Saved for later** (`waxed_at` null): skis taken in, not waxed yet.
+  - **Enter never saves a shop's wax job** (31 December 2026): it presses a form's first button, Save for later here, and a
+    scanner types Enter after every number.
   - **Suggest** is one layer's answer from the planner itself, at the optional Expected
     temperature (`expected_temp_c`, air), from the shop's box only. The engine is untouched.
     A grip layer needs a snow type too, so it takes `guessSnowType` from the temperature
@@ -1559,7 +1561,9 @@ pitch (`LabelsPitch`), which must promise only what is built.
     **Venue says Waiting** until the customer rates it (`WAITING`, the owner's request, same day); a dash means rated, no place given.
     Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its Filter fold is in the order the owner drew (31 December 2026): Rated
-    (`byRated`, filtered after the read), Waxed by, Technique, Kind, then Period above Venue, and no Organization. **Rated**, before Glide, is Y or N:
+    (`byRated`, filtered after the read), Waxed by, Technique, Kind, then Period above Venue, and no Organization.
+    **Venue and Snow temperature there filter what the chart shows** (`byShown`, `place`): a shop's job has neither of its own, so
+    asked of the database they found nothing. A new filter for shops must ask where its column's value comes from. **Rated**, before Glide, is Y or N:
     whether the customer has answered, not whether the job holds a rating. Its columns are saved
     under their own key, `wax.shopHistoryChart`.
   - **Wax the same way again asks for the next customer** (the owner's request, 30 December):

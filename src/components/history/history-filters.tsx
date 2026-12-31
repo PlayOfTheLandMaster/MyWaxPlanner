@@ -6,7 +6,7 @@ import type { SkierContext } from "@/lib/skiers/current";
 import { HUMIDITY_LABELS, SNOW_TYPE_LABELS } from "@/lib/catalogue/labels";
 import { HUMIDITY_BANDS, SNOW_TYPES } from "@/lib/catalogue/vocab";
 import { TECHNIQUES, TECHNIQUE_LABELS } from "@/lib/skis/input";
-import { activeCount, recentSeasons, seasonLabel, toQuery, type Filters } from "@/lib/history/filters";
+import { activeCount, placesShown, recentSeasons, seasonLabel, toQuery, type Filters } from "@/lib/history/filters";
 import { KICK_FEELS, KICK_FEEL_LABELS, MODES, MODE_LABELS } from "@/lib/history/vocab";
 import { SimilarOption } from "@/app/(app)/history/similar-option";
 import { forecastable, loadVenues } from "@/lib/venues/load";
@@ -40,6 +40,7 @@ export async function HistoryFilters({
   path,
   keep = [],
   shop = false,
+  answers,
 }: {
   f: Filters;
   /** The resolved skier: the address's, else the one picked on Today when the account waxes for others. */
@@ -50,12 +51,14 @@ export async function HistoryFilters({
   keep?: [string, string][];
   /** A shop's: no row of people (it finds a customer by their ID, the owner's call), and its own order of filters. */
   shop?: boolean;
+  /** A shop's: what its customers said, for the places to offer under Venue. */
+  answers?: Map<string, { place?: string | null }>;
 }) {
   const supabase = await createClient();
   const [skis, venues, brands, orgs, waxers] = await Promise.all([
     supabase.from("skis").select("id, name").order("name"),
     supabase.from("venues").select("id, name").order("name"),
-    supabase.from("wax_session_list").select("brand_names"),
+    supabase.from("wax_session_list").select("brand_names, venue_name"),
     // A failed read only leaves the Organization group out of the fold.
     loadOrganizations(supabase).catch(() => []),
     // The same for Waxed by.
@@ -65,6 +68,8 @@ export async function HistoryFilters({
   const brandNames = [...new Set((brands.data ?? []).flatMap((b) => b.brand_names as string[]))].sort();
   const skiName = new Map((skis.data ?? []).map((k) => [k.id as string, k.name as string]));
   const venueName = new Map((venues.data ?? []).map((v) => [v.id as string, v.name as string]));
+  // The places a shop's chart shows, and any ticked in an old address.
+  const places = shop ? placesShown([...(brands.data ?? []).map((b) => b.venue_name as string | null), ...[...(answers?.values() ?? [])].map((a) => a.place), ...f.place]) : [];
   const n = activeCount(f);
   const extra = keep.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join("&");
   /** This page with the filters changed, its own fields kept. */
@@ -85,6 +90,7 @@ export async function HistoryFilters({
       f.waxer.length > 0 && { field: "Waxed by", label: f.waxer.join(" or ") },
       f.rated.length > 0 && { field: "Rated", label: either(f.rated, (r) => r) },
       f.venue.length > 0 && { field: "Venue", label: either(f.venue, (id) => venueName.get(id) ?? "Venue") },
+      f.place.length > 0 && { field: "Venue", label: either(f.place, (p) => p) },
       f.mode.length > 0 && { field: "Kind", label: either(f.mode, (m) => MODE_LABELS[m as "race"]) },
       (f.tmin !== undefined || f.tmax !== undefined) && {
         field: "Snow temperature",
@@ -191,7 +197,7 @@ export async function HistoryFilters({
           {f.sort !== "date" && <input type="hidden" name="sort" value={f.sort} />}
           {/* Its own boundary: it waits on the forecast, the rest of the fold does not. */}
           <Suspense fallback={null}>
-            <SimilarToday f={f} />
+            <SimilarToday f={f} shop={shop} />
           </Suspense>
           {/* A shop's fold is in the order the owner drew (31 December 2026): Rated first, Period beside the pull-downs, no Organization. */}
           {shop ? <Ticks name="rated" legend="Rated" values={f.rated} options={[["Y", "Y"], ["N", "N"]]} /> : period}
@@ -212,7 +218,11 @@ export async function HistoryFilters({
           <Ticks name="technique" legend="Technique" values={f.technique} options={TECHNIQUES.map((t) => [t, TECHNIQUE_LABELS[t]])} />
           <Ticks name="mode" legend="Race or recreational" values={f.mode} options={MODES.map((m) => [m, MODE_LABELS[m]])} />
           {shop && period}
-          <TickPulldown name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
+          {shop ? (
+            <TickPulldown name="place" legend="Venue" values={f.place} options={places.map((p) => [p, p])} />
+          ) : (
+            <TickPulldown name="venue" legend="Venue" values={f.venue} options={(venues.data ?? []).map((v) => [v.id, v.name])} />
+          )}
           <TickPulldown name="ski" legend="Skis" values={f.ski} options={(skis.data ?? []).map((k) => [k.id, k.name])} />
           {/* Beside Venue and Skis, the other long pull-downs: at the foot of the fold, below the humidity groups, it was missed. */}
           <TickPulldown name="brand" legend="Brand used" values={f.brand} options={brandNames.map((b) => [b, b])} />
@@ -308,7 +318,7 @@ function Choices({ name, legend, value, options }: { name: string; legend: strin
  * venue's forecast for the next two hours fills the snow filters. Nothing
  * shows without a home venue or a forecast.
  */
-async function SimilarToday({ f }: { f: Filters }) {
+async function SimilarToday({ f, shop }: { f: Filters; shop: boolean }) {
   const supabase = await createClient();
   const [venues, today] = await Promise.all([loadVenues(supabase), loadTodayVenue(supabase)]);
   const venue = venues.filter(forecastable).find((v) => v.id === today.id);
@@ -316,6 +326,8 @@ async function SimilarToday({ f }: { f: Filters }) {
   const w = (await forecastFor(venue, { hours: 2 })).window;
   if (!w) return null;
   const fields = Object.fromEntries(new URLSearchParams(similarQuery(w)));
+  // No shop's job knows its snow's humidity, so asking for it would find none.
+  if (shop) delete fields.snowhum;
   // Already applied (the page opened with these values): shown ticked.
   const now = f as unknown as Record<string, unknown>;
   const initiallyOn = Object.entries(fields).every(([k, v]) => String(now[k] ?? "") === v);
