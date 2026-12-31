@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Nothing of a shop's on personal wax jobs.** Ski label and Shop numbers no longer show on a wax job's page, nor Wax jobs on an organization's
+  page, unless the account is a shop. An admin saw them on every one of their own.
 - **No more "is made for … and the air is …" under Today's wax.** Each wax's box shows its range, and the temperature is beneath.
 - **A shop's wax job needs its tech.** Record a wax job asks "Who is waxing?" first when nobody is picked on Today, and so does finishing one saved
   for later. One tap on a name goes on, and it stays picked on that device for the day.

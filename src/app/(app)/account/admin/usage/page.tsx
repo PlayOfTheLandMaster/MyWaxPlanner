@@ -45,7 +45,7 @@ async function Accounts() {
         <strong>Shop:</strong> has customers instead of skiers, and records wax jobs with no weather or planning.
         <br />
         <strong>Ski labels:</strong> a paid extra that puts the shop&apos;s logo and a QR code on every ski it waxes, so each customer can
-        scan what went on and find the shop again. You always have it.
+        scan what went on and find the shop again. Works only with Shop ticked too.
         <br />
         <strong>Label scanning:</strong> scanning one of those labels starts the next wax job with the customer and the skis filled in.
         Not yet tried with a real scanner.

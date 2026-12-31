@@ -20,10 +20,7 @@ import { StaffForm } from "../staff-form";
 import { addMembers, addStaff, removeMember, removeStaff, setArchived, updateMember, updateOrganization, updateStaff } from "../actions";
 import { PlanNote } from "@/components/plan-notice";
 import { btn, btnSecondaryLink, pageMain } from "@/components/ui";
-import { mayUseNumbers } from "@/lib/labels/allowed";
-import { ShopJobs } from "@/components/organizations/shop-jobs";
 import { readerTimeZone } from "@/lib/reader-zone";
-import { dayIn } from "@/lib/venues/today";
 import { loadShop } from "@/lib/shop/load";
 import { sayFor } from "@/lib/shop/words";
 import { AllCustomers } from "@/components/shop/all-customers";
@@ -69,8 +66,7 @@ async function Organization({
   // of a team's roles, groups or trips (the owner's request, 29 December 2026).
   const isShop = shop !== null;
   const say = (text: string) => sayFor(isShop, text);
-  // The shop's own numbers, where the account makes ski labels.
-  const [labels, tz] = await Promise.all([mayUseNumbers(supabase, org.user_id), readerTimeZone()]);
+  const tz = await readerTimeZone();
   const logo = logoUrl(supabaseUrl(), org.logo_path);
   const here = `/account/organizations/${id}`;
   const groups = groupLabels(members);
@@ -169,20 +165,6 @@ async function Organization({
         </p>
       )}
 
-      {/* A shop account has these on History: here they read as the start of a new wax job (the owner, 29 December 2026). */}
-      {labels && !isShop && (
-        <ShopJobs
-          supabase={supabase}
-          organizationId={id}
-          members={members}
-          names={new Map(who.skiers.map((k) => [k.id, k.name]))}
-          me={who.me}
-          find={typeof q.find === "string" ? q.find.trim().slice(0, 60) : ""}
-          today={dayIn(new Date(), tz)}
-          timeZone={tz}
-        />
-      )}
-
       <section aria-labelledby="members" className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="members" className="text-xl font-semibold">
@@ -244,7 +226,7 @@ async function Organization({
                   ) : (
                   <form action={updateMember.bind(null, id, m.skier_id)} noValidate className="flex flex-col gap-2">
                     <input type="hidden" name="back" value={group ? `${here}?group=${encodeURIComponent(group)}` : here} />
-                    <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} customer={labels || m.customer_id ? m.customer_id : undefined} />
+                    <MemberFields role={m.role} group={m.group_label} groups={groups} listId={`groups-${m.skier_id}`} customer={isShop || m.customer_id ? m.customer_id : undefined} />
                     <SubmitButton pendingLabel="Saving…" className={btn}>
                       Save
                     </SubmitButton>

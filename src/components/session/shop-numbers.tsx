@@ -10,12 +10,11 @@ type Place = { organization_id: string; customer_id: string | null; organization
 /**
  * The shop's own numbers for this wax job: its Transaction number, and the
  * skier's Customer ID in the shop. Only the account sees them; the label's page
- * is never sent them. For accounts that may make ski labels; a number already
- * there keeps its card.
+ * is never sent them. For shops; a number already there keeps its card.
  */
-export async function ShopNumbers({ supabase, sessionId, userId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string }) {
+export async function ShopNumbers({ supabase, sessionId, skierId, skierName }: { supabase: SupabaseClient; sessionId: string; skierId: string | null; skierName: string }) {
   const [allowed, job, label, places] = await Promise.all([
-    mayUseNumbers(supabase, userId),
+    mayUseNumbers(),
     supabase.from("wax_sessions").select("transaction_no").eq("id", sessionId).maybeSingle(),
     findLabel(supabase, sessionId),
     skierId

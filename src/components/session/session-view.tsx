@@ -161,7 +161,7 @@ export async function SessionView({
   );
 
   const skierName = shownIn(who, s.skier_id, s.skier?.name);
-  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={skierName ?? who.me} printed={saved === "labelled"} />;
+  const labelCard = <LabelCard supabase={supabase} sessionId={s.id} skierId={s.skier_id} skierName={skierName ?? who.me} printed={saved === "labelled"} />;
   // A shop's own wax job says its numbers in the header: they are changed on Edit and on the customer's page, so it has no card for them.
   const shopsOwn = shop?.org && s.awaiting_ski ? shop.org.id : null;
   const place = shopsOwn && s.skier_id ? await supabase.from("skier_organizations").select("customer_id").eq("organization_id", shopsOwn).eq("skier_id", s.skier_id).maybeSingle() : null;
@@ -398,10 +398,10 @@ export async function SessionView({
       )}
 
       {/* The shop's label for these skis, once waxed. Not on a later day: the
-          label is the waxing's. The card draws nothing for an account not allowed labels. */}
+          label is the waxing's. Only a shop makes one, so for anyone else this draws only a label already made. */}
       {!shop && s.waxed_at && !s.carry_day && s.layers.length > 0 && stage !== "wax" && labelCard}
       {/* From the start, as the paperwork comes in with the skis. */}
-      {!shopsOwn && !s.carry_day && <ShopNumbers supabase={supabase} sessionId={s.id} userId={user.id} skierId={s.skier_id} skierName={skierName ?? who.me} />}
+      {!shopsOwn && !s.carry_day && <ShopNumbers supabase={supabase} sessionId={s.id} skierId={s.skier_id} skierName={skierName ?? who.me} />}
 
       {/* While skiing and rating, the waxes, Glide Finish and forecast folds are
           not shown (the owner's call): they only took room, and History has them

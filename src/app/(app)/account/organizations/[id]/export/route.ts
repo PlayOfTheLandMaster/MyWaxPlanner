@@ -23,7 +23,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/account/orga
   const [from, to] = a <= b ? [a, b] : [b, a];
   const timeZone = safeTimeZone(q.get("tz"));
   try {
-    const [allowed, org, members, who] = await Promise.all([mayUseNumbers(supabase, auth.user.id), loadOrganization(supabase, id), loadMemberships(supabase, id), loadSkierContext()]);
+    const [allowed, org, members, who] = await Promise.all([mayUseNumbers(), loadOrganization(supabase, id), loadMemberships(supabase, id), loadSkierContext()]);
     if (!allowed || !org) return plain("Not found.", 404);
     const say = await loadSay();
     const jobs = await jobsBetween(supabase, id, members, from, to, timeZone);

@@ -90,9 +90,9 @@ itself, where room is short: the finishing glide, and the grip if any.
 `components/labels`): a wax job's page has Make a ski label once waxed (never on
 a later day, which is the same waxing), and the page is `/s/<code>`, drawn by the
 same card as the sample.
-- **An admin, or an account ticked Ski labels on Admin → Each account**
-  (`account_plans.labels`, `20261303000000`, the owner's yes), by the insert policy
-  and the card alike. This is how labels are turned on for a paying shop. Unticked,
+- **A shop also ticked Ski labels on Admin → Each account** (`account_plans.labels`, `20261303000000`, the owner's yes;
+  `mayUseLabels`). An admin and a club so ticked had them too, until the owner found Ski label and Shop numbers on a wax
+  job of their own (31 December 2026): **a shop's parts show in a shop's account only**. The insert policy still allows an admin and any ticked account; the screens do not. This is how labels are turned on for a paying shop. Unticked,
   no new ones; those made keep working, and keep their card (print, change, delete).
 - **The code is 11 characters and no longer**: with `https://www.mywaxplanner.com/s/`
   that is 42 bytes, the most a version 3 code holds; one more and every dot
@@ -118,9 +118,8 @@ same card as the sample.
 - **Step 3, the shop's numbers** (`20261304000000`, `lib/labels/shop-jobs.ts`):
   `skier_organizations.customer_id` and `wax_sessions.transaction_no`, on a wax job's
   Shop numbers card (from the waxing on, not only once waxed: the paperwork comes in
-  with the skis) and in a member's Edit. An organization's page has Wax jobs: Find by
-  either number, and the spreadsheet. All of it only for accounts that may make labels
-  (`mayUseLabels`). `save_wax_session()` does not know `transaction_no`; it is saved
+  with the skis) and in a customer's Edit. History has Find a past wax job, by
+  either number, and the spreadsheet. All of it only for a shop (`mayUseNumbers`). `save_wax_session()` does not know `transaction_no`; it is saved
   on its own. Copies and later days do not carry it: a transaction is one wax job.
   `rls_check.sql` proves `label_view()` never sends either; keep a new public
   function to named columns. The Customer ID should be the shop's own number, never
