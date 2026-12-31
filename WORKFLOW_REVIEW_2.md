@@ -5,7 +5,7 @@ theirs. Walked in a browser against the local copy, as a made-up shop (phone and
 iPad size) and as the demo season's skier; the club screens were only read in the code. The first
 review is `WORKFLOW_REVIEW.md`; everything in it is done except its item 20, which is parked.
 
-Items 1 to 14, 16, 17 and 19 are done, and 18 but for its table (31 December 2026). Mark an item done when it ships.
+Items 1 to 14 and 16 to 19 are done (31 December 2026). Mark an item done when it ships.
 
 ## A. Faults, all four fixed (each reproduced in the browser, except 4)
 
@@ -71,7 +71,7 @@ Otherwise sound: on the 17 screens opened nothing scrolls sideways, and no page 
 17. *(Done, 31 December 2026.)* **CLAUDE.md is 168 KB**, read in full at the start of every session. Move the
     parts about one subject (shops, payments, venues, waxing steps) into skills
     that load only when needed. No rule is lost.
-18. *(The code is gone; the table waits for the owner's yes.)* **Dead code:** `deleteVenue` and `loadDefaultMode` are used by nothing. The
+18. *(Done, 31 December 2026.)* **Dead code:** `deleteVenue` and `loadDefaultMode` are used by nothing. The
     `saved_filters` table has had no screen since History's filters changed;
     dropping it is a database change and needs the owner's yes.
 19. **`ux/` holds 19 MB, mostly before-and-after screenshots** of a finished project.

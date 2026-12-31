@@ -47,8 +47,8 @@ description: "The History chart, its filters and column choices, long tables, th
   Filter (n) (`activeCount` skips it). A ticked group sends
   one value each, so read the address with `getAll` (the export route once
   used `Object.fromEntries`, which keeps only the last).
-  **No saved filters** (the owner's call): the screen and its actions are
-  gone; the `saved_filters` table and its one row were left in place.
+  **No saved filters** (the owner's call): the screen, its actions
+  and the `saved_filters` table are gone (`20261315000000`).
   **A phone held upright is asked to turn sideways** (`portrait:max-sm:`,
   CSS only, never on the iPad), which is why the manifest no longer locks
   the installed app to portrait (`orientation: "any"`).
