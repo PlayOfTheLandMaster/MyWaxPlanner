@@ -89,11 +89,6 @@ export async function loadSkis(supabase: SupabaseClient): Promise<PlanSki[]> {
   return (data ?? []) as PlanSki[];
 }
 
-export async function loadDefaultMode(supabase: SupabaseClient): Promise<Mode> {
-  const { data } = await supabase.from("profiles").select("default_mode").maybeSingle();
-  return (data?.default_mode as Mode | undefined) ?? "recreational";
-}
-
 const asNumber = (n: unknown) => (n === null || n === undefined ? null : Number(n));
 
 function normalise(p: Record<string, unknown>): Omit<Candidate, "user_product_id" | "amount_left"> {

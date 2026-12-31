@@ -18,7 +18,7 @@ import { guessSnowType } from "@/lib/weather/snow";
 import type { SessionFormState } from "./actions";
 
 /**
- * A shop's wax job (step 2 of shop accounts, CLAUDE.md): for one customer's
+ * A shop's wax job (step 2 of shop accounts, the shops skill): for one customer's
  * pair, with no day, place or rating, as a shop knows none of them. Saved, it
  * is finished ("completed", so it leaves the Sessions tab at once), and the
  * page it opens prints the label. Save for later keeps it on Sessions, waxed by

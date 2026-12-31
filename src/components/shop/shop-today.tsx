@@ -85,12 +85,12 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
         <DayWaxCard waxes={options.waxes} layers={today ? kept : []} last={today ? [] : kept} place={place} unsuited={unsuited} venues={places} near={near} start={start} missing={today && kept.length < (day?.layers.length ?? 0)} />
       )}
       {shop.org && (
-        <Link href="/history/new?record=1" className={mainBtn}>
+        <Link href="/history/new?record=1" className={`${mainBtn} peer-data-choosing:hidden`}>
           Record a wax job
         </Link>
       )}
       {toFinish > 0 && (
-        <Link href="/plan" className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-accent bg-surface px-4 py-2 active:bg-tile">
+        <Link href="/plan" className="flex min-h-14 peer-data-choosing:hidden items-center justify-between gap-3 rounded-xl border border-accent bg-surface px-4 py-2 active:bg-tile">
           <span className="flex flex-col">
             <span className="font-semibold">
               {toFinish} {toFinish === 1 ? "wax job" : "wax jobs"} to finish

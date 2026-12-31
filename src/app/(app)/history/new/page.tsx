@@ -11,7 +11,6 @@ import { ShopWaxJob } from "./shop-job";
 import { RecordForm } from "../record-form";
 import { SkierBanner } from "@/components/skier-banner";
 import { loadSkierContext, shownIn } from "@/lib/skiers/current";
-import { isExpert } from "@/lib/profile/style";
 import { formOwner, skisOf } from "@/lib/skis/owner";
 import { forecastable, loadVenues, type VenueRow } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
@@ -196,7 +195,6 @@ async function Form({ searchParams }: { searchParams: PageProps<"/history/new">[
         me={who.me}
         // A copy is for the skier of the job it came from, whoever is picked on Today.
         skierName={source ? (owner ? ownerName : null) : (who.current?.name ?? null)}
-        expert={isExpert(who.style)}
         owner={owner}
         ownerName={ownerName}
         when={when}
@@ -238,7 +236,6 @@ async function Record({
   source,
   venue,
   skierName,
-  expert,
   owner,
   ownerName,
   when,
@@ -250,7 +247,6 @@ async function Record({
   venue: (VenueRow & { latitude: number; longitude: number }) | null;
   me: string;
   skierName: string | null;
-  expert: boolean;
   /** Whose skis the form lists. */
   owner: string | null;
   ownerName: string;
@@ -298,17 +294,6 @@ async function Record({
       <Link href="/history/new?record=1&later=1" className="-mt-2 inline-flex min-h-11 items-center self-start text-sm text-link underline">
         Not skiing on it today? Wax for a future ski
       </Link>
-      {/* An expert sees the setting, and where to change it. A guided waxer
-          sees nothing here: this form is for waxing already done, so pointing
-          at suggestions (once "Or Start a new wax session…") came too late. */}
-      {expert && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 font-semibold">Expert mode</span>
-          <Link href="/account" className="inline-flex min-h-11 items-center text-link underline">
-            Change in Account
-          </Link>
-        </p>
-      )}
 
       <RecordForm
         options={options}

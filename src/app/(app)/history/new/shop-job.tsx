@@ -35,7 +35,7 @@ const card = `${fold} flex flex-col gap-4 p-4`;
 const number = { maxLength: NUMBER_MAX, autoComplete: "off", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, className: textBox } as const;
 
 /**
- * Record a wax job, for a shop (step 2 of shop accounts, CLAUDE.md): who it is
+ * Record a wax job, for a shop (step 2 of shop accounts, the shops skill): who it is
  * for comes first, by Customer ID and Transaction number, then the job itself.
  * `source` is an earlier job to repeat (Wax the same way again), for the next
  * customer (the owner's request, 30 December 2026): they are chosen as always,

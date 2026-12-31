@@ -1,5 +1,5 @@
 // What is sold, and what Stripe calls it. Prices are the owner's, of 29
-// December 2026 (CLAUDE.md, Plans and fees): a year, in Canadian cents.
+// December 2026 (the plans-payments skill): a year, in Canadian cents.
 
 export const PAID_PLANS = ["individual", "family", "club", "club_large", "shop"] as const;
 export type PaidPlan = (typeof PAID_PLANS)[number];

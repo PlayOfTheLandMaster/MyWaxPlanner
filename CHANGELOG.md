@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **Setting or changing Today's wax, for a shop, no longer has Record a wax job under it,** and Save goes back to the top of Today.
+- **Record a wax job no longer says Expert mode · Change in Account.** The switch is on Today.
 - **Back from the rating preview no longer goes round in a circle.** The wax job's back link went to the preview again; it now goes to
   where the wax job was opened from, such as Today or History.
 - **Ski label:** the shop sees the QR code on the page it opens and the customer's rating questions, with sending switched off (its button now says Preview the rating screen), and Change this label no longer offers another shop.
