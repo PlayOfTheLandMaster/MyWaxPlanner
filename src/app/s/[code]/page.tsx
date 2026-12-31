@@ -100,12 +100,22 @@ async function OwnCode({ code }: { code: string }) {
   );
 }
 
-/** The first day, rated once by whoever has the skis (step 3 of shop accounts). Never by the shop, signed in. */
+/** The first day, rated once by whoever has the skis (step 3 of shop accounts). The shop, signed in, sees the same questions and cannot send. */
 function rating(code: string, v: LabelView) {
   if (v.rating === "off") return null;
-  if (v.rating === "done") return <Rated />;
-  if (v.mine) return <p className="rounded-lg bg-tile p-3 text-sm">Your customer can rate their first day here, once. Signed in as the shop, you can&apos;t.</p>;
-  return <RateFirstDay code={code} waxedAt={v.waxed_at} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} />;
+  if (v.rating === "done" && !v.mine) return <Rated />;
+  const questions = <RateFirstDay code={code} waxedAt={v.waxed_at} asksGrip={v.asks_grip} waxedDay={v.waxed_at ? dayInZone(v.waxed_at, v.time_zone) : null} preview={v.mine} />;
+  if (!v.mine) return questions;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="rounded-lg bg-tile p-3 text-sm">
+        {v.rating === "done"
+          ? "Preview: what your customer saw. They have rated this wax, so a scan now says only that."
+          : "Preview: what your customer sees after tapping Rate your first day. They can send it once."}
+      </p>
+      {questions}
+    </div>
+  );
 }
 
 function Gone() {

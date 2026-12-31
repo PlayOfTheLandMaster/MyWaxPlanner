@@ -48,7 +48,7 @@ async function weatherAt(area: Town, day: string, reply: string | null): Promise
 
 /**
  * That day's noon temperature, shown while the customer fills in the page: at a ski area on our list, else at
- * the town they name. Only for a label still open to rating, so it is no weather service for strangers. Never
+ * the town they name. Only for a label still open to rating, or its own shop's preview, so it is no weather service for strangers. Never
  * an error: they can type it.
  */
 export async function lookUpDay(code: string, place: string, day: string, reply: string | null = null): Promise<DayWeather> {
@@ -56,7 +56,9 @@ export async function lookUpDay(code: string, place: string, day: string, reply:
   if (Date.parse(`${day}T00:00:00Z`) > Date.now() + 86_400_000) return null;
   const supabase = await createClient();
   const { data } = await supabase.rpc("label_view", { p_code: code });
-  if ((data as LabelView | null)?.rating !== "open") return null;
+  const v = data as LabelView | null;
+  // The shop's preview looks it up too, on a wax already rated as well.
+  if (v?.rating !== "open" && !v?.mine) return null;
   const typed = String(place).trim().slice(0, 120);
   const listed = areaFor(typed);
   // Several listed places in different towns: which one is theirs to say.
