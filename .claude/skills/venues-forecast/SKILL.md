@@ -86,6 +86,8 @@ description: "The venue search (our own ski area list, then OpenStreetMap), its 
   asks by itself once per address every two minutes, then offers Try again,
   so a reply the server cannot use never loops. A new screen showing a
   forecast error must render `DeviceForecast` when `deviceUrl` is set.
+  For the temperature now at Today's location, use `loadForecastNow` (`lib/weather/now.ts`), a shop's too: Insights' red
+  line and Days similar to today share it, so they agree with Today.
 - **A venue in Canada asks for Canada's model** (`gem_seamless`, `inCanada` in
   `lib/weather/canada.ts`; the owner's yes, 29 December 2026). Open-Meteo's
   own choice for the Rockies was the American HRRR, near its northern edge:
