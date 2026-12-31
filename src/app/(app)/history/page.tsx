@@ -18,6 +18,7 @@ import { ShopJobs } from "@/components/organizations/shop-jobs";
 import { readerTimeZone } from "@/lib/reader-zone";
 import { dayIn } from "@/lib/venues/today";
 import { sessionsWaxedBy } from "@/lib/history/waxed-by";
+import { loadZoneWaxes } from "@/lib/history/zone-waxes";
 import { loadAnswers } from "@/lib/feedback/load-answers";
 import { btnSecondaryLink, pageMain } from "@/components/ui";
 import { loadShop } from "@/lib/shop/load";
@@ -81,7 +82,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   // Every one that matches: it stopped at the newest 300 and did not say so.
   const query = allRows((from, to) => historyQuery(
     supabase,
-    "id, skier_id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, durability_rating, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, waxes, fluoro_free, carry_day, strava_url, pace_s_per_km",
+    "id, skier_id, occurred_at, status, technique, mode, skier_name, ski_name, venue_name, event_name, glide_rating, grip_rating, kick_feel, durability_rating, glide_track, grip_track, snow_temp_c, air_temp_c, snow_type, snow_humidity_band, fluoro_free, carry_day, strava_url, pace_s_per_km",
     f,
     skier,
     now,
@@ -91,7 +92,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
     shop !== null,
   ).range(from, to));
 
-  const [list, answers] = await Promise.all([query, loadAnswers(supabase, f.rated.length > 0 || (shop !== null && (f.place.length > 0 || f.tmin !== undefined || f.tmax !== undefined)))]);
+  const [list, waxes, answers] = await Promise.all([query, loadZoneWaxes(supabase), loadAnswers(supabase, f.rated.length > 0 || (shop !== null && (f.place.length > 0 || f.tmin !== undefined || f.tmax !== undefined)))]);
   if (list.error) {
     return (
       <p role="alert" className="text-sm text-danger">
@@ -103,7 +104,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/history">["
   const rows = shop ? byShown(rated, f, answers) : rated;
   const n = activeCount(f);
   const numbers = shop?.org ? await shopNumbers(supabase, shop.org.id, rows) : null;
-  const chartRows = rows.map((r) => historyRow({ ...r, skier_name: shownIn(who, r.skier_id, r.skier_name), ...numbers?.(r), answer: answers.get(r.id) ?? null }, who.me));
+  const chartRows = rows.map((r) => historyRow({ ...r, skier_name: shownIn(who, r.skier_id, r.skier_name), ...numbers?.(r), waxes: waxes.get(r.id), answer: answers.get(r.id) ?? null }, who.me));
 
   return (
     <div className="flex flex-col gap-4">

@@ -65,6 +65,10 @@ description: "The History chart, its filters and column choices, long tables, th
   tick came off. Filtered by names it. Apply Filter is in the
   `stickyBar` because the owner missed it at the foot of the fold. A shop's range is filtered in the
   app (`byShown`), so the database's log never shows it: a log without a range proves nothing for a shop.
+- **Glide waxes and Grip waxes are two columns** (the owner's request, 31 December 2026), read from the layers
+  (`loadZoneWaxes`): the view's `waxes` text runs them together, and one column of it read as glide only. Grip waxes
+  follows the Grip rule, a dash on classic with none and NA on skate. A saved choice with the old column shows both (`split` in
+  `columnSet`): do the same whenever a column is renamed or divided.
 - **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
   fold a month and pages; `useShowMore`, in `DataChart`, the wax sheet and Compare's picker, which draws a ticked session wherever it is). Every row is still on the page, so
   a sort covers them all. What must stay in reach goes above a table, not under it.
