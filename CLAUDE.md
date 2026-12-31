@@ -101,7 +101,8 @@ with gloves, in snow glare, on a weak signal, one hand on the phone.
   installed app has no browser back button.
 - **Mobile patterns:** no pop-ups. Optional parts fold in place
   (`<details>`), and a choice that needs confirming swaps in place
-  (`ConfirmDelete`). The main action of a long form sits in the `stickyBar`.
+  (`ConfirmDelete`). The main action of a long form sits in the `stickyBar`,
+  a filter's Apply too: at the foot of History's fold it was missed.
   There is no pull-to-refresh: the installed app has none on iOS, and
   `UpdateBar` covers a new version.
 - **Touch:** every tap target is at least 44 px (`min-h-11`), and every

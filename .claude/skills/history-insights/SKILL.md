@@ -53,13 +53,16 @@ description: "The History chart, its filters and column choices, long tables, th
   CSS only, never on the iPad), which is why the manifest no longer locks
   the installed app to portrait (`orientation: "any"`).
 - **"Wax jobs in conditions like today's" is History's Days similar to
-  today** (the first choice in the Filter fold, `similarQuery`): snow within
+  today** (the first choice in the Filter fold, `lib/history/similar.ts`): snow within
   3 °C (exactly, to a tenth), the same snowball result, all seasons, best glide first. A separate
   page grouping such jobs by location was built and withdrawn at the owner's
   word (#102, closed): "the feature is already there". Extend this filter
   rather than adding a second way to ask the same question.
-  **The tick sends the snow temperature itself (`near`)**, beside the two boxes it fills in: on the owner's iPad
-  the boxes came empty on 30 December 2026 and every day was listed (never seen in Chromium, so do not trust the boxes alone).
+  **It is a submit button that applies at once** (`similar`, read by `parseFilters`; a second press
+  sends `off`). It filled in the boxes and waited for Apply Filter until 31 December 2026; the owner ticked
+  it, missed Apply at the foot of the fold, and read the unfiltered list as wrong. Apply Filter is in the
+  `stickyBar` for the same reason. A shop's range is filtered in the app (`byShown`), so the
+  database's log never shows it: a log without a range proves nothing for a shop.
 - **A long table draws 50 rows, then Show 50 more** (the owner's choice, 30 December 2026, over a fold, a
   fold a month and pages; `useShowMore`, in `DataChart`, the wax sheet and Compare's picker, which draws a ticked session wherever it is). Every row is still on the page, so
   a sort covers them all. What must stay in reach goes above a table, not under it.
