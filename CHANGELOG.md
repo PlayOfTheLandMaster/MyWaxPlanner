@@ -7,6 +7,8 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **A shop picks its tech on Today.** Beside the shop's name, a tap lists the staff. The one picked is saved as Waxed by on
+  every wax job finished on that device until the day ends, and shows on the job, in History's filter and the Excel download.
 - **The skis box on a wax job has an orange edge until a pair is chosen.** It looked like every other box, and Save then
   refused for want of it.
 

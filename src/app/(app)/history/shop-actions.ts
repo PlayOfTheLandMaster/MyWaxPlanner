@@ -11,6 +11,7 @@ import { readerTimeZone } from "@/lib/reader-zone";
 import { loadShop } from "@/lib/shop/load";
 import { idTaken } from "@/lib/shop/customer-id";
 import { numberInUse } from "@/lib/shop/transaction-no";
+import { loadTech } from "@/lib/shop/tech-load";
 import { readExpected, suggestionFor, type LayerSuggestion } from "@/lib/shop/wax-job";
 import { buildRecommendation, loadSkis } from "@/lib/recommend/load";
 import { guessSnowType } from "@/lib/weather/snow";
@@ -51,6 +52,18 @@ export async function saveShopJob(id: string | null, _prev: SessionFormState, fo
   if (place?.error) return { error: `Could not check the customer: ${place.error.message}` };
   if (!skierId || !place?.data) return { error: "Those skis are not one of your customers'. Start again from Today." };
 
+  // Whoever finishes it waxed it: a job already finished keeps its name, and one saved for later has none yet.
+  let waxedBy: { waxed_by: string | null } | null = null;
+  if (!later) {
+    const { data: before, error: beforeError } = id ? await supabase.from("wax_sessions").select("waxed_at").eq("id", id).maybeSingle() : { data: null, error: null };
+    if (beforeError) return { error: `Could not read the wax job: ${beforeError.message}` };
+    if (!before?.waxed_at) {
+      const crew = await loadTech(supabase, shop.org.id);
+      if (crew.failed) return { error: "Could not read who is waxing. Try again." };
+      waxedBy = { waxed_by: crew.tech?.name ?? null };
+    }
+  }
+
   // Asked before anything is written.
   const inUse = await numberInUse(supabase, transaction.value, { jobId: id, skierId }, form.get("allow_transaction"));
   if (inUse) return { ...inUse, later };
@@ -85,6 +98,7 @@ export async function saveShopJob(id: string | null, _prev: SessionFormState, fo
       transaction_no: transaction.value,
       expected_temp_c: expected.value,
       hot_box: form.get("hot_box") === "on",
+      ...waxedBy,
     })
     .eq("id", jobId)
     .select("id");

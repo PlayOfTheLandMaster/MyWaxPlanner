@@ -12,7 +12,10 @@ import { nearbyIds } from "@/lib/shop/nearby";
 import { customersHref, type Shop } from "@/lib/shop/load";
 import { forecastable, loadVenues } from "@/lib/venues/load";
 import { loadTodayVenue } from "@/lib/venues/today-load";
+import { loadTech } from "@/lib/shop/tech-load";
+import { STAFF_ROLE_LABELS, type StaffRole } from "@/lib/organizations/vocab";
 import { DayWaxCard } from "./day-wax-card";
+import { TechPicker } from "./tech-picker";
 
 /**
  * Today for a shop (the owner's request, 29 December 2026): who it is, today's
@@ -20,7 +23,7 @@ import { DayWaxCard } from "./day-wax-card";
  * where or when its customers will ski, and always picks its own waxes.
  */
 export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: SupabaseClient }) {
-  const [waxes, options, tz, venues, spot] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone(), loadVenues(supabase), loadTodayVenue(supabase)]);
+  const [waxes, options, tz, venues, spot, crew] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone(), loadVenues(supabase), loadTodayVenue(supabase), shop.org ? loadTech(supabase, shop.org.id) : null]);
   const day = readDayWax(shop.org?.day_wax);
   const kept = stillInBox(day, options.waxes);
   const today = inUse(day, new Date(), tz);
@@ -45,13 +48,23 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
     // A failed count reads as nothing to do, rather than asking for waxes already added.
     waxes.count === 0 && { href: "/wax-box/add", title: "Add the waxes you use", detail: "They are then one tap away on every wax job" },
   ].filter((t) => t !== false && t !== null);
+  const name = (
+    <div className="flex min-w-0 items-center gap-2 text-sm">
+      <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
+      <SkierAvatar name="" photo={shop.icon} size="md" named />
+      <span className="font-display min-w-0 text-xl font-semibold wrap-anywhere">{shop.org?.name ?? "Your shop"}</span>
+    </div>
+  );
   return (
     <>
-      <div className="flex items-center gap-2 text-sm">
-        <span className="shrink-0 whitespace-nowrap text-muted">Waxing for</span>
-        <SkierAvatar name="" photo={shop.icon} size="md" named />
-        <span className="font-display min-w-0 text-xl font-semibold wrap-anywhere">{shop.org?.name ?? "Your shop"}</span>
-      </div>
+      {/* A list that could not be read is left out, rather than shown as no staff. */}
+      {crew && !crew.failed ? (
+        <TechPicker tech={crew.tech} staff={crew.staff.map((s) => ({ id: s.id, name: s.name, detail: STAFF_ROLE_LABELS[s.role as StaffRole] ?? "Other" }))} staffHref={`${customersHref(shop)}#staff`}>
+          {name}
+        </TechPicker>
+      ) : (
+        name
+      )}
       {todo.length > 0 && (
         <section aria-labelledby="todo-h" className="flex flex-col gap-2">
           <h2 id="todo-h" className="text-xl font-semibold">
