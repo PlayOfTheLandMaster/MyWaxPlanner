@@ -17,7 +17,9 @@ import type { SessionFormState } from "./actions";
 import type { FormOptions, WaxOption } from "@/lib/history/load";
 import { HUMIDITY_LABELS, LAYER_ROLE_LABELS } from "@/lib/catalogue/labels";
 import { HUMIDITY_BANDS, type SnowType } from "@/lib/catalogue/vocab";
-import { TECHNIQUES, TECHNIQUE_LABELS, type Technique } from "@/lib/skis/input";
+import { SKI_CATEGORY_LABELS, TECHNIQUES, TECHNIQUE_LABELS, type Technique } from "@/lib/skis/input";
+import { showSkiCode } from "@/lib/skis/code";
+import { temp } from "@/lib/history/share";
 import {
   KICK_FEELS,
   KICK_FEEL_LABELS,
@@ -42,6 +44,8 @@ import { UseAnyway } from "@/components/shop/use-anyway";
 import type { LayerSuggestion } from "@/lib/shop/wax-job";
 import { layersFor } from "@/lib/shop/day-wax";
 
+/** As many pairs as fit as buttons, for a shop's customer. */
+const SKI_BUTTONS = 4;
 const addLayer = "min-h-11 rounded-lg border border-dashed border-accent bg-surface px-3 text-sm font-semibold text-link active:bg-tile";
 const field = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base";
 const label = "flex flex-col gap-1 text-sm font-medium";
@@ -317,6 +321,11 @@ function SessionFormInner({
     setFolds((f) => ({ ...f, ...Object.fromEntries(layers.filter(hasWax).map((l) => [l.key, (f[l.key] ?? 0) + 1])) }));
     setLayers((ls) => [...ls, blankLayer(zone, role)]);
   };
+  // A shop's customer with a few pairs: one tap on the pair, which also says Skate or Classic. A long list stays a pull-down.
+  const asButtons = Boolean(shop) && allOptions.skis.length > 0 && allOptions.skis.length <= SKI_BUTTONS;
+  // A shop's date, kind, temperature and finish, folded under the waxes; its line says what is in it.
+  const more = useRef<HTMLDetailsElement>(null);
+  const [air, setAir] = useState(() => s([draft?.fields.expected_temp_c].flat()[0] ?? shop?.expected));
   const shownLayers = layersFor(layers, technique, allOptions.skis.find((k) => k.id === skiId)?.category);
   const canAdd = (zone: Zone) => shownLayers.every((l) => l.zone !== zone || hasWax(l));
   const skisForTechnique = allOptions.skis.filter((k) => !technique || k.technique === technique);
@@ -395,7 +404,7 @@ function SessionFormInner({
         if (input.type === "radio" || input.type === "checkbox") input.checked = values.includes(input.value);
         else input.value = values[0] ?? "";
         // A restored field inside a closed fold opens it, so nothing restored is hidden.
-        if (input.value) input.closest("details")?.setAttribute("open", "");
+        if (input.value && draft.prefilled?.[name] !== input.value) for (let d = input.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
       }
     }
   }, [draft]);
@@ -410,6 +419,8 @@ function SessionFormInner({
     if (state.error) {
       off.current = false;
       saveDraftSoon();
+      // What was refused may be folded away under a shop's More.
+      if (more.current && /temperature|date|time/i.test(state.error)) more.current.open = true;
       // Save stays in reach all the way up a long form, so the reason may be off the screen.
       refused.current?.scrollIntoView({ block: "center" });
     }
@@ -430,11 +441,16 @@ function SessionFormInner({
       return copy;
     });
 
-  // A layer's Suggest, for a shop: from the temperature typed above it.
+  // A layer's Suggest, for a shop: from the temperature under More.
   const suggest = shop
     ? async (l: LayerDraft): Promise<LayerSuggestion> => {
         const box = formRef.current?.elements.namedItem("expected_temp_c") as HTMLInputElement | null;
-        if (box?.validity.badInput) return { waxId: null, note: "Expected temperature is not a number yet." };
+        if (more.current && box && (box.validity.badInput || !box.value.trim())) {
+          // It is folded away under More, so it is opened at the box.
+          more.current.open = true;
+          box.focus();
+          return { waxId: null, note: box.validity.badInput ? "Expected temperature is not a number yet." : "Fill in Expected temperature, under More, then tap Suggest again." };
+        }
         try {
           return await suggestForLayer({ skiId, technique, mode, expected: box?.value ?? "", zone: l.zone, role: l.layer_role });
         } catch {
@@ -442,6 +458,95 @@ function SessionFormInner({
         }
       }
     : undefined;
+
+  const dateBox = (
+        <label className={label}>
+          {shop ? "Date of this wax job" : later ? "When you waxed" : "Date and time"}
+          <input
+            type="datetime-local"
+            name="occurred_at"
+            required
+            value={when}
+            onChange={(e) => {
+              setWhen(e.target.value);
+              onWhereWhen?.(venue, momentOf(e.target.value));
+            }}
+            className={field}
+          />
+        </label>
+  );
+  const modeChoice = (
+        <fieldset className="grid grid-cols-2 gap-2">
+          <legend className="sr-only">Recreational or race</legend>
+          {MODES.map((m) => (
+            <label key={m} className={choice}>
+              <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
+              {MODE_LABELS[m]}
+            </label>
+          ))}
+        </fieldset>
+  );
+  const expectedBox = shop && (
+          <label className={label}>
+            Expected temperature, °C
+            <input name="expected_temp_c" type="number" step="any" defaultValue={s(shop.expected)} onChange={(e) => setAir(e.target.value)} autoComplete="off" className={field} />
+            {shop.expectedFor && !draft && <span className="font-normal">Filled in from today&apos;s wax, for {shop.expectedFor}. Change it if this customer skis somewhere else.</span>}
+            <span className="font-normal text-muted">The air on the day they ski, if they know it. For example −8. Suggest uses it, and it shows when the label is scanned.</span>
+          </label>
+  );
+  const glideFinish = (
+      <details className={`${panelFold} [&[open]]:pb-4`} aria-label="Glide Finish" open={tags.length > 0 || Boolean(initial?.finish_notes) || undefined}>
+        <summary className={panelFoldHead}>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-display text-lg font-semibold">Glide Finish</span>
+            <span className="truncate text-sm text-muted">{tags.length > 0 ? tags.join(" → ") : "Optional · brushing, structure, polish"}</span>
+          </span>
+        </summary>
+        <div className="flex flex-wrap gap-2">
+          {/* Each tap adds the step to the end of the sequence, so a step can
+              come more than once (brass, nylon, brass…). Undo and Clear below
+              take steps back out. */}
+          {FINISH_TAGS.map((t) => {
+            const times = tags.filter((x) => x === t).length;
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-label={times ? `${t}, used ${times} ${times === 1 ? "time" : "times"}; add again` : `Add ${t}`}
+                onClick={() => setTags((ts) => [...ts, t])}
+                className={`min-h-11 rounded-full border px-3 text-sm ${times ? "border-accent bg-tile font-semibold" : "border-line"}`}
+              >
+                {t}
+                {times > 1 ? ` ×${times}` : ""}
+              </button>
+            );
+          })}
+        </div>
+        {/* The tapped steps, in the order tapped (the order they are saved
+            in, and shown on the session page), with Undo last and Clear.
+            Above the notes but outside their label: a button inside it would
+            become the label's control, and tapping "Finish notes" would Undo. */}
+        {tags.length > 0 && (
+          <div className="-mb-2 flex flex-wrap items-center gap-x-3 rounded-lg bg-tile px-3 py-1 text-sm">
+            <span aria-live="polite" className="min-w-0 flex-1 py-1">
+              {tags.join(" → ")}
+            </span>
+            <span className="flex shrink-0 gap-3">
+              <button type="button" onClick={() => setTags((ts) => ts.slice(0, -1))} className="min-h-11 text-link underline">
+                Undo last
+              </button>
+              <button type="button" onClick={() => setTags([])} className="min-h-11 text-link underline">
+                Clear
+              </button>
+            </span>
+          </div>
+        )}
+        <label className={label}>
+          Finish notes
+          <textarea name="finish_notes" rows={2} defaultValue={s(initial?.finish_notes)} placeholder="Order, passes, rill tool and insert…" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base" />
+        </label>
+      </details>
+  );
 
   return (
     <form
@@ -512,11 +617,11 @@ function SessionFormInner({
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
 
       {shop && (
-        <section className={section} aria-label="Transaction number">
-          <label className={label}>
+        // One line, as the waxes should not start a screen further down (the owner's chosen drawing, 31 December 2026).
+        <section className="rounded-xl border border-line bg-surface px-4 py-2" aria-label="Transaction number">
+          <label className="flex items-center justify-between gap-3 text-sm font-medium">
             Transaction number
-            <input name="transaction_no" defaultValue={shop.transaction} maxLength={60} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={field} />
-            <span className="font-normal text-muted">Optional. Only your shop sees it.</span>
+            <input name="transaction_no" defaultValue={shop.transaction} maxLength={60} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-h-11 w-1/2 min-w-0 rounded-lg border border-line bg-surface px-3 text-base" />
           </label>
           {/* Asked of the customer, never of the shop: an edit carries what they said through unchanged. */}
           {initial &&
@@ -524,37 +629,24 @@ function SessionFormInner({
         </section>
       )}
 
+        {/* No Skied / Planned switch: a session counts as done once it is rated
+            (statusFor). The previous status rides along so an older, unrated
+            session that was already done stays done. */}
+        {initial?.status && <input type="hidden" name="status" value={initial.status} />}
       {/* Recording, the time is now and the venue Today's, so this folds to
           one line (the workflow review: the form opens as the layers and Save).
           A <details>, not a conditional: folded, the fields stay in the form. */}
+      {!shop && (
       <details className={section} aria-label="When and where" open={!recording || venue === "new" || undefined}>
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-          {/* A shop read "When you waxed", under a customer's name, as their last wax job (the owner, 30 December 2026). */}
-          <span className={shop ? "shrink-0" : undefined}>{shop ? "Date of this wax job" : later ? "When you waxed" : "When and where"}</span>
+          <span>{later ? "When you waxed" : "When and where"}</span>
           {/* The server's wording of a date can differ from the phone's; the phone's wins. */}
           <span suppressHydrationWarning className="min-w-0 truncate text-sm font-normal text-muted">
             · {whenText(when)}
             {!later && ` · ${options.venues.find((v) => v.id === venue)?.name ?? "no venue"}`}
           </span>
         </summary>
-        {/* No Skied / Planned switch: a session counts as done once it is rated
-            (statusFor). The previous status rides along so an older, unrated
-            session that was already done stays done. */}
-        {initial?.status && <input type="hidden" name="status" value={initial.status} />}
-        <label className={label}>
-          {shop ? "Date and time it was waxed" : later ? "When you waxed" : "Date and time"}
-          <input
-            type="datetime-local"
-            name="occurred_at"
-            required
-            value={when}
-            onChange={(e) => {
-              setWhen(e.target.value);
-              onWhereWhen?.(venue, momentOf(e.target.value));
-            }}
-            className={field}
-          />
-        </label>
+        {dateBox}
         {later ? (
           <input type="hidden" name="venue_id" value="" />
         ) : (
@@ -578,12 +670,49 @@ function SessionFormInner({
           <input name="new_venue_name" placeholder="e.g. Lake Louise, Canmore Nordic Centre" aria-label="New venue name" className={field} />
         )}
       </details>
+      )}
 
       <section aria-labelledby="skis-h" className="flex flex-col gap-2">
         <h2 id="skis-h" className={heading}>
-          Skis and technique
+          {asButtons ? "Which skis?" : "Skis and technique"}
         </h2>
-        <div className={panel}>
+        <div className={panel} data-todo={asButtons && !skiId ? "" : undefined}>
+        {asButtons ? (
+          <fieldset className="flex flex-col gap-2 border-b-0 px-4 pt-3">
+            <legend className="sr-only">{skisLabel(skiOwnerName)}</legend>
+            {/* The pair says how it is skied, so nothing asks Skate or Classic. */}
+            <input type="hidden" name="technique" value={technique} />
+            {allOptions.skis.map((k) => (
+              <label
+                key={k.id}
+                className="group flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 active:bg-tile has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              >
+                <input
+                  type="radio"
+                  name="ski_id"
+                  value={k.id}
+                  checked={skiId === k.id}
+                  onChange={() => {
+                    setSkiId(k.id);
+                    setTechnique(k.technique);
+                  }}
+                  className="sr-only"
+                />
+                <span aria-hidden className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${skiId === k.id ? "border-on-accent bg-on-accent text-accent" : "border-muted"}`}>
+                  {skiId === k.id ? "✓" : ""}
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold wrap-anywhere">{skiOwnerName ? k.name.replace(`${skiOwnerName}: `, "") : k.name}</span>
+                  <span className={`text-sm ${skiId === k.id ? "" : "text-muted"}`}>
+                    {/* "Waxable", without its "(grip wax)": one line on a phone. */}
+                    {[TECHNIQUE_LABELS[k.technique], k.technique === "classic" && k.category && SKI_CATEGORY_LABELS[k.category].split(" (")[0]].filter(Boolean).join(" · ")}
+                    {k.code && <span className="whitespace-nowrap"> · {showSkiCode(k.code)}</span>}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ) : (
         <fieldset className="px-4 py-3">
           <legend className="sr-only">Technique</legend>
           <div className="grid grid-cols-2 gap-2">
@@ -606,7 +735,9 @@ function SessionFormInner({
             ))}
           </div>
         </fieldset>
-        <div className="flex flex-col gap-2 px-4 py-3">
+        )}
+        <div className={`flex flex-col gap-2 px-4 ${asButtons ? "pt-1" : "py-3"}`}>
+        {!asButtons && (
         <label className={label}>
           {skisLabel(skiOwnerName)}
           <select
@@ -629,6 +760,7 @@ function SessionFormInner({
             ))}
           </select>
         </label>
+        )}
         {/* A link under the list, not a choice in it: an Add… choice in a pull-down opened nothing on iPad. */}
         {!addingSki && (
           <button type="button" onClick={() => setAddingSki(true)} className="-mt-1 inline-flex min-h-11 items-center self-start text-sm text-link underline">
@@ -651,17 +783,10 @@ function SessionFormInner({
           />
         )}
         </div>
+        {!shop && (
         <div className="flex flex-col gap-3 px-4 py-3">
-        <fieldset className="grid grid-cols-2 gap-2">
-          <legend className="sr-only">Recreational or race</legend>
-          {MODES.map((m) => (
-            <label key={m} className={choice}>
-              <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
-              {MODE_LABELS[m]}
-            </label>
-          ))}
-        </fieldset>
-        {mode === "race" && !shop && (
+        {modeChoice}
+        {mode === "race" && (
           <div className="grid grid-cols-2 gap-3">
             <label className={`${label} col-span-2`}>
               Event
@@ -678,19 +803,9 @@ function SessionFormInner({
           </div>
         )}
         </div>
+        )}
         </div>
       </section>
-
-      {shop && (
-        <section className={section} aria-label="Expected temperature">
-          <label className={label}>
-            Expected temperature, °C
-            <input name="expected_temp_c" type="number" step="any" defaultValue={s(shop.expected)} autoComplete="off" className={field} />
-            {shop.expectedFor && !draft && <span className="font-normal">Filled in from today&apos;s wax, for {shop.expectedFor}. Change it if this customer skis somewhere else.</span>}
-            <span className="font-normal text-muted">The air on the day they ski, if they know it. For example −8. Suggest uses it, and it shows when the label is scanned.</span>
-          </label>
-        </section>
-      )}
 
       {/* One panel, a row per layer with its wax's tin colour, as the plan on the session page. */}
       <section aria-labelledby="layers-h" className="flex flex-col gap-2">
@@ -704,7 +819,6 @@ function SessionFormInner({
             </span>
           )}
         </div>
-        {shownLayers.some((l) => l.day) && <p className="rounded-lg border border-line bg-surface px-4 py-2 text-sm">Filled in with today&apos;s wax. Edit a layer to change it for this customer only.</p>}
         <div className={panel}>
         {shownLayers.length === 0 && <p className="px-4 py-3 text-sm text-muted">No layers yet.</p>}
         {shownLayers.length > 0 && (
@@ -742,6 +856,8 @@ function SessionFormInner({
         </div>
         )}
         </div>
+        {/* Under the wax, not over it: the row itself says Today's wax, and must show on a phone without scrolling. */}
+        {shownLayers.some((l) => l.day) && <p className="rounded-lg border border-line bg-surface px-4 py-2 text-sm">Filled in with today&apos;s wax. Edit a layer to change it for this customer only.</p>}
         {allOptions.waxes.length === 0 && (
           <p className="text-sm text-muted">Your wax box is empty: tap + Add a wax to the list under a layer to find a wax and put it in your box as you go.</p>
         )}
@@ -749,57 +865,31 @@ function SessionFormInner({
 
       {/* Optional, so folded until wanted; open when it already holds something (an edit, a restored draft). */}
       <div className={panel}>
-      <details className={`${panelFold} [&[open]]:pb-4`} aria-label="Glide Finish" open={tags.length > 0 || Boolean(initial?.finish_notes) || undefined}>
-        <summary className={panelFoldHead}>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-display text-lg font-semibold">Glide Finish</span>
-            <span className="truncate text-sm text-muted">{tags.length > 0 ? tags.join(" → ") : "Optional · brushing, structure, polish"}</span>
-          </span>
-        </summary>
-        <div className="flex flex-wrap gap-2">
-          {/* Each tap adds the step to the end of the sequence, so a step can
-              come more than once (brass, nylon, brass…). Undo and Clear below
-              take steps back out. */}
-          {FINISH_TAGS.map((t) => {
-            const times = tags.filter((x) => x === t).length;
-            return (
-              <button
-                key={t}
-                type="button"
-                aria-label={times ? `${t}, used ${times} ${times === 1 ? "time" : "times"}; add again` : `Add ${t}`}
-                onClick={() => setTags((ts) => [...ts, t])}
-                className={`min-h-11 rounded-full border px-3 text-sm ${times ? "border-accent bg-tile font-semibold" : "border-line"}`}
-              >
-                {t}
-                {times > 1 ? ` ×${times}` : ""}
-              </button>
-            );
-          })}
-        </div>
-        {/* The tapped steps, in the order tapped (the order they are saved
-            in, and shown on the session page), with Undo last and Clear.
-            Above the notes but outside their label: a button inside it would
-            become the label's control, and tapping "Finish notes" would Undo. */}
-        {tags.length > 0 && (
-          <div className="-mb-2 flex flex-wrap items-center gap-x-3 rounded-lg bg-tile px-3 py-1 text-sm">
-            <span aria-live="polite" className="min-w-0 flex-1 py-1">
-              {tags.join(" → ")}
+      {shop ? (
+        <details
+          ref={more}
+          className="group"
+          aria-label="More"
+        >
+          <summary className={`${panelFoldHead} px-4`}>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="font-display text-lg font-semibold">More</span>
+              <span suppressHydrationWarning className="text-sm text-muted">
+                {[dayText(when), MODE_LABELS[mode as keyof typeof MODE_LABELS], air.trim() && Number.isFinite(Number(air)) ? temp(Number(air)) : "no temperature"].join(" · ")}
+              </span>
+              <span className="truncate text-sm text-muted">{tags.length > 0 ? tags.join(" → ") : "Glide Finish"}</span>
             </span>
-            <span className="flex shrink-0 gap-3">
-              <button type="button" onClick={() => setTags((ts) => ts.slice(0, -1))} className="min-h-11 text-link underline">
-                Undo last
-              </button>
-              <button type="button" onClick={() => setTags([])} className="min-h-11 text-link underline">
-                Clear
-              </button>
-            </span>
+          </summary>
+          <div className="flex flex-col gap-4 px-4 pb-4">
+            {dateBox}
+            {modeChoice}
+            {expectedBox}
           </div>
-        )}
-        <label className={label}>
-          Finish notes
-          <textarea name="finish_notes" rows={2} defaultValue={s(initial?.finish_notes)} placeholder="Order, passes, rill tool and insert…" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base" />
-        </label>
-      </details>
+          <div className="border-t border-line">{glideFinish}</div>
+        </details>
+      ) : (
+        glideFinish
+      )}
 
       {/* A step of the waxing, not a wax (the owner's idea): stored warm so the base takes in the most wax. */}
       {shop && (
@@ -1059,6 +1149,7 @@ function LayerRow({
   // A layer with no wax yet opens to be filled in; a chosen one is a row, opened with Edit.
   const [open, setOpen] = useState(() => layer.user_product_id === "" && layer.custom_product === "");
   const wax = options.waxes.find((w) => w.id === layer.user_product_id);
+  const [withoutRole] = useState(!layer.layer_role);
   const waxName = wax?.label ?? (layer.custom_product || "No wax chosen yet");
   const role = layer.layer_role ? LAYER_ROLE_LABELS[layer.layer_role as keyof typeof LAYER_ROLE_LABELS] : null;
   const how = [
@@ -1068,6 +1159,83 @@ function LayerRow({
   ]
     .filter(Boolean)
     .join(" · ");
+
+  const roleBox = (
+      <label className={label}>
+        Role
+      <select value={layer.layer_role} onChange={(e) => onChange({ layer_role: e.target.value })} className={small}>
+        <option value="">Choose…</option>
+        {ZONE_ROLES[layer.zone].map((r) => (
+          <option key={r} value={r}>
+            {LAYER_ROLE_LABELS[r as keyof typeof LAYER_ROLE_LABELS]}
+          </option>
+        ))}
+      </select>
+      </label>
+  );
+  const howBoxes = (
+    <>
+      <div className="grid grid-cols-3 gap-2">
+        <label className={label}>
+          Method
+        <select value={layer.method} onChange={(e) => onChange({ method: e.target.value })} className={small}>
+          <option value="">Choose…</option>
+          {METHODS.map((m) => (
+            <option key={m} value={m}>
+              {METHOD_LABELS[m]}
+            </option>
+          ))}
+        </select>
+        </label>
+        <label className={label}>
+          Iron °C
+        <input
+          value={layer.iron_temp_c}
+          onChange={(e) => onChange({ iron_temp_c: e.target.value })}
+          inputMode="numeric"
+          disabled={layer.method !== "iron"}
+          className={`${small} disabled:opacity-40`}
+        />
+        </label>
+        <label className={label}>
+          {layer.zone === "grip" ? "Layers" : "Passes"}
+        <input
+          value={layer.passes}
+          onChange={(e) => onChange({ passes: e.target.value })}
+          inputMode="numeric"
+          className={small}
+        />
+        </label>
+      </div>
+      <label className={label}>
+        Scraping and brushing
+      <input
+        value={layer.scrape_brush_steps}
+        onChange={(e) => onChange({ scrape_brush_steps: e.target.value })}
+        className={small}
+      />
+      </label>
+      {/* The example under the box, never inside it (the owner's rule). */}
+      <p className="-mt-2 text-xs text-muted">
+        For example: {layer.zone === "grip" ? "corked between layers, 10 min outside" : "cooled 15 min, scraped, brass and nylon"}
+      </p>
+      <div className="flex gap-2">
+        {!(first && last) && (
+          <>
+        <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`Move layer ${n} up`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
+          ↑
+        </button>
+        <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`Move layer ${n} down`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
+          ↓
+        </button>
+          </>
+        )}
+        <button type="button" onClick={onRemove} className="ml-auto min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-danger">
+          Remove layer
+        </button>
+      </div>
+    </>
+  );
 
   return (
     <li>
@@ -1093,17 +1261,7 @@ function LayerRow({
           </span>
         </summary>
         <div className="flex flex-col gap-3 bg-active px-4 pb-4">
-      <label className={label}>
-        Role
-      <select value={layer.layer_role} onChange={(e) => onChange({ layer_role: e.target.value })} className={small}>
-        <option value="">Choose…</option>
-        {ZONE_ROLES[layer.zone].map((r) => (
-          <option key={r} value={r}>
-            {LAYER_ROLE_LABELS[r as keyof typeof LAYER_ROLE_LABELS]}
-          </option>
-        ))}
-      </select>
-      </label>
+      {!suggest && roleBox}
       {adding ? (
         <AddLayerWax
           zone={layer.zone}
@@ -1199,65 +1357,18 @@ function LayerRow({
           + Add a wax to the list
         </button>
       )}
-      <div className="grid grid-cols-3 gap-2">
-        <label className={label}>
-          Method
-        <select value={layer.method} onChange={(e) => onChange({ method: e.target.value })} className={small}>
-          <option value="">Choose…</option>
-          {METHODS.map((m) => (
-            <option key={m} value={m}>
-              {METHOD_LABELS[m]}
-            </option>
-          ))}
-        </select>
-        </label>
-        <label className={label}>
-          Iron °C
-        <input
-          value={layer.iron_temp_c}
-          onChange={(e) => onChange({ iron_temp_c: e.target.value })}
-          inputMode="numeric"
-          disabled={layer.method !== "iron"}
-          className={`${small} disabled:opacity-40`}
-        />
-        </label>
-        <label className={label}>
-          {layer.zone === "grip" ? "Layers" : "Passes"}
-        <input
-          value={layer.passes}
-          onChange={(e) => onChange({ passes: e.target.value })}
-          inputMode="numeric"
-          className={small}
-        />
-        </label>
-      </div>
-      <label className={label}>
-        Scraping and brushing
-      <input
-        value={layer.scrape_brush_steps}
-        onChange={(e) => onChange({ scrape_brush_steps: e.target.value })}
-        className={small}
-      />
-      </label>
-      {/* The example under the box, never inside it (the owner's rule). */}
-      <p className="-mt-2 text-xs text-muted">
-        For example: {layer.zone === "grip" ? "corked between layers, 10 min outside" : "cooled 15 min, scraped, brass and nylon"}
-      </p>
-      <div className="flex gap-2">
-        {!(first && last) && (
-          <>
-        <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`Move layer ${n} up`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
-          ↑
-        </button>
-        <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`Move layer ${n} down`} className="size-11 rounded-lg border border-line bg-surface disabled:opacity-30">
-          ↓
-        </button>
-          </>
-        )}
-        <button type="button" onClick={onRemove} className="ml-auto min-h-11 rounded-lg border border-line bg-surface px-4 text-sm font-semibold text-danger">
-          Remove layer
-        </button>
-      </div>
+      {suggest ? (
+        // A shop picks a wax and moves on; the rest is there when it matters. Open while a layer has no role yet.
+        <details className="rounded-lg border border-line bg-surface" open={withoutRole || undefined}>
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-semibold active:bg-tile">Role, method and order</summary>
+          <div className="flex flex-col gap-3 p-3 pt-0">
+            {roleBox}
+            {howBoxes}
+          </div>
+        </details>
+      ) : (
+        howBoxes
+      )}
         </div>
       </details>
     </li>
@@ -1271,6 +1382,14 @@ function whenText(local: string): string {
   if (!m) return "not set";
   const at = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
   return at.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+/** "Today", or "Mon, Dec 7": enough for a folded line. */
+function dayText(local: string): string {
+  if (!local) return "Today";
+  const at = new Date(local);
+  if (Number.isNaN(at.getTime())) return "no date";
+  return at.toDateString() === new Date().toDateString() ? "Today" : at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 }
 
 function momentOf(local: string): string | null {

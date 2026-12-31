@@ -2,7 +2,7 @@
 // name, or part of the ID itself. Pure, so it is tested; the box and the server
 // both use it, and so agree.
 
-export type ShopCustomer = { id: string; name: string; customer_id: string | null };
+export type ShopCustomer = { id: string; name: string; customer_id: string | null; /** "waxed Dec 27", where a list says so. */ last?: string };
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 

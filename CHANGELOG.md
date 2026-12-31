@@ -7,6 +7,10 @@ in the pull requests on GitHub.
 
 ## 31 December 2026
 
+- **A shop's wax job takes fewer taps** (items 5 to 8 of the second workflow review). Tapping a customer's name goes straight to
+  their wax job. Up to four pairs of skis are buttons, and the pair says Skate or Classic. The waxes come right after the skis,
+  with Today's wax already on them; the date, race or recreational, expected temperature and Glide Finish are folded under
+  **More**. Today says how many wax jobs are saved for later.
 - **Four faults fixed, from the second workflow review.** A barcode scanner in a shop's Transaction number no longer files the
   job as Save for later. A shop's History filters Venue and Snow temperature now look at what the chart shows, the customer's
   own place and snow, so they find those jobs. Waxing history on Customers opens with no hidden filter. Deleting a wax job

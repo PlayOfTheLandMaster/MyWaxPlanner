@@ -1540,6 +1540,12 @@ pitch (`LabelsPitch`), which must promise only what is built.
     Sessions, and **no shop screen asks for a rating**, Strava, a feedback link or a day
     skied. `awaiting_ski` stays true, as no day is known. Sessions lists only jobs
     **Saved for later** (`waxed_at` null): skis taken in, not waxed yet.
+  - **The form follows the owner's chosen drawing** (31 December 2026): customer, Transaction number, skis, waxes, then
+    **More** (date, race or recreational, Expected temperature, Glide Finish) and Hot Box. **Today's wax must show on a phone
+    without scrolling**, so nothing new goes above the waxes. Up to four pairs are buttons (`SKI_BUTTONS`), which send the
+    technique themselves; more keep the pull-down with Skate and Classic. A layer shows its wax and Suggest, the rest folded.
+    Suggest with no temperature opens More at the box. A tapped customer goes straight on, and what was typed is dropped:
+    it is part of a name, and must never be saved as their ID.
   - **Enter never saves a shop's wax job** (31 December 2026): it presses a form's first button, Save for later here, and a
     scanner types Enter after every number.
   - **Suggest** is one layer's answer from the planner itself, at the optional Expected

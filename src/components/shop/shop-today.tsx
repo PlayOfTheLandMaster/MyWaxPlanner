@@ -23,7 +23,9 @@ import { TechPicker } from "./tech-picker";
  * where or when its customers will ski, and always picks its own waxes.
  */
 export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: SupabaseClient }) {
-  const [waxes, options, tz, venues, spot, crew] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone(), loadVenues(supabase), loadTodayVenue(supabase), shop.org ? loadTech(supabase, shop.org.id) : null]);
+  const [waxes, options, tz, venues, spot, crew, waiting] = await Promise.all([supabase.from("user_products").select("id", { count: "exact", head: true }), loadFormOptions(supabase), readerTimeZone(), loadVenues(supabase), loadTodayVenue(supabase), shop.org ? loadTech(supabase, shop.org.id) : null, supabase.from("wax_sessions").select("id", { count: "exact", head: true }).eq("status", "planned").is("waxed_at", null)]);
+  // Skis taken in and not waxed yet: they were only on Sessions, with nothing here to say so. A failed count says nothing.
+  const toFinish = waiting.error ? 0 : (waiting.count ?? 0);
   const day = readDayWax(shop.org?.day_wax);
   const kept = stillInBox(day, options.waxes);
   const today = inUse(day, new Date(), tz);
@@ -83,6 +85,19 @@ export async function ShopToday({ shop, supabase }: { shop: Shop; supabase: Supa
       {shop.org && (
         <Link href="/history/new?record=1" className={mainBtn}>
           Record a wax job
+        </Link>
+      )}
+      {toFinish > 0 && (
+        <Link href="/plan" className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-accent bg-surface px-4 py-2 active:bg-tile">
+          <span className="flex flex-col">
+            <span className="font-semibold">
+              {toFinish} {toFinish === 1 ? "wax job" : "wax jobs"} to finish
+            </span>
+            <span className="text-sm text-muted">Saved for later</span>
+          </span>
+          <span aria-hidden className="text-xl text-muted">
+            ›
+          </span>
         </Link>
       )}
     </>

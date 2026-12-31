@@ -200,6 +200,14 @@ export async function ShopWaxJob({
 
   const asked = sp.customer_id !== undefined || picked !== "";
   if (!asked) {
+    // When each was last waxed for, from the latest jobs: a line beside a name, so a failed read only leaves it out.
+    const [people, recent, tz] = await Promise.all([
+      loadCustomers(supabase, shop.org.id),
+      supabase.from("wax_sessions").select("skier_id, waxed_at").is("carried_from", null).not("waxed_at", "is", null).order("waxed_at", { ascending: false }).limit(1000),
+      readerTimeZone(),
+    ]);
+    const last = new Map<string, string>();
+    for (const r of recent.data ?? []) if (r.skier_id && !last.has(r.skier_id)) last.set(r.skier_id, `waxed ${shortDay(r.waxed_at, tz)}`);
     return (
       <>
         <div>
@@ -214,11 +222,11 @@ export async function ShopWaxJob({
               <p>Who is next? The waxes{source.expected !== null && ", temperature"} and the rest are copied from {source.name ? `${source.name}'s` : "the last"} wax job. You can change them.</p>
             </>
           )}
-          <CustomerIdBox customers={await loadCustomers(supabase, shop.org.id)} scan={shop.scan} />
+          <CustomerIdBox customers={people.map((c) => ({ ...c, last: last.get(c.id) }))} scan={shop.scan} />
           <label className={label}>
             Transaction number
             <input name="tx" defaultValue={tx} {...number} />
-            <span className="font-normal text-muted">Optional.</span>
+            <span className="font-normal text-muted">Optional. You can add it on the next screen.</span>
           </label>
           <button type="submit" className={btn}>
             Continue
@@ -285,8 +293,7 @@ export function CustomerCard({ name, customerId, lastWaxed, change, tech, note }
       <div className="min-w-0 flex-1">
         <p className="font-display text-xl font-semibold wrap-anywhere">{name}</p>
         <p className="text-sm wrap-anywhere text-muted">{customerId ? `Customer ID ${customerId}` : "No Customer ID"}</p>
-        {lastWaxed && <p className="text-sm text-muted">{lastWaxed}</p>}
-        {tech && <p className="text-sm wrap-anywhere text-muted">Tech: {tech}</p>}
+        {(lastWaxed || tech) && <p className="text-sm wrap-anywhere text-muted">{[lastWaxed, tech && `Tech: ${tech}`].filter(Boolean).join(" · ")}</p>}
         {note && <p className="text-sm text-muted">{note}</p>}
       </div>
       {change && (
