@@ -6,7 +6,8 @@
 
 - **Screenshots:** every screen (54 of them) at phone width (390 px) and desktop width (1440 px), in
   `ux/screenshots/before/phone/` and `ux/screenshots/before/desktop/`. `notes.txt` beside them lists each page's
-  address, its answer and a rough count of small tap targets.
+  address, its answer and a rough count of small tap targets. *(Deleted on 31 December 2026, once the project was
+  done; they are still in the repository's history.)*
 - **Test data:** a private copy of the database, run on the coding machine, with no connection to the live
   one. It holds a coach account (Sam K.) with:
   - a club of 12 skiers in two groups and 21 pairs of skis;
