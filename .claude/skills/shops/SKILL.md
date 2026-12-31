@@ -117,10 +117,10 @@ pitch (`LabelsPitch`), which must promise only what is built.
     **Every Customer ID box takes part of a name too** (the owner's request, same day;
     `components/shop/customer-box.tsx`, `lib/shop/find-customer.ts`): it lists customers with
     their IDs, and a tap picks one. A name typed there is never saved as an ID (`looksLikeId`).
-    **Grip has three answers there** (the owner's rule, 30 December 2026; `lib/shop/grip.ts`): the
-    customer's rating, NA when the shop waxed no grip, a dash when it did and nobody has rated it.
+    **Grip has three answers there** (the owner's rule, 31 December 2026; `lib/shop/grip.ts`): the
+    customer's rating; a dash on classic skis with none, grip wax or not; NA on skate skis only. The same in Compare and the Excel file.
     **Venue says Waiting** until the customer rates it (`WAITING`, the owner's request, same day); a dash means rated, no place given.
-    Its chart has no Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
+    Its chart has no Later day (a shop never records a day 2), Strava, Pace, Skier's glide or Skier's grip column either (`SHOP_HISTORY_SET`, the owner's call),
     and leads with Customer, Customer ID and Transaction number (`shopNumbers`). Its Filter fold is in the order the owner drew (31 December 2026): Rated
     (`byRated`, filtered after the read), Waxed by, Technique, Kind, then Period above Venue, and no Organization.
     **Venue and Snow temperature there filter what the chart shows** (`byShown`, `place`): a shop's job has neither of its own, so

@@ -60,7 +60,7 @@ const SHOP_LEADS: ChartColumn[] = [
 const RATED: ChartColumn = { key: "rated", label: "Rated", first: true, kind: "text" };
 const [DATE, ...REST] = HISTORY_COLUMNS;
 export const SHOP_HISTORY_SET = columnSet(
-  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
+  [DATE, ...SHOP_LEADS, ...REST.filter((c) => !["strava", "pace", "skier", "skierGlide", "skierGrip", "day"].includes(c.key)).flatMap((c) => (c.key === "glide" ? [RATED, c] : [c]))],
   ["date"],
 );
 
@@ -93,8 +93,8 @@ export type HistoryRow = {
   /** A shop's own numbers: the customer's, and the wax job's. */
   customer_id?: string | null;
   transaction_no?: string | null;
-  /** A shop only: whether it waxed the grip zone. */
-  grip_waxed?: boolean;
+  /** A shop only: whether the skis have grip to rate (classic). */
+  takes_grip?: boolean;
   /** The skier's own answer from a feedback link (Part 3), when there is one. */
   answer?: SkierAnswer | null;
 };
@@ -128,12 +128,12 @@ export function historyRow(r: HistoryRow, me: string): ChartRow {
     cells: {
       // The text is filled in on the device (the reader's own date); the ISO sorts.
       date: { text: r.occurred_at, sort: r.occurred_at },
-      venue: textCell(r.event_name ?? r.venue_name ?? r.answer?.place ?? null) ?? (r.grip_waxed !== undefined && !r.answer ? { text: WAITING, sort: null } : null),
+      venue: textCell(r.event_name ?? r.venue_name ?? r.answer?.place ?? null) ?? (r.takes_grip !== undefined && !r.answer ? { text: WAITING, sort: null } : null),
       ski: textCell(r.ski_name),
       snow: temp(r.snow_temp_c ?? r.answer?.snow ?? null),
       rated: textCell(r.answer ? "Y" : "N"),
       glide: rating(r.glide_rating),
-      grip: !r.grip_rating && r.grip_waxed === false ? { text: NO_GRIP, sort: null } : rating(r.grip_rating),
+      grip: !r.grip_rating && r.takes_grip === false ? { text: NO_GRIP, sort: null } : rating(r.grip_rating),
       // The link itself, checked again so the chart can only ever link to Strava; sorts linked days first.
       strava: stravaCell(r.strava_url),
       skier: textCell(r.skier_name ?? me),

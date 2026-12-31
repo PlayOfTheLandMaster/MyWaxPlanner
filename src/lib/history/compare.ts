@@ -5,7 +5,7 @@ import { HUMIDITY_LABELS, LAYER_ROLE_LABELS, SNOW_TYPE_LABELS } from "@/lib/cata
 import type { HumidityBand, LayerRole, SnowType } from "@/lib/catalogue/vocab";
 import { TECHNIQUE_LABELS } from "@/lib/skis/input";
 import type { Session } from "./load";
-import { NO_GRIP, gripWaxed } from "@/lib/shop/grip";
+import { NO_GRIP, takesGrip } from "@/lib/shop/grip";
 import { temp } from "./share";
 import { formatPace } from "./pace";
 import { readStravaLink } from "./strava";
@@ -95,7 +95,7 @@ export function compareSections(sessions: Session[], me = "Me", customerIds?: (s
         row("Glide", sessions.map((s) => rating(s.glide_rating))),
         ...(anyClassic
           ? [
-              row("Grip", sessions.map((s) => rating(s.grip_rating) ?? (customerIds && !gripWaxed(s.technique, s.layers) ? NO_GRIP : null))),
+              row("Grip", sessions.map((s) => rating(s.grip_rating) ?? (customerIds && !takesGrip(s.technique) ? NO_GRIP : null))),
               row("Kick", sessions.map((s) => (s.kick_feel ? KICK_FEEL_LABELS[s.kick_feel] : null))),
             ]
           : []),

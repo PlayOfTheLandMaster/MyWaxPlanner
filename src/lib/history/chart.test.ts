@@ -73,7 +73,7 @@ test("the Strava column holds the day's link, and only a Strava one", () => {
 test("a shop's chart has no Strava or Pace, even when an earlier choice saved them", () => {
   assert.deepEqual(SHOP_HISTORY_SET.first, ["date", "skier", "customerId", "transaction", "venue", "ski", "snow", "rated", "glide", "grip"]);
   assert.ok(!HISTORY_SET.columns.some((c) => c.key === "rated"), "a shop's only");
-  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "waxes"]), ["date", "waxes"]);
+  assert.deepEqual(SHOP_HISTORY_SET.readColumns(["date", "strava", "pace", "day", "waxes"]), ["date", "waxes"]);
   // A choice saved before Rated existed gets it before Glide, not at the foot of the list.
   const before = SHOP_HISTORY_SET.defaultOrder.filter((k) => k !== "rated");
   assert.deepEqual(SHOP_HISTORY_SET.readOrder(before), SHOP_HISTORY_SET.defaultOrder);
@@ -84,14 +84,14 @@ test("a shop's chart has no Strava or Pace, even when an earlier choice saved th
   assert.ok(HISTORY_SET.first.includes("strava") && HISTORY_SET.first.includes("pace"));
 });
 
-test("a shop's Grip is the rating, NA where it waxed no grip, and a dash where nobody has rated it", () => {
-  const grip = (r: Partial<typeof row> & { grip_waxed?: boolean; grip_rating?: number | null }) => historyRow({ ...row, ...r }, "Shop").cells.grip;
-  assert.equal(grip({ grip_waxed: false, grip_rating: null })?.text, "NA");
-  assert.equal(grip({ grip_waxed: true, grip_rating: null }), null);
-  assert.equal(grip({ grip_waxed: true, grip_rating: 4 })?.text, "4/5");
+test("a shop's Grip is the rating, NA on skate skis, and a dash where nobody has rated it", () => {
+  const grip = (r: Partial<typeof row> & { takes_grip?: boolean; grip_rating?: number | null }) => historyRow({ ...row, ...r }, "Shop").cells.grip;
+  assert.equal(grip({ takes_grip: false, grip_rating: null })?.text, "NA");
+  assert.equal(grip({ takes_grip: true, grip_rating: null }), null);
+  assert.equal(grip({ takes_grip: true, grip_rating: 4 })?.text, "4/5");
   // An account that is not a shop never says NA.
   assert.equal(grip({ grip_rating: null }), null);
-  const rows = [{ grip_waxed: false, grip_rating: null }, { grip_waxed: true, grip_rating: 2 }, { grip_waxed: true, grip_rating: 5 }].map((r) => historyRow({ ...row, ...r }, "Shop"));
+  const rows = [{ takes_grip: false, grip_rating: null }, { takes_grip: true, grip_rating: 2 }, { takes_grip: true, grip_rating: 5 }].map((r) => historyRow({ ...row, ...r }, "Shop"));
   for (const dir of ["asc", "desc"] as const) assert.equal(sortRows(rows, "grip", dir).at(-1)?.cells.grip?.text, "NA");
 });
 
@@ -107,10 +107,10 @@ test("a shop's numbers are cells, sorted as numbers, and never offered to anyone
 test("a shop's Venue says Waiting until the customer answers, then their place or a dash", () => {
   const venue = (r: Partial<HistoryRow>) => historyRow({ ...row, event_name: null, venue_name: null, ...r } as HistoryRow, "Shop").cells.venue;
   const answer = (place: string | null) => ({ glide: 4, grip: null, comment: null, place }) as HistoryRow["answer"];
-  assert.deepEqual(venue({ grip_waxed: false }), { text: "Waiting", sort: null });
-  assert.equal(venue({ grip_waxed: false, venue_name: "Canmore" })?.text, "Canmore");
-  assert.equal(venue({ grip_waxed: false, answer: answer("Lake Louise, AB") })?.text, "Lake Louise, AB");
-  assert.equal(venue({ grip_waxed: false, answer: answer(null) }), null);
+  assert.deepEqual(venue({ takes_grip: false }), { text: "Waiting", sort: null });
+  assert.equal(venue({ takes_grip: false, venue_name: "Canmore" })?.text, "Canmore");
+  assert.equal(venue({ takes_grip: false, answer: answer("Lake Louise, AB") })?.text, "Lake Louise, AB");
+  assert.equal(venue({ takes_grip: false, answer: answer(null) }), null);
   // An account that is not a shop keeps its dash.
   assert.equal(venue({}), null);
 });
