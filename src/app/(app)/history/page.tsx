@@ -162,7 +162,6 @@ async function PastJobs({ orgId, find, who }: { orgId: string; find: string; who
       find={find}
       today={dayIn(new Date(), tz)}
       timeZone={tz}
-      onHistory
     />
   );
 }

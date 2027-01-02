@@ -1,15 +1,11 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { isAdmin } from "@/lib/learn/load";
 import { loadShop } from "@/lib/shop/load";
 
-/** May this account make ski labels: an admin, or one ticked Ski labels on Admin → Each account. */
-export async function mayUseLabels(supabase: SupabaseClient, userId: string): Promise<boolean> {
-  const [admin, account] = await Promise.all([isAdmin(supabase), supabase.from("account_plans").select("labels").eq("user_id", userId).maybeSingle()]);
-  return admin || Boolean(account.data?.labels);
-}
+// A shop's parts show in a shop's account only (the owner's rule, 31 December
+// 2026): an admin, and a club ticked Ski labels, had them on personal wax jobs.
 
-/** May this account keep customer and transaction numbers, and search and download by them: any shop, and anyone who may make labels. */
-export async function mayUseNumbers(supabase: SupabaseClient, userId: string): Promise<boolean> {
-  return (await loadShop()) !== null || mayUseLabels(supabase, userId);
-}
+/** May this account make ski labels: a shop also ticked Ski labels on Admin → Each account. */
+export const mayUseLabels = async (): Promise<boolean> => (await loadShop())?.labels === true;
+
+/** May this account keep customer and transaction numbers, and search and download by them: any shop. */
+export const mayUseNumbers = async (): Promise<boolean> => (await loadShop()) !== null;

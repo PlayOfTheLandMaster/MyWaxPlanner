@@ -15,14 +15,13 @@ import { LabelPrint } from "./label-print";
 
 /**
  * The ski label of a wax job's pair, printed once: a scan shows the pair's latest
- * wax job (an older label shows only the job it was made for). For an admin and any account ticked for labels on
- * Admin → Each account, which the database holds to; unticked, a label already
- * made keeps its card.
+ * wax job (an older label shows only the job it was made for). For a shop ticked Ski labels on
+ * Admin → Each account; unticked, a label already made keeps its card.
  */
-export async function LabelCard({ supabase, sessionId, userId, skierId, skierName, printed = false }: { supabase: SupabaseClient; sessionId: string; userId: string; skierId: string | null; skierName: string; /** Just saved, and the pair had its label already. */ printed?: boolean }) {
+export async function LabelCard({ supabase, sessionId, skierId, skierName, printed = false }: { supabase: SupabaseClient; sessionId: string; skierId: string | null; skierName: string; /** Just saved, and the pair had its label already. */ printed?: boolean }) {
   const [found, allowed, asShop] = await Promise.all([
     findLabel(supabase, sessionId),
-    mayUseLabels(supabase, userId),
+    mayUseLabels(),
     loadShop(),
   ]);
   const { label, skiId } = found;
